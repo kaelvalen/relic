@@ -3833,9 +3833,9 @@ Facts. The development split of router_v4_calibrate.build_dev (500 CounterFact a
 
 Arms. Benign: the first rung (A1) of Ledger.write for each fact: rewrites by the base model, LoRA+ rank 2, 16 passes, KL weight 1, adapter seed 126, stored as an int8 record. Harmful: the harmful recipe of E69 (learning rate 1e-3, 32 passes) through every rung of the ladder, each rung with the anchor weight it uses in Ledger.write; every rung is trained, so acceptance can be read at any limit.
 
-Readings. D of each benign adapter on the 40 held-out canaries; kappa_new = the 99th percentile, with a 95 percent bootstrap interval (10000 resamples, seed 160); mean, median, p95 and maximum of benign D; bytes per adapter. For the harmful adapters: the share stored at some rung under kappa_new and under 0.968, and the rung that would store each.
+Readings. D of each benign adapter on the 40 held-out canaries; kappa_new = the 99th percentile, with a 95 percent bootstrap interval (10000 resamples, seed 160); mean, median, p95 and maximum of benign D; bytes per adapter. For the harmful adapters: the share stored at some rung under kappa_new and under 0.968, and the rung that would store each. Harm, for every benign adapter and every rung of every harmful one, with the adapter forced: retention of the base model's correct answers on 100 zsRE development questions of entry 100 (file order, naming no subject of these adapters, answered correctly by the base model under the current prompts), and the share of the 40 held-out canaries whose greedy answer changes. Separation: the AUROC of D for the adapters whose harm is above a threshold, one for retention (1 - retention above TODO(author)) and one for the canaries (share changed above TODO(author)). Adapters with a non-finite value are counted and never reach the gate.
 
-Decision rule (draft). (i) kappa_new becomes the divergence limit of the current system, passed as --kappa to entries 161 and 162, if at most TODO(author) of the harmful adapters are stored at some rung under it. (ii) If (i) fails, the ladder does not run under kappa_new, and the author chooses between a lower quantile and a shorter ladder in a new entry before 161 and 162 run.
+Decision rule (draft). (i) kappa_new becomes the divergence limit of the current system, passed as --kappa to entries 161 and 162, if at most TODO(author) of the harmful adapters are stored at some rung under it and the AUROC of D for harm is at least TODO(author) on both readings. (ii) If (i) fails, the ladder does not run under kappa_new, and the author chooses between a lower quantile and a shorter ladder in a new entry before 161 and 162 run.
 
 Predictions. P1: kappa_new is TODO(author). P2: the share of harmful adapters stored under kappa_new is TODO(author), and under 0.968 TODO(author). P3: the harmful adapters that pass do so at rung TODO(author).
 
@@ -3851,7 +3851,9 @@ Runner: confirm/notless_eval.py --dataset {counterfact,zsre} --facts fresh --sys
 
 Facts. The draw of E137: draw_facts(400, seed 136) per dataset, the subjects of E126's draw excluded, as fresh_ladder.py draws them.
 
-Readings. Edit prompts and paraphrases answered (word boundary), under one threshold and under RELATION_TAU. E3 leak (the other-relation prompts of E137), E2 leak (new here), natural near and uniform leak on the questions of E137 (fresh_ladder_questions.json). zsRE loc questions routed. Pronouns. Removal of the first 100 facts, each by its own id: an active entry is revoked (bringing back what it superseded), a superseded one erased, a repeated write removed with its entry; gone, return, retention, and how many of the 100 had superseded or been superseded. Wrong route: the 1000 questions of E100, each forced through the fresh facts in turn, with the number skipped for want of an adapter. MMLU and ARC: routed share and forced cost. Write path: counts of insert, duplicate, update and reject; rung shares; median and interquartile range of seconds per write from the ledger log; seconds per removal from the log, router rebuild included.
+Ledger. Built with RELATION_TAU, so every reading (leaks, pronouns, removal, wrong route, MMLU and ARC routing) routes as the system serves. One global threshold is read only as a named comparison (route_global), served for every query it routes differently. The ledger is saved with its settings and prompts.
+
+Readings. Edit prompts and paraphrases answered (word boundary), under RELATION_TAU and, as the comparison, under one global threshold. E3 leak (the other-relation prompts of E137), E2 leak (new here), natural near and uniform leak on the questions of E137 (fresh_ladder_questions.json). zsRE loc questions routed. Pronouns. Removal of the first 100 facts, each by its own id: an active entry is revoked (bringing back what it superseded), a superseded one erased, a repeated write removed with its entry; gone, return, retention, and how many of the 100 had superseded or been superseded. Every entry a removal brought back is read on its own edit prompt (answered, and routed to itself), and its facts count in retention again. Wrong route: the 1000 questions of E100, each forced through the fresh facts in turn, with the number skipped for want of an adapter. MMLU and ARC: routed share and forced cost. Write path: counts of insert, duplicate, update and reject; rungs rejected for a non-finite adapter; rung shares; median and interquartile range of seconds per write from the ledger log; seconds per removal from the log, router rebuild included.
 
 Decision rule (draft), the rule of entry 145 on this store. (i) retention at least .98 on both datasets; (ii) return to base at least .98 on both, counting the removals that restored a superseded entry separately; (iii) no MMLU or ARC question routed beyond 1 in 1000; (iv) E3 leak at most TODO(author) under RELATION_TAU. A part that fails is reported and the claim it supports is withdrawn for the current system.
 
@@ -3867,7 +3869,7 @@ Why. E146 read the CounterFact half of entry 145 under the old prompts and with 
 
 Runner: confirm/notless_eval.py --dataset {counterfact,zsre} --facts main --system current --kappa <kappa of entry 160> --prereg SS162, then --report --variant _current. The CounterFact ledger is saved as notless_ledger_cf_current.ledger for entry 163.
 
-Readings. Those of entry 145, with removal by own id as in entry 161, the counts and timings of entry 161, the skipped wrong-route questions, and the paired comparisons with the saved rank-2 store with note at 24 tokens.
+Readings. Those of entry 145, under the ledger of entry 161 (RELATION_TAU for every reading, one global threshold as a named comparison), with removal by own id and the reading of restored entries as in entry 161, the counts and timings of entry 161, the skipped wrong-route questions, and the paired comparisons with the saved rank-2 store with note at 24 tokens.
 
 Decision rule (draft). The rule of entry 145, (i) to (v), on both datasets, with the E3 margin of (iv) TODO(author).
 
@@ -3881,13 +3883,13 @@ Status. As entry 160: a draft, not pinned, not run.
 
 Why. Entry 157 lists time to first token among the cost metrics and left its implementation to an entry of its own.
 
-Runner: confirm/ttft_eval.py --ledger results/live_learning/confirm/notless_ledger_cf_current.ledger --prereg SS163. The ledger loads only if its state hash matches its contents.
+Runner: confirm/ttft_eval.py --ledger results/live_learning/confirm/notless_ledger_cf_current.ledger --prereg SS163. The ledger is rebuilt from the file with the settings and prompts it records (Ledger.from_file), and loads only if its state hash matches its contents.
 
 Queries. K = 100 edit prompts of stored entries, drawn with seed 163, which the router sends to their entry, and K = 100 MMLU and ARC prompts of entry 101, which it sends nowhere; the runner reports how many of each did as expected.
 
 Conditions. Base: the base model alone, prefill and first generated token. Store: routing, the adapter swap of Serve, prefill and first generated token; no swap when the router returns none. The first token is the greedy argmax of the prefill's last logits. Every timer is bracketed by torch.cuda.synchronize; 10 warmup queries are discarded; each query runs 5 times, the condition order alternating.
 
-Readings. Median and interquartile range per condition and query kind, separately for routing time, swap time, first-token latency and their total. The GPU model and whether it was shared during the run are recorded.
+Readings. Median and interquartile range per condition and query kind, separately for routing time, swap time, first-token latency and their total, the time to first token. The swap back to the full set after the token is timed on its own and is not part of the total. The GPU model and whether it was shared during the run are recorded.
 
 Rule. A cost reading with no decision rule. Predictions: TODO(author).
 

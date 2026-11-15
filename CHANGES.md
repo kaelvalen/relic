@@ -127,6 +127,31 @@ repeats; median and interquartile range per part. `--smoke`. Not run.
 Entries 160 to 163 in `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`, marked as drafts, with
 every prediction as TODO(author). None is pinned or tagged.
 
+## Fixes before any GPU run
+
+12. The state file records the ledger's settings (tau, slot_theta, duplicate_theta,
+    relation_tau, kappa, keep_history) and the store's prompts. `Ledger.from_file(path, store,
+    scorer)` rebuilds the ledger with them and checks the hash; ttft_eval loads with it. Before,
+    a ledger saved with RELATION_TAU could only be loaded by a caller that knew it.
+13. notless_eval `--system current` builds its Ledger with RELATION_TAU, so removal, pronoun,
+    wrong-route and MMLU/ARC readings route as the leak readings do. One global threshold is
+    read only as the named comparison `route_global`, served where it routes differently.
+14. `quantize_rows` raises on a non-finite value (a NaN row used to become zeros).
+    `Ledger.write` rejects such a rung before its divergence and logs it in
+    `rejected_rungs`; `commit` refuses such an adapter.
+15. Every phrasing has an owner, the write that introduced it, carried across updates.
+    Erasing a superseded entry or retracting a write removes the phrasings it gave from every
+    record, the active entry included; `retract` also works on a write inside the history.
+    Owners are in the state hash. Format-1 files get each phrasing owned by its entry.
+16. `retract` is atomic: a failure halfway restores the ledger, log included. Rejected
+    replays are listed in `rejected_replays`, and `rebuilt_from` names the write stored.
+17. kappa_calib reads harm for every adapter (retention on 100 zsRE development questions
+    with the adapter forced, share of changed canaries) and reports the AUROC of D for harm
+    above thresholds the entry sets.
+18. notless_eval reads every entry a removal restored and counts its facts in retention.
+19. ttft_eval times the swap back to the full set on its own, outside the time to first
+    token. `DeltaStore` warns when the model revision is unknown.
+
 ## Reproducing old entries
 
 - Entries up to 159 in `confirm/`: run the runner as it is; it sets `LEGACY_PROMPTS`, and the

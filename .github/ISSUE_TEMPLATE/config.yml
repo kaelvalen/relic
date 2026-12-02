@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/kaelvalen/relic/blob/main/SECURITY.md
+    about: Please do not report security vulnerabilities in public issues. Follow the steps in SECURITY.md.

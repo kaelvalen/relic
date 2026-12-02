@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose an improvement to the library, evaluation suite, or documentation.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What limitation or use case does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the API, behavior, or documentation change you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility and experimental impact
+      description: Does this affect the store, router, or serving path, or any pre-registered evaluation?

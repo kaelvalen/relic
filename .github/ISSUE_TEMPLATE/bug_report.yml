@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a bug in the RELIC library, tests, or experiment runners.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Library (relic/)
+        - Experiment runner (experiments/)
+        - Tests or CI
+        - Documentation or paper
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal code snippet or command to reproduce the issue.
+      placeholder: |
+        from relic.ledger import DeltaStore, Ledger
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output or traceback
+      render: text
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Python, PyTorch, transformers, peft, OS, and hardware (CPU or GPU model).
+      placeholder: |
+        - OS:
+        - Python:
+        - torch / transformers / peft:
+        - Hardware:
+        - Commit or version:
+    validations:
+      required: true

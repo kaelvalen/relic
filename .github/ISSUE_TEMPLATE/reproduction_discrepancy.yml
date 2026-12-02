@@ -1,0 +1,36 @@
+name: Reproduction or result discrepancy
+description: Report a mismatch when reproducing a pre-registered experiment or published reading.
+labels: ["reproducibility"]
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Pre-registration entry or table
+      description: Entry number (for example SS136 or SS146) or table in README.md / paper/.
+      placeholder: "SS136"
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and configuration
+      description: Exact command, base model, dataset, quantization mode, and commit hash.
+    validations:
+      required: true
+
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Expected vs observed readings
+      description: Include the reported reading and the value you observed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Environment and hardware
+      description: GPU model, VRAM, OS, Python, and package versions.
+    validations:
+      required: true

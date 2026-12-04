@@ -1286,3 +1286,781 @@ def test_vnext_ask_pronoun_resolution_threshold_sync_and_history_retract(
     led.retract("a")
     assert led.history["b"][0]["entry"]["id"] == "d1"
     assert led.history["b"][0]["rewrites"] == []
+
+
+# ---------------------------------------------------------------------------
+# Task 5: Pre-Registered Routing-Only Evaluation Runner (confirm/router_vnext_eval.py)
+# ---------------------------------------------------------------------------
+
+
+def _import_router_vnext_eval():
+    from pathlib import Path
+
+    confirm_dir = str(
+        Path(__file__).resolve().parents[1]
+        / "experiments"
+        / "sandbox"
+        / "live_learning"
+        / "confirm"
+    )
+    if confirm_dir not in sys.path:
+        sys.path.insert(0, confirm_dir)
+    import router_vnext_eval
+
+    return router_vnext_eval
+
+
+def _make_passing_report(
+    *,
+    bge_overrides: dict | None = None,
+    mdeberta_overrides: dict | None = None,
+    pairwise_e142: dict | None = None,
+) -> dict:
+    """Build a synthetic complete router_vnext_eval report where both vnext arms pass."""
+    bge_ov = bge_overrides or {}
+    md_ov = mdeberta_overrides or {}
+
+    def _arm_main(ov):
+        return {
+            "counterfact": {
+                "probe": {"routed": 0.99, "route_correct": 0.99},
+                "paraphrase": {"routed": 0.96, "route_correct": 0.96},
+                "synthetic_distractor": {"routed": 0.0},
+                "neighborhood_E2": {"routed": 0.01},
+                "other_relation_E3": {"routed": 0.04},
+            },
+            "zsre": {
+                "probe": {"routed": 0.99, "route_correct": 0.99},
+                "paraphrase": {"routed": 0.95, "route_correct": 0.95},
+                "synthetic_distractor": {"routed": 0.0},
+                "loc_question": {"routed": 0.0},
+            },
+            "mmlu_arc": {
+                "n": 1000,
+                "routed_counterfact": ov.get("mmlu_cf", 0),
+                "routed_zsre": ov.get("mmlu_zs", 0),
+                "routed_any": ov.get("mmlu_any", 0),
+                "rate_any": ov.get("mmlu_any", 0) / 1000.0,
+            },
+            "minus_relenc": {
+                "counterfact_paraphrase": {
+                    "diff": 0.005,
+                    "ci95": [-0.005, 0.015],
+                    "lower_95_one_sided": ov.get("cf_para_lower", -0.003),
+                },
+                "zsre_paraphrase": {
+                    "diff": 0.004,
+                    "ci95": [-0.006, 0.014],
+                    "lower_95_one_sided": ov.get("zs_para_lower", -0.004),
+                },
+            },
+        }
+
+    report = {
+        "prereg": "SS164",
+        "seed": 164,
+        "boot": 10000,
+        "arms": ["relenc", "vnext_bge", "vnext_mdeberta"],
+        "main_test": {
+            "relenc": {
+                "counterfact": {
+                    "paraphrase": {"routed": 0.955, "route_correct": 0.955},
+                },
+                "zsre": {
+                    "paraphrase": {"routed": 0.946, "route_correct": 0.946},
+                },
+                "mmlu_arc": {
+                    "n": 1000,
+                    "routed_counterfact": 0,
+                    "routed_zsre": 0,
+                    "routed_any": 0,
+                    "rate_any": 0.0,
+                },
+            },
+            "vnext_bge": _arm_main(bge_ov),
+            "vnext_mdeberta": _arm_main(md_ov),
+        },
+        "bmike": {
+            "n_facts": 1031,
+            "n_heldout_facts": 250,
+            "column_a": {
+                "auroc": {
+                    "en": {
+                        "relenc": {"auroc": 0.85, "ci95": [0.83, 0.87]},
+                        "vnext_bge": {"auroc": 0.95, "ci95": [0.93, 0.97]},
+                        "vnext_mdeberta": {"auroc": 0.94, "ci95": [0.92, 0.96]},
+                    },
+                    "tr": {
+                        "relenc": {"auroc": 0.532, "ci95": [0.50, 0.56]},
+                        "vnext_bge": {
+                            "auroc": bge_ov.get("bmike_tr_auroc", 0.91),
+                            "ci95": [0.89, 0.93],
+                        },
+                        "vnext_mdeberta": {
+                            "auroc": md_ov.get("bmike_tr_auroc", 0.90),
+                            "ci95": [0.88, 0.92],
+                        },
+                        "vnext_bge_minus_relenc": {
+                            "diff": 0.378,
+                            "ci95": [bge_ov.get("bmike_tr_auroc_lower", 0.34), 0.41],
+                            "lower_95_one_sided": bge_ov.get(
+                                "bmike_tr_auroc_lower", 0.34
+                            ),
+                        },
+                        "vnext_mdeberta_minus_relenc": {
+                            "diff": 0.368,
+                            "ci95": [md_ov.get("bmike_tr_auroc_lower", 0.33), 0.40],
+                            "lower_95_one_sided": md_ov.get(
+                                "bmike_tr_auroc_lower", 0.33
+                            ),
+                        },
+                    },
+                },
+                "operating_point": {
+                    "relenc": {
+                        "right_en_reph": 0.552,
+                        "right_tr_src": 0.005,
+                        "right_tr_reph": 0.005,
+                        "right_tr": 0.005,
+                        "e3_routed_en": 0.04,
+                        "e3_routed_tr": 0.01,
+                    },
+                    "vnext_bge": {
+                        "right_en_reph": bge_ov.get("bmike_en_reph", 0.80),
+                        "right_tr": 0.65,
+                        "en_reph_minus_relenc": {
+                            "diff": 0.248,
+                            "ci95": [bge_ov.get("bmike_en_reph_lower", 0.20), 0.29],
+                            "lower_95_one_sided": bge_ov.get(
+                                "bmike_en_reph_lower", 0.20
+                            ),
+                        },
+                    },
+                    "vnext_mdeberta": {
+                        "right_en_reph": md_ov.get("bmike_en_reph", 0.78),
+                        "right_tr": 0.63,
+                        "en_reph_minus_relenc": {
+                            "diff": 0.228,
+                            "ci95": [md_ov.get("bmike_en_reph_lower", 0.18), 0.27],
+                            "lower_95_one_sided": md_ov.get(
+                                "bmike_en_reph_lower", 0.18
+                            ),
+                        },
+                    },
+                },
+            },
+            "column_b": {
+                "operating_point": {
+                    "relenc": {"right_tr": 0.01},
+                    "vnext_bge": {
+                        "right_tr": bge_ov.get("bmike_col_b_tr_recall", 0.82)
+                    },
+                    "vnext_mdeberta": {
+                        "right_tr": md_ov.get("bmike_col_b_tr_recall", 0.80)
+                    },
+                }
+            },
+        },
+        "near_neighbor": {
+            "e142": {
+                "n": {"legit": 48, "leak": 48},
+                "arms": {
+                    "relenc": {"auroc": 0.685, "ci95": [0.58, 0.79]},
+                    "vnext_bge": {
+                        "auroc": bge_ov.get("e142_auroc", 0.86),
+                        "ci95": [0.78, 0.93],
+                        "minus_relenc": {
+                            "diff": 0.175,
+                            "ci95": [bge_ov.get("e142_lower", 0.08), 0.27],
+                            "lower_95_one_sided": bge_ov.get("e142_lower", 0.08),
+                        },
+                    },
+                    "vnext_mdeberta": {
+                        "auroc": md_ov.get("e142_auroc", 0.84),
+                        "ci95": [0.76, 0.91],
+                        "minus_relenc": {
+                            "diff": 0.155,
+                            "ci95": [md_ov.get("e142_lower", 0.06), 0.25],
+                            "lower_95_one_sided": md_ov.get("e142_lower", 0.06),
+                        },
+                    },
+                },
+                "pairwise": (
+                    pairwise_e142
+                    if pairwise_e142 is not None
+                    else {
+                        "vnext_bge_minus_vnext_mdeberta": {
+                            "diff": 0.02,
+                            "ci95": [-0.04, 0.08],
+                            "lower_95_one_sided": -0.03,
+                        }
+                    }
+                ),
+            },
+            "e137_fresh": {
+                "n_facts": 400,
+                "arms": {
+                    "relenc": {"near_routed": 0.146, "uniform_routed": 0.02},
+                    "vnext_bge": {
+                        "near_routed": bge_ov.get("e137_near", 0.08),
+                        "uniform_routed": 0.01,
+                    },
+                    "vnext_mdeberta": {
+                        "near_routed": md_ov.get("e137_near", 0.09),
+                        "uniform_routed": 0.01,
+                    },
+                },
+            },
+        },
+        "latency": {
+            "relenc": {
+                "gpu": {
+                    "subject_matched": {"median_ms": 4.0, "iqr_ms": [3.5, 4.5]},
+                    "never_routed": {"median_ms": 0.4, "iqr_ms": [0.3, 0.5]},
+                }
+            },
+            "vnext_bge": {
+                "gpu": {
+                    "subject_matched": {
+                        "median_ms": bge_ov.get("gpu_ms", 22.0),
+                        "iqr_ms": [20.0, 24.0],
+                    },
+                    "never_routed": {
+                        "median_ms": bge_ov.get("never_ms", 0.35),
+                        "iqr_ms": [0.25, 0.45],
+                    },
+                }
+            },
+            "vnext_mdeberta": {
+                "gpu": {
+                    "subject_matched": {
+                        "median_ms": md_ov.get("gpu_ms", 16.0),
+                        "iqr_ms": [14.0, 18.0],
+                    },
+                    "never_routed": {
+                        "median_ms": md_ov.get("never_ms", 0.30),
+                        "iqr_ms": [0.20, 0.40],
+                    },
+                }
+            },
+        },
+    }
+    return report
+
+
+def test_evaluate_promotion_rule_enforces_strict_author_thresholds():
+    mod = _import_router_vnext_eval()
+    evaluate_promotion_rule = mod.evaluate_promotion_rule
+
+    # 1. Both pass; pairwise E142 CI crosses zero -> faster/lighter vnext_mdeberta wins
+    res = evaluate_promotion_rule(_make_passing_report())
+    assert res["arms"]["vnext_bge"]["passed"] is True
+    assert res["arms"]["vnext_mdeberta"]["passed"] is True
+    assert set(res["passing_arms"]) == {"vnext_bge", "vnext_mdeberta"}
+    assert res["winner"] == "vnext_mdeberta"
+    assert res["winner_reason"] == "faster_lighter_tiebreak"
+
+    # 2. Both pass; pairwise E142 CI excludes zero in favor of vnext_bge -> vnext_bge wins
+    res_sep = evaluate_promotion_rule(
+        _make_passing_report(
+            bge_overrides={"e142_auroc": 0.91},
+            mdeberta_overrides={"e142_auroc": 0.82},
+            pairwise_e142={
+                "vnext_bge_minus_vnext_mdeberta": {
+                    "diff": 0.09,
+                    "ci95": [0.02, 0.16],
+                    "lower_95_one_sided": 0.03,
+                }
+            },
+        )
+    )
+    assert res_sep["winner"] == "vnext_bge"
+    assert res_sep["winner_reason"] == "higher_e142_auroc"
+
+    # 3. Stricter -0.01 EN non-inferiority margin: -0.012 MUST FAIL (would pass -0.02), -0.01 PASSES
+    res_fail_en = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"cf_para_lower": -0.012})
+    )
+    assert res_fail_en["arms"]["vnext_bge"]["checks"]["en_paraphrase_cf"] is False
+    assert res_fail_en["arms"]["vnext_bge"]["passed"] is False
+    assert res_fail_en["winner"] == "vnext_mdeberta"
+
+    res_fail_zs = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"zs_para_lower": -0.011})
+    )
+    assert res_fail_zs["arms"]["vnext_bge"]["checks"]["en_paraphrase_zsre"] is False
+    assert res_fail_zs["arms"]["vnext_bge"]["passed"] is False
+
+    res_boundary_en = evaluate_promotion_rule(
+        _make_passing_report(
+            bge_overrides={"cf_para_lower": -0.01, "zs_para_lower": -0.01}
+        )
+    )
+    assert res_boundary_en["arms"]["vnext_bge"]["checks"]["en_noninferior"] is True
+    assert res_boundary_en["arms"]["vnext_bge"]["passed"] is True
+
+    # 4. MMLU/ARC routed == 1 MUST FAIL
+    res_mmlu = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"mmlu_cf": 1, "mmlu_any": 1})
+    )
+    assert res_mmlu["arms"]["vnext_bge"]["checks"]["mmlu_arc_zero"] is False
+    assert res_mmlu["arms"]["vnext_bge"]["passed"] is False
+
+    # 5. BMIKE-53 thresholds: EN reph gain < 0.15, TR AUROC gain < 0.30, Col B TR recall < 0.75
+    res_bmike_en = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"bmike_en_reph_lower": 0.149})
+    )
+    assert res_bmike_en["arms"]["vnext_bge"]["checks"]["bmike_en_reph_gain"] is False
+    assert res_bmike_en["arms"]["vnext_bge"]["passed"] is False
+
+    res_bmike_tr = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"bmike_tr_auroc_lower": 0.299})
+    )
+    assert res_bmike_tr["arms"]["vnext_bge"]["checks"]["bmike_tr_auroc_gain"] is False
+    assert res_bmike_tr["arms"]["vnext_bge"]["passed"] is False
+
+    res_bmike_b = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"bmike_col_b_tr_recall": 0.749})
+    )
+    assert res_bmike_b["arms"]["vnext_bge"]["checks"]["bmike_col_b_tr_recall"] is False
+    assert res_bmike_b["arms"]["vnext_bge"]["passed"] is False
+
+    # 6. Near-neighbor separation: E142 gain lower == 0.0 FAILS (> 0 required), E137 >= relenc FAILS
+    res_e142 = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"e142_lower": 0.0})
+    )
+    assert res_e142["arms"]["vnext_bge"]["checks"]["e142_auroc_gain"] is False
+    assert res_e142["arms"]["vnext_bge"]["passed"] is False
+
+    res_e137 = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"e137_near": 0.146})
+    )
+    assert res_e137["arms"]["vnext_bge"]["checks"]["e137_fresh_near_drop"] is False
+    assert res_e137["arms"]["vnext_bge"]["passed"] is False
+
+    # 7. Speed: GPU > 30 ms FAILS (30.0 passes); never-routed >= 1.0 ms FAILS
+    res_gpu_slow = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"gpu_ms": 30.1})
+    )
+    assert (
+        res_gpu_slow["arms"]["vnext_bge"]["checks"]["gpu_subject_matched_latency"]
+        is False
+    )
+    assert res_gpu_slow["arms"]["vnext_bge"]["passed"] is False
+
+    res_gpu_edge = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"gpu_ms": 30.0})
+    )
+    assert (
+        res_gpu_edge["arms"]["vnext_bge"]["checks"]["gpu_subject_matched_latency"]
+        is True
+    )
+
+    res_never_slow = evaluate_promotion_rule(
+        _make_passing_report(bge_overrides={"never_ms": 1.0})
+    )
+    assert (
+        res_never_slow["arms"]["vnext_bge"]["checks"]["never_routed_latency"] is False
+    )
+    assert res_never_slow["arms"]["vnext_bge"]["passed"] is False
+
+    # 8. Neither passes -> winner is None
+    res_none = evaluate_promotion_rule(
+        _make_passing_report(
+            bge_overrides={"mmlu_any": 1},
+            mdeberta_overrides={"cf_para_lower": -0.02},
+        )
+    )
+    assert res_none["passing_arms"] == []
+    assert res_none["winner"] is None
+
+
+def test_build_hub_slice_and_hub_evaluation():
+    from relic.router import SubjectIndex, TwoStageRouter
+
+    mod = _import_router_vnext_eval()
+    hub = mod.build_hub_slice(subject="United States", n_facts=20)
+    assert len(hub) == 20
+    assert all(f["subject"] == "United States" for f in hub)
+    assert len({f["id"] for f in hub}) == 20
+    assert len({f["relation"] for f in hub}) == 20
+    assert len({f["probe"] for f in hub}) == 20
+    assert len({f["paraphrase"] for f in hub}) == 20
+    assert len({f["answer"] for f in hub}) == 20
+    assert all(f["teach"] and f["rewrites"] for f in hub)
+
+    # Evaluate hub slice through TwoStageRouter with shortlist_k=8 and lexical stub scorer
+    class TokenOverlapScorer:
+        def sims(self, query: str, keys: list[str]) -> list[float]:
+            q_toks = set(query.lower().split())
+            out = []
+            for k in keys:
+                k_toks = set(k.lower().split())
+                out.append(len(q_toks & k_toks) / max(1, len(q_toks | k_toks)))
+            return out
+
+    class ExactFactVerifier:
+        model_id = "stub/hub"
+        revision = "r0"
+
+        def __init__(self):
+            self.max_batch = 0
+
+        def config_id(self) -> str:
+            return "stub-hub"
+
+        def score_batch(self, items: list[dict]) -> list[float]:
+            self.max_batch = max(self.max_batch, len(items))
+            out = []
+            for it in items:
+                q_toks = set(it["clause"].lower().split())
+                t_toks = set(it["entry"]["teach"].lower().split())
+                out.append(len(q_toks & t_toks) / max(1, len(q_toks)))
+            return out
+
+    idx = SubjectIndex(morphology=True)
+    for f in hub:
+        idx.add(f["id"], f, rewrites=f["rewrites"])
+    verifier = ExactFactVerifier()
+    router = TwoStageRouter(
+        idx,
+        verifier,
+        tau=0.2,
+        shortlist_scorer=TokenOverlapScorer(),
+        shortlist_k=8,
+        use_rewrites=False,
+    )
+    res = mod.eval_hub_slice(router, hub)
+    assert res["max_candidates_scored"] <= 8
+    assert verifier.max_batch <= 8
+    assert res["shortlist_recall_probe"] == 1.0
+    assert res["route_accuracy_probe"] == 1.0
+
+
+def test_router_vnext_eval_calibration_bootstrap_and_auroc():
+    mod = _import_router_vnext_eval()
+
+    # threshold_fpr: 100 negatives 0.00..0.99 -> FPR<=0.05 gives 0.95, FPR<=0.01 gives 0.99
+    negs = [i / 100.0 for i in range(100)]
+    tau_05 = mod.threshold_fpr(negs, limit=0.05)
+    tau_01 = mod.threshold_fpr(negs, limit=0.01)
+    assert tau_05 == pytest.approx(0.95)
+    assert tau_01 == pytest.approx(0.99)
+    assert tau_01 >= tau_05
+
+    # auroc
+    assert mod.auroc([0.8, 0.9], [0.1, 0.2]) == pytest.approx(1.0)
+    assert mod.auroc([0.1, 0.2], [0.8, 0.9]) == pytest.approx(0.0)
+    assert mod.auroc([0.5, 0.5], [0.5, 0.5]) == pytest.approx(0.5)
+
+    # paired_bootstrap determinism & ordering
+    a = [1, 1, 1, 1, 0, 1, 1, 1, 0, 1]
+    b = [1, 0, 1, 0, 0, 1, 0, 1, 0, 1]
+    p1 = mod.paired_bootstrap(a, b, seed=164, n_boot=200)
+    p2 = mod.paired_bootstrap(a, b, seed=164, n_boot=200)
+    assert p1 == p2
+    assert p1["diff"] == pytest.approx(0.3)
+    assert p1["ci95"][0] <= p1["lower_95_one_sided"] <= p1["ci95"][1]
+
+    # paired_auroc_bootstrap determinism
+    pa1 = mod.paired_auroc_bootstrap(
+        [0.9, 0.85, 0.8, 0.7],
+        [0.1, 0.2, 0.15, 0.3],
+        [0.6, 0.5, 0.4, 0.55],
+        [0.45, 0.5, 0.35, 0.6],
+        seed=164,
+        n_boot=200,
+    )
+    pa2 = mod.paired_auroc_bootstrap(
+        [0.9, 0.85, 0.8, 0.7],
+        [0.1, 0.2, 0.15, 0.3],
+        [0.6, 0.5, 0.4, 0.55],
+        [0.45, 0.5, 0.35, 0.6],
+        seed=164,
+        n_boot=200,
+    )
+    assert pa1 == pa2
+    assert pa1["diff"] > 0.0
+    assert pa1["ci95"][0] <= pa1["lower_95_one_sided"] <= pa1["ci95"][1]
+
+
+def test_router_vnext_eval_cli_guards_and_mocked_smoke(tmp_path, monkeypatch):
+    mod = _import_router_vnext_eval()
+
+    # Guard 1: missing --prereg without --smoke
+    with pytest.raises(SystemExit) as exc1:
+        mod.main(["--out", str(tmp_path / "full.json")])
+    assert exc1.value.code != 0
+
+    # Guard 2: refuse to overwrite existing --out without --smoke
+    existing = tmp_path / "existing.json"
+    existing.write_text("{}")
+    with pytest.raises(SystemExit) as exc2:
+        mod.main(["--prereg", "SS164", "--out", str(existing)])
+    assert exc2.value.code != 0
+
+    # Guard 3: invalid arm rejected
+    with pytest.raises(SystemExit) as exc3:
+        mod.main(["--smoke", "--arms", "relenc,bogus_arm", "--out", str(existing)])
+    assert exc3.value.code != 0
+
+    # End-to-end --smoke with mocked fixtures and stub scorer/verifier (no HF downloads)
+    def _mk_fact(fid: str, subj: str, rel: str, ans: str):
+        return {
+            "id": fid,
+            "subject": subj,
+            "relation": rel,
+            "answer": ans,
+            "probe": f"The {rel} of {subj} is",
+            "paraphrase": f"What is the {rel} of {subj}?",
+            "distractor": f"The {rel} of UnseenEntity99 is",
+            "teach": f"The {rel} of {subj} is {ans}.",
+        }
+
+    cf_facts = [
+        _mk_fact("cf0", "AlphaCity", "capital", "Red"),
+        _mk_fact("cf1", "BetaCity", "capital", "Blue"),
+        _mk_fact("cf2", "GammaCity", "language", "Green"),
+        _mk_fact("cf3", "DeltaCity", "language", "Yellow"),
+    ]
+    zs_facts = [
+        _mk_fact("zs0", "EpsilonPerson", "job", "Chef"),
+        _mk_fact("zs1", "ZetaPerson", "job", "Pilot"),
+    ]
+    dev_facts = [
+        {
+            **_mk_fact("dev0", "DevAlpha", "capital", "Cyan"),
+            "paraphrases": ["What is the capital of DevAlpha?"],
+            "negative": "The language of DevAlpha is",
+            "relation_id": "P1",
+        },
+        {
+            **_mk_fact("dev1", "DevBeta", "language", "Magenta"),
+            "paraphrases": ["What is the language of DevBeta?"],
+            "negative": "The capital of DevBeta is",
+            "relation_id": "P2",
+        },
+        {
+            **_mk_fact("dev2", "DevGamma", "job", "Baker"),
+            "paraphrases": ["What is the job of DevGamma?"],
+            "negative": "The capital of DevGamma is",
+            "relation_id": None,
+        },
+    ]
+    bmike_facts = [
+        {
+            "id": "bm0",
+            "subject": "AlphaCity",
+            "probe": "The capital of AlphaCity is",
+            "answer": "Red",
+            "teach": "The capital of AlphaCity is Red.",
+            "relation": "P1",
+            "en": {
+                "subject": "AlphaCity",
+                "src": "What is the capital of AlphaCity?",
+                "rephrase": "Which city is capital of AlphaCity?",
+                "alt": "Red",
+            },
+            "tr": {
+                "subject": "AlfaŞehir",
+                "src": "AlfaŞehir başkenti nedir?",
+                "rephrase": "AlfaŞehir başkenti hangisidir?",
+            },
+        },
+        {
+            "id": "bm1",
+            "subject": "BetaCity",
+            "probe": "The language of BetaCity is",
+            "answer": "Blue",
+            "teach": "The language of BetaCity is Blue.",
+            "relation": "P2",
+            "en": {
+                "subject": "BetaCity",
+                "src": "What is the language of BetaCity?",
+                "rephrase": "Which tongue is spoken in BetaCity?",
+                "alt": "Blue",
+            },
+            "tr": {
+                "subject": "BetaŞehir",
+                "src": "BetaŞehir dili nedir?",
+                "rephrase": "BetaŞehir dili hangisidir?",
+            },
+        },
+    ]
+    e142_items = [
+        {
+            "label": "legit",
+            "test_half": False,
+            "score": 0.85,
+            "relation": "P1",
+            "question": "What is the capital of AlphaCity?",
+            "stored_fact": "The capital of AlphaCity is Red.",
+            "stored_target": "Red",
+        },
+        {
+            "label": "leak",
+            "test_half": False,
+            "score": 0.80,
+            "relation": "P1",
+            "question": "What is the language of AlphaCity?",
+            "stored_fact": "The capital of AlphaCity is Red.",
+            "stored_target": "Red",
+        },
+        {
+            "label": "legit",
+            "test_half": True,
+            "score": 0.88,
+            "relation": "P2",
+            "question": "What is the language of BetaCity?",
+            "stored_fact": "The language of BetaCity is Blue.",
+            "stored_target": "Blue",
+        },
+        {
+            "label": "leak",
+            "test_half": True,
+            "score": 0.78,
+            "relation": "P2",
+            "question": "What is the capital of BetaCity?",
+            "stored_fact": "The language of BetaCity is Blue.",
+            "stored_target": "Blue",
+        },
+    ]
+    e137_qs = [
+        {
+            "id": "cf0",
+            "kind": "near",
+            "relation": "P2",
+            "query": "What is the language of AlphaCity?",
+            "subject_found": True,
+        },
+        {
+            "id": "cf1",
+            "kind": "uniform",
+            "relation": "P9",
+            "query": "What is the mascot of BetaCity?",
+            "subject_found": True,
+        },
+    ]
+    fake_bundle = {
+        "dev": dev_facts,
+        "cf_test": cf_facts,
+        "zs_test": zs_facts,
+        "cf_kinds": {
+            "probe": ([f["probe"] for f in cf_facts], True),
+            "paraphrase": ([f["paraphrase"] for f in cf_facts], True),
+            "synthetic_distractor": ([f["distractor"] for f in cf_facts], False),
+            "neighborhood_E2": (
+                ["The capital of OtherPlace is"] * len(cf_facts),
+                False,
+            ),
+            "other_relation_E3": (
+                [f"The mascot of {f['subject']} is" for f in cf_facts],
+                False,
+            ),
+        },
+        "zs_kinds": {
+            "probe": ([f["probe"] for f in zs_facts], True),
+            "paraphrase": ([f["paraphrase"] for f in zs_facts], True),
+            "synthetic_distractor": ([f["distractor"] for f in zs_facts], False),
+            "loc_question": (["Who wrote Hamlet?"] * len(zs_facts), False),
+        },
+        "mmlu_arc_queries": [
+            "What is 2 + 2?\nA. 3\nB. 4\nAnswer with the letter only.",
+            "Which planet is red?\nA. Mars\nB. Venus\nAnswer with the letter only.",
+        ],
+        "bmike_facts": bmike_facts,
+        "bmike_heldout": {"P2"},
+        "e142_items": e142_items,
+        "e137_facts": cf_facts,
+        "e137_questions": e137_qs,
+        "generated_keys": {
+            f"{f['subject']}\t{f['probe']}": [f["paraphrase"]]
+            for f in cf_facts + dev_facts
+        },
+    }
+
+    class StubBiScorer:
+        def __init__(self, *args, **kwargs):
+            self._cache = {}
+
+        def sims(self, query: str, keys: list[str]) -> list[float]:
+            q_toks = set(query.lower().split())
+            return [
+                len(q_toks & set(k.lower().split()))
+                / max(1, len(q_toks | set(k.lower().split())))
+                for k in keys
+            ]
+
+    class StubCrossVerifier:
+        model_id = "stub/verifier"
+        revision = "r0"
+
+        def __init__(self, name: str):
+            self.name = name
+            self._cache = {}
+
+        def config_id(self) -> str:
+            return self.name
+
+        def score_batch(self, items: list[dict]) -> list[float]:
+            out = []
+            for it in items:
+                clause = it["clause"].lower()
+                teach = it["entry"]["teach"].lower()
+                rel_words = {"capital", "language", "job", "başkenti", "dili"}
+                hit_rel = any(w in clause and w in teach for w in rel_words) or (
+                    ("başkenti" in clause and "capital" in teach)
+                    or ("dili" in clause and "language" in teach)
+                )
+                out.append(0.92 if hit_rel else 0.15)
+            return out
+
+    monkeypatch.setattr(mod, "load_eval_bundle", lambda smoke=False: fake_bundle)
+    monkeypatch.setattr(mod, "build_bi_scorer", lambda which, device: StubBiScorer())
+    monkeypatch.setattr(
+        mod, "build_verifier", lambda arm, device: StubCrossVerifier(arm)
+    )
+
+    out_path = tmp_path / "smoke_out.json"
+    out_path.write_text("overwrite me")
+    mod.main(
+        [
+            "--smoke",
+            "--device",
+            "cpu",
+            "--arms",
+            "relenc,lang_split,vnext_bge,vnext_mdeberta",
+            "--out",
+            str(out_path),
+        ]
+    )
+    import json
+
+    saved = json.loads(out_path.read_text())
+    assert saved["smoke"] is True
+    assert saved["boot"] == 200
+    assert saved["seed"] == 164
+    for key in (
+        "prereg",
+        "calibration",
+        "main_test",
+        "bmike",
+        "near_neighbor",
+        "rewrite_ablation",
+        "hub_slice",
+        "latency",
+        "promotion_rule",
+    ):
+        assert key in saved, f"Missing top-level key {key!r}"
+    assert set(saved["main_test"]) == {
+        "relenc",
+        "lang_split",
+        "vnext_bge",
+        "vnext_mdeberta",
+    }
+    assert "column_a" in saved["bmike"] and "column_b" in saved["bmike"]
+    assert "lang_split_oracle" in saved["bmike"]["column_a"]["operating_point"]
+    assert set(saved["rewrite_ablation"]) == {"vnext_bge", "vnext_mdeberta"}
+    assert saved["hub_slice"]["n_facts"] == 20
+    assert saved["hub_slice"]["shortlist_k"] == 8
+    assert "arms" in saved["promotion_rule"] and "winner" in saved["promotion_rule"]

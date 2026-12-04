@@ -3894,3 +3894,42 @@ Readings. Median and interquartile range per condition and query kind, separatel
 Rule. A cost reading with no decision rule. Predictions: TODO(author).
 
 Limits. One GPU, shared at times; a single query at a time, no batching; capacity 1, so a swap writes one adapter into the slot.
+
+## 164. Router vNext: incremental morphology-aware index and multilingual cross-encoder verification (DRAFT, 2026-12-04; not pinned, not run)
+
+Status. A draft written on branch `feat/router-vnext`. It is not pinned: no tag exists and nothing has run. The author sets the predictions marked TODO(author) and pins it before any run.
+
+Why. RouterV7 with `relenc` has four measured bottlenecks: linear full-store subject scans and full rebuilds on every mutation; Turkish and agglutinative subject matching failures (302 of 1031 Turkish BMIKE queries unmatched in entry 156, un-lowercased `İ`, unapostrophed suffixes, and exonym mismatches); cloze-to-question and cross-lingual drop (BMIKE EN question recall 0.552 and TR 0.005 in entry 156); and near-neighbor relation leakage (12.8% corrected leak on E140, where bi-encoders compare masked relation strings without seeing the stored answer). Router vNext replaces candidate retrieval with an incremental O(|q|) morphology-aware `SubjectIndex` and replaces Stage-2 scoring with a frozen multilingual cross-encoder `FactVerifier` reading the full stored fact (teach, answer, and sorted duplicate-write phrasings). Routing-only evaluation runs here before Router vNext can become the default for entries 161 to 163.
+
+Runner: `.venv/bin/python experiments/sandbox/live_learning/confirm/router_vnext_eval.py --prereg SS164` (optional `--smoke`, `--arms`, `--device`, `--out`), seed 164, 10000 bootstrap resamples (200 under `--smoke`). Routing-only evaluation; no LLM serving.
+
+Arms. All arms run on the exact same facts and queries:
+- `relenc`: `RouterV7` with `relenc` (`relation_encoder_mpnet`), `tau = 0.7501`, and `RELATION_TAU`.
+- `lang_split`: `RouterV7` with `LangSplitScorer` switching between `relenc` (English) and `relenc-m` (`relation_encoder_mmpnet`, Turkish) via a deterministic Turkish-diacritic and Turkish-stopword detector, plus a `lang_split_oracle` diagnostic on BMIKE-53 (`force_lang="en"` and `force_lang="tr"`) to separate detector error from encoder error.
+- `vnext_bge`: `TwoStageRouter` with `SubjectIndex(morphology=True)` and `BAAI/bge-reranker-v2-m3` (`RerankerVerifier`, zero-shot, logistic sigmoid over raw logits).
+- `vnext_mdeberta`: `TwoStageRouter` with `SubjectIndex(morphology=True)` and `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (`NliVerifier`, zero-shot, entailment probability with plural-safe hypothesis `"{answer}" is a correct answer to: {clause}`).
+
+Calibration. On the subject-disjoint development split of `router_v4_calibrate.build_dev` (500 CounterFact and 500 zsRE facts, disjoint by subject from `external_counterfact_n1000.json` and `external_zsre_n1000.json`), calibrate `verify_tau` at CounterFact dev E3 FPR <= 0.05 and `slot_theta` at CounterFact dev E3 FPR <= 0.01 (`threshold_fpr`) for each `vnext_*` arm with `use_rewrites=False`. `relenc` and `lang_split` keep `tau = 0.7501` and `RELATION_TAU`.
+
+Datasets and readings. All arms report point estimates, 95% bootstrap confidence intervals, and paired bootstrap differences against `relenc` (one-sided 95% lower bound and two-sided 95% CI, 10000 resamples, seed 164):
+- CounterFact and zsRE main test sets (`external_counterfact_n1000.json`, `external_zsre_n1000.json`, 1000 facts each): probe and paraphrase route accuracy, synthetic distractor routed rate, CounterFact neighborhood E2 and other-relation E3 routed rates, and zsRE loc-question routed rate.
+- MMLU and ARC (`general_eval.json`, 1000 questions): routed count on the CounterFact store, zsRE store, and union (`routed_any`).
+- BMIKE-53 (1031 facts, overall and on the 11 held-out relations of `ss76_meta.json`), in two columns: Column A (EN-only store, `aliases=[]`, matching entries 154 and 156) and Column B (`aliases=[tr["subject"]]`, with TR E3 queries rewritten to the target fact's Turkish subject). Reports subject-found counts, EN and TR AUROC, operating-point recall on EN question rephrasings, TR source, TR rephrasings, pooled TR, and EN/TR E3 routed rates.
+- Near-neighbor separation: (a) E142/E148 labelled set (96 items from `label_sheet.routed_items`): legit-vs-leak AUROC, paired differences vs. `relenc` and between `vnext_*` arms, and test-half leak-minus-legit removal gap at `tau_90_legit` (10th percentile of non-test-half legit items); (b) E137 fresh natural questions (`draw_facts(400, seed=136)` excluding E126's draw; `fresh_ladder_questions.json` filtered to `subject_found`, n = 397: 199 near, 198 uniform): automatic near-neighbor, uniform, and overall routed rates.
+- Cached-rewrite ablation and synthetic hub slice (on `vnext_*` arms): (a) CounterFact dev/test with `teach` alone (`use_rewrites=False`) vs. cached rewrites from `generated_keys.json` (`use_rewrites=True`, `verify_tau` recalibrated on CounterFact dev E3 FPR <= 0.05) with paired paraphrase difference; (b) synthetic `> K` hub-entity slice (`K = 8`, 20 facts on `"United States"`) exercising Stage-1 `relenc-m` shortlisting and reporting shortlist recall, route accuracy, and max Stage-2 candidates scored (`<= 8`).
+- Latency: uncached median, IQR, and p95 routing time (ms) on 100 sampled CounterFact paraphrases (subject-matched) and 100 sampled MMLU/ARC queries (never-routed), after 10 warmup queries per kind, on GPU (bracketed by `torch.cuda.synchronize`) and CPU.
+
+Decision rule (draft). A zero-shot `vnext_*` arm is eligible to replace `relenc` before entries 161 to 163 run iff all five criteria hold:
+(i) English paraphrase accuracy minus `relenc` has one-sided 95% lower bound >= -0.01 on both CounterFact and zsRE;
+(ii) MMLU/ARC routed == 0 / 1000 (CounterFact, zsRE, and union);
+(iii) BMIKE-53 Column A EN question rephrasing recall strictly exceeds `relenc` with two-sided 95% CI lower bound >= +0.15, BMIKE-53 Column A TR AUROC strictly exceeds `relenc` with two-sided 95% CI lower bound >= +0.30, and BMIKE-53 Column B TR recall >= 0.75;
+(iv) E142 legit-vs-leak AUROC strictly exceeds `relenc` with two-sided 95% CI lower bound > 0, AND E137 fresh automatic near-neighbor routed rate is strictly below `relenc` (with `RELATION_TAU`);
+(v) median GPU subject-matched routing latency <= 30 ms and median never-routed latency < 1 ms.
+
+Winner rule. If one passing arm exists, select it. If both `vnext_bge` and `vnext_mdeberta` pass, select the arm with higher E142 legit-vs-leak AUROC if the two-sided 95% CI of their paired AUROC difference excludes zero; otherwise (if the CI crosses zero) select the faster/lighter arm (`vnext_mdeberta` over `vnext_bge`).
+
+Phase-2 contingency. If neither zero-shot arm passes (i) to (v), do not promote; train a lightweight offline LoRA fine-tune of the better-scoring multilingual cross-encoder on subject-disjoint SS76 training data (11 CounterFact relations held out; cloze, question, and synthetic near-neighbor negative pairs), freeze it, and evaluate under the same rule in a separate pre-registration entry.
+
+Predictions. TODO(author) for calibrated `verify_tau` and `slot_theta`, CounterFact and zsRE paraphrase deltas, BMIKE-53 Column A and B recalls/AUROCs, E142 AUROC, E137 near-neighbor routed rates, cached-rewrite delta, and GPU/CPU latencies.
+
+Limits. Routing-only study with no LLM generation or full TTFT measurement; cached `generated_keys.json` serves as a proxy for write-time rewrites in the ablation; the E142 labelled set has 96 items so paired AUROC differences between strong verifiers may have wide intervals; single GPU model and single calibration seed (164).

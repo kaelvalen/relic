@@ -2064,3 +2064,171 @@ def test_router_vnext_eval_cli_guards_and_mocked_smoke(tmp_path, monkeypatch):
     assert saved["hub_slice"]["n_facts"] == 20
     assert saved["hub_slice"]["shortlist_k"] == 8
     assert "arms" in saved["promotion_rule"] and "winner" in saved["promotion_rule"]
+
+
+def test_benchmark_latency_forces_bi_encoder_query_miss_while_keeping_static_keys():
+    from relic.router import LangSplitScorer, RouterV7, key_text
+
+    mod = _import_router_vnext_eval()
+
+    class RecordingBiScorer:
+        def __init__(self):
+            self._cache: dict[str, np.ndarray] = {}
+            self.encode_calls: list[list[str]] = []
+
+        def prefetch(self, texts):
+            missing = sorted({t for t in texts if t not in self._cache})
+            if missing:
+                self.encode_calls.append(list(missing))
+                for t in missing:
+                    self._cache[t] = np.array([1.0, 0.0], dtype=float)
+
+        def sims(self, query: str, keys: list[str]) -> list[float]:
+            self.prefetch([query, *keys])
+            q = self._cache[query]
+            return [float(self._cache[k] @ q) for k in keys]
+
+    facts = [
+        {
+            "id": "f0",
+            "subject": "AlphaCity",
+            "probe": "The capital of AlphaCity is",
+            "paraphrase": "What is the capital of AlphaCity?",
+            "answer": "Red",
+        },
+        {
+            "id": "f1",
+            "subject": "BetaCity",
+            "probe": "The language of BetaCity is",
+            "paraphrase": "Which language is spoken in BetaCity?",
+            "answer": "Blue",
+        },
+        {
+            "id": "f2",
+            "subject": "GammaCity",
+            "probe": "The currency of GammaCity is",
+            "paraphrase": "What money does GammaCity use?",
+            "answer": "Gold",
+        },
+    ]
+    static_keys = {key_text(f["probe"], f["subject"]) for f in facts}
+
+    scorer = RecordingBiScorer()
+    router = RouterV7(facts, scorer, tau=0.5)
+    # Mix held-out paraphrases and an exact stored probe (which collides with static_keys)
+    matched = [
+        facts[0]["paraphrase"],
+        facts[1]["paraphrase"],
+        facts[2]["probe"],
+    ]
+    never = ["What is 2 + 2?", "Which planet is red?"]
+
+    res = mod.benchmark_latency(router, matched, never, device="cpu", warmup=1)
+    assert res["subject_matched"]["n"] == 3
+    assert res["never_routed"]["n"] == 2
+
+    # Call 0: initial prefetch of all 3 static keys
+    assert set(scorer.encode_calls[0]) == static_keys
+    # Subsequent calls: 1 warmup matched query + 3 timed matched queries = 4 batch-1 encodes;
+    # 0 encodes for never-routed queries, and never re-encoding non-query static keys.
+    query_calls = scorer.encode_calls[1:]
+    assert len(query_calls) == 4
+    assert all(len(batch) == 1 for batch in query_calls)
+    # The exact-probe query (last matched query) MUST still trigger a batch-1 encode
+    assert query_calls[-1] == [key_text(facts[2]["probe"], facts[2]["subject"])]
+    # All static keys remain cached afterwards
+    assert static_keys.issubset(scorer._cache.keys())
+
+    # Also verify LangSplitScorer preserves static keys on both sub-scorers and forces misses
+    en_s = RecordingBiScorer()
+    tr_s = RecordingBiScorer()
+    split_router = RouterV7(facts, LangSplitScorer(en_s, tr_s), tau=0.5)
+    mod.benchmark_latency(
+        split_router,
+        [facts[0]["probe"]],
+        ["Unrelated question?"],
+        device="cpu",
+        warmup=0,
+    )
+    assert len(en_s.encode_calls) == 2  # prefetch + 1 real query miss on exact probe
+    assert en_s.encode_calls[1] == [key_text(facts[0]["probe"], facts[0]["subject"])]
+    assert static_keys.issubset(en_s._cache.keys())
+    assert static_keys.issubset(tr_s._cache.keys())
+
+
+def test_evaluate_promotion_rule_handles_none_and_malformed_fields():
+    mod = _import_router_vnext_eval()
+    evaluate_promotion_rule = mod.evaluate_promotion_rule
+
+    # 1. Explicit None values at every nesting level and in numeric counts must not crash
+    none_report = {
+        "arms": ["relenc", "vnext_bge"],
+        "main_test": {
+            "relenc": None,
+            "vnext_bge": {
+                "minus_relenc": {
+                    "counterfact_paraphrase": None,
+                    "zsre_paraphrase": {"lower_95_one_sided": None, "ci95": None},
+                },
+                "mmlu_arc": {
+                    "routed_any": None,
+                    "routed_counterfact": None,
+                    "routed_zsre": None,
+                },
+            },
+        },
+        "bmike": {
+            "column_a": {
+                "auroc": {"tr": {"relenc": None, "vnext_bge": None}},
+                "operating_point": {"relenc": None, "vnext_bge": None},
+            },
+            "column_b": None,
+        },
+        "near_neighbor": {
+            "e142": {"arms": {"relenc": None, "vnext_bge": None}, "pairwise": None},
+            "e137_fresh": None,
+        },
+        "latency": {
+            "vnext_bge": {
+                "gpu": {
+                    "subject_matched": None,
+                    "never_routed": {"median_ms": None},
+                }
+            }
+        },
+    }
+    res_none = evaluate_promotion_rule(none_report)
+    assert res_none["arms"]["vnext_bge"]["passed"] is False
+    assert res_none["arms"]["vnext_bge"]["checks"]["mmlu_arc_zero"] is False
+    assert res_none["passing_arms"] == []
+    assert res_none["winner"] is None
+
+    # 2. Completely empty / None-filled top-level report with explicit None arms
+    res_empty = evaluate_promotion_rule(
+        {"arms": ["vnext_bge"], "main_test": None, "bmike": None, "latency": None}
+    )
+    assert res_empty["arms"]["vnext_bge"]["passed"] is False
+    assert res_empty["winner"] is None
+
+    # 3. Malformed ci95 in arm stats (fails check) and in pairwise E142 (falls back to tiebreak)
+    malformed_pairwise = _make_passing_report(
+        pairwise_e142={
+            "vnext_bge_minus_vnext_mdeberta": {"diff": 0.05, "ci95": [0.02]},
+            "vnext_mdeberta_minus_vnext_bge": {"diff": -0.05, "ci95": "not-a-ci"},
+        }
+    )
+    res_pw = evaluate_promotion_rule(malformed_pairwise)
+    assert set(res_pw["passing_arms"]) == {"vnext_bge", "vnext_mdeberta"}
+    assert res_pw["winner"] == "vnext_mdeberta"
+    assert res_pw["winner_reason"] == "faster_lighter_tiebreak"
+
+    malformed_arm_ci = _make_passing_report()
+    malformed_arm_ci["main_test"]["vnext_bge"]["minus_relenc"][
+        "counterfact_paraphrase"
+    ] = {"lower_95_one_sided": float("nan"), "ci95": ["bad", 0.1]}
+    malformed_arm_ci["main_test"]["vnext_bge"]["mmlu_arc"]["routed_counterfact"] = None
+    res_bad_arm = evaluate_promotion_rule(malformed_arm_ci)
+    assert res_bad_arm["arms"]["vnext_bge"]["checks"]["en_paraphrase_cf"] is False
+    assert res_bad_arm["arms"]["vnext_bge"]["checks"]["mmlu_arc_zero"] is False
+    assert res_bad_arm["arms"]["vnext_bge"]["passed"] is False
+    assert res_bad_arm["winner"] == "vnext_mdeberta"

@@ -41,6 +41,7 @@ from relic.router import (  # noqa: E402
     SubjectIndex,
     TwoStageRouter,
     make_verifier,
+    relation_text,
 )
 
 SEED = 164
@@ -407,68 +408,96 @@ def eval_hub_slice(router, hub_facts: list[dict]) -> dict:
     }
 
 
+def _as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _as_float(value) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        val = float(value)
+    except (TypeError, ValueError):
+        return None
+    return val if math.isfinite(val) else None
+
+
 def _ci_lower(stat: dict | None, *, one_sided: bool = False) -> float:
     if not isinstance(stat, dict):
         return float("-inf")
-    if one_sided and stat.get("lower_95_one_sided") is not None:
-        return float(stat["lower_95_one_sided"])
+    if one_sided:
+        lo1 = _as_float(stat.get("lower_95_one_sided"))
+        if lo1 is not None:
+            return lo1
     ci = stat.get("ci95")
-    if isinstance(ci, (list, tuple)) and len(ci) >= 1 and ci[0] is not None:
-        return float(ci[0])
+    if isinstance(ci, (list, tuple)) and len(ci) >= 1:
+        lo = _as_float(ci[0])
+        if lo is not None:
+            return lo
     return float("-inf")
 
 
 def _pairwise_e142_ci(
     pairwise: dict, arm_a: str, arm_b: str
 ) -> tuple[float, float] | None:
-    direct = pairwise.get(f"{arm_a}_minus_{arm_b}")
-    if isinstance(direct, dict) and direct.get("ci95"):
-        lo, hi = direct["ci95"]
+    pw = _as_dict(pairwise)
+    direct = _as_dict(pw.get(f"{arm_a}_minus_{arm_b}"))
+    ci = direct.get("ci95")
+    if isinstance(ci, (list, tuple)) and len(ci) == 2:
+        lo, hi = _as_float(ci[0]), _as_float(ci[1])
         if lo is not None and hi is not None:
-            return float(lo), float(hi)
-    rev = pairwise.get(f"{arm_b}_minus_{arm_a}")
-    if isinstance(rev, dict) and rev.get("ci95"):
-        lo, hi = rev["ci95"]
+            return lo, hi
+    rev = _as_dict(pw.get(f"{arm_b}_minus_{arm_a}"))
+    ci = rev.get("ci95")
+    if isinstance(ci, (list, tuple)) and len(ci) == 2:
+        lo, hi = _as_float(ci[0]), _as_float(ci[1])
         if lo is not None and hi is not None:
-            return -float(hi), -float(lo)
+            return -hi, -lo
     return None
 
 
 def _gpu_median_ms(report: dict, arm: str) -> float:
-    gpu = report.get("latency", {}).get(arm, {}).get("gpu") or {}
-    val = gpu.get("subject_matched", {}).get("median_ms")
-    return float(val) if val is not None else float("inf")
+    gpu = _as_dict(_as_dict(_as_dict(report).get("latency")).get(arm)).get("gpu")
+    val = _as_float(_as_dict(_as_dict(gpu).get("subject_matched")).get("median_ms"))
+    return val if val is not None else float("inf")
 
 
 def evaluate_promotion_rule(report: dict) -> dict:
     """Apply the author-pinned promotion criteria and winner tie-breaking rule."""
-    arms_list = list(report.get("arms") or report.get("main_test", {}).keys())
-    candidates = [a for a in arms_list if a.startswith("vnext_")]
+    rep = _as_dict(report)
+    main_test = _as_dict(rep.get("main_test"))
+    raw_arms = rep.get("arms")
+    if isinstance(raw_arms, (list, tuple)):
+        arms_list = list(raw_arms)
+    else:
+        arms_list = list(main_test.keys())
+    candidates = [a for a in arms_list if isinstance(a, str) and a.startswith("vnext_")]
 
-    main_test = report.get("main_test", {})
-    bmike = report.get("bmike", {})
-    col_a = bmike.get("column_a", {})
-    col_b = bmike.get("column_b", {})
-    near_nbr = report.get("near_neighbor", {})
-    e142 = near_nbr.get("e142", {})
-    e137 = near_nbr.get("e137_fresh", {})
-    latency = report.get("latency", {})
+    bmike = _as_dict(rep.get("bmike"))
+    col_a = _as_dict(bmike.get("column_a"))
+    col_b = _as_dict(bmike.get("column_b"))
+    near_nbr = _as_dict(rep.get("near_neighbor"))
+    e142 = _as_dict(near_nbr.get("e142"))
+    e137 = _as_dict(near_nbr.get("e137_fresh"))
+    latency = _as_dict(rep.get("latency"))
 
-    rel_bmike_en_reph = (
-        col_a.get("operating_point", {}).get("relenc", {}).get("right_en_reph")
-    )
-    rel_bmike_tr_auroc = (
-        col_a.get("auroc", {}).get("tr", {}).get("relenc", {}).get("auroc")
-    )
-    rel_e142_auroc = e142.get("arms", {}).get("relenc", {}).get("auroc")
-    rel_e137_near = e137.get("arms", {}).get("relenc", {}).get("near_routed")
+    col_a_op = _as_dict(col_a.get("operating_point"))
+    col_a_tr = _as_dict(_as_dict(col_a.get("auroc")).get("tr"))
+    col_b_op = _as_dict(col_b.get("operating_point"))
+    e142_arms = _as_dict(e142.get("arms"))
+    e137_arms = _as_dict(e137.get("arms"))
+
+    rel_bmike_en_reph = _as_float(_as_dict(col_a_op.get("relenc")).get("right_en_reph"))
+    rel_bmike_tr_auroc = _as_float(_as_dict(col_a_tr.get("relenc")).get("auroc"))
+    rel_e142_auroc = _as_float(_as_dict(e142_arms.get("relenc")).get("auroc"))
+    rel_e137_near = _as_float(_as_dict(e137_arms.get("relenc")).get("near_routed"))
 
     per_arm: dict[str, dict] = {}
     passing: list[str] = []
 
     for arm in candidates:
-        m = main_test.get(arm, {})
-        minus = m.get("minus_relenc", {})
+        m = _as_dict(main_test.get(arm))
+        minus = _as_dict(m.get("minus_relenc"))
         en_cf = (
             _ci_lower(minus.get("counterfact_paraphrase"), one_sided=True)
             >= PROMOTION_THRESHOLDS["en_paraphrase_min_lower"]
@@ -479,17 +508,26 @@ def evaluate_promotion_rule(report: dict) -> dict:
         )
         en_noninferior = bool(en_cf and en_zs)
 
-        mmlu = m.get("mmlu_arc", {})
+        mmlu = _as_dict(m.get("mmlu_arc"))
+        max_mmlu = PROMOTION_THRESHOLDS["mmlu_arc_max_routed"]
+        r_any = _as_float(mmlu.get("routed_any"))
+        r_cf = (
+            _as_float(mmlu.get("routed_counterfact"))
+            if "routed_counterfact" in mmlu
+            else 0.0
+        )
+        r_zs = _as_float(mmlu.get("routed_zsre")) if "routed_zsre" in mmlu else 0.0
         mmlu_zero = bool(
-            mmlu.get("routed_any", 1) <= PROMOTION_THRESHOLDS["mmlu_arc_max_routed"]
-            and mmlu.get("routed_counterfact", 0)
-            <= PROMOTION_THRESHOLDS["mmlu_arc_max_routed"]
-            and mmlu.get("routed_zsre", 0)
-            <= PROMOTION_THRESHOLDS["mmlu_arc_max_routed"]
+            r_any is not None
+            and r_cf is not None
+            and r_zs is not None
+            and r_any <= max_mmlu
+            and r_cf <= max_mmlu
+            and r_zs <= max_mmlu
         )
 
-        op_a = col_a.get("operating_point", {}).get(arm, {})
-        arm_en_reph = op_a.get("right_en_reph")
+        op_a = _as_dict(col_a_op.get(arm))
+        arm_en_reph = _as_float(op_a.get("right_en_reph"))
         bmike_en_gain = bool(
             arm_en_reph is not None
             and rel_bmike_en_reph is not None
@@ -498,25 +536,24 @@ def evaluate_promotion_rule(report: dict) -> dict:
             >= PROMOTION_THRESHOLDS["bmike_en_reph_gain_min_lower"]
         )
 
-        tr_auc = col_a.get("auroc", {}).get("tr", {})
-        arm_tr_auroc = tr_auc.get(arm, {}).get("auroc")
+        arm_tr_auroc = _as_float(_as_dict(col_a_tr.get(arm)).get("auroc"))
         bmike_tr_gain = bool(
             arm_tr_auroc is not None
             and rel_bmike_tr_auroc is not None
             and arm_tr_auroc > rel_bmike_tr_auroc
-            and _ci_lower(tr_auc.get(f"{arm}_minus_relenc"), one_sided=False)
+            and _ci_lower(col_a_tr.get(f"{arm}_minus_relenc"), one_sided=False)
             >= PROMOTION_THRESHOLDS["bmike_tr_auroc_gain_min_lower"]
         )
 
-        col_b_tr_recall = col_b.get("operating_point", {}).get(arm, {}).get("right_tr")
+        col_b_tr_recall = _as_float(_as_dict(col_b_op.get(arm)).get("right_tr"))
         bmike_col_b = bool(
             col_b_tr_recall is not None
             and col_b_tr_recall >= PROMOTION_THRESHOLDS["bmike_col_b_tr_recall_min"]
         )
         xling_repair = bool(bmike_en_gain and bmike_tr_gain and bmike_col_b)
 
-        arm_e142 = e142.get("arms", {}).get(arm, {})
-        arm_e142_auroc = arm_e142.get("auroc")
+        arm_e142 = _as_dict(e142_arms.get(arm))
+        arm_e142_auroc = _as_float(arm_e142.get("auroc"))
         e142_gain = bool(
             arm_e142_auroc is not None
             and rel_e142_auroc is not None
@@ -525,7 +562,7 @@ def evaluate_promotion_rule(report: dict) -> dict:
             > PROMOTION_THRESHOLDS["e142_auroc_gain_min_lower"]
         )
 
-        arm_e137_near = e137.get("arms", {}).get(arm, {}).get("near_routed")
+        arm_e137_near = _as_float(_as_dict(e137_arms.get(arm)).get("near_routed"))
         e137_drop = bool(
             arm_e137_near is not None
             and rel_e137_near is not None
@@ -533,10 +570,12 @@ def evaluate_promotion_rule(report: dict) -> dict:
         )
         near_sep = bool(e142_gain and e137_drop)
 
-        gpu_lat = latency.get(arm, {}).get("gpu")
+        gpu_lat = _as_dict(latency.get(arm)).get("gpu")
         if isinstance(gpu_lat, dict):
-            subj_ms = gpu_lat.get("subject_matched", {}).get("median_ms")
-            never_ms = gpu_lat.get("never_routed", {}).get("median_ms")
+            subj_ms = _as_float(
+                _as_dict(gpu_lat.get("subject_matched")).get("median_ms")
+            )
+            never_ms = _as_float(_as_dict(gpu_lat.get("never_routed")).get("median_ms"))
             gpu_ok = bool(
                 subj_ms is not None
                 and subj_ms <= PROMOTION_THRESHOLDS["max_gpu_subject_matched_median_ms"]
@@ -581,7 +620,7 @@ def evaluate_promotion_rule(report: dict) -> dict:
         winner = passing[0]
         winner_reason = "sole_passing_arm"
     elif len(passing) >= 2:
-        pairwise = e142.get("pairwise", {})
+        pairwise = _as_dict(e142.get("pairwise"))
         undominated: list[str] = []
         dominated_any = False
         for arm in passing:
@@ -605,7 +644,7 @@ def evaluate_promotion_rule(report: dict) -> dict:
                 pool,
                 key=lambda a: (
                     LIGHTER_PRIORITY.get(a, 99),
-                    _gpu_median_ms(report, a),
+                    _gpu_median_ms(rep, a),
                     a,
                 ),
             )
@@ -690,7 +729,11 @@ def load_eval_bundle(smoke: bool = False) -> dict:
 
     seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
     e137_facts = draw_facts(400, seed=136, exclude=seen)[0]["cf"]
-    e137_questions = json.loads((CONFIRM / "fresh_ladder_questions.json").read_text())
+    e137_questions = [
+        q
+        for q in json.loads((CONFIRM / "fresh_ladder_questions.json").read_text())
+        if q.get("subject_found", True)
+    ]
 
     if smoke:
         dev_cf = [f for f in dev if f["relation_id"] is not None][:20]
@@ -1178,15 +1221,15 @@ def _sync_device(device: str) -> None:
         torch.cuda.synchronize()
 
 
-def _prepare_latency_cache_reset(router):
-    """Return a zero-arg callable that evicts query caches while preserving static bi-encoder keys."""
+def _prepare_latency_cache_hooks(router):
+    """Return (before_query, after_query) callables forcing a real query miss while keeping static keys cached."""
     verifier = getattr(router, "verifier", None)
     if verifier is not None and hasattr(verifier, "_cache"):
-        return verifier._cache.clear
+        return (lambda _q: verifier._cache.clear()), (lambda: None)
 
     scorer = getattr(router, "scorer", None)
     if scorer is None:
-        return lambda: None
+        return (lambda _q: None), (lambda: None)
 
     bi_scorers = []
     if hasattr(scorer, "_cache"):
@@ -1205,13 +1248,30 @@ def _prepare_latency_cache_reset(router):
             if hasattr(s, "prefetch"):
                 s.prefetch(all_keys)
 
-    def _evict_queries() -> None:
+    saved_static: list[tuple[dict, str, object]] = []
+
+    def _before_query(q: str) -> None:
+        saved_static.clear()
         for s in bi_scorers:
             for k in list(s._cache):
                 if k not in static_keys:
                     del s._cache[k]
+        if hasattr(router, "candidates"):
+            _, spans = router.candidates(q)
+            q_rels = {relation_text(q, sp) for sp in spans}
+            for r_text in q_rels:
+                for s in bi_scorers:
+                    if r_text in s._cache:
+                        val = s._cache.pop(r_text)
+                        if r_text in static_keys:
+                            saved_static.append((s._cache, r_text, val))
 
-    return _evict_queries
+    def _after_query() -> None:
+        for cache, key, val in saved_static:
+            cache.setdefault(key, val)
+        saved_static.clear()
+
+    return _before_query, _after_query
 
 
 def benchmark_latency(
@@ -1223,24 +1283,27 @@ def benchmark_latency(
     warmup: int = 10,
 ) -> dict:
     """Measure uncached median and IQR routing latency (ms) for matched and never-routed queries."""
-    reset_cache = _prepare_latency_cache_reset(router)
+    before_query, after_query = _prepare_latency_cache_hooks(router)
     for q in matched_queries[:warmup]:
-        reset_cache()
+        before_query(q)
         router.route(q)
+        after_query()
     for q in never_queries[:warmup]:
-        reset_cache()
+        before_query(q)
         router.route(q)
+        after_query()
     _sync_device(device)
 
     def _measure(queries: list[str]) -> dict:
         times_ms = []
         for q in queries:
-            reset_cache()
+            before_query(q)
             _sync_device(device)
             t0 = time.perf_counter()
             router.route(q)
             _sync_device(device)
             t1 = time.perf_counter()
+            after_query()
             times_ms.append((t1 - t0) * 1000.0)
         arr = np.asarray(times_ms, dtype=float)
         q1, med, q3, p95 = np.percentile(arr, [25, 50, 75, 95])
@@ -1332,7 +1395,7 @@ def main(argv=None) -> None:
     rng_lat = random.Random(SEED)
     lat_k = min(5 if args.smoke else 100, len(cf_test), len(mmlu_arc_queries))
     lat_warmup = 1 if args.smoke else 10
-    matched_lat_queries = [f["probe"] for f in rng_lat.sample(cf_test, lat_k)]
+    matched_lat_queries = [f["paraphrase"] for f in rng_lat.sample(cf_test, lat_k)]
     never_lat_queries = rng_lat.sample(mmlu_arc_queries, lat_k)
 
     calibration: dict[str, dict] = {}
@@ -1479,6 +1542,7 @@ def main(argv=None) -> None:
             bmike_rows_b["lang_split_oracle"] = _read_bmike_rows(
                 ora_b_en, bmike_col_b, bmike_negs_b, tr_router=ora_b_tr
             )
+            del ora_a_en, ora_a_tr, ora_b_en, ora_b_tr
 
         # 4. E142/E148 labelled items and E137 fresh natural questions
         e142_scores[arm] = _score_e142_arm(
@@ -1521,6 +1585,7 @@ def main(argv=None) -> None:
                 rewrites_map=gen_keys,
             )
             cf_sum_rw, cf_vecs_rw = _eval_dataset_kinds(cf_router_rw, cf_test, cf_kinds)
+            del cf_router_rw
             rewrite_ablation[arm] = {
                 "without_rewrites": {
                     "verify_tau": cal["verify_tau"],
@@ -1552,6 +1617,7 @@ def main(argv=None) -> None:
                 use_rewrites=False,
             )
             hub_arms[arm] = eval_hub_slice(hub_router, hub_facts)
+            del hub_router
 
         # 7. Latency microbenchmark (GPU and/or CPU)
         dev_key = "gpu" if device.startswith("cuda") else "cpu"
@@ -1565,14 +1631,9 @@ def main(argv=None) -> None:
             )
         }
 
-        # Release primary-device weights before optional CPU latency check and next arm
+        # Release all arm-local routers and model weights before CPU latency check and next arm
         del cf_router, zs_router, bm_router_a, bm_router_b, e137_router
-        if verifier is not None:
-            del verifier
-        if en_scorer is not None:
-            del en_scorer
-        if tr_scorer is not None and tr_scorer is not shortlist_scorer:
-            del tr_scorer
+        en_scorer = tr_scorer = verifier = None
         _release_memory()
 
         if dev_key == "gpu" and not args.smoke:

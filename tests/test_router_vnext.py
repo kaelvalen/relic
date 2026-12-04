@@ -9,6 +9,7 @@ import sys
 import numpy as np
 import pytest
 import sentence_transformers
+import torch
 
 from relic.verifier import (
     VERIFIERS,
@@ -370,13 +371,18 @@ class FakeVerifier:
     model_id = "fake/verifier"
     revision = "rev-0"
 
-    def __init__(self, scores: dict[tuple[str, str], float] | None = None):
+    def __init__(
+        self,
+        scores: dict[tuple[str, str], float] | None = None,
+        config_id: str = "fake-verifier",
+    ):
         self.scores = dict(scores or {})
+        self._config_id = config_id
         self.calls = 0
         self.batches: list[list[dict]] = []
 
     def config_id(self) -> str:
-        return "fake-verifier"
+        return self._config_id
 
     def score_batch(self, items: list[dict]) -> list[float]:
         self.calls += 1
@@ -733,3 +739,550 @@ def test_router_reexports_and_circular_import_orders():
             check=False,
         )
         assert proc.returncode == 0, proc.stderr
+
+
+def _make_store():
+    from relic.ledger import DeltaStore
+
+    store = DeltaStore.__new__(DeltaStore)
+    store.base_hash = "base"
+    store.router_config = "vnext-test"
+    store.deltas, store.keys, store.notes = {}, {}, {}
+    store.kl_lambda = 1.0
+    return store
+
+
+def _make_delta(seed: int = 0):
+    g = torch.Generator().manual_seed(seed)
+    return {
+        "m.lora_A": {
+            "A": torch.randn(2, 3, generator=g),
+            "B": torch.randn(3, 2, generator=g),
+        }
+    }
+
+
+def _fact(
+    fid: str,
+    subject: str,
+    probe: str,
+    answer: str,
+    **extra,
+) -> dict:
+    return {
+        "id": fid,
+        "subject": subject,
+        "probe": probe,
+        "answer": answer,
+        "teach": f"{probe} {answer}.",
+        **extra,
+    }
+
+
+def test_vnext_ledger_requires_verifier_and_allows_scorer_none():
+    from relic.ledger import Ledger
+
+    store = _make_store()
+    verifier = FakeVerifier()
+    led = Ledger(
+        store,
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    assert led.router_mode == "vnext"
+    assert led.scorer is None
+    assert led.rewrites == {}
+    assert led.duplicate_theta == pytest.approx(0.6)
+
+    with pytest.raises(ValueError, match="verifier"):
+        Ledger(store, scorer=None, tau=0.6, slot_theta=0.85, router_mode="vnext")
+
+    with pytest.raises(ValueError, match="router_mode"):
+        Ledger(store, scorer=None, router_mode="unknown")
+
+
+def test_vnext_slot_uses_verifier_and_exact_subject_only():
+    from relic.ledger import Ledger
+
+    verifier = FakeVerifier(
+        {
+            ("The birthplace of Ann is", "a"): 0.65,
+            ("Ann's birthplace is", "a"): 0.75,
+            ("Where was Ann born?", "a"): 0.90,
+            ("istanbul nerede?", "ist1"): 0.70,
+            ("*", "r1"): 0.99,
+        }
+    )
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+
+    assert (
+        led.commit(_fact("a", "Ann", "Ann was born in", "Oslo"), _make_delta(1))[
+            "action"
+        ]
+        == "insert"
+    )
+    # Same-answer write merges at duplicate_theta == tau (0.65 >= 0.6, < 0.85)
+    dup = led.commit(_fact("b", "Ann", "The birthplace of Ann is", "Oslo"))
+    assert dup["action"] == "duplicate" and dup["entry"] == "a"
+    assert led.phrasings["a"] == ["The birthplace of Ann is"]
+
+    # Different-answer write at 0.75 (< slot_theta=0.85) does NOT replace
+    ins = led.commit(_fact("c", "Ann", "Ann's birthplace is", "Rome"))
+    assert ins["action"] == "insert"
+    assert sorted(led.entries) == ["a", "c"]
+
+    # Different-answer write at 0.90 (>= slot_theta=0.85) replaces "a"
+    upd = led.commit(_fact("d", "Ann", "Where was Ann born?", "Paris"))
+    assert upd["action"] == "update" and upd["superseded"] == "a"
+
+    # Turkish İ/ı exact match finds the slot
+    led.commit(_fact("ist1", "İstanbul", "İstanbul nerede?", "Türkiye"))
+    ist_dup = led.commit(_fact("ist2", "istanbul", "istanbul nerede?", "türkiye"))
+    assert ist_dup["action"] == "duplicate" and ist_dup["entry"] == "ist1"
+
+    # Fuzzy / suffix mismatch ("Rome" vs "Romeo", "İstanbul" vs "İstanbulda") must NOT merge
+    led.commit(_fact("r1", "Rome", "Rome is in", "Italy"))
+    calls_before = verifier.calls
+    romeo = led.commit(_fact("r2", "Romeo", "Romeo is in", "Verona"))
+    assert romeo["action"] == "insert"
+    assert verifier.calls == calls_before
+    ist_suffix = led.commit(_fact("ist3", "İstanbulda", "İstanbulda hava", "Güneşli"))
+    assert ist_suffix["action"] == "insert"
+    assert verifier.calls == calls_before
+
+
+def test_vnext_write_stores_rewrites_only_when_winning_rung_uses_them(monkeypatch):
+    import relic.ledger as ledger_mod
+    from relic.adapters import pack_delta
+    from relic.ledger import Ledger
+
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=FakeVerifier(),
+    )
+    monkeypatch.setattr(
+        ledger_mod,
+        "train_adapter_packed",
+        lambda store, pairs, seed: pack_delta(_make_delta(seed)),
+    )
+    monkeypatch.setattr(
+        led,
+        "_rewrites",
+        lambda fact: [
+            f"Rewrite 1 for {fact['subject']}",
+            f"Rewrite 2 for {fact['subject']}",
+        ],
+    )
+
+    # (a) Winning rung A1 (rewrites=True) stores generated rewrites
+    monkeypatch.setattr(led.store, "_expert_kld", lambda d, p: 0.2)
+    ev_a = led.write(_fact("a", "Ann", "Ann was born in", "Oslo"))
+    assert ev_a["action"] == "insert" and ev_a["rung"] == "A1"
+    assert led.rewrites["a"] == ["Rewrite 1 for Ann", "Rewrite 2 for Ann"]
+
+    # (b) Winning rung A0 (rewrites=False) leaves led.rewrites["b"] == []
+    klds = iter([2.0] * 6 + [0.2])
+    monkeypatch.setattr(led.store, "_expert_kld", lambda d, p: next(klds))
+    ev_b = led.write(_fact("b", "Bob", "Bob plays", "jazz"))
+    assert ev_b["action"] == "insert" and ev_b["rung"] == "A0"
+    assert led.rewrites["b"] == []
+
+
+def test_vnext_rewrites_not_inherited_on_update_and_restored_on_revoke():
+    from relic.ledger import Ledger
+
+    verifier = FakeVerifier({("The birthplace of Ann is", "a"): 0.92})
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    led.commit(
+        _fact("a", "Ann", "Ann was born in", "Oslo"),
+        _make_delta(1),
+        rewrites=["Where was Ann born?", "Ann birth city"],
+    )
+    after_a = led.state_hash()
+    assert led.rewrites == {"a": ["Where was Ann born?", "Ann birth city"]}
+
+    upd = led.commit(
+        _fact("b", "Ann", "The birthplace of Ann is", "Rome"),
+        _make_delta(2),
+    )
+    assert upd["action"] == "update" and upd["superseded"] == "a"
+    assert sorted(led.entries) == ["b"]
+    assert led.rewrites == {"b": []}
+    assert led._subject_index.get_rewrites("b") == []
+    assert led.history["b"][0]["rewrites"] == ["Where was Ann born?", "Ann birth city"]
+
+    rev = led.revoke("b")
+    assert rev["restored"] == "a"
+    assert sorted(led.entries) == ["a"]
+    assert led.rewrites == {"a": ["Where was Ann born?", "Ann birth city"]}
+    assert led._subject_index.get_rewrites("a") == [
+        "Where was Ann born?",
+        "Ann birth city",
+    ]
+    assert led.state_hash() == after_a
+
+
+def test_vnext_duplicate_phrasing_updates_verifier_input_and_retract_undoes_it(
+    monkeypatch,
+):
+    import relic.ledger as ledger_mod
+    from relic.ledger import Ledger
+
+    scores = {
+        ("Birthplace of Ann", "a"): 0.70,
+        ("Where was Ann born?", "a"): 0.88,
+    }
+    verifier = FakeVerifier(scores)
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    ref = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=FakeVerifier(scores),
+    )
+
+    f_a = _fact("a", "Ann", "Ann was born in", "Oslo")
+    led.commit(f_a, _make_delta(1), rewrites=["Ann birth city"])
+    ref.commit(f_a, _make_delta(1), rewrites=["Ann birth city"])
+    before_dup = led.state_hash()
+    assert before_dup == ref.state_hash()
+
+    dup_ev = led.commit(_fact("b", "Ann", "Birthplace of Ann", "Oslo"))
+    assert dup_ev["action"] == "duplicate"
+    assert led._subject_index.get_phrasings("a") == ["Birthplace of Ann"]
+
+    monkeypatch.setattr(ledger_mod, "serve_expert", lambda store, fid, q: "Oslo")
+    monkeypatch.setattr(ledger_mod, "base_answer", lambda store, q: "unknown")
+
+    out = led.ask("Where was Ann born?")
+    assert out["entry"] == "a" and out["answer"] == "Oslo"
+    assert verifier.batches[-1][0]["phrasings"] == ["Birthplace of Ann"]
+
+    led.retract("b")
+    assert led.phrasings["a"] == []
+    assert led._subject_index.get_phrasings("a") == []
+    assert led.state_hash() == before_dup == ref.state_hash()
+
+    out_after = led.ask("Where was Ann born?")
+    assert out_after["entry"] == "a"
+    assert verifier.batches[-1][0]["phrasings"] == []
+
+
+def test_retract_failure_restores_rewrites_and_subject_index(monkeypatch):
+    from relic.ledger import Ledger
+
+    verifier = FakeVerifier({("The birthplace of Ann is", "a"): 0.72})
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    led.store.model = object()
+    led.commit(
+        _fact("a", "Ann", "Ann was born in", "Oslo"),
+        _make_delta(1),
+        rewrites=["Where was Ann born?"],
+    )
+    led.commit(_fact("b", "Ann", "The birthplace of Ann is", "Oslo"))
+    led.commit(
+        _fact("z", "Zed", "Zed plays", "jazz"),
+        _make_delta(2),
+        rewrites=["What instrument does Zed play?"],
+    )
+
+    pre_rewrites = {k: list(v) for k, v in led.rewrites.items()}
+    pre_entries = dict(led.entries)
+    pre_hash = led.state_hash()
+    pre_cands_ann = led.router.candidates("Ann was born in")
+    pre_cands_zed = led.router.candidates("Zed plays")
+    pre_phrasings_a = led._subject_index.get_phrasings("a")
+    pre_rewrites_a = led._subject_index.get_rewrites("a")
+
+    def boom(facts, cause):
+        raise RuntimeError("replay exploded")
+
+    monkeypatch.setattr(led, "_replay", boom)
+    with pytest.raises(RuntimeError, match="replay exploded"):
+        led.retract("a")
+
+    assert led.rewrites == pre_rewrites
+    assert led.entries == pre_entries
+    assert led.state_hash() == pre_hash
+    assert led.router.candidates("Ann was born in") == pre_cands_ann
+    assert led.router.candidates("Zed plays") == pre_cands_zed
+    assert led._subject_index.get_phrasings("a") == pre_phrasings_a
+    assert led._subject_index.get_rewrites("a") == pre_rewrites_a
+
+
+def test_vnext_save_load_from_file_format3_and_hash_guards(tmp_path):
+    from relic.ledger import Ledger
+
+    verifier = FakeVerifier({("The birthplace of Ann is", "a"): 0.92})
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        duplicate_theta=0.65,
+        relation_tau={"P37": 0.8},
+        shortlist_k=4,
+        morphology=True,
+        use_rewrites_in_verifier=True,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    led.commit(
+        _fact("a", "Ann", "Ann was born in", "Oslo"),
+        _make_delta(1),
+        rewrites=["r1", "r2"],
+    )
+    led.commit(
+        _fact("b", "Ann", "The birthplace of Ann is", "Rome"),
+        _make_delta(2),
+        rewrites=["r3"],
+    )
+    path = tmp_path / "vnext.ledger"
+    led.save(path)
+
+    raw = torch.load(path, map_location="cpu", weights_only=False)
+    assert raw["format"] == 3
+    assert raw["rewrites"] == {"b": ["r3"]}
+    assert raw["history"]["b"][0]["rewrites"] == ["r1", "r2"]
+
+    loaded = Ledger.from_file(path, _make_store(), verifier=FakeVerifier())
+    assert loaded.router_mode == "vnext"
+    assert loaded.state_hash() == led.state_hash()
+    assert loaded.rewrites == {"b": ["r3"]}
+    assert loaded.shortlist_k == 4
+    assert loaded.use_rewrites_in_verifier is True
+    assert loaded.router.candidates("Ann was born in")[0] == ["b"]
+
+    with pytest.raises(ValueError, match="state hash"):
+        Ledger.from_file(
+            path,
+            _make_store(),
+            verifier=FakeVerifier(config_id="different-verifier"),
+        )
+
+    tampered_path = tmp_path / "tampered_rw.ledger"
+    tampered = dict(raw)
+    tampered["rewrites"] = {"b": ["tampered"]}
+    torch.save(tampered, tampered_path)
+    with pytest.raises(ValueError, match="state hash"):
+        Ledger.from_file(tampered_path, _make_store(), verifier=FakeVerifier())
+
+    tampered_hist_path = tmp_path / "tampered_hist_rw.ledger"
+    tampered_hist = dict(raw)
+    tampered_hist["history"] = {
+        "b": [{**raw["history"]["b"][0], "rewrites": ["tampered_hist"]}]
+    }
+    torch.save(tampered_hist, tampered_hist_path)
+    with pytest.raises(ValueError, match="state hash"):
+        Ledger.from_file(tampered_hist_path, _make_store(), verifier=FakeVerifier())
+
+    # Legacy mode stays on format 2 and refuses format 3
+    legacy_led = Ledger(_make_store(), scorer=None, tau=0.6, slot_theta=0.85)
+    with pytest.raises(ValueError, match="vnext"):
+        legacy_led.load(path)
+
+
+def test_vnext_incremental_index_never_rebuilds_from_scratch_on_commit_or_revoke(
+    monkeypatch,
+):
+    from relic.ledger import Ledger
+    from relic.router_index import SubjectIndex
+
+    verifier = FakeVerifier(
+        {
+            ("Birthplace of Ann", "a"): 0.70,
+            ("Ann's birth city is", "a"): 0.95,
+        }
+    )
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    router_id = id(led._vnext_router)
+    index_id = id(led._subject_index)
+    assert led.router is led._vnext_router
+
+    added_fids: list[str] = []
+    removed_fids: list[str] = []
+    orig_add = SubjectIndex.add
+    orig_remove = SubjectIndex.remove
+
+    def tracked_add(self, fid, entry, phrasings=(), rewrites=()):
+        added_fids.append(fid)
+        return orig_add(self, fid, entry, phrasings=phrasings, rewrites=rewrites)
+
+    def tracked_remove(self, fid):
+        removed_fids.append(fid)
+        return orig_remove(self, fid)
+
+    monkeypatch.setattr(SubjectIndex, "add", tracked_add)
+    monkeypatch.setattr(SubjectIndex, "remove", tracked_remove)
+
+    led.commit(_fact("z", "Zed", "Zed plays", "jazz"), _make_delta(1))
+    assert added_fids == ["z"] and removed_fids == []
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    led.commit(_fact("a", "Ann", "Ann was born in", "Oslo"), _make_delta(2))
+    assert added_fids == ["z", "a"] and removed_fids == []
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    # Duplicate write updates phrasings in place without add/remove
+    led.commit(_fact("a_dup", "Ann", "Birthplace of Ann", "Oslo"))
+    assert added_fids == ["z", "a"] and removed_fids == []
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    # Update removes "a" and adds "b"; unrelated "z" is never touched
+    led.commit(_fact("b", "Ann", "Ann's birth city is", "Rome"), _make_delta(3))
+    assert added_fids == ["z", "a", "b"] and removed_fids == ["a"]
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    # Revoke removes "b" and restores "a"; unrelated "z" is never touched
+    led.revoke("b")
+    assert added_fids == ["z", "a", "b", "a"] and removed_fids == ["a", "b"]
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    # Retract duplicate updates phrasings without touching "z" or rebuilding
+    led.retract("a_dup")
+    assert added_fids == ["z", "a", "b", "a"] and removed_fids == ["a", "b"]
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+    # Revoke "a" removes only "a"
+    led.revoke("a")
+    assert removed_fids == ["a", "b", "a"]
+    assert led.router is led._vnext_router
+    assert id(led._vnext_router) == router_id and id(led._subject_index) == index_id
+
+
+def test_vnext_ask_pronoun_resolution_threshold_sync_and_history_retract(
+    monkeypatch, tmp_path
+):
+    import relic.ledger as ledger_mod
+    from relic.ledger import Ledger
+
+    verifier = FakeVerifier(
+        {
+            ("The mother tongue of Danielle Darrieux is", "a"): 0.80,
+            ("What is Danielle Darrieux's mother tongue?", "a"): 0.80,
+            ("The birthplace of Danielle Darrieux is", "a"): 0.95,
+        }
+    )
+    led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.75,
+        slot_theta=0.90,
+        relation_tau={"P103": 0.90},
+        router_mode="vnext",
+        verifier=verifier,
+    )
+    led.commit(
+        {
+            **_fact(
+                "a",
+                "Danielle Darrieux",
+                "The mother tongue of Danielle Darrieux is",
+                "French",
+            ),
+            "relation": "P103",
+        },
+        _make_delta(1),
+        rewrites=["Native tongue of Danielle Darrieux"],
+    )
+
+    monkeypatch.setattr(ledger_mod, "serve_expert", lambda store, fid, q: "French")
+    monkeypatch.setattr(ledger_mod, "base_answer", lambda store, q: "base")
+
+    # relation_tau["P103"]=0.90 abstains on 0.80, then updating threshold routes
+    abstained = led.ask(
+        "What is her mother tongue?", history=["Tell me about Danielle Darrieux."]
+    )
+    assert abstained == {"answer": "base", "entry": None, "score": pytest.approx(0.80)}
+
+    led.relation_tau = {"P103": 0.70}
+    routed = led.ask(
+        "What is her mother tongue?", history=["Tell me about Danielle Darrieux."]
+    )
+    assert routed == {"answer": "French", "entry": "a", "score": pytest.approx(0.80)}
+
+    # Legacy format-2 file can still be loaded into a vnext ledger
+    legacy = Ledger(_make_store(), scorer=None, tau=0.75, slot_theta=0.90)
+    legacy.commit(_fact("leg1", "Paris", "Paris is in", "France"), _make_delta(4))
+    leg_path = tmp_path / "legacy.ledger"
+    legacy.save(leg_path)
+    migrated = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.75,
+        slot_theta=0.90,
+        router_mode="vnext",
+        verifier=FakeVerifier(),
+    )
+    migrated.load(leg_path)
+    assert migrated.rewrites == {"leg1": []}
+    assert migrated.router.candidates("Paris is in")[0] == ["leg1"]
+
+    # History retract drops own write's rewrites from superseded snapshot
+    led.commit(
+        _fact(
+            "d1",
+            "Danielle Darrieux",
+            "The birthplace of Danielle Darrieux is",
+            "French",
+        ),
+        _make_delta(2),
+    )
+    # Supersede "a" with "b", keeping "a" (with its rewrites) in history
+    led.commit(
+        _fact(
+            "b",
+            "Danielle Darrieux",
+            "The birthplace of Danielle Darrieux is",
+            "English",
+        ),
+        _make_delta(3),
+    )
+    assert led.history["b"][0]["rewrites"] == ["Native tongue of Danielle Darrieux"]
+    led.retract("a")
+    assert led.history["b"][0]["entry"]["id"] == "d1"
+    assert led.history["b"][0]["rewrites"] == []

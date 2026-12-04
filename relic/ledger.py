@@ -40,11 +40,13 @@ from relic.metrics import sym_kl
 from relic.model import chat, load_model, make_lora
 from relic.router import (
     RouterV7,
+    TwoStageRouter,
     key_text,
     normalize,
     resolve_reference,
     usable_aliases,
 )
+from relic.router_index import SubjectIndex, normalize_v2
 from relic.serving import SYSTEM, base_answer, serve_expert
 
 R = 16  # rank per fact
@@ -457,6 +459,44 @@ def _digest_texts(texts) -> str:
     return h.hexdigest()
 
 
+def _shortlist_scorer_id(scorer) -> str:
+    """Deterministic identifier for an optional Stage-1 hub shortlist scorer."""
+    if scorer is None:
+        return "none"
+    cfg_fn = getattr(scorer, "config_id", None)
+    if callable(cfg_fn):
+        return str(cfg_fn())
+    cls = f"{type(scorer).__module__}.{type(scorer).__qualname__}"
+    if hasattr(scorer, "en_scorer") and hasattr(scorer, "tr_scorer"):
+        return _canon(
+            {
+                "cls": cls,
+                "force_lang": getattr(scorer, "force_lang", None),
+                "en": _shortlist_scorer_id(scorer.en_scorer),
+                "tr": _shortlist_scorer_id(scorer.tr_scorer),
+            }
+        )
+    model = getattr(scorer, "model", None)
+    cfg = getattr(model, "config", None)
+    if cfg is None:
+        cfg = getattr(getattr(model, "model", None), "config", None)
+    if cfg is None and hasattr(model, "__getitem__"):
+        try:
+            cfg = getattr(getattr(model[0], "auto_model", None), "config", None)
+        except Exception:
+            cfg = None
+    return _canon(
+        {
+            "cls": cls,
+            "model_id": getattr(scorer, "model_id", None)
+            or getattr(cfg, "_name_or_path", None),
+            "revision": getattr(scorer, "revision", None)
+            or getattr(cfg, "_commit_hash", None),
+            "prefix": getattr(scorer, "prefix", None),
+        }
+    )
+
+
 def _legacy_state_hash(
     base_hash, router_config, limits, relation_tau, entries, phrasings, digests
 ) -> str:
@@ -501,15 +541,35 @@ class Ledger:
     def __init__(
         self,
         store,
-        scorer,
-        tau: float,
-        slot_theta: float,
+        scorer=None,
+        tau: float = 0.7501,
+        slot_theta: float = 0.8985,
         duplicate_theta: float | None = None,
         relation_tau: dict | None = None,
         kappa: float = KAPPA,
         keep_history: bool = True,
+        router_mode: str = "legacy",
+        verifier=None,
+        shortlist_k: int = 8,
+        morphology: bool = True,
+        use_rewrites_in_verifier: bool = False,
+        shortlist_scorer=None,
     ):
+        if router_mode not in ("legacy", "vnext"):
+            raise ValueError(
+                f"router_mode must be 'legacy' or 'vnext', got {router_mode!r}"
+            )
+        if router_mode == "vnext" and verifier is None:
+            raise ValueError("verifier is required when router_mode='vnext'")
         self.store, self.scorer = store, scorer
+        self.router_mode = router_mode
+        self.verifier = verifier
+        self.shortlist_k = shortlist_k
+        self.morphology = morphology
+        self.use_rewrites_in_verifier = use_rewrites_in_verifier
+        self.shortlist_scorer = shortlist_scorer
+        self._vnext_router: TwoStageRouter | None = None
+        self._subject_index: SubjectIndex | None = None
         self.tau, self.slot_theta = tau, slot_theta
         self.relation_tau = dict(relation_tau or {})
         # SS104: a same-answer write merges wherever a query would be routed to the entry
@@ -522,11 +582,44 @@ class Ledger:
         self.owners: dict[str, dict[str, str]] = {}
         self.writes: dict[str, list[dict]] = {}
         self.history: dict[str, list[dict]] = {}
+        self.rewrites: dict[str, list[str]] = {}
         self.packed: dict[str, dict] = {}
         self._delta_digest: dict[str, str] = {}
         self.log: list[dict] = []
         self.lock = threading.RLock()
         self._router = None
+        if router_mode == "vnext":
+            self._subject_index = SubjectIndex(morphology=morphology)
+            self._vnext_router = TwoStageRouter(
+                self._subject_index,
+                verifier,
+                self._tau,
+                relation_tau=self._relation_tau,
+                shortlist_scorer=shortlist_scorer,
+                shortlist_k=shortlist_k,
+                use_rewrites=use_rewrites_in_verifier,
+            )
+            self._vnext_router.relation_tau = self._relation_tau
+
+    @property
+    def tau(self) -> float:
+        return self._tau
+
+    @tau.setter
+    def tau(self, value: float) -> None:
+        self._tau = value
+        if self._vnext_router is not None:
+            self._vnext_router.tau = value
+
+    @property
+    def relation_tau(self) -> dict:
+        return self._relation_tau
+
+    @relation_tau.setter
+    def relation_tau(self, value: dict | None) -> None:
+        self._relation_tau = dict(value or {})
+        if self._vnext_router is not None:
+            self._vnext_router.relation_tau = self._relation_tau
 
     # -- slots ------------------------------------------------------------
     def slot(self, fact: dict) -> str | None:
@@ -535,6 +628,20 @@ class Ledger:
         A same-answer write needs `duplicate_theta`: merging it loses nothing stored. A
         different answer needs `slot_theta`, because replacing an entry drops a fact.
         """
+        if self.router_mode == "vnext":
+            assert self._subject_index is not None and self._vnext_router is not None
+            self._vnext_router.use_rewrites = self.use_rewrites_in_verifier
+            best, best_score = None, float("-inf")
+            for fid in self._subject_index.entries_for_exact_subject(fact["subject"]):
+                score = self._vnext_router.score_entry(fact["probe"], fid)
+                limit = (
+                    self.duplicate_theta
+                    if self._same_answer(fid, fact)
+                    else self.slot_theta
+                )
+                if score >= limit and score > best_score:
+                    best, best_score = fid, score
+            return best
         subject = normalize(fact["subject"]).strip()
         relation = key_text(fact["probe"], fact["subject"])
         best, best_score = None, float("-inf")
@@ -557,7 +664,8 @@ class Ledger:
 
     def _same_answer(self, fid: str, fact: dict) -> bool:
         stored = self.entries[fid]["answer"]
-        return normalize(stored).strip() == normalize(fact["answer"]).strip()
+        norm = normalize_v2 if self.router_mode == "vnext" else normalize
+        return norm(stored).strip() == norm(fact["answer"]).strip()
 
     # -- bookkeeping ------------------------------------------------------
     def ids(self) -> set[str]:
@@ -606,7 +714,7 @@ class Ledger:
         self._delta_digest[fid] = packed_digest(packed)
 
     def _snapshot(self, fid: str) -> dict:
-        return {
+        snap = {
             "entry": self.entries[fid],
             "phrasings": list(self.phrasings[fid]),
             "owners": dict(self.owners.get(fid, {})),
@@ -614,16 +722,24 @@ class Ledger:
             "packed": self.packed.get(fid),
             "digest": self._delta_digest.get(fid),
         }
+        if self.router_mode == "vnext":
+            snap["rewrites"] = list(self.rewrites.get(fid, []))
+        return snap
 
     def _remove_active(self, fid: str) -> None:
         del self.entries[fid], self.phrasings[fid]
         self.owners.pop(fid, None)
         self.writes.pop(fid, None)
+        self.rewrites.pop(fid, None)
         self.packed.pop(fid, None)
         self._delta_digest.pop(fid, None)
         self.store.deltas.pop(fid, None)
         self.store.keys.pop(fid, None)
-        self._router = None
+        if self.router_mode == "vnext":
+            assert self._vnext_router is not None
+            self._vnext_router.remove(fid)
+        else:
+            self._router = None
 
     def _activate(self, snap: dict) -> str:
         entry = snap["entry"]
@@ -635,17 +751,44 @@ class Ledger:
         self.store.keys[fid] = entry["probe"]
         if snap["packed"] is not None:
             self._set_delta(fid, snap["packed"])
-        self._router = None
+        if self.router_mode == "vnext":
+            assert self._vnext_router is not None
+            rws = list(snap.get("rewrites", []))
+            self.rewrites[fid] = rws
+            self._vnext_router.add(
+                fid, entry, phrasings=self.phrasings[fid], rewrites=rws
+            )
+        else:
+            self._router = None
         return fid
 
-    def _records(self):
-        """(phrasings, owners, writes) of every active entry and every snapshot."""
-        for fid in self.entries:
-            owners = self.owners.setdefault(fid, {})
-            yield self.phrasings[fid], owners, self.writes.get(fid, [])
-        for stack in self.history.values():
-            for snap in stack:
-                yield snap["phrasings"], snap["owners"], snap["writes"]
+    @staticmethod
+    def _drop_owned_in_record(
+        phrasings: list[str],
+        owners: dict[str, str],
+        writes: list[dict],
+        removed: set[str],
+    ) -> bool:
+        changed = False
+        for p in list(phrasings):
+            if owners.get(p, None) not in removed:
+                continue
+            heir = next(
+                (
+                    w
+                    for w in writes[1:]
+                    if w["fact"]["probe"] == p and w["fact"]["id"] not in removed
+                ),
+                None,
+            )
+            if heir is not None:
+                owners[p] = heir["fact"]["id"]
+                heir["added_phrasing"] = True
+            else:
+                phrasings.remove(p)
+                del owners[p]
+                changed = True
+        return changed
 
     def _drop_owned(self, removed: set[str]) -> None:
         """Remove the phrasings that the removed writes introduced, wherever they live.
@@ -653,28 +796,37 @@ class Ledger:
         A phrasing that another remaining write of the same record also gives passes to
         that write, as it would have been added by it had the removed write never happened.
         """
-        for phrasings, owners, writes in self._records():
-            for p in list(phrasings):
-                if owners.get(p, None) not in removed:
-                    continue
-                heir = next(
-                    (
-                        w
-                        for w in writes[1:]
-                        if w["fact"]["probe"] == p and w["fact"]["id"] not in removed
-                    ),
-                    None,
+        for fid in self.entries:
+            owners = self.owners.setdefault(fid, {})
+            changed = self._drop_owned_in_record(
+                self.phrasings[fid], owners, self.writes.get(fid, []), removed
+            )
+            if changed and self.router_mode == "vnext":
+                assert self._vnext_router is not None
+                self._vnext_router.update_phrasings(fid, self.phrasings[fid])
+        for stack in self.history.values():
+            for snap in stack:
+                self._drop_owned_in_record(
+                    snap["phrasings"], snap["owners"], snap["writes"], removed
                 )
-                if heir is not None:
-                    owners[p] = heir["fact"]["id"]
-                    heir["added_phrasing"] = True
-                else:
-                    phrasings.remove(p)
-                    del owners[p]
+
+    def _resync_subject_index(self) -> None:
+        """Resync the persistent SubjectIndex in place from active entries."""
+        if self._subject_index is None:
+            return
+        for fid in list(self._subject_index._entries):
+            self._subject_index.remove(fid)
+        for fid in sorted(self.entries):
+            self._subject_index.add(
+                fid,
+                self.entries[fid],
+                phrasings=self.phrasings[fid],
+                rewrites=self.rewrites.get(fid, []),
+            )
 
     def _checkpoint(self) -> dict:
         """Everything a transaction can change, to put back if it fails halfway."""
-        return {
+        cp = {
             "entries": dict(self.entries),
             "phrasings": {k: list(v) for k, v in self.phrasings.items()},
             "owners": {k: dict(v) for k, v in self.owners.items()},
@@ -686,6 +838,9 @@ class Ledger:
                         "phrasings": list(s["phrasings"]),
                         "owners": dict(s["owners"]),
                         "writes": [dict(w) for w in s["writes"]],
+                        **(
+                            {"rewrites": list(s["rewrites"])} if "rewrites" in s else {}
+                        ),
                     }
                     for s in v
                 ]
@@ -697,6 +852,9 @@ class Ledger:
             "keys": dict(self.store.keys),
             "log": len(self.log),
         }
+        if self.router_mode == "vnext":
+            cp["rewrites"] = {k: list(v) for k, v in self.rewrites.items()}
+        return cp
 
     def _restore(self, cp: dict) -> None:
         self.entries, self.phrasings = cp["entries"], cp["phrasings"]
@@ -711,9 +869,15 @@ class Ledger:
         self.store.keys.clear()
         self.store.keys.update(cp["keys"])
         del self.log[cp["log"] :]
-        self._router = None
+        if self.router_mode == "vnext":
+            self.rewrites = cp["rewrites"]
+            self._resync_subject_index()
+        else:
+            self._router = None
 
     def _rebuild_router(self) -> None:
+        if self.router_mode == "vnext":
+            return
         self._router = None
         _ = self.router
 
@@ -729,7 +893,13 @@ class Ledger:
         return event
 
     # -- transactions -----------------------------------------------------
-    def commit(self, fact: dict, delta: dict | None = None, **extra) -> dict:
+    def commit(
+        self,
+        fact: dict,
+        delta: dict | None = None,
+        rewrites: list[str] | None = None,
+        **extra,
+    ) -> dict:
         """Apply one write atomically: insert, duplicate (new phrasing) or update.
 
         `delta` is an adapter ({module: {"A", "B"}}) or a stored record (pack_delta);
@@ -748,8 +918,12 @@ class Ledger:
                 if added:
                     self.phrasings[old].append(fact["probe"])
                     self.owners.setdefault(old, {})[fact["probe"]] = fid
+                    if self.router_mode == "vnext":
+                        assert self._vnext_router is not None
+                        self._vnext_router.update_phrasings(old, self.phrasings[old])
                 self.writes[old].append({"fact": fact, "added_phrasing": added})
-                self._router = None
+                if self.router_mode == "legacy":
+                    self._router = None
                 return self._record("duplicate", old, written=fid, **extra)
             kept, stack = [], []
             if old is not None:
@@ -770,7 +944,15 @@ class Ledger:
             self.store.keys[fid] = fact["probe"]
             if delta is not None:
                 self._set_delta(fid, delta)
-            self._router = None
+            if self.router_mode == "vnext":
+                assert self._vnext_router is not None
+                rws = list(rewrites) if rewrites else []
+                self.rewrites[fid] = rws
+                self._vnext_router.add(
+                    fid, fact, phrasings=self.phrasings[fid], rewrites=rws
+                )
+            else:
+                self._router = None
             if old is None:
                 return self._record("insert", fid, **extra)
             return self._record("update", fid, superseded=old, **extra)
@@ -911,7 +1093,8 @@ class Ledger:
         # when the ledger has a model, and dropped otherwise
         rejected = []
         for k, w in enumerate(ws[1:], 1):
-            packed = self._ladder(w["fact"])["packed"] if self._can_train() else None
+            ladder_out = self._ladder(w["fact"]) if self._can_train() else None
+            packed = None if ladder_out is None else ladder_out["packed"]
             if self._can_train() and packed is None:
                 rejected.append(w["fact"]["id"])
                 continue
@@ -922,6 +1105,12 @@ class Ledger:
             ]
             snap["packed"] = packed
             snap["digest"] = None if packed is None else packed_digest(packed)
+            if self.router_mode == "vnext":
+                snap["rewrites"] = (
+                    list(ladder_out["rewrites"])
+                    if (ladder_out is not None and ladder_out.get("rewrites_used"))
+                    else []
+                )
             if heir["probe"] in snap["phrasings"]:  # now the entry's own prompt
                 snap["phrasings"].remove(heir["probe"])
                 snap["owners"].pop(heir["probe"], None)
@@ -959,9 +1148,16 @@ class Ledger:
         An adapter with a non-finite value is rejected before its divergence is read.
         """
         short = fact_pairs(fact)
-        full = short + [(r, fact["answer"]) for r in self._rewrites(fact)]
+        generated = self._rewrites(fact)
+        full = short + [(r, fact["answer"]) for r in generated]
         store, weight = self.store, self.store.kl_lambda
-        out = {"packed": None, "tried": {}, "rejected_rungs": {}}
+        out = {
+            "packed": None,
+            "tried": {},
+            "rejected_rungs": {},
+            "rewrites": generated,
+            "rewrites_used": False,
+        }
         try:
             for name, seed, kl_lambda, rewrites in LADDER:
                 store.kl_lambda = kl_lambda
@@ -981,7 +1177,13 @@ class Ledger:
                 kld = store._expert_kld(pad(unpack_delta(packed)), HELDOUT_CANARIES)
                 out["tried"][name] = kld
                 if kld <= self.kappa:  # a NaN divergence is rejected, not committed
-                    out.update(packed=packed, rung=name, kld=kld, seed=seed)
+                    out.update(
+                        packed=packed,
+                        rung=name,
+                        kld=kld,
+                        seed=seed,
+                        rewrites_used=rewrites,
+                    )
                     return out
         finally:
             store.kl_lambda = weight
@@ -1008,9 +1210,15 @@ class Ledger:
                 return self._record(
                     "reject", fact["id"], **info, seconds=seconds, **extra
                 )
+            rewrites = (
+                out.get("rewrites")
+                if (self.router_mode == "vnext" and out.get("rewrites_used"))
+                else None
+            )
             return self.commit(
                 fact,
                 out["packed"],
+                rewrites=rewrites,
                 rung=out["rung"],
                 kld=out["kld"],
                 seed=out["seed"],
@@ -1022,6 +1230,12 @@ class Ledger:
     # -- reads ------------------------------------------------------------
     @property
     def router(self):
+        if self.router_mode == "vnext":
+            assert self._vnext_router is not None
+            self._vnext_router.tau = self._tau
+            self._vnext_router.relation_tau = self._relation_tau
+            self._vnext_router.use_rewrites = self.use_rewrites_in_verifier
+            return self._vnext_router
         if self._router is None:
             facts = [self.entries[fid] for fid in sorted(self.entries)]
             extra = {
@@ -1038,10 +1252,15 @@ class Ledger:
         them, and the model sees the resolved question.
         """
         with self.lock:
-            router, facts = self.router
-            query = resolve_reference(query, history, router)
-            j, score = router.route(query)
-            fid = None if j is None else facts[j]["id"]
+            if self.router_mode == "vnext":
+                router = self.router
+                query = resolve_reference(query, history, router)
+                fid, score = router.route(query)
+            else:
+                router, facts = self.router
+                query = resolve_reference(query, history, router)
+                j, score = router.route(query)
+                fid = None if j is None else facts[j]["id"]
             if fid not in self.store.deltas:  # an entry acts only through its adapter
                 return {
                     "answer": base_answer(self.store, query),
@@ -1051,8 +1270,8 @@ class Ledger:
             answer = serve_expert(self.store, fid, query)
             return {"answer": answer, "entry": fid, "score": score}
 
-    def _config(self) -> list[str]:
-        """Everything outside the entries that decides how the store behaves."""
+    def _config_v2(self) -> list[str]:
+        """Everything outside the entries that decides how the legacy store behaves."""
         st = self.store
         parts = ["state-hash-v2", st.base_hash, str(getattr(st, "revision", None))]
         parts.append(st.router_config)
@@ -1067,8 +1286,27 @@ class Ledger:
         parts.append(_digest_texts(getattr(st, "kl_prompts", CANARIES)))
         return parts
 
+    def _config(self) -> list[str]:
+        """Everything outside the entries that decides how the store behaves."""
+        parts = self._config_v2()
+        if self.router_mode != "vnext":
+            return parts
+        assert self.verifier is not None
+        parts[0] = "state-hash-v3"
+        parts += [
+            f"router_mode={self.router_mode}",
+            f"verifier={self.verifier.config_id()}",
+            f"shortlist_k={self.shortlist_k!r}",
+            f"morphology={self.morphology}",
+            f"use_rewrites_in_verifier={self.use_rewrites_in_verifier}",
+            f"shortlist_scorer={_shortlist_scorer_id(self.shortlist_scorer)}",
+        ]
+        return parts
+
     @staticmethod
-    def _hash_record(h, fid, entry, phrasings, owners, writes, digest) -> None:
+    def _hash_record(
+        h, fid, entry, phrasings, owners, writes, digest, rewrites=None
+    ) -> None:
         _hash_text(h, fid)
         _hash_text(h, _canon(entry))
         phrasings = sorted(phrasings)
@@ -1082,26 +1320,33 @@ class Ledger:
             _hash_text(h, _canon(w["fact"]))
             _hash_text(h, str(w["added_phrasing"]))
         _hash_text(h, digest or "")
+        if rewrites is not None:
+            rws = sorted(rewrites)
+            _hash_text(h, str(len(rws)))
+            for r in rws:
+                _hash_text(h, r)
 
-    def state_hash(self) -> str:
-        """A function of the state: the configuration, and each entry with its writes,
-        phrasings, adapter record and the entries it superseded.
-
-        A delta is hashed once when it is committed; hashing every tensor of a large
-        store on each commit would make a commit linear in the size of the store.
-        """
+    def _compute_state_hash(
+        self, config_parts: list[str], include_rewrites: bool
+    ) -> str:
         h = hashlib.sha256()
-        for s in self._config():
+        for s in config_parts:
             _hash_text(h, s)
-        for fid in sorted(self.entries):
+        fids = (
+            sorted(set(self.entries) | set(self.rewrites))
+            if include_rewrites
+            else sorted(self.entries)
+        )
+        for fid in fids:
             self._hash_record(
                 h,
                 fid,
-                self.entries[fid],
-                self.phrasings[fid],
+                self.entries.get(fid, {}),
+                self.phrasings.get(fid, []),
                 self.owners.get(fid, {}),
                 self.writes.get(fid, []),
                 self._delta_digest.get(fid),
+                rewrites=self.rewrites.get(fid, []) if include_rewrites else None,
             )
             stack = self.history.get(fid, [])
             _hash_text(h, f"history:{len(stack)}")
@@ -1114,8 +1359,23 @@ class Ledger:
                     snap["owners"],
                     snap["writes"],
                     snap["digest"],
+                    rewrites=snap.get("rewrites", []) if include_rewrites else None,
                 )
         return h.hexdigest()
+
+    def _state_hash_v2(self) -> str:
+        return self._compute_state_hash(self._config_v2(), include_rewrites=False)
+
+    def state_hash(self) -> str:
+        """A function of the state: the configuration, and each entry with its writes,
+        phrasings, adapter record and the entries it superseded.
+
+        A delta is hashed once when it is committed; hashing every tensor of a large
+        store on each commit would make a commit linear in the size of the store.
+        """
+        return self._compute_state_hash(
+            self._config(), include_rewrites=(self.router_mode == "vnext")
+        )
 
     # -- durability -------------------------------------------------------
     def save(self, path) -> None:
@@ -1128,7 +1388,7 @@ class Ledger:
         tmp = path.with_name(f"{path.name}.tmp")
         with self.lock:
             state = {
-                "format": 2,
+                "format": 3 if self.router_mode == "vnext" else 2,
                 "config": self.config(),
                 "entries": self.entries,
                 "phrasings": self.phrasings,
@@ -1143,6 +1403,8 @@ class Ledger:
                 "router_config": self.store.router_config,
                 "state_hash": self.state_hash(),
             }
+            if self.router_mode == "vnext":
+                state["rewrites"] = self.rewrites
             with tmp.open("wb") as f:
                 torch.save(state, f)
                 f.flush()
@@ -1151,7 +1413,7 @@ class Ledger:
 
     def config(self) -> dict:
         """The settings a ledger is built with, written into its file (Ledger.from_file)."""
-        return {
+        cfg = {
             "tau": self.tau,
             "slot_theta": self.slot_theta,
             "duplicate_theta": self.duplicate_theta,
@@ -1160,9 +1422,26 @@ class Ledger:
             "keep_history": self.keep_history,
             "prompts": {k: getattr(self.store, k, None) for k in PROMPT_FIELDS},
         }
+        if self.router_mode == "vnext":
+            cfg.update(
+                {
+                    "router_mode": self.router_mode,
+                    "shortlist_k": self.shortlist_k,
+                    "morphology": self.morphology,
+                    "use_rewrites_in_verifier": self.use_rewrites_in_verifier,
+                }
+            )
+        return cfg
 
     @classmethod
-    def from_file(cls, path, store, scorer) -> Ledger:
+    def from_file(
+        cls,
+        path,
+        store,
+        scorer=None,
+        verifier=None,
+        shortlist_scorer=None,
+    ) -> Ledger:
         """The ledger a file was written by: its settings and prompts, then its state.
 
         The state hash covers these settings, so building the ledger with others and
@@ -1173,6 +1452,9 @@ class Ledger:
             raise ValueError(f"{path}: the file does not record its ledger settings")
         cfg = state["config"]
         use_prompts(store, cfg["prompts"])
+        mode = cfg.get("router_mode", "legacy")
+        if mode == "legacy" and state.get("format") == 3:
+            mode = "vnext"
         ledger = cls(
             store,
             scorer,
@@ -1182,9 +1464,63 @@ class Ledger:
             cfg["relation_tau"],
             kappa=cfg["kappa"],
             keep_history=cfg["keep_history"],
+            router_mode=mode,
+            verifier=verifier,
+            shortlist_k=cfg.get("shortlist_k", 8),
+            morphology=cfg.get("morphology", True),
+            use_rewrites_in_verifier=cfg.get("use_rewrites_in_verifier", False),
+            shortlist_scorer=shortlist_scorer,
         )
         ledger.load(path, state)
         return ledger
+
+    def _apply_loaded_state(self, state: dict, include_rewrites: bool) -> None:
+        self.entries, self.phrasings = state["entries"], state["phrasings"]
+        self.owners = state.get("owners") or {
+            f: {p: f for p in ps} for f, ps in self.phrasings.items()
+        }
+        self.writes = state["writes"]
+        if include_rewrites:
+            raw_rewrites = state["rewrites"]
+            self.rewrites = {fid: list(rws) for fid, rws in raw_rewrites.items()}
+            for fid in self.entries:
+                self.rewrites.setdefault(fid, [])
+        elif self.router_mode == "vnext":
+            self.rewrites = {fid: [] for fid in self.entries}
+        else:
+            self.rewrites = {}
+        self.history = {
+            fid: [
+                {
+                    "owners": {p: snap["entry"]["id"] for p in snap["phrasings"]},
+                    **({"rewrites": []} if self.router_mode == "vnext" else {}),
+                    **snap,
+                    "packed": _record(snap["packed"]),
+                }
+                for snap in stack
+            ]
+            for fid, stack in state["history"].items()
+        }
+        self.log = state["log"]
+        self.store.router_config = state["router_config"]
+        self.store.keys = {f: e["probe"] for f, e in self.entries.items()}
+        self.store.deltas, self.packed, self._delta_digest = {}, {}, {}
+        for fid, stored in state["packed"].items():
+            self._set_delta(fid, _record(stored))
+        for stack in self.history.values():
+            for snap in stack:
+                snap["digest"] = (
+                    None if snap["packed"] is None else packed_digest(snap["packed"])
+                )
+
+    def _load_v2(self, path, state: dict) -> None:
+        self._apply_loaded_state(state, include_rewrites=False)
+        if self._state_hash_v2() != state["state_hash"]:
+            raise ValueError(f"{path}: state hash does not match its contents")
+        if self.router_mode == "vnext":
+            self._resync_subject_index()
+        else:
+            self._router = None
 
     def load(self, path, state: dict | None = None) -> None:
         if state is None:
@@ -1193,40 +1529,20 @@ class Ledger:
             if "format" not in state:
                 self._load_v1(path, state)
                 return
-            if state["format"] != 2:
-                raise ValueError(f"{path}: unknown state format {state['format']!r}")
-            self.entries, self.phrasings = state["entries"], state["phrasings"]
-            self.owners = state.get("owners") or {
-                f: {p: f for p in ps} for f, ps in self.phrasings.items()
-            }
-            self.writes = state["writes"]
-            self.history = {
-                fid: [
-                    {
-                        "owners": {p: snap["entry"]["id"] for p in snap["phrasings"]},
-                        **snap,
-                        "packed": _record(snap["packed"]),
-                    }
-                    for snap in stack
-                ]
-                for fid, stack in state["history"].items()
-            }
-            self.log = state["log"]
-            self.store.router_config = state["router_config"]
-            self.store.keys = {f: e["probe"] for f, e in self.entries.items()}
-            self.store.deltas, self.packed, self._delta_digest = {}, {}, {}
-            for fid, stored in state["packed"].items():
-                self._set_delta(fid, _record(stored))
-            for stack in self.history.values():
-                for snap in stack:
-                    snap["digest"] = (
-                        None
-                        if snap["packed"] is None
-                        else packed_digest(snap["packed"])
-                    )
-            self._router = None
+            fmt = state["format"]
+            if fmt == 2:
+                self._load_v2(path, state)
+                return
+            if fmt != 3:
+                raise ValueError(f"{path}: unknown state format {fmt!r}")
+            if self.router_mode != "vnext":
+                raise ValueError(f"{path}: format 3 requires router_mode='vnext'")
+            if "rewrites" not in state:
+                raise ValueError(f"{path}: state hash does not match its contents")
+            self._apply_loaded_state(state, include_rewrites=True)
             if self.state_hash() != state["state_hash"]:
                 raise ValueError(f"{path}: state hash does not match its contents")
+            self._resync_subject_index()
 
     def _load_v1(self, path, state) -> None:
         """A file written before format 2: verify its own hash, then convert it.
@@ -1253,10 +1569,16 @@ class Ledger:
             f: [{"fact": e, "added_phrasing": False}] for f, e in self.entries.items()
         }
         self.history = {}
+        self.rewrites = (
+            {fid: [] for fid in self.entries} if self.router_mode == "vnext" else {}
+        )
         self.log = state["log"]
         self.store.router_config = state["router_config"]
         self.store.keys = {f: e["probe"] for f, e in self.entries.items()}
         self.store.deltas, self.packed, self._delta_digest = {}, {}, {}
         for fid, delta in state["deltas"].items():
             self._set_delta(fid, pack_delta(trim_rank(delta)))
-        self._router = None
+        if self.router_mode == "vnext":
+            self._resync_subject_index()
+        else:
+            self._router = None

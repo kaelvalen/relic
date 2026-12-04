@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import math
 import subprocess
 import sys
@@ -1025,6 +1026,9 @@ def test_retract_failure_restores_rewrites_and_subject_index(monkeypatch):
 
     pre_rewrites = {k: list(v) for k, v in led.rewrites.items()}
     pre_entries = dict(led.entries)
+    pre_history = copy.deepcopy(led.history)
+    pre_log = list(led.log)
+    pre_delta_keys = set(led.store.deltas.keys())
     pre_hash = led.state_hash()
     pre_cands_ann = led.router.candidates("Ann was born in")
     pre_cands_zed = led.router.candidates("Zed plays")
@@ -1040,6 +1044,9 @@ def test_retract_failure_restores_rewrites_and_subject_index(monkeypatch):
 
     assert led.rewrites == pre_rewrites
     assert led.entries == pre_entries
+    assert led.history == pre_history
+    assert led.log == pre_log
+    assert set(led.store.deltas.keys()) == pre_delta_keys
     assert led.state_hash() == pre_hash
     assert led.router.candidates("Ann was born in") == pre_cands_ann
     assert led.router.candidates("Zed plays") == pre_cands_zed
@@ -1113,10 +1120,127 @@ def test_vnext_save_load_from_file_format3_and_hash_guards(tmp_path):
     with pytest.raises(ValueError, match="state hash"):
         Ledger.from_file(tampered_hist_path, _make_store(), verifier=FakeVerifier())
 
-    # Legacy mode stays on format 2 and refuses format 3
-    legacy_led = Ledger(_make_store(), scorer=None, tau=0.6, slot_theta=0.85)
+    # Legacy format-2 file and format-3 guards leave live Ledger state untouched on failure
     with pytest.raises(ValueError, match="vnext"):
+        legacy_led = Ledger(_make_store(), scorer=None, tau=0.6, slot_theta=0.85)
         legacy_led.load(path)
+
+
+def test_load_failure_is_atomic_on_live_vnext_and_legacy_ledgers(tmp_path):
+    from relic.ledger import Ledger
+
+    # Live vnext ledger with committed state
+    vnext_led = Ledger(
+        _make_store(),
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=FakeVerifier({("Birthplace of Ann", "live_a"): 0.75}),
+    )
+    vnext_led.commit(
+        _fact("live_a", "Ann", "Ann was born in", "Oslo"),
+        _make_delta(1),
+        rewrites=["Where was Ann born?"],
+    )
+    vnext_led.commit(_fact("live_a_dup", "Ann", "Birthplace of Ann", "Oslo"))
+
+    pre_vnext_entries = copy.deepcopy(vnext_led.entries)
+    pre_vnext_rewrites = {k: list(v) for k, v in vnext_led.rewrites.items()}
+    pre_vnext_deltas = set(vnext_led.store.deltas.keys())
+    pre_vnext_config = vnext_led.store.router_config
+    pre_vnext_log = list(vnext_led.log)
+    pre_vnext_hash = vnext_led.state_hash()
+    pre_vnext_cands_ann = vnext_led.router.candidates("Ann was born in")
+    pre_vnext_cands_bob = vnext_led.router.candidates("Bob plays")
+
+    # Separate v3 file with another subject/config
+    other_store = _make_store()
+    other_store.router_config = "other-vnext-cfg"
+    other_v3 = Ledger(
+        other_store,
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=FakeVerifier(config_id="other-verifier"),
+    )
+    other_v3.commit(
+        _fact("other_b", "Bob", "Bob plays", "chess"),
+        _make_delta(2),
+        rewrites=["What does Bob play?"],
+    )
+    wrong_verifier_v3 = tmp_path / "wrong_verifier_v3.ledger"
+    other_v3.save(wrong_verifier_v3)
+
+    # Matching verifier v3 file, then tampered rewrites
+    same_verifier_v3 = Ledger(
+        other_store,
+        scorer=None,
+        tau=0.6,
+        slot_theta=0.85,
+        router_mode="vnext",
+        verifier=FakeVerifier(),
+    )
+    same_verifier_v3.commit(
+        _fact("other_b", "Bob", "Bob plays", "chess"),
+        _make_delta(2),
+        rewrites=["What does Bob play?"],
+    )
+    valid_v3 = tmp_path / "valid_v3.ledger"
+    same_verifier_v3.save(valid_v3)
+    raw3 = torch.load(valid_v3, map_location="cpu", weights_only=False)
+    raw3["rewrites"] = {"other_b": ["tampered"]}
+    tampered_v3 = tmp_path / "tampered_v3.ledger"
+    torch.save(raw3, tampered_v3)
+
+    # Legacy v2 file, then tampered entries
+    leg_src_store = _make_store()
+    leg_src_store.router_config = "other-legacy-cfg"
+    leg_src = Ledger(leg_src_store, scorer=None, tau=0.6, slot_theta=0.85)
+    leg_src.commit(_fact("other_b", "Bob", "Bob plays", "chess"), _make_delta(3))
+    valid_v2 = tmp_path / "valid_v2.ledger"
+    leg_src.save(valid_v2)
+    raw2 = torch.load(valid_v2, map_location="cpu", weights_only=False)
+    raw2["entries"]["other_b"]["answer"] = "tampered"
+    tampered_v2 = tmp_path / "tampered_v2.ledger"
+    torch.save(raw2, tampered_v2)
+
+    for bad_path in (tampered_v3, wrong_verifier_v3, tampered_v2):
+        with pytest.raises(ValueError, match="state hash"):
+            vnext_led.load(bad_path)
+        assert vnext_led.entries == pre_vnext_entries
+        assert vnext_led.rewrites == pre_vnext_rewrites
+        assert set(vnext_led.store.deltas.keys()) == pre_vnext_deltas
+        assert vnext_led.store.router_config == pre_vnext_config
+        assert vnext_led.log == pre_vnext_log
+        assert vnext_led.state_hash() == pre_vnext_hash
+        assert vnext_led.router.candidates("Ann was born in") == pre_vnext_cands_ann
+        assert vnext_led.router.candidates("Bob plays") == pre_vnext_cands_bob
+
+    # Live legacy ledger with cached _router tuple
+    legacy_led = Ledger(_make_store(), scorer=None, tau=0.6, slot_theta=0.85)
+    legacy_led.commit(_fact("leg_a", "Ann", "Ann was born in", "Oslo"), _make_delta(4))
+    pre_leg_router = legacy_led.router
+    pre_leg_cands = pre_leg_router[0].candidates("Ann was born in")
+    pre_leg_entries = copy.deepcopy(legacy_led.entries)
+    pre_leg_rewrites = dict(legacy_led.rewrites)
+    pre_leg_deltas = set(legacy_led.store.deltas.keys())
+    pre_leg_config = legacy_led.store.router_config
+    pre_leg_log = list(legacy_led.log)
+    pre_leg_hash = legacy_led.state_hash()
+
+    for bad_path, msg in ((tampered_v2, "state hash"), (valid_v3, "vnext")):
+        with pytest.raises(ValueError, match=msg):
+            legacy_led.load(bad_path)
+        assert legacy_led.entries == pre_leg_entries
+        assert legacy_led.rewrites == pre_leg_rewrites
+        assert set(legacy_led.store.deltas.keys()) == pre_leg_deltas
+        assert legacy_led.store.router_config == pre_leg_config
+        assert legacy_led.log == pre_leg_log
+        assert legacy_led.state_hash() == pre_leg_hash
+        assert legacy_led._router is pre_leg_router
+        assert legacy_led.router[0].candidates("Ann was born in") == pre_leg_cands
 
 
 def test_vnext_incremental_index_never_rebuilds_from_scratch_on_commit_or_revoke(
@@ -1244,6 +1368,20 @@ def test_vnext_ask_pronoun_resolution_threshold_sync_and_history_retract(
         "What is her mother tongue?", history=["Tell me about Danielle Darrieux."]
     )
     assert routed == {"answer": "French", "entry": "a", "score": pytest.approx(0.80)}
+
+    # Mutating tau after construction immediately updates led.router.tau and led.ask()
+    led.relation_tau = {}
+    led.tau = 0.85
+    assert led.router.tau == pytest.approx(0.85)
+    assert led.ask(
+        "What is her mother tongue?", history=["Tell me about Danielle Darrieux."]
+    ) == {"answer": "base", "entry": None, "score": pytest.approx(0.80)}
+
+    led.tau = 0.75
+    assert led.router.tau == pytest.approx(0.75)
+    assert led.ask(
+        "What is her mother tongue?", history=["Tell me about Danielle Darrieux."]
+    ) == {"answer": "French", "entry": "a", "score": pytest.approx(0.80)}
 
     # Legacy format-2 file can still be loaded into a vnext ledger
     legacy = Ledger(_make_store(), scorer=None, tau=0.75, slot_theta=0.90)
@@ -1762,6 +1900,11 @@ def test_router_vnext_eval_calibration_bootstrap_and_auroc():
     assert p1["diff"] == pytest.approx(0.3)
     assert p1["ci95"][0] <= p1["lower_95_one_sided"] <= p1["ci95"][1]
 
+    with pytest.raises(ValueError, match="identical shape"):
+        mod.paired_bootstrap([1.0, 2.0, 3.0], [1.0])
+    with pytest.raises(ValueError, match="identical shape"):
+        mod.paired_bootstrap([1.0, 2.0], [1.0, 2.0, 3.0])
+
     # paired_auroc_bootstrap determinism
     pa1 = mod.paired_auroc_bootstrap(
         [0.9, 0.85, 0.8, 0.7],
@@ -1803,6 +1946,12 @@ def test_router_vnext_eval_cli_guards_and_mocked_smoke(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as exc3:
         mod.main(["--smoke", "--arms", "relenc,bogus_arm", "--out", str(existing)])
     assert exc3.value.code != 0
+
+    # Guard 4: empty --arms rejected
+    for bad_arms in ("", ",,,"):
+        with pytest.raises(SystemExit) as exc4:
+            mod.main(["--smoke", "--arms", bad_arms, "--out", str(existing)])
+        assert exc4.value.code != 0
 
     # End-to-end --smoke with mocked fixtures and stub scorer/verifier (no HF downloads)
     def _mk_fact(fid: str, subj: str, rel: str, ans: str):

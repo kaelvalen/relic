@@ -1526,23 +1526,36 @@ class Ledger:
         if state is None:
             state = torch.load(path, map_location="cpu", weights_only=False)
         with self.lock:
-            if "format" not in state:
-                self._load_v1(path, state)
-                return
-            fmt = state["format"]
-            if fmt == 2:
-                self._load_v2(path, state)
-                return
-            if fmt != 3:
-                raise ValueError(f"{path}: unknown state format {fmt!r}")
-            if self.router_mode != "vnext":
-                raise ValueError(f"{path}: format 3 requires router_mode='vnext'")
-            if "rewrites" not in state:
-                raise ValueError(f"{path}: state hash does not match its contents")
-            self._apply_loaded_state(state, include_rewrites=True)
-            if self.state_hash() != state["state_hash"]:
-                raise ValueError(f"{path}: state hash does not match its contents")
-            self._resync_subject_index()
+            cp = self._checkpoint()
+            old_log_ref = self.log
+            old_log_items = list(self.log)
+            old_router_config = self.store.router_config
+            old_router = self._router
+            try:
+                if "format" not in state:
+                    self._load_v1(path, state)
+                    return
+                fmt = state["format"]
+                if fmt == 2:
+                    self._load_v2(path, state)
+                    return
+                if fmt != 3:
+                    raise ValueError(f"{path}: unknown state format {fmt!r}")
+                if self.router_mode != "vnext":
+                    raise ValueError(f"{path}: format 3 requires router_mode='vnext'")
+                if "rewrites" not in state:
+                    raise ValueError(f"{path}: state hash does not match its contents")
+                self._apply_loaded_state(state, include_rewrites=True)
+                if self.state_hash() != state["state_hash"]:
+                    raise ValueError(f"{path}: state hash does not match its contents")
+                self._resync_subject_index()
+            except BaseException:
+                old_log_ref[:] = old_log_items
+                self.log = old_log_ref
+                self._restore(cp)
+                self.store.router_config = old_router_config
+                self._router = old_router
+                raise
 
     def _load_v1(self, path, state) -> None:
         """A file written before format 2: verify its own hash, then convert it.

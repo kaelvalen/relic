@@ -241,7 +241,11 @@ def auroc(pos, neg) -> float:
 
 def paired_bootstrap(a, b, *, seed: int = SEED, n_boot: int = BOOT) -> dict:
     """Paired bootstrap of mean(a - b) with two-sided 95% CI and one-sided 95% lower bound."""
-    diff = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    a_arr = np.asarray(a, dtype=float)
+    b_arr = np.asarray(b, dtype=float)
+    if a_arr.shape != b_arr.shape:
+        raise ValueError("paired_bootstrap inputs must have identical shape")
+    diff = a_arr - b_arr
     if diff.size == 0:
         return {"diff": None, "ci95": [None, None], "lower_95_one_sided": None}
     rng = np.random.default_rng(seed)
@@ -1353,6 +1357,8 @@ def main(argv=None) -> None:
         ap.error("--prereg is required unless --smoke")
 
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
+    if not arms:
+        ap.error("at least one arm is required in --arms")
     invalid = [a for a in arms if a not in ARMS]
     if invalid:
         ap.error(f"Unknown arm(s): {invalid}; valid choices: {list(ARMS)}")

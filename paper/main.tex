@@ -127,8 +127,9 @@ that need an adapter on five base models (Section~\ref{sec:scale});
 \item six alternatives to a trained per-fact adapter that failed their registered rules, among them a
 hypernetwork that writes the adapter and a null-space projection (Section~\ref{sec:alt}).
 \end{enumerate}
-The pre-registration record has 159 entries, failed ones included, and every number in this paper is
-generated from a table that names the entry it comes from.
+The pre-registration record has 159 entries, failed ones included. Every measured rate, difference,
+interval and score in this paper is printed from a table that names the entry it comes from; counts of
+items and configuration values are written in the text.
 
 % ===========================================================================
 \section{Related Work}
@@ -152,8 +153,9 @@ learned router selects~\cite{yu2024melo,wang2024lemoe,li2025elder}, and MEMOIR a
 subset of a residual memory, which it activates only when a query's activation pattern matches a stored
 one~\cite{wang2025memoir}. SoLA and RRDA are the designs closest to ours~\cite{luo2026sola,zhang2026rrda}.
 RELIC differs from them in where its guarantees come from. Its router holds no parameters trained on the
-stored facts, so adding or removing a fact cannot move the routing of queries about other subjects
-(Proposition~\ref{prop:locality}), and every adapter must pass a divergence check on held-out prompts
+stored facts, so adding or removing a fact can move the routing only of queries in which its subject is
+the longest stored match (Proposition~\ref{prop:locality}); because the match tolerates spelling
+differences, these include some queries about other entities with close names. Every adapter must pass a divergence check on held-out prompts
 before it is stored. Table~\ref{tab:positioning} compares the operations that each family supports.
 
 \begin{table}[t]
@@ -250,11 +252,21 @@ $\bot$, and the system answers
 \serve_S(q)=\big(f_{\theta_0\oplus\delta_{\rho_S(q)}}(q),\ \rho_S(q)\big),\qquad
 \theta_0\oplus\delta_\bot=\theta_0 .
 \end{equation}
-At most one entry acts on a query, and the second component names it. \commit$(e)$ trains a candidate
-update, measures its divergence from the base model and either inserts or rejects it, and \revoke$(i)$
-deletes entry $i$. Each operation is logged together with the state hash
+At most one entry acts on a query, and the second component names it.
+
+A write \commit$(e)$ has one of three outcomes. If no entry holds the subject and relation of $e$, it
+trains a candidate update, measures its divergence from the base model and either inserts a new entry
+or rejects the write (an \emph{insert}). If an entry holds the same subject, relation and answer, $x_e$
+becomes another phrasing of that entry and no adapter is trained (a \emph{duplicate}). If an entry holds
+the same subject and relation with another answer, the new entry replaces it, takes over its phrasings
+and keeps the replaced entry in its history (an \emph{update}). Every entry therefore records its
+phrasings $P_i$, the writes $W_i$ it holds, its own first, and the entries $H_i$ it superseded.
+\revoke$(i)$ removes the fact $i$: an active entry goes with all its writes, and the entry it superseded
+becomes active again; a superseded fact is erased from the history. \textsc{Retract}$(w)$ removes a
+single write $w$ and leaves the other writes of its entry. Each operation is logged together with the
+state hash
 \begin{equation}
-h(S)=H\big(h_0\ \|\ (i,\delta_i,s_i,r_i)_{i\in\mathcal{I},\ \text{sorted by } i}\big),
+h(S)=H\big(h_0\ \|\ (i,\delta_i,s_i,r_i,P_i,W_i,H_i)_{i\in\mathcal{I},\ \text{sorted by } i}\big),
 \end{equation}
 where $H$ is SHA-256 and $h_0$ is a digest of the configuration, including the thresholds.
 
@@ -264,8 +276,8 @@ where $H$ is SHA-256 and $h_0$ is a digest of the configuration, including the t
 \item[R2] A query that does not concern a stored fact receives the base model's answer.
 \item[R3] An adapter is accepted only if its divergence from the base model is below a limit, and a
 rejected or failed addition leaves the store unchanged.
-\item[R4] After \revoke$(i)$, the store equals the store before \commit$(e_i)$, and the answer to
-$x_{e_i}$ returns to the base model's answer.
+\item[R4] Removing a fact leaves the store as it would be had the fact never been written, and the
+answer to $x_{e_i}$ returns to the answer it had before the write.
 \item[R5] Each answer names the entry that produced it.
 \end{itemize}
 R1, R2 and the behavioral part of R4 have to be measured; the other parts follow from the design.
@@ -278,22 +290,37 @@ key is most similar to the query if the similarity reaches a threshold, and $\bo
 computed once per fact and are not trained.
 
 \begin{proposition}\label{prop:identity}
-The state hash and $\serve_S$ depend only on the set of active entries. For a fact added as
-$i\notin\mathcal{I}$, $h(\revoke_i(\commit_i(S)))=h(S)$ and $\serve_{\revoke_i(\commit_i(S))}=\serve_S$.
+The state hash and $\serve_S$ depend only on the records of the active entries, their writes and
+their histories. For every write $w$ that \commit\ accepts, whether an insert, a duplicate or an update,
+$h(\textsc{Retract}_w(\commit_w(S)))=h(S)$ and $\serve_{\textsc{Retract}_w(\commit_w(S))}=\serve_S$.
 \end{proposition}
 \begin{IEEEproof}
-$h$ hashes the active entries in identifier order, and $\serve_S$ reads only active entries. \revoke$_i$
-deletes the entry that \commit$_i$ inserted.
+$h$ hashes the active records in identifier order, and $\serve_S$ reads only active records. Retracting
+an insert deletes the entry it created. Retracting a duplicate deletes its write and, unless another write
+of the entry carries the same prompt, the phrasing it added. Retracting an update deletes the new entry
+and reactivates the snapshot of the entry it superseded, with that entry's phrasings, writes, adapter
+and history.
 \end{IEEEproof}
 
+Two cases go beyond this immediate inverse. When a superseded fact is erased, the entries above it in its
+chain are committed again, oldest first, with their stored adapters, so that none of the erased fact's
+prompts survive as inherited phrasings. When the first write of an entry is retracted while later writes
+remain, the next write takes its place and is trained again, so that no adapter trained on the retracted
+write survives; the store then equals one in which the write was never made, up to the nondeterminism of
+training. The tests of the library compare the state hash with that of a store in which the write never
+happened for each of these cases.
+
 \begin{proposition}\label{prop:locality}
-Let $S'=S\cup\{(i,\delta_i,k_i,s_i,r_i)\}$. For every query $q$ with $i\notin C_{S'}(q)$,
+Let $S'$ result from $S$ by a write or a removal whose subject is $s$. For every query $q$ in which $s$
+is not the longest stored subject that matches $q$, neither in $S$ nor in $S'$,
 $\serve_{S'}(q)=\serve_S(q)$.
 \end{proposition}
 \begin{IEEEproof}
-If $i\notin C_{S'}(q)$, then $s_i$ is not the longest stored subject that matches $q$. Removing $i$
-therefore leaves that subject and its entries unchanged, so $C_S(q)=C_{S'}(q)$, and with equal candidates
-and fixed keys the router returns the same entry.
+A write or removal with subject $s$ changes only entries whose subject is $s$, since a duplicate or an
+update is found among the entries of the same subject. If $s$ is not the longest match in either store,
+the longest match is another subject whose entries are unchanged, or no subject matches, so
+$C_S(q)=C_{S'}(q)$, and with equal
+candidates and fixed keys the router returns the same entry.
 \end{IEEEproof}
 
 \begin{proposition}\label{prop:atomic}
@@ -304,11 +331,21 @@ unchanged.
 
 These statements rest on three assumptions. Equal outputs require deterministic inference; on the GPU we
 observed identical greedy outputs but did not verify identical logits. Proposition~\ref{prop:atomic} does
-not cover a failure during the insertion itself. Proposition~\ref{prop:locality} covers queries whose
-subject is matched in the query; when a pronoun is resolved from earlier turns, the resolution reads the
-store, so removing a fact can change the subject that a later pronoun resolves to. Removal also applies to
+not cover a failure during the insertion itself. Proposition~\ref{prop:locality} is stated for subjects as the matcher sees them, and the
+matcher tolerates spelling differences (Section~\ref{sec:router}). A stored subject can therefore be the
+longest match in a query about another entity with a close name: with the library's matcher, a stored
+``Iran'' matches a question about Iraq, ``Austria'' one about Australia and ``Mali'' one about Bali, and
+storing or removing such a fact changes the routing of those questions. Our E2 prompts draw the other
+subject at random and do not measure this case. When a pronoun is resolved from earlier turns, the
+resolution reads the store, so removing a fact can also change the subject that a later pronoun resolves
+to. Removal also applies to
 the serving state only. It does not erase backups and does not change what the base model already knows,
-which is why R4 asks for the base model's answer and not for the absence of the target.
+which is why R4 asks for the earlier answer and not for the absence of the target.
+
+The experiments of Section~\ref{sec:results} ran on an earlier write path, which the runners up to E159
+still select. In it an update discarded the entry it replaced, \revoke\ deleted an entry with all the
+writes it held, and there was no \textsc{Retract}. The removal readings therefore do not measure the
+restoration of a replaced entry or the retraction of a single write of a shared entry.
 
 % ===========================================================================
 \section{Method}
@@ -364,9 +401,11 @@ held-out paraphrases play no part in it.
 The router has no parameters trained on the stored facts. It processes a query in three steps.
 \begin{enumerate}
 \item The query and the stored subjects are normalized, and a subject or one of its aliases matches if it
-occurs within word boundaries, or if each of its tokens matches a consecutive query token. Tokens shorter
-than four characters must match exactly; longer tokens may differ by an edit distance of 1, and tokens of
-six or more characters by 2. The entries whose subject is the longest match become candidates, and if there
+occurs within word boundaries, or if each of its tokens matches a consecutive query token. Tokens of fewer
+than four characters must match exactly, tokens of four or five characters may differ by an edit distance
+of 1, and tokens of six or more characters by 2, where a transposition of adjacent characters counts as one
+edit. The tolerance absorbs misspellings and inflections but also matches distinct names that are close in
+spelling (Section~\ref{sec:props}). The entries whose subject is the longest match become candidates, and if there
 is none the router returns $\bot$. A pronoun is resolved from the conversation when an earlier turn names a
 stored subject.
 \item Only the sentence of the query that contains the subject is kept.
@@ -388,8 +427,10 @@ relations; the calibration questions are disjoint from the test facts.
 Before training, a write looks for an entry with the same subject whose relation text scores above $\tau$.
 If that entry holds the same answer, the write adds its prompt as another phrasing of the entry, since a
 query would reach the entry anyway. If it holds a different answer, the write replaces it only above a
-stricter threshold of $0.8985$, because a replacement drops a stored fact. \revoke$(i)$ deletes entry $i$
-together with its phrasings. For serving, the selected adapter is copied into a LoRA slot of the model and
+stricter threshold of $0.8985$, because a replacement takes the stored fact out of service; the replaced
+entry is kept in the history of the new one. \revoke$(i)$ removes a fact with every write its entry
+holds, so a fact written by several users is removed for all of them; \textsc{Retract} removes one
+write and is the operation for a request that concerns a single write. For serving, the selected adapter is copied into a LoRA slot of the model and
 all other slots are set to zero. The log records the identifier, the rung, $D$, the training time and the
 state hash. Commits from threads of one process are serialized by a lock, and the store file is replaced
 atomically. Separate processes are not coordinated, so a transaction here means the single-writer operation
@@ -400,12 +441,14 @@ of Proposition~\ref{prop:atomic}.
 \label{alg:txn}
 \begin{algorithmic}[1]
 \Function{Add}{$e$, $i$}
-  \If{an entry with the same subject and relation holds $a_e$} \State add $x_e$ as a phrasing; log and \Return \EndIf
+  \State $j\gets$ entry with the subject and relation of $e$, or $\bot$
+  \If{$j\ne\bot$ and $j$ holds $a_e$} \State add $x_e$ as a phrasing of $j$; log and \Return \EndIf
   \State $W\gets$ rewrites of $x_e$ by $f_{\theta_0}$
   \For{each rung (seed, $\lambda$, rewrites used or not)}
     \State $\delta\gets\arg\min\mathcal{L}$ on a copy of $\theta_0$ \Comment{Eq.~\eqref{eq:loss}}
     \If{$D(\delta)\le\kappa$}
-      \State $S\gets S\cup\{(i,\delta,k_e,s_e,r_e)\}$; log$(\textsc{add},i,h(S))$; \Return
+      \State $S\gets S\cup\{(i,\delta,k_e,s_e,r_e)\}$ \Comment{if $j\ne\bot$: $i$ takes $P_j$, $j$ moves to $H_i$}
+      \State log$(\textsc{add},i,h(S))$; \Return
     \EndIf
   \EndFor
   \State log$(\textsc{reject},i)$ \Comment{$S$ unchanged}
@@ -414,7 +457,15 @@ of Proposition~\ref{prop:atomic}.
   \State $j\gets\rho_S(q)$; \Return $\big(f_{\theta_0\oplus\delta_j}(q),\ j\big)$ \Comment{$j=\bot$: base}
 \EndFunction
 \Function{Remove}{$i$}
-  \State $S\gets S\setminus\{i\}$; log$(\textsc{remove},i,h(S))$
+  \If{$i$ is active} \State delete $i$ and its writes; reactivate the last entry of $H_i$
+  \Else \State erase $i$ from its chain; commit the entries above it again \EndIf
+  \State log$(\textsc{remove},i,h(S))$
+\EndFunction
+\Function{Retract}{$w$}
+  \If{$w$ is the only write of its entry} \State \Call{Remove}{entry of $w$}
+  \ElsIf{$w$ is a duplicate} \State delete $w$ and the phrasing only it added
+  \Else \State rebuild the entry from its next write \EndIf
+  \State log$(\textsc{retract},w,h(S))$
 \EndFunction
 \end{algorithmic}
 \end{algorithm}
@@ -563,8 +614,8 @@ Because the KL anchor in Eq.~\eqref{eq:loss} trains an adapter to leave the anch
 measured on those prompts is small for every adapter. Over 100 benign adapters its mean was
 \N{69:pooled:benign_r16:d_train_mean} on the two anchor prompts and \N{69:pooled:benign_r16:d_heldout_mean} on
 the 40 held-out canaries (E69). Ten adapters trained without the anchor and with a high learning rate, as
-examples of harmful adapters, exceeded both limits, but the smallest of them exceeded the earlier in-sample limit
-by only 0.03, whereas on the held-out canaries the smallest scored \N{69:pooled:harmful:d_heldout_min}, more than
+examples of harmful adapters, exceeded both limits, but the smallest of them scored \N{69:pooled:harmful:d_train_min} in sample against the earlier
+in-sample limit of 2.0, whereas on the held-out canaries the smallest scored \N{69:pooled:harmful:d_heldout_min}, more than
 three times $\kappa$. The system therefore checks on held-out canaries.
 
 \subsection{The Write Path and Its Cost}
@@ -682,8 +733,10 @@ BMIKE-53 pairs CounterFact facts with questions in 53 languages~\cite{nie2025bmi
 Turkish questions, the default router performs at chance (Table~\ref{tab:lang}) and routes
 \Pct{156:bmike_tr:relenc:src_routed_right}\% of Turkish questions to their entry, so in Turkish a stored fact is
 mostly not found at all. Training the same triplets on a multilingual base,
-paraphrase-multilingual-mpnet-base-v2~\cite{reimers2020multilingual}, recovers Turkish but lowers the English AUROC,
-and it missed the registered English margin of $-0.02$ by 0.0001. Adding the triplets translated into Turkish with
+paraphrase-multilingual-mpnet-base-v2~\cite{reimers2020multilingual}, recovers Turkish but lowers the English AUROC
+by \N{156:bmike_en:relenc-m_minus_relenc:diff_router_auroc}. The registered rule tested the lower end of
+the one-sided interval of this difference against a margin of $-0.02$, and the lower end was
+\N{156:bmike_en:relenc-m_minus_relenc:diff_router_auroc_lower_one_sided}, so the rule failed. Adding the triplets translated into Turkish with
 OPUS-MT~\cite{tiedemann2020opusmt} lowered the AUROC in both languages (E159). The untrained multilingual base
 already scores lower in English than all-mpnet-base-v2, so the English loss seems to come from the base rather
 than from the Turkish data. The same benchmark exposes a weakness in English as well. BMIKE-53 phrases its
@@ -812,7 +865,8 @@ language of the query would keep English unchanged, but that design has not been
 
 Removing the note simplified the system and made wrong routes cheaper, at a cost on CounterFact paraphrases that
 the registered margin could not exclude. We report the decision as the first author's and the rule as failed. Each
-fact now receives an adapter of 373\,KB and, on our shared GPU, about 20 seconds of training. The two alternatives
+fact now receives an adapter of 373\,KB and, on our shared GPU, a median of
+\N{146:counterfact:default:seconds_per_write_median}\,s of training. The two alternatives
 that would have reduced this cost, a hypernetwork and adapters shared by several facts, failed their rules.
 
 \subsection{Limitations}
@@ -820,7 +874,9 @@ All readings of the default store were made on Qwen2.5-1.5B-Instruct. The diverg
 rank-16 adapters of an earlier recipe and on this model only, and it has to be calibrated for each base model before
 the store is used there. The facts have single-token targets from two benchmarks, and neither multi-hop questions
 nor questions in the reverse direction~\cite{berglund2024reversal} were tested. The zsRE half of the main
-evaluation of the default store is unfinished. The natural questions were written by a single model, the
+evaluation of the default store is unfinished. The matcher's tolerance for spelling differences was not evaluated on subjects with close names, and
+every store held at most 1000 facts, so how the rate of such matches grows with the store is unknown.
+The natural questions were written by a single model, the
 corrected leak rate rests on 27 labelled items, and pronoun resolution was tested only on constructed
 conversations. Time to first token belongs to the registered cost metrics but has not been measured. The state
 hash names the model without its revision, and two processes writing to one store are not coordinated.
@@ -856,7 +912,7 @@ Divergence check & Jeffreys divergence on 40 held-out canaries, $\kappa{=}\N{69:
 Retry ladder & another seed; $\lambda=2,4,8,16$; no rewrites; otherwise reject \\
 Relation encoder & all-mpnet-base-v2, 7500 triplets, MNRL, lr $2{\cdot}10^{-5}$, one epoch \\
 Thresholds & $\tau{=}0.7501$; $\tau_r$ raised for 4 relations; replacement at 0.8985 \\
-Entity match & word boundary, or edit distance $\le 1$ (4+ characters), $\le 2$ (6+) \\
+Entity match & word boundary, or edit distance $\le 1$ (4--5 characters), $\le 2$ (6+) \\
 Serving & chat template, ``Answer briefly.'', greedy, 64 new tokens \\
 Scoring & target within word boundaries \\
 \bottomrule

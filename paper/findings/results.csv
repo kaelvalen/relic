@@ -216,3 +216,6 @@ entry,section,dataset,arm,metric,value,ci_low,ci_high,n,facts,scoring,source,not
 114,wrong_route,zsre_dev,note,wrong_route_retention_substring,0.511,,,1000,n/a,substring,wrong_route.json,
 114,wrong_route,zsre_dev,adapter_and_note_r2,wrong_route_retention_substring,0.370,,,1000,n/a,substring,wrong_route.json,
 124,closed_lines,counterfact,shard_8x2,bytes_per_fact_kb,47,,,96,seen,bytes,shard_eval.json,"8 facts per adapter, rank 2"
+69,divergence_check,pooled,harmful,d_train_min,2.03,,,10,dev,divergence,canary_eval.json,in-sample D of the harmful adapters; minimum against the old in-sample limit 2.0
+156,crosslingual,bmike_en,relenc-m_minus_relenc,diff_router_auroc,-0.0155,,,1031,seen,auroc,xling_route.json,paired; margin -0.02 on the lower end
+156,crosslingual,bmike_en,relenc-m_minus_relenc,diff_router_auroc_lower_one_sided,-0.0201,,,1031,seen,auroc,xling_route.json,rule (ii) fails against -0.02

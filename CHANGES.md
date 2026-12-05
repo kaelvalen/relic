@@ -53,6 +53,12 @@ Now: `history[fid]` holds the entries an entry superseded. `revoke(fid)` of an a
 removes it and brings back the last entry it superseded; `revoke(fid)` of a superseded id erases
 that snapshot, delta included. The log records `restored` and, for an erasure, `purged_from`.
 
+An update inherits the phrasings of the entry it supersedes, so erasing the snapshot alone left
+the superseded fact's prompt in the entry above it. Erasing now commits the rest of the chain
+again, oldest first and with the stored adapters, so the store ends as if the fact had never been
+written. Tests compare the state hash with a ledger in which the fact was never written, for the
+bottom and the middle of a chain.
+
 Switch: `Ledger(..., keep_history=False)` restores the old behavior. Set in `slot_eval.py`
 (E103, E122), `slot_fresh.py` (E115), `ledger_smoke.py` (E121, E144), `ledger_parity.py` (E144)
 and `notless_eval.py --system legacy` (E146, the default).

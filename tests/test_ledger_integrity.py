@@ -313,3 +313,28 @@ def test_a_ledger_with_a_table_scorer_still_routes():
     led = Ledger(make_ledger().store, TableScorer(), tau=0.75, slot_theta=0.9)
     led.commit(ann("a", "Oslo"))
     assert led.router[0].route("Ann was born in")[0] == 0
+
+
+def test_revoking_a_superseded_fact_leaves_none_of_its_prompts():
+    # An update inherits the phrasings of the entry it supersedes. Removing the
+    # superseded fact must take its prompt out of the entry that inherited it.
+    led, ref = make_ledger(), make_ledger()
+    led.commit(ann("a", "Oslo", "The birthplace of Ann is"), d(1))
+    led.commit(ann("b", "Rome"), d(2))
+    assert led.phrasings["b"] == ["The birthplace of Ann is"]
+    led.revoke("a")
+    ref.commit(ann("b", "Rome"), d(2))
+    assert led.phrasings["b"] == []
+    assert led.state_hash() == ref.state_hash()
+
+
+def test_revoking_the_middle_of_a_chain_is_as_if_it_never_happened():
+    led, ref = make_ledger(), make_ledger()
+    led.commit(ann("a", "Oslo"), d(1))
+    led.commit(ann("b", "Rome", "The birthplace of Ann is"), d(2))
+    led.commit(ann("c", "Pisa"), d(3))
+    led.revoke("b")
+    ref.commit(ann("a", "Oslo"), d(1))
+    ref.commit(ann("c", "Pisa"), d(3))
+    assert led.state_hash() == ref.state_hash()
+    assert [s["entry"]["id"] for s in led.history["c"]] == ["a"]

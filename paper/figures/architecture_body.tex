@@ -35,7 +35,7 @@
   text width=166mm, align=center, inner sep=6pt] (ledger) at (7.95,-4.1)
   {\textbf{Ledger}: one entry per fact $=$ (id, subject, relation key, adapter $\delta_i$, 373\,KB)\\[1pt]
    {\footnotesize log of every operation with a state hash \quad$\cdot$\quad
-   remove$(i)$ deletes the entry \quad$\cdot$\quad the base model is never changed}};
+   remove$(i)$ undoes the fact's write \quad$\cdot$\quad the base model is never changed}};
 \draw[arr] (commit.south) -- (commit.south |- ledger.north);
 
 % ---------------------------------------------------------------- answer a question

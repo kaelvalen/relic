@@ -679,7 +679,8 @@ class Ledger:
 
     def revoke(self, fid: str) -> dict:
         """Remove a fact. An active entry goes with all its writes, and the entry it
-        superseded comes back; a superseded entry is erased from the history."""
+        superseded comes back. A superseded entry is erased from the history, and the
+        entries above it are committed again without it, so none of its prompts survive."""
         with self.lock:
             t0 = time.perf_counter()
             if fid in self.entries:
@@ -694,14 +695,27 @@ class Ledger:
                     " (a duplicate write is removed with retract)"
                 )
             owner, i = found
-            del self.history[owner][i]
-            if not self.history[owner]:
-                del self.history[owner]
+            # An update inherits the phrasings of the entry it supersedes, so deleting
+            # the snapshot alone would leave the removed fact's prompts in the entries
+            # above it. Replay the rest of the chain instead: the store ends as if the
+            # removed fact had never been written.
+            lineage = [*self.history.pop(owner), self._snapshot(owner)]
+            del lineage[i]
+            self._remove_active(owner)
+            self._replay(lineage, cause=f"revoke:{fid}")
             self._rebuild_router()
             seconds = round(time.perf_counter() - t0, 6)
             return self._record(
                 "revoke", fid, purged_from=owner, restored=None, seconds=seconds
             )
+
+    def _replay(self, lineage: list[dict], cause: str) -> None:
+        """Commit the writes of snapshots again, oldest first, with their stored adapters."""
+        for snap in lineage:
+            writes = snap["writes"] or [{"fact": snap["entry"]}]
+            self.commit(writes[0]["fact"], snap["packed"], cause=cause)
+            for w in writes[1:]:
+                self.commit(w["fact"], cause=cause)
 
     def _can_train(self) -> bool:
         return getattr(self.store, "model", None) is not None

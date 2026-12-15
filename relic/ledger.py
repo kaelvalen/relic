@@ -993,14 +993,31 @@ class Ledger:
         batched_train: bool = False,
         adapter_mode: str = "legacy",
         klod_alpha: float = 0.99,
+        klod_target_loss: str = "hinge",
+        write_self_check: bool = False,
     ):
         if router_mode not in ("legacy", "vnext"):
             raise ValueError(
                 f"router_mode must be 'legacy' or 'vnext', got {router_mode!r}"
             )
-        if adapter_mode not in ("legacy", "vnext_klod"):
+        if adapter_mode not in ("legacy", "vnext_klod", "vnext_ntkl"):
             raise ValueError(
-                f"adapter_mode must be 'legacy' or 'vnext_klod', got {adapter_mode!r}"
+                "adapter_mode must be 'legacy', 'vnext_klod', or 'vnext_ntkl', "
+                f"got {adapter_mode!r}"
+            )
+        if (
+            adapter_mode == "legacy"
+            and getattr(store, "model", None) is not None
+            and getattr(store, "anchor_system", LEGACY_PROMPTS["anchor_system"])
+            != LEGACY_PROMPTS["anchor_system"]
+        ):
+            warnings.warn(
+                "Ledger(adapter_mode='legacy') with unified prompts is uncalibrated "
+                "(E160: benign D_med=1.30, kappa=0.968 accepts 42/50 harmful adapters). "
+                "Call use_prompts(store, LEGACY_PROMPTS) to reproduce E146, or use "
+                "adapter_mode='vnext_klod'/'vnext_ntkl' with a calibrated kappa.",
+                UserWarning,
+                stacklevel=2,
             )
         if router_mode == "vnext" and verifier is None:
             raise ValueError("verifier is required when router_mode='vnext'")
@@ -1023,6 +1040,10 @@ class Ledger:
         self.batched_train = batched_train
         self.adapter_mode = adapter_mode
         self.klod_alpha = float(klod_alpha)
+        self.klod_target_loss = (
+            "ce" if adapter_mode == "vnext_ntkl" else str(klod_target_loss)
+        )
+        self.write_self_check = bool(write_self_check)
         self._vnext_router: TwoStageRouter | None = None
         self._subject_index: SubjectIndex | None = None
         self.tau, self.slot_theta = tau, slot_theta
@@ -1664,7 +1685,7 @@ class Ledger:
             for name, seed, kl_lambda, rewrites in LADDER:
                 store.kl_lambda = kl_lambda
                 try:
-                    if self.adapter_mode == "vnext_klod":
+                    if self.adapter_mode in ("vnext_klod", "vnext_ntkl"):
                         from relic.adapter_vnext import (
                             depth_down_proj_spec,
                             train_adapter_vnext,
@@ -1678,6 +1699,7 @@ class Ledger:
                             seed=seed,
                             loss_mode="klod",
                             alpha=self.klod_alpha,
+                            target_loss=self.klod_target_loss,
                         )
                     elif self.batched_train:
                         packed = train_adapter_packed(
@@ -1698,12 +1720,57 @@ class Ledger:
                     continue
                 eval_delta = (
                     unpack_delta(packed)
-                    if self.adapter_mode == "vnext_klod"
+                    if self.adapter_mode in ("vnext_klod", "vnext_ntkl")
                     else pad(unpack_delta(packed))
                 )
                 kld = store._expert_kld(eval_delta, HELDOUT_CANARIES)
                 out["tried"][name] = kld
                 if kld <= self.kappa:  # a NaN divergence is rejected, not committed
+                    if (
+                        self.write_self_check
+                        and name == "A1"
+                        and self.adapter_mode in ("vnext_klod", "vnext_ntkl")
+                    ):
+                        from relic.metrics import word_hit
+
+                        saved_deltas = store.deltas
+                        try:
+                            store.deltas = {"__check__": eval_delta}
+                            store.materialize()
+                            probe_ans = store.answer(fact["probe"], max_new_tokens=32)
+                        finally:
+                            store.deltas = saved_deltas
+                            store.materialize()
+                        if not word_hit(probe_ans, fact["answer"]):
+                            orig_steps = store.steps
+                            try:
+                                store.steps = max(orig_steps, 28)
+                                packed_s28 = train_adapter_vnext(
+                                    store,
+                                    spec,
+                                    full if rewrites else short,
+                                    seed=seed,
+                                    loss_mode="klod",
+                                    alpha=self.klod_alpha,
+                                    target_loss=self.klod_target_loss,
+                                )
+                                self._check_finite(packed_s28)
+                                eval_s28 = unpack_delta(packed_s28)
+                                kld_s28 = store._expert_kld(eval_s28, HELDOUT_CANARIES)
+                                out["tried"]["A1_S28"] = kld_s28
+                                if kld_s28 <= self.kappa:
+                                    out.update(
+                                        packed=packed_s28,
+                                        rung="A1_S28",
+                                        kld=kld_s28,
+                                        seed=seed,
+                                        rewrites_used=rewrites,
+                                    )
+                                    return out
+                            except (NonFiniteAdapter, ValueError):
+                                out["rejected_rungs"]["A1_S28"] = "non-finite adapter"
+                            finally:
+                                store.steps = orig_steps
                     out.update(
                         packed=packed,
                         rung=name,
@@ -2019,6 +2086,10 @@ class Ledger:
         if self.adapter_mode != "legacy":
             cfg["adapter_mode"] = self.adapter_mode
             cfg["klod_alpha"] = self.klod_alpha
+            if self.klod_target_loss != "hinge":
+                cfg["klod_target_loss"] = self.klod_target_loss
+            if self.write_self_check:
+                cfg["write_self_check"] = True
         return cfg
 
     @classmethod
@@ -2068,6 +2139,8 @@ class Ledger:
             batched_train=cfg.get("batched_train", False),
             adapter_mode=cfg.get("adapter_mode", "legacy"),
             klod_alpha=cfg.get("klod_alpha", 0.99),
+            klod_target_loss=cfg.get("klod_target_loss", "hinge"),
+            write_self_check=cfg.get("write_self_check", False),
         )
         ledger.load(path, state)
         return ledger

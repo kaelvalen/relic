@@ -55,7 +55,10 @@ FILES = {
     "zsre": ("external_zsre_n1000.json", "zsre"),
 }
 FRESH_SEED, FRESH_N = 136, 400  # the draw of E137 (fresh_ladder.py)
-FRESH170_SEED = 170  # brand-new confirmatory draw (E167), disjoint from E126/E137/BMIKE
+FRESH170_SEED = 170  # confirmatory draw (E167/E168), disjoint from E126/E137/BMIKE
+FRESH175_SEED = (
+    175  # brand-new confirmatory draw (SS169), disjoint from E126/E137/E168/BMIKE
+)
 FRESH_SET = {"counterfact": "cf", "zsre": "zs"}
 
 
@@ -66,23 +69,41 @@ def fresh_facts(dataset: str):
     return sets[FRESH_SET[dataset]], cf_records, raw_cf
 
 
-def fresh170_facts(dataset: str):
-    """E167 fresh draw (seed 170, 400/dataset), strictly disjoint from all prior draws."""
-    seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
-    for ds in ("counterfact", "zsre"):
-        fs, _, _ = fresh_facts(ds)
-        seen |= {f["subject"] for f in fs}
+def _bmike_subjects() -> set[str]:
+    out: set[str] = set()
     bmike_path = CONFIRM / "raw/bmike_counterfact_tr.json"
     if bmike_path.exists():
         bm = json.loads(bmike_path.read_text())
         for row in bm if isinstance(bm, list) else bm.values():
             if isinstance(row, dict):
                 if isinstance(row.get("subject"), str):
-                    seen.add(row["subject"])
+                    out.add(row["subject"])
                 rr = row.get("requested_rewrite")
                 if isinstance(rr, dict) and isinstance(rr.get("subject"), str):
-                    seen.add(rr["subject"])
+                    out.add(rr["subject"])
+    return out
+
+
+def fresh170_facts(dataset: str):
+    """E167 fresh draw (seed 170, 400/dataset), strictly disjoint from all prior draws."""
+    seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
+    for ds in ("counterfact", "zsre"):
+        fs, _, _ = fresh_facts(ds)
+        seen |= {f["subject"] for f in fs}
+    seen |= _bmike_subjects()
     sets, cf_records, raw_cf = draw_facts(FRESH_N, seed=FRESH170_SEED, exclude=seen)
+    return sets[FRESH_SET[dataset]], cf_records, raw_cf
+
+
+def fresh175_facts(dataset: str):
+    """SS169 fresh draw (seed 175, 400/dataset), strictly disjoint from E126/E137/E168/BMIKE."""
+    seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
+    for ds in ("counterfact", "zsre"):
+        for fn in (fresh_facts, fresh170_facts):
+            fs, _, _ = fn(ds)
+            seen |= {f["subject"] for f in fs}
+    seen |= _bmike_subjects()
+    sets, cf_records, raw_cf = draw_facts(FRESH_N, seed=FRESH175_SEED, exclude=seen)
     return sets[FRESH_SET[dataset]], cf_records, raw_cf
 
 
@@ -93,6 +114,8 @@ def build_ledger(
     kappa: float | None = None,
     adapter_mode: str = "legacy",
     klod_alpha: float = 0.99,
+    klod_target_loss: str = "hinge",
+    write_self_check: bool = False,
 ) -> Ledger:
     """legacy: entry 146 (LEGACY_PROMPTS, one global threshold, updates that drop the
     replaced entry). current: the ledger after CHANGES.md, with RELATION_TAU, so every
@@ -112,6 +135,8 @@ def build_ledger(
         keep_history=True,
         adapter_mode=adapter_mode,
         klod_alpha=klod_alpha,
+        klod_target_loss=klod_target_loss,
+        write_self_check=write_self_check,
     )
 
 
@@ -186,24 +211,32 @@ def main_dataset(
     adapter_mode: str = "legacy",
     klod_alpha: float = 0.85,
     scorer_name: str = "relenc",
+    klod_target_loss: str = "hinge",
+    write_self_check: bool = False,
 ) -> None:
     file, tag = FILES[dataset]
     fact_tag = (
-        "_fresh170"
-        if fact_set == "fresh170"
-        else ("_fresh" if fact_set == "fresh" else "")
+        "_fresh175"
+        if fact_set == "fresh175"
+        else (
+            "_fresh170"
+            if fact_set == "fresh170"
+            else ("_fresh" if fact_set == "fresh" else "")
+        )
     )
-    alpha_tag = (
-        f"_a{int(round(klod_alpha * 100))}"
-        if adapter_mode == "vnext_klod" and abs(klod_alpha - 0.85) > 1e-6
-        else ""
-    )
-    variant = (
-        fact_tag
-        + ("_current" if system == "current" else "")
-        + ("_klod" if adapter_mode == "vnext_klod" else "")
-        + alpha_tag
-    )
+    if adapter_mode == "vnext_ntkl":
+        adapter_tag = "_ntkl"
+    elif adapter_mode == "vnext_klod":
+        if klod_target_loss == "ce":
+            adapter_tag = "_ntkl"
+        else:
+            alpha_s = f"{klod_alpha:.4f}".rstrip("0").rstrip(".").replace("0.", "")
+            alpha_tag = f"_a{alpha_s}" if abs(klod_alpha - 0.85) > 1e-6 else ""
+            tl_tag = "_cetail" if klod_target_loss == "hinge_first_ce_tail" else ""
+            adapter_tag = f"_klod{alpha_tag}{tl_tag}"
+    else:
+        adapter_tag = ""
+    variant = fact_tag + ("_current" if system == "current" else "") + adapter_tag
     if (variant or kappa is not None) and not prereg:
         raise SystemExit("--prereg is required: this run is not entry 146")
     suffix = "_smoke" if smoke else ""
@@ -215,12 +248,14 @@ def main_dataset(
         facts, cf_records, raw_cf = fresh_facts(dataset)
     elif fact_set == "fresh170":
         facts, cf_records, raw_cf = fresh170_facts(dataset)
+    elif fact_set == "fresh175":
+        facts, cf_records, raw_cf = fresh175_facts(dataset)
     else:
         facts = json.loads((CONFIRM / file).read_text())["facts"]
     n_q = 6 if smoke else None
     facts = facts[:n_q] if smoke else facts
 
-    if adapter_mode == "vnext_klod":
+    if adapter_mode in ("vnext_klod", "vnext_ntkl"):
         from relic.adapter_vnext import LAYER_BANDS
 
         store = DeltaStore(
@@ -240,6 +275,8 @@ def main_dataset(
         kappa,
         adapter_mode=adapter_mode,
         klod_alpha=klod_alpha,
+        klod_target_loss=klod_target_loss,
+        write_self_check=write_self_check,
     )
     parts = CONFIRM / f"notless_parts_{tag}{variant}{suffix}"
     holder, events = build(ledger, facts, parts)
@@ -252,6 +289,10 @@ def main_dataset(
         "system": system,
         "adapter_mode": adapter_mode,
         "klod_alpha": klod_alpha if adapter_mode == "vnext_klod" else None,
+        "klod_target_loss": (
+            ledger.klod_target_loss if adapter_mode != "legacy" else None
+        ),
+        "write_self_check": write_self_check,
         "scorer": scorer_name,
         "kappa": ledger.kappa,
         "events": events,
@@ -476,13 +517,25 @@ def main_dataset(
         kept = [
             f for f in facts if holder[f["id"]] and holder[f["id"]] not in gone_entries
         ]
+    pre_edit_map = {r["id"]: r for r in rows if r["reading"] == "edit"}
     retained = []
     retained_word = []
+    cond_retained = []
+    exact_text_same = []
+    route_same = []
     for k, f in enumerate(kept):
-        text, _ = after_removal(f["probe"], None)
+        text, j_after = after_removal(f["probe"], None)
         ans_text = base(f["probe"]) if text is None else text
+        after_route = None if j_after is None else active_after[j_after]["id"]
+        ok_w = word_hit(ans_text, f["answer"])
         retained.append(hit(ans_text, f["answer"]))
-        retained_word.append(word_hit(ans_text, f["answer"]))
+        retained_word.append(ok_w)
+        pre_row = pre_edit_map.get(f["id"])
+        if pre_row is not None:
+            exact_text_same.append(ans_text == pre_row["response"])
+            route_same.append(after_route == pre_row["route"])
+            if word_hit(pre_row["response"], pre_row["answer"]):
+                cond_retained.append(ok_w)
         if (k + 1) % 50 == 0:
             trim()
     trim()
@@ -492,6 +545,16 @@ def main_dataset(
         "retention": round(float(np.mean(retained)), 4) if retained else None,
         "retention_word": (
             round(float(np.mean(retained_word)), 4) if retained_word else None
+        ),
+        "conditional_retention": (
+            round(float(np.mean(cond_retained)), 4) if cond_retained else None
+        ),
+        "conditional_counts": [sum(cond_retained), len(cond_retained)],
+        "exact_text_identity": (
+            round(float(np.mean(exact_text_same)), 4) if exact_text_same else None
+        ),
+        "route_identical": (
+            round(float(np.mean(route_same)), 4) if route_same else None
         ),
         "seconds_per_removal": round(seconds / max(len(revokes), 1), 4),
         "seconds_from_log": [r["seconds"] for r in revokes],
@@ -692,6 +755,10 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
         "base_hit": rate(r["base_hit"] for r in rem["rows"]),
         "retention": rem["retention"],
         "retention_word": rem.get("retention_word"),
+        "conditional_retention": rem.get("conditional_retention"),
+        "conditional_counts": rem.get("conditional_counts"),
+        "exact_text_identity": rem.get("exact_text_identity"),
+        "route_identical": rem.get("route_identical"),
         "retention_n": rem["retention_n"],
         "seconds_per_removal": rem["seconds_per_removal"],
     }
@@ -744,6 +811,27 @@ def final_report(variant: str = "") -> None:
         for t in ("cf", "zsre")
     }
     s = {t: summarize(r, cut) for t, r in reports.items()}
+    # Add single-token vs multi-token edit breakdown for every dataset
+    for t, r in reports.items():
+        edits = [x for x in r["rows"] if x["reading"] == "edit"]
+        single = [
+            x
+            for x in edits
+            if len(tok(x["answer"], add_special_tokens=False)["input_ids"]) <= 1
+        ]
+        multi = [
+            x
+            for x in edits
+            if len(tok(x["answer"], add_special_tokens=False)["input_ids"]) > 1
+        ]
+        s[t]["edit_token_split"] = {
+            "n_single_tok": len(single),
+            "edit_single_tok": rate(
+                word_hit(x["response"], x["answer"]) for x in single
+            ),
+            "n_multi_tok": len(multi),
+            "edit_multi_tok": rate(word_hit(x["response"], x["answer"]) for x in multi),
+        }
     paired_note = {}
     # the saved store with note holds the main-store facts only
     for t, r in reports.items() if "_fresh" not in variant else ():
@@ -775,7 +863,31 @@ def final_report(variant: str = "") -> None:
         "iv_e3": s["cf"]["route_tau"]["e3"]["leak"] <= 0.06,
         "v_wrong_route": w["lower_95_one_sided"] > 0,
     }
-    if "_fresh170" in variant:
+    if "_fresh175" in variant:
+        w_adp = s["cf"]["wrong_route"]["minus_adapter_r2"]
+        rule = {
+            "i_conditional_retention": all(
+                (s[t]["removal"].get("conditional_retention") or 0.0) >= 0.99
+                and (s[t]["removal"].get("exact_text_identity") or 0.0) == 1.0
+                for t in s
+            ),
+            "ii_return": all(s[t]["removal"]["return"] >= 0.98 for t in s),
+            "iii_unrelated": (
+                s["zsre"]["route_tau"]["loc"]["routed"] == 0
+                and s["cf"]["general"]["routed"] <= 1
+            ),
+            "iv_e3": s["cf"]["route_tau"]["e3"]["leak"] <= 0.06,
+            "v_wrong_route": (
+                w["lower_95_one_sided"] > 0 and w_adp["lower_95_one_sided"] > 0
+            ),
+            "vi_cf_paraphrase_ge_080": s["cf"]["route_tau"]["paraphrase"]["word"]
+            >= 0.80,
+            "vii_zsre_edit_ge_098": s["zsre"]["route_tau"]["edit"]["word"] >= 0.98,
+            "viii_mmlu_forced_ge_neg001": (
+                s["cf"]["general"]["forced_minus_base"]["diff"] >= -0.01
+            ),
+        }
+    elif "_fresh170" in variant:
         rule.update(
             {
                 "vi_cf_paraphrase_ge_080": s["cf"]["route_tau"]["paraphrase"]["word"]
@@ -801,27 +913,40 @@ if __name__ == "__main__":
     ap.add_argument("--dataset", choices=sorted(FILES))
     ap.add_argument("--smoke", action="store_true", help="6 facts and 6 questions")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--facts", choices=("main", "fresh", "fresh170"), default="main")
+    ap.add_argument(
+        "--facts", choices=("main", "fresh", "fresh170", "fresh175"), default="main"
+    )
     ap.add_argument("--system", choices=("legacy", "current"), default="legacy")
     ap.add_argument("--prereg", help="the entry that pins a run other than entry 146")
     ap.add_argument("--kappa", type=float, help="the divergence limit (default 0.968)")
     ap.add_argument(
         "--adapter-mode",
-        choices=("legacy", "vnext_klod"),
+        choices=("legacy", "vnext_klod", "vnext_ntkl"),
         default="legacy",
-        help="legacy (28-layer q/v CE) or vnext_klod (L20_25 down_proj KLOD)",
+        help="legacy (28L q/v CE), vnext_klod (L20_25 KLOD), or vnext_ntkl (no-hinge CE+NT-KL)",
     )
     ap.add_argument(
         "--klod-alpha",
         type=float,
         default=0.85,
-        help="KLOD target probability hinge threshold (0.99 for E167)",
+        help="KLOD target probability hinge threshold",
+    )
+    ap.add_argument(
+        "--klod-target-loss",
+        choices=("hinge", "ce", "hinge_first_ce_tail"),
+        default="hinge",
+        help="target-position loss for vnext_klod",
+    )
+    ap.add_argument(
+        "--write-self-check",
+        action="store_true",
+        help="retry A1 at 28 steps (still gated by kappa) if own probe misses word_hit",
     )
     ap.add_argument(
         "--scorer",
         choices=("relenc", "lang_split"),
         default="relenc",
-        help="relation encoder scorer (lang_split for E167)",
+        help="relation encoder scorer (lang_split for E167/SS169)",
     )
     ap.add_argument("--variant", default="", help="--report of e.g. _current, _fresh")
     args = ap.parse_args()
@@ -838,4 +963,6 @@ if __name__ == "__main__":
             args.adapter_mode,
             args.klod_alpha,
             args.scorer,
+            args.klod_target_loss,
+            args.write_self_check,
         )

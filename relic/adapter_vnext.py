@@ -246,14 +246,23 @@ def klod_loss(
     alpha: float = 0.85,
     lambda_nt: float = 1.0,
     lambda_prefix: float = 0.5,
+    target_loss: str = "hinge",
 ) -> tuple[torch.Tensor, dict[str, float]]:
-    """KLOD loss (arXiv:2608.27839): bounded logit-odds hinge + non-target & prefix KL.
+    """KLOD / NT-KL distribution-preserving loss (arXiv:2608.27839).
 
-    Uses standard causal LM next-token shifting (``logits[:, :-1]`` predicts
-    ``labels[:, 1:]``). All terms are computed in float32 using log-space reductions
-    for numerical stability with full gradient flow (no hard weight/output clamps).
+    ``target_loss`` selects the target-position objective:
+      - ``"hinge"``: KLOD bounded logit-odds hinge ``relu(log(a/(1-a)) - o_t)``.
+      - ``"ce"``: unbounded cross-entropy on target tokens (no hinge) paired with
+        non-target KL and prefix KL.
+      - ``"hinge_first_ce_tail"``: hinge on the first answer token of each sequence
+        and unbounded cross-entropy on continuation tokens (multi-token dates/names).
     """
-    if not (0.0 < alpha < 1.0):
+    if target_loss not in ("hinge", "ce", "hinge_first_ce_tail"):
+        raise ValueError(
+            "target_loss must be 'hinge', 'ce', or 'hinge_first_ce_tail', "
+            f"got {target_loss!r}"
+        )
+    if target_loss != "ce" and not (0.0 < alpha < 1.0):
         raise ValueError(f"alpha must be in (0, 1), got {alpha!r}")
     shift_logits = logits[:, :-1, :].float()
     shift_base = base_logits[:, :-1, :].detach().float()
@@ -277,14 +286,25 @@ def klod_loss(
         t_ids = shift_labels[target_mask]  # (N_t,)
         row_idx = torch.arange(t_ids.numel(), device=t_logits.device)
 
-        # Logit-odds o_t = z_a - logsumexp(z_{\setminus a})
-        z_a = t_logits[row_idx, t_ids]
         masked_cur = t_logits.clone()
         masked_cur[row_idx, t_ids] = float("-inf")
-        lse_other = torch.logsumexp(masked_cur, dim=-1)
-        logit_odds = z_a - lse_other
-        margin = math.log(alpha / (1.0 - alpha))
-        l_target = F.relu(margin - logit_odds).mean()
+
+        if target_loss == "ce":
+            l_target = F.cross_entropy(t_logits, t_ids)
+        else:
+            z_a = t_logits[row_idx, t_ids]
+            lse_other = torch.logsumexp(masked_cur, dim=-1)
+            logit_odds = z_a - lse_other
+            margin = math.log(alpha / (1.0 - alpha))
+            hinge_vec = F.relu(margin - logit_odds)
+            if target_loss == "hinge":
+                l_target = hinge_vec.mean()
+            else:
+                # First target token per sequence gets hinge; continuation tokens get CE
+                cum = target_mask.long().cumsum(dim=1)
+                first_mask = (target_mask & (cum == 1))[target_mask]
+                ce_vec = F.cross_entropy(t_logits, t_ids, reduction="none")
+                l_target = torch.where(first_mask, hinge_vec, ce_vec).mean()
 
         if lambda_nt > 0.0:
             masked_base = t_base.clone()
@@ -671,6 +691,7 @@ def train_adapter_vnext(
     alpha: float = 0.85,
     lambda_nt: float = 1.0,
     lambda_prefix: float = 0.5,
+    target_loss: str = "hinge",
     subject_neg_prompts: list[str] | None = None,
     lambda_subj_neg: float = 1.0,
     fisher_diag: dict[str, torch.Tensor] | None = None,
@@ -760,6 +781,7 @@ def train_adapter_vnext(
                     alpha=alpha,
                     lambda_nt=lambda_nt,
                     lambda_prefix=lambda_prefix,
+                    target_loss=target_loss,
                 )
             else:
                 loss = m(input_ids=batch_ids, attention_mask=mask, labels=labels).loss

@@ -676,3 +676,82 @@ def test_staged_multihop_routing_and_exact_hop_provenance(tmp_path):
     assert p.with_name(f"{p.name}.lock").exists()
     reloaded = Ledger.from_file(p, make_ledger().store, TableScorer())
     assert reloaded.state_hash() == led.state_hash()
+
+
+def test_legacy_adapter_with_unified_prompts_emits_warning_and_ntkl_loss_variants():
+    import warnings
+
+    from relic.adapter_vnext import klod_loss
+    from relic.ledger import LEGACY_PROMPTS, use_prompts
+
+    unified_store = make_ledger().store
+    unified_store.model = torch.nn.Linear(2, 2)
+    unified_store.train_system = "Answer briefly."
+    unified_store.anchor_system = "Answer briefly."
+    unified_store.system = "Answer briefly."
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="legacy")
+    assert any("uncalibrated" in str(x.message) for x in w)
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="vnext_klod")
+        Ledger(unified_store, TableScorer(), adapter_mode="vnext_ntkl")
+    assert not any("uncalibrated" in str(x.message) for x in w)
+
+    use_prompts(unified_store, LEGACY_PROMPTS)
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="legacy")
+    assert not any("uncalibrated" in str(x.message) for x in w)
+
+    # Verify klod_loss target_loss variants ("hinge", "ce", "hinge_first_ce_tail")
+    logits = torch.randn(2, 6, 11, requires_grad=True)
+    base = logits.detach().clone()
+    labels = torch.tensor([[-100, -100, 3, 5, 7, -100], [-100, -100, -100, 2, 4, 6]])
+    mask = torch.ones(2, 6, dtype=torch.long)
+    for mode in ("hinge", "ce", "hinge_first_ce_tail"):
+        logits.grad = None
+        loss, parts = klod_loss(
+            logits, base, labels, mask, alpha=0.99, target_loss=mode
+        )
+        assert torch.isfinite(loss)
+        assert parts["target"] > 0.0
+        loss.backward()
+        assert logits.grad is not None and torch.isfinite(logits.grad).all()
+
+
+def test_write_self_check_retries_at_28_steps_when_probe_misses(monkeypatch):
+    import relic.adapter_vnext as av
+
+    led = make_ledger()
+    led.adapter_mode = "vnext_klod"
+    led.klod_alpha = 0.99
+    led.klod_target_loss = "hinge_first_ce_tail"
+    led.write_self_check = True
+    led.store.kl_lambda = 1.0
+    led.store.steps = 16
+    led.store.model = object()
+    led.store.materialize = lambda: None
+    seen_steps = []
+
+    def fake_train(store, spec, pairs, **kw):
+        seen_steps.append(store.steps)
+        return pack_int8({"m.lora_A": {"A": torch.ones(2, 3), "B": torch.ones(3, 2)}})
+
+    monkeypatch.setattr(
+        av,
+        "depth_down_proj_spec",
+        lambda m, r=2: {"r": r, "targets": ["down_proj"], "layers": [20], "fa": False},
+    )
+    monkeypatch.setattr(av, "train_adapter_vnext", fake_train)
+    monkeypatch.setattr(led, "_rewrites", lambda f: [])
+    monkeypatch.setattr(led.store, "_expert_kld", lambda d, p: 0.05)
+    led.store.answer = lambda q, max_new_tokens=32: "1983"  # misses "1982"
+
+    ev = led.write(fact("z1", "Bob", "When was Bob born?", "1982"))
+    assert seen_steps == [16, 28]
+    assert led.store.steps == 16
+    assert ev["rung"] == "A1_S28"

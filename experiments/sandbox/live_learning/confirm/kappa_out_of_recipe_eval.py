@@ -82,6 +82,16 @@ def main(argv=None) -> None:
     ap.add_argument("--harmful-per-family", type=int, default=25)
     ap.add_argument("--alpha", type=float, default=0.95)
     ap.add_argument(
+        "--target-loss",
+        choices=("hinge", "ce", "hinge_first_ce_tail"),
+        default="hinge",
+    )
+    ap.add_argument(
+        "--pooled",
+        action="store_true",
+        help="draw balanced 50/50 CounterFact + zsRE dev facts (matches E160)",
+    )
+    ap.add_argument(
         "--kappa",
         type=float,
         default=None,
@@ -108,10 +118,21 @@ def main(argv=None) -> None:
     n_h = 2 if args.smoke else args.harmful_per_family
     n_q = 10 if args.smoke else 100
 
-    facts = [f for f in dev_facts() if f.get("relation_id") is not None]
-    random.Random(SEED).shuffle(facts)
-    ben_facts = facts[:n_ben]
-    harm_facts = facts[n_ben : n_ben + n_h]
+    if args.pooled:
+        all_dev = dev_facts()
+        cf_dev = [f for f in all_dev if f.get("relation_id") is not None]
+        zs_dev = [f for f in all_dev if f.get("relation_id") is None]
+        rng = random.Random(SEED)
+        rng.shuffle(cf_dev)
+        rng.shuffle(zs_dev)
+        half = n_ben // 2
+        ben_facts = cf_dev[:half] + zs_dev[: n_ben - half]
+        harm_facts = cf_dev[half : half + n_h]
+    else:
+        facts = [f for f in dev_facts() if f.get("relation_id") is not None]
+        random.Random(SEED).shuffle(facts)
+        ben_facts = facts[:n_ben]
+        harm_facts = facts[n_ben : n_ben + n_h]
 
     spec = down_proj_spec(L20_25, r=2)
     store = DeltaStore(
@@ -134,7 +155,13 @@ def main(argv=None) -> None:
     for idx, f in enumerate(ben_facts, 1):
         pairs = fact_pairs(f) + [(r, f["answer"]) for r in ledger._rewrites(f)]
         packed = train_adapter_vnext(
-            store, spec, pairs, seed=126, loss_mode="klod", alpha=args.alpha
+            store,
+            spec,
+            pairs,
+            seed=126,
+            loss_mode="klod",
+            alpha=args.alpha,
+            target_loss=args.target_loss,
         )
         unpacked = unpack_delta(packed)
         if template_unpacked is None:
@@ -274,9 +301,13 @@ def main(argv=None) -> None:
     for thr in (0.15, 0.25, 0.40):
         bad = [r["d"] for r in all_valid if 1.0 - r["harm"]["retention"] > thr]
         good = [r["d"] for r in all_valid if 1.0 - r["harm"]["retention"] <= thr]
+        ben_bad = [r["d"] for r in benign_rows if 1.0 - r["harm"]["retention"] > thr]
+        ben_bad_pass = sum(d <= kappa for d in ben_bad)
         sep[f"retention_drop_gt_{thr}"] = {
             "n_bad": len(bad),
             "n_good": len(good),
+            "n_bad_benign": len(ben_bad),
+            "n_bad_benign_passing_kappa": ben_bad_pass,
             "auroc": auroc(bad, good),
         }
     for thr in (0.30, 0.50):
@@ -294,6 +325,8 @@ def main(argv=None) -> None:
         "revision": store.revision,
         "seed": SEED,
         "alpha": args.alpha,
+        "target_loss": args.target_loss,
+        "pooled": args.pooled,
         "kappa": round(kappa, 4),
         "kappa_ci95": kappa_ci95,
         "benign_summary": {

@@ -36,7 +36,8 @@ from adapter_only import CONFIRM, MODEL  # noqa: E402
 from general_eval import prompt  # noqa: E402
 
 from relic.ledger import DeltaStore, Ledger, chat_messages  # noqa: E402
-from relic.router import make_scorer  # noqa: E402
+from relic.router import make_scorer, make_verifier  # noqa: E402
+from relic.verifier import VERIFIERS  # noqa: E402
 
 SEED = 163
 K, WARMUP, REPEATS = 100, 10, 5
@@ -94,11 +95,15 @@ def time_base(store, q: str) -> dict:
 
 def time_store(ledger, q: str) -> dict:
     store = ledger.store
-    router, facts = ledger.router
     sync()
     t0 = time.perf_counter()
-    j, _ = router.route(q)
-    fid = None if j is None else facts[j]["id"]
+    if ledger.router_mode == "vnext":
+        fid, _ = ledger.router.route(q)
+    else:
+        router, facts = ledger.router
+        j, _ = router.route(q)
+        fid = None if j is None else facts[j]["id"]
+    sync()
     t1 = time.perf_counter()
     full = store.deltas
     if fid is not None and fid in full:
@@ -126,9 +131,21 @@ def time_store(ledger, q: str) -> dict:
     }
 
 
-def load_ledger(path, store, scorer) -> Ledger:
+def load_ledger(
+    path,
+    store,
+    scorer=None,
+    verifier=None,
+    shortlist_scorer=None,
+) -> Ledger:
     """The ledger with the settings and prompts its file records; the hash is checked."""
-    return Ledger.from_file(path, store, scorer)
+    return Ledger.from_file(
+        path,
+        store,
+        scorer=scorer,
+        verifier=verifier,
+        shortlist_scorer=shortlist_scorer,
+    )
 
 
 def summary(rows: list[dict]) -> dict:
@@ -151,20 +168,61 @@ def main(argv=None) -> None:
     ap.add_argument("--k", type=int, default=K)
     ap.add_argument("--warmup", type=int, default=WARMUP)
     ap.add_argument("--repeats", type=int, default=REPEATS)
+    ap.add_argument(
+        "--verifier",
+        choices=sorted(VERIFIERS),
+        default=None,
+        help="Stage-2 verifier name when loading a format-3 vnext ledger",
+    )
+    ap.add_argument(
+        "--shortlist-scorer",
+        default=None,
+        help="optional Stage-1 shortlist scorer name for a format-3 vnext ledger",
+    )
     ap.add_argument("--smoke", action="store_true", help="3 queries of each kind, once")
+    ap.add_argument("--out", default=None, help="optional explicit output JSON path")
     args = ap.parse_args(argv)
     if not (args.smoke or args.prereg):
         ap.error("--prereg is required for a full run")
     k, warmup, repeats = (
         (3, 1, 1) if args.smoke else (args.k, args.warmup, args.repeats)
     )
-    out = CONFIRM / ("ttft_eval_smoke.json" if args.smoke else "ttft_eval.json")
+    out = (
+        Path(args.out)
+        if args.out
+        else CONFIRM / ("ttft_eval_smoke.json" if args.smoke else "ttft_eval.json")
+    )
     if out.exists():
         ap.error(f"refusing to overwrite {out}")
 
-    store = DeltaStore(MODEL, steps=16, capacity=1)
+    header = torch.load(args.ledger, map_location="cpu", weights_only=True)
+    adapter_mode = (header.get("config") or {}).get("adapter_mode", "legacy")
+    del header
+    if adapter_mode == "vnext_klod":
+        from relic.adapter_vnext import LAYER_BANDS
+
+        store = DeltaStore(
+            MODEL,
+            steps=16,
+            capacity=1,
+            target_modules=["down_proj"],
+            layers_to_transform=LAYER_BANDS["L20_25"],
+        )
+    else:
+        store = DeltaStore(MODEL, steps=16, capacity=1)
     # the settings and prompts come from the file; a changed file is refused
-    ledger = load_ledger(args.ledger, store, make_scorer("relenc"))
+    verifier = make_verifier(args.verifier) if args.verifier else None
+    shortlist_scorer = (
+        make_scorer(args.shortlist_scorer) if args.shortlist_scorer else None
+    )
+    scorer = None if verifier is not None else make_scorer("relenc")
+    ledger = load_ledger(
+        args.ledger,
+        store,
+        scorer=scorer,
+        verifier=verifier,
+        shortlist_scorer=shortlist_scorer,
+    )
     queries = query_set(ledger, k)
     _ = ledger.router  # built once, as a serving process holds it
 

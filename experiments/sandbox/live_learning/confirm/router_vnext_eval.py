@@ -43,20 +43,23 @@ from relic.router import (  # noqa: E402
     make_verifier,
     relation_text,
 )
+from relic.verifier import RerankerVerifier  # noqa: E402
 
 SEED = 164
 BOOT = 10000
 SMOKE_BOOT = 200
 THETA = 0.7501
 CONFIRM = Path("results/live_learning/confirm")
-ARMS = ("relenc", "lang_split", "vnext_bge", "vnext_mdeberta")
+ARMS = ("relenc", "lang_split", "vnext_bge", "vnext_mdeberta", "vnext_qwen3")
 VNEXT_VERIFIERS = {
     "vnext_bge": "bge_m3",
     "vnext_mdeberta": "mdeberta_nli",
+    "vnext_qwen3": "qwen3_reranker",
 }
 LIGHTER_PRIORITY = {
     "vnext_mdeberta": 0,
     "vnext_bge": 1,
+    "vnext_qwen3": 2,
 }
 PROMOTION_THRESHOLDS = {
     "en_paraphrase_min_lower": -0.01,
@@ -672,8 +675,10 @@ def build_bi_scorer(which: str, device: str) -> BiScorer:
     raise KeyError(f"Unknown bi-encoder {which!r}")
 
 
-def build_verifier(arm: str, device: str):
+def build_verifier(arm: str, device: str, *, bge_model: str | None = None):
     """Instantiate a Stage-2 FactVerifier for a vnext arm."""
+    if arm == "vnext_bge" and bge_model is not None:
+        return RerankerVerifier(model_id=bge_model, device=device)
     return make_verifier(VNEXT_VERIFIERS[arm], device=device)
 
 
@@ -1351,6 +1356,11 @@ def main(argv=None) -> None:
         help="Fast smoke check with reduced samples and boot=200",
     )
     ap.add_argument("--out", default=None, help="Output JSON path")
+    ap.add_argument(
+        "--bge-model",
+        default=None,
+        help="Optional local fine-tuned BGE reranker path for vnext_bge (Phase-2)",
+    )
     args = ap.parse_args(argv)
 
     if not args.smoke and not args.prereg:
@@ -1431,7 +1441,11 @@ def main(argv=None) -> None:
             en_scorer = build_bi_scorer("relenc", device)
             tr_scorer = shortlist_scorer or build_bi_scorer("relenc-m", device)
         else:
-            verifier = build_verifier(arm, device)
+            verifier = (
+                build_verifier(arm, device, bge_model=args.bge_model)
+                if args.bge_model
+                else build_verifier(arm, device)
+            )
 
         # 1. Dev calibration (zero test leakage)
         cal = calibrate_arm_on_dev(
@@ -1649,7 +1663,15 @@ def main(argv=None) -> None:
                 else None
             )
             cpu_tr = build_bi_scorer("relenc-m", "cpu") if arm == "lang_split" else None
-            cpu_ver = build_verifier(arm, "cpu") if arm.startswith("vnext_") else None
+            cpu_ver = (
+                (
+                    build_verifier(arm, "cpu", bge_model=args.bge_model)
+                    if args.bge_model
+                    else build_verifier(arm, "cpu")
+                )
+                if arm.startswith("vnext_")
+                else None
+            )
             cpu_router = _build_router(
                 arm,
                 cf_test,

@@ -6,6 +6,7 @@ import json
 import math
 import re
 import unicodedata
+from collections import OrderedDict
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
@@ -37,7 +38,16 @@ _WORD_RE = re.compile(r"[^\W_]+")
 VERIFIERS: dict[str, tuple[str, str, str | None]] = {
     "bge_m3": ("reranker", "BAAI/bge-reranker-v2-m3", None),
     "mdeberta_nli": ("nli", "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli", None),
+    "qwen3_reranker": ("qwen_reranker", "Qwen/Qwen3-Reranker-0.6B", None),
 }
+
+DEFAULT_QWEN_INSTRUCTION = (
+    "Judge whether the stored fact directly provides the exact answer to the specific "
+    "attribute requested by the query. Answer no if the query asks about a different "
+    "attribute of the same entity, even if the attributes are closely related (for "
+    "example, native language versus languages spoken, birthplace versus citizenship, "
+    "or headquarters versus country of origin)."
+)
 
 
 def format_fact_text(
@@ -145,6 +155,7 @@ class _CachedCrossVerifier:
         device: str,
         fp16: bool,
         use_rewrites: bool,
+        cache_maxsize: int = 4096,
         **extra_kwargs,
     ) -> None:
         model, cfg, resolved_revision = _load_cross_encoder(
@@ -157,7 +168,12 @@ class _CachedCrossVerifier:
         self.device = device
         self.fp16 = fp16
         self.use_rewrites = use_rewrites
-        self._cache: dict[tuple[str, str], float] = {}
+        self._cache_maxsize = cache_maxsize
+        self._cache: OrderedDict[tuple[str, str], float] = OrderedDict()
+
+    def clear_cache(self) -> None:
+        """Drop all cached pair scores (called on revoke/retract to erase text)."""
+        self._cache.clear()
 
     def _make_pair(self, item: dict) -> tuple[str, str]:
         raise NotImplementedError
@@ -166,7 +182,7 @@ class _CachedCrossVerifier:
         raise NotImplementedError
 
     def score_batch(self, items: list[dict]) -> list[float]:
-        """Score candidate items independently with pair-level result caching."""
+        """Score candidate items independently with bounded LRU pair caching."""
         if not items:
             return []
         pairs = [self._make_pair(item) for item in items]
@@ -174,8 +190,17 @@ class _CachedCrossVerifier:
         if missing:
             raw = self.model.predict(missing, batch_size=128, show_progress_bar=False)
             scores = self._scores_from_logits(raw, len(missing))
-            self._cache.update(zip(missing, scores))
-        return [self._cache[p] for p in pairs]
+            for p, s in zip(missing, scores):
+                self._cache[p] = s
+                self._cache.move_to_end(p)
+        out = []
+        for p in pairs:
+            val = self._cache[p]
+            self._cache.move_to_end(p)
+            out.append(val)
+        while len(self._cache) > self._cache_maxsize:
+            self._cache.popitem(last=False)
+        return out
 
 
 class RerankerVerifier(_CachedCrossVerifier):
@@ -305,6 +330,152 @@ class NliVerifier(_CachedCrossVerifier):
         return [float(v) for v in entail]
 
 
+class QwenRerankerVerifier:
+    """Instruction-aware causal reranker scoring sigmoid(logit('yes') - logit('no'))."""
+
+    _PREFIX = (
+        "<|im_start|>system\n"
+        "Judge whether the Document meets the requirements based on the Query and "
+        'the Instruct provided. Note that the answer can only be "yes" or "no".'
+        "<|im_end|>\n<|im_start|>user\n"
+    )
+    _SUFFIX = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+
+    def __init__(
+        self,
+        model_id: str = "Qwen/Qwen3-Reranker-0.6B",
+        revision: str | None = None,
+        device: str = "cuda",
+        fp16: bool = True,
+        use_rewrites: bool = True,
+        instruction: str = DEFAULT_QWEN_INSTRUCTION,
+        batch_size: int = 32,
+        max_length: int = 1024,
+        cache_maxsize: int = 4096,
+        _model=None,
+        _tokenizer=None,
+    ) -> None:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        if _tokenizer is None or _model is None:
+            tok = AutoTokenizer.from_pretrained(
+                model_id, revision=revision, padding_side="left"
+            )
+            kwargs = {}
+            if fp16 and device != "cpu":
+                kwargs["dtype"] = torch.float16
+            model = AutoModelForCausalLM.from_pretrained(
+                model_id, revision=revision, **kwargs
+            )
+            model.to(device)
+            model.eval()
+        else:
+            tok, model = _tokenizer, _model
+            tok.padding_side = "left"
+
+        if getattr(tok, "pad_token_id", None) is None:
+            tok.pad_token_id = getattr(tok, "eos_token_id", 0)
+
+        cfg = getattr(model, "config", None)
+        self.tokenizer = tok
+        self.model = model
+        self._cfg = cfg
+        self.model_id = model_id
+        self.revision = getattr(cfg, "_commit_hash", None) or revision
+        self.device = device
+        self.fp16 = fp16
+        self.use_rewrites = use_rewrites
+        self.instruction = instruction
+        self.batch_size = batch_size
+        self.max_length = max_length
+        self._yes_id = self._resolve_token_id("yes")
+        self._no_id = self._resolve_token_id("no")
+        self._cache_maxsize = cache_maxsize
+        self._cache: OrderedDict[tuple[str, str], float] = OrderedDict()
+
+    def clear_cache(self) -> None:
+        """Drop all cached pair scores (called on revoke/retract to erase text)."""
+        self._cache.clear()
+
+    def _resolve_token_id(self, word: str) -> int:
+        tid = self.tokenizer.convert_tokens_to_ids(word)
+        if isinstance(tid, int) and tid >= 0:
+            return tid
+        encoded = self.tokenizer.encode(word, add_special_tokens=False)
+        if not encoded:
+            raise ValueError(f"Tokenizer could not encode {word!r}")
+        return int(encoded[-1])
+
+    def config_id(self) -> str:
+        """Return deterministic config identifier for state hashing."""
+        return json.dumps(
+            {
+                "kind": "qwen_reranker",
+                "model_id": self.model_id,
+                "revision": self.revision,
+                "instruction": self.instruction,
+                "use_rewrites": self.use_rewrites,
+            },
+            sort_keys=True,
+        )
+
+    def _format_prompt(self, clause: str, fact_text: str) -> str:
+        return (
+            f"{self._PREFIX}"
+            f"<Instruct>: {self.instruction}\n"
+            f"<Query>: {clause}\n"
+            f"<Document>: {fact_text}"
+            f"{self._SUFFIX}"
+        )
+
+    def _make_pair(self, item: dict) -> tuple[str, str]:
+        fact_text = format_fact_text(
+            item["entry"],
+            item.get("phrasings") or (),
+            item.get("rewrites") or (),
+            use_rewrites=self.use_rewrites,
+        )
+        return (item["clause"], fact_text)
+
+    def score_batch(self, items: list[dict]) -> list[float]:
+        """Score candidate items independently using yes/no logit differences."""
+        import torch
+
+        if not items:
+            return []
+        pairs = [self._make_pair(item) for item in items]
+        missing = sorted({p for p in pairs if p not in self._cache})
+        if missing:
+            prompts = [self._format_prompt(q, d) for q, d in missing]
+            scores: list[float] = []
+            with torch.no_grad():
+                for start in range(0, len(prompts), self.batch_size):
+                    chunk = prompts[start : start + self.batch_size]
+                    enc = self.tokenizer(
+                        chunk,
+                        padding=True,
+                        truncation=True,
+                        max_length=self.max_length,
+                        return_tensors="pt",
+                    )
+                    enc = {k: v.to(self.device) for k, v in enc.items()}
+                    logits = self.model(**enc).logits[:, -1, :].float()
+                    diff = logits[:, self._yes_id] - logits[:, self._no_id]
+                    scores.extend(_sigmoid(float(x)) for x in diff.cpu().tolist())
+            for p, s in zip(missing, scores):
+                self._cache[p] = s
+                self._cache.move_to_end(p)
+        out = []
+        for p in pairs:
+            val = self._cache[p]
+            self._cache.move_to_end(p)
+            out.append(val)
+        while len(self._cache) > self._cache_maxsize:
+            self._cache.popitem(last=False)
+        return out
+
+
 def is_turkish_query(text: str) -> bool:
     """Detect Turkish queries via Turkish diacritics or Turkish function words."""
     nfc = unicodedata.normalize("NFC", text)
@@ -324,6 +495,12 @@ class LangSplitScorer:
         self.en_scorer = en_scorer
         self.tr_scorer = tr_scorer
         self.force_lang = force_lang
+
+    def clear_cache(self) -> None:
+        for sub in (self.en_scorer, self.tr_scorer):
+            fn = getattr(sub, "clear_cache", None)
+            if callable(fn):
+                fn()
 
     def sims(self, query: str, keys: list[str]) -> list[float]:
         """Compute similarities using the selected language-specific scorer."""
@@ -351,6 +528,10 @@ def make_verifier(name: str, device: str = "cuda", **kwargs) -> FactVerifier:
         )
     if kind == "nli":
         return NliVerifier(
+            model_id=model_id, revision=revision, device=device, **kwargs
+        )
+    if kind == "qwen_reranker":
+        return QwenRerankerVerifier(
             model_id=model_id, revision=revision, device=device, **kwargs
         )
     raise ValueError(f"Unsupported verifier kind {kind!r} for {name!r}")

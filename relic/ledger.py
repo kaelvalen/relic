@@ -15,6 +15,8 @@ import os
 import threading
 import time
 import warnings
+from collections import OrderedDict
+from collections.abc import MutableMapping
 from pathlib import Path
 
 import torch
@@ -37,13 +39,14 @@ from relic.adapters import (
     unpack_delta,
 )
 from relic.metrics import sym_kl
-from relic.model import chat, load_model, make_lora
+from relic.model import chat, chat_batch, load_model, make_lora
 from relic.router import (
     RouterV7,
     TwoStageRouter,
     key_text,
     normalize,
     resolve_reference,
+    resolve_reference_independent,
     usable_aliases,
 )
 from relic.router_index import SubjectIndex, normalize_v2
@@ -124,6 +127,88 @@ def chat_messages(system: str | None, *turns: dict) -> list[dict]:
     return head + list(turns)
 
 
+class _PackedDeltaMap(MutableMapping):
+    """Lazy LRU-cached adapter view backed by `Ledger.packed` (23x lower RAM).
+
+    Keeps full `dict`-like semantics for callers and tests (`fid in store.deltas`,
+    `store.deltas[fid]`, `len`, `pop`) while unpacking only the active working set
+    (default 64 entries) on demand instead of holding 8.7 MB padded fp32 tensors per fact.
+    """
+
+    def __init__(self, packed: dict[str, dict], maxsize: int = 64) -> None:
+        self._packed = packed
+        self._overrides: dict[str, dict] = {}
+        self._maxsize = maxsize
+        self._narrow_cache: OrderedDict[str, dict] = OrderedDict()
+
+    def rebind(self, packed: dict[str, dict]) -> None:
+        self._packed = packed
+        self._overrides.clear()
+        self._narrow_cache.clear()
+
+    def clear_cache(self, fid: str | None = None) -> None:
+        if fid is None:
+            self._narrow_cache.clear()
+        else:
+            self._narrow_cache.pop(fid, None)
+
+    def get_narrow(self, fid: str) -> dict:
+        if fid in self._overrides:
+            return self._overrides[fid]
+        if fid not in self._packed:
+            raise KeyError(fid)
+        cached = self._narrow_cache.get(fid)
+        if cached is not None:
+            self._narrow_cache.move_to_end(fid)
+            return cached
+        unpacked = unpack_delta(self._packed[fid])
+        self._narrow_cache[fid] = unpacked
+        self._narrow_cache.move_to_end(fid)
+        while len(self._narrow_cache) > self._maxsize:
+            self._narrow_cache.popitem(last=False)
+        return unpacked
+
+    def __getitem__(self, fid: str) -> dict:
+        if fid in self._overrides:
+            return self._overrides[fid]
+        return pad(self.get_narrow(fid))
+
+    def __setitem__(self, fid: str, value: dict) -> None:
+        self._overrides[fid] = value
+        self._narrow_cache.pop(fid, None)
+
+    def __delitem__(self, fid: str) -> None:
+        removed = False
+        if fid in self._overrides:
+            del self._overrides[fid]
+            removed = True
+        if fid in self._packed:
+            del self._packed[fid]
+            removed = True
+        self._narrow_cache.pop(fid, None)
+        if not removed:
+            raise KeyError(fid)
+
+    def __iter__(self):
+        seen = set()
+        for k in self._packed:
+            seen.add(k)
+            yield k
+        for k in self._overrides:
+            if k not in seen:
+                yield k
+
+    def __len__(self) -> int:
+        return len(set(self._packed) | set(self._overrides))
+
+    def __contains__(self, fid: object) -> bool:
+        return fid in self._packed or fid in self._overrides
+
+    def clear(self) -> None:
+        self._overrides.clear()
+        self._narrow_cache.clear()
+
+
 class DeltaStore:
     # one system prompt for training, the anchor, the divergence check and serving; class
     # attributes, so stores built with __new__ have them too (use_prompts overrides them)
@@ -142,6 +227,8 @@ class DeltaStore:
         tau: float = 0.0,
         kl_prompts=None,
         capacity: int = CAP,
+        target_modules: list[str] | None = None,
+        layers_to_transform: list[int] | None = None,
     ):
         self.model_name, self.lr, self.steps, self.seed = model_name, lr, steps, seed
         self.kl_lambda = kl_lambda
@@ -152,7 +239,17 @@ class DeltaStore:
         # routed serving activates one delta at a time and needs capacity 1; spare slots
         # hold zeros, which change no output but cost every forward pass their width
         self.capacity = capacity
-        self.model = make_lora(base, r=capacity * R)
+        self.target_modules = target_modules
+        self.layers_to_transform = layers_to_transform
+        if target_modules is None and layers_to_transform is None:
+            self.model = make_lora(base, r=capacity * R)
+        else:
+            self.model = make_lora(
+                base,
+                r=capacity * R,
+                target_modules=target_modules,
+                layers_to_transform=layers_to_transform,
+            )
         self.deltas: dict[str, dict] = {}
         self.keys: dict[str, str] = {}
         self.notes: dict[str, str] = {}
@@ -172,30 +269,102 @@ class DeltaStore:
         self.legacy_base_hash = hashlib.sha256(
             f"{model_name}|r{R}|cap{capacity}".encode()
         ).hexdigest()
-        self.base_hash = hashlib.sha256(
-            f"{model_name}|r{R}|cap{capacity}|rev={self.revision}".encode()
-        ).hexdigest()
+        base_tag = f"{model_name}|r{R}|cap{capacity}|rev={self.revision}"
+        if target_modules is not None or layers_to_transform is not None:
+            base_tag += f"|targets={target_modules}|layers={layers_to_transform}"
+        self.base_hash = hashlib.sha256(base_tag.encode()).hexdigest()
         self._zero()
 
     # -- state ------------------------------------------------------------
+    def _get_lora_params(self) -> dict[str, torch.nn.Parameter]:
+        cache = getattr(self, "_lora_params_cache", None)
+        model_id = id(self.model)
+        if cache is not None and cache[0] == model_id:
+            params = cache[1]
+            # Validate PEFT didn't add/remove adapters since caching
+            if all(p is not None for p in params.values()):
+                return params
+        params = {n: p for n, p in self.model.named_parameters() if "lora_" in n}
+        self._lora_params_cache = (model_id, params)
+        return params
+
     def _zero(self) -> None:
         with torch.no_grad():
             for n, p in self.model.named_parameters():
                 if "lora_" in n:
                     p.zero_()
+        self._is_zeroed = True
+        self._loaded_key = None
 
     def materialize(self) -> None:
-        self._zero()
-        if len(self.deltas) > self.capacity:  # nothing to merge; serving picks one
+        if not self.deltas or len(self.deltas) > self.capacity:
+            if not getattr(self, "_is_zeroed", False):
+                self._zero()
             return
+        if len(self.deltas) == 1:
+            fid = next(iter(self.deltas))
+            delta = (
+                self.deltas.get_narrow(fid)
+                if hasattr(self.deltas, "get_narrow")
+                else self.deltas[fid]
+            )
+            key = (fid, id(delta))
+            if (
+                not getattr(self, "_is_zeroed", True)
+                and getattr(self, "_loaded_key", None) == key
+            ):
+                return
+            self._zero()
+            with torch.no_grad():
+                params = self._get_lora_params()
+                for n, ab in delta.items():
+                    if n not in params:
+                        params = {
+                            k: p
+                            for k, p in self.model.named_parameters()
+                            if "lora_" in k
+                        }
+                        self._lora_params_cache = (id(self.model), params)
+                    a = ab["A"]
+                    b = ab["B"]
+                    r = a.shape[0]
+                    pa = params[n]
+                    pb = params[n.replace("lora_A", "lora_B")]
+                    pa[:r, :].copy_(a.to(device=pa.device, dtype=pa.dtype))
+                    pb[:, :r].copy_(b.to(device=pb.device, dtype=pb.dtype))
+            self._is_zeroed = False
+            self._loaded_key = key
+            return
+        self._zero()
         with torch.no_grad():
-            params = dict(self.model.named_parameters())
+            params = self._get_lora_params()
             for idx, fid in enumerate(sorted(self.deltas)):
-                for n, ab in self.deltas[fid].items():
-                    params[n][idx * R : (idx + 1) * R, :] = ab["A"]
-                    params[n.replace("lora_A", "lora_B")][
-                        :, idx * R : (idx + 1) * R
-                    ] = ab["B"]
+                delta = (
+                    self.deltas.get_narrow(fid)
+                    if hasattr(self.deltas, "get_narrow")
+                    else self.deltas[fid]
+                )
+                for n, ab in delta.items():
+                    if n not in params:
+                        params = {
+                            k: p
+                            for k, p in self.model.named_parameters()
+                            if "lora_" in k
+                        }
+                        self._lora_params_cache = (id(self.model), params)
+                    a = ab["A"]
+                    b = ab["B"]
+                    r = a.shape[0]
+                    pa = params[n]
+                    pb = params[n.replace("lora_A", "lora_B")]
+                    pa[idx * R : idx * R + r, :].copy_(
+                        a.to(device=pa.device, dtype=pa.dtype)
+                    )
+                    pb[:, idx * R : idx * R + r].copy_(
+                        b.to(device=pb.device, dtype=pb.dtype)
+                    )
+        self._is_zeroed = False
+        self._loaded_key = None
 
     def state_hash(self) -> str:
         h = hashlib.sha256(self.base_hash.encode())
@@ -218,16 +387,88 @@ class DeltaStore:
         return h.hexdigest()
 
     # -- transactions -----------------------------------------------------
-    def _logits(self, model, q: str) -> torch.Tensor:
+    def _encode_anchor(self, q: str) -> torch.Tensor:
         ids = self.tok.apply_chat_template(
             chat_messages(self.anchor_system, {"role": "user", "content": q}),
             add_generation_prompt=True,
             return_tensors="pt",
         )
-        ids = (ids["input_ids"] if hasattr(ids, "keys") else ids).to(model.device)
+        ids = ids["input_ids"] if hasattr(ids, "keys") else ids
+        return ids[0] if ids.dim() == 2 else ids
+
+    def _logits(self, model, q: str) -> torch.Tensor:
+        ids = self._encode_anchor(q).unsqueeze(0).to(model.device)
         return model(input_ids=ids).logits[0, -1].float()
 
-    def _pair_step(self, model, opt, user: str, assistant: str) -> None:
+    def _logits_batch(self, model, prompts, batch_size: int = 16) -> list[torch.Tensor]:
+        """Batched last-token logits equivalent to calling `_logits` per prompt."""
+        prompts = list(prompts)
+        if len(prompts) <= 1:
+            return [self._logits(model, q) for q in prompts]
+        pad_id = getattr(self.tok, "pad_token_id", None)
+        if pad_id is None:
+            pad_id = getattr(self.tok, "eos_token_id", None)
+        if pad_id is None:
+            pad_id = 0
+        encoded = [self._encode_anchor(q) for q in prompts]
+        out: list[torch.Tensor] = []
+        for start in range(0, len(encoded), batch_size):
+            chunk = encoded[start : start + batch_size]
+            lengths = [int(t.numel()) for t in chunk]
+            max_len = max(lengths)
+            batch_ids = torch.full(
+                (len(chunk), max_len), int(pad_id), dtype=chunk[0].dtype
+            )
+            mask = torch.zeros((len(chunk), max_len), dtype=torch.long)
+            for i, (t, length) in enumerate(zip(chunk, lengths)):
+                batch_ids[i, :length] = t
+                mask[i, :length] = 1
+            batch_ids = batch_ids.to(model.device)
+            mask = mask.to(model.device)
+            try:
+                logits = model(input_ids=batch_ids, attention_mask=mask).logits
+            except TypeError:
+                return [self._logits(model, q) for q in prompts]
+            row_idx = torch.arange(len(chunk), device=logits.device)
+            pos_idx = torch.tensor([n - 1 for n in lengths], device=logits.device)
+            picked = logits[row_idx, pos_idx].float()
+            out.extend(picked[i] for i in range(len(chunk)))
+        return out
+
+    def _pad_id(self) -> int:
+        pad_id = getattr(self.tok, "pad_token_id", None)
+        if pad_id is None:
+            pad_id = getattr(self.tok, "eos_token_id", None)
+        return 0 if pad_id is None else int(pad_id)
+
+    def _prepare_anchor_batch(
+        self, prompts, device
+    ) -> tuple[torch.Tensor, torch.Tensor, list[int]]:
+        encoded = [self._encode_anchor(q) for q in prompts]
+        lengths = [int(t.numel()) for t in encoded]
+        max_len = max(lengths)
+        batch_ids = torch.full(
+            (len(encoded), max_len), self._pad_id(), dtype=encoded[0].dtype
+        )
+        mask = torch.zeros((len(encoded), max_len), dtype=torch.long)
+        for i, (t, length) in enumerate(zip(encoded, lengths)):
+            batch_ids[i, :length] = t
+            mask[i, :length] = 1
+        return batch_ids.to(device), mask.to(device), lengths
+
+    def _logits_prepared(
+        self, model, prepared: tuple[torch.Tensor, torch.Tensor, list[int]]
+    ) -> list[torch.Tensor]:
+        batch_ids, mask, lengths = prepared
+        logits = model(input_ids=batch_ids, attention_mask=mask).logits
+        row_idx = torch.arange(len(lengths), device=logits.device)
+        pos_idx = torch.tensor([n - 1 for n in lengths], device=logits.device)
+        picked = logits[row_idx, pos_idx].float()
+        return [picked[i] for i in range(len(lengths))]
+
+    def _prepare_pair_single(
+        self, user: str, assistant: str, device
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         turns = (
             {"role": "user", "content": user},
             {"role": "assistant", "content": assistant},
@@ -242,30 +483,114 @@ class DeltaStore:
         )
         pid = prompt["input_ids"] if hasattr(prompt, "keys") else prompt
         fid = full["input_ids"] if hasattr(full, "keys") else full
-        fid = fid.to(model.device)
+        fid = fid.to(device)
         labels = fid.clone()
         labels[:, : pid.shape[1]] = -100
-        out = model(input_ids=fid, labels=labels)
+        return fid, labels
+
+    def _prepare_pair_batch(
+        self, pairs, device
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        seqs, prompt_lens = [], []
+        for user, assistant in pairs:
+            turns = (
+                {"role": "user", "content": user},
+                {"role": "assistant", "content": assistant},
+            )
+            prompt = self.tok.apply_chat_template(
+                chat_messages(self.train_system, *turns[:1]),
+                add_generation_prompt=True,
+                return_tensors="pt",
+            )
+            full = self.tok.apply_chat_template(
+                chat_messages(self.train_system, *turns), return_tensors="pt"
+            )
+            pid = prompt["input_ids"] if hasattr(prompt, "keys") else prompt
+            fid = full["input_ids"] if hasattr(full, "keys") else full
+            seqs.append(fid[0] if fid.dim() == 2 else fid)
+            prompt_lens.append(int(pid.shape[-1]))
+        max_len = max(int(s.numel()) for s in seqs)
+        batch_ids = torch.full(
+            (len(seqs), max_len), self._pad_id(), dtype=seqs[0].dtype
+        )
+        mask = torch.zeros((len(seqs), max_len), dtype=torch.long)
+        labels = torch.full((len(seqs), max_len), -100, dtype=torch.long)
+        for i, (s, plen) in enumerate(zip(seqs, prompt_lens)):
+            slen = int(s.numel())
+            batch_ids[i, :slen] = s
+            mask[i, :slen] = 1
+            labels[i, plen:slen] = s[plen:slen]
+        return batch_ids.to(device), mask.to(device), labels.to(device)
+
+    @staticmethod
+    def _forward_kl(
+        cur_logits: torch.Tensor, base_logits: torch.Tensor
+    ) -> torch.Tensor:
+        """NaN-safe forward KL D_KL(p_base || p_cur) computed strictly in log-space."""
+        log_pc = torch.log_softmax(cur_logits, -1)
+        log_pb = torch.log_softmax(base_logits.to(cur_logits.device), -1)
+        return (log_pb.exp() * (log_pb - log_pc)).sum()
+
+    def _batch_step(self, model, opt, pairs, pre_batch=None, pre_kl=None) -> None:
+        """One gradient step over all training pairs and KL anchors batched together."""
+        if not pairs and pre_batch is None:
+            return
+        batch_ids, mask, labels = (
+            pre_batch
+            if pre_batch is not None
+            else self._prepare_pair_batch(pairs, model.device)
+        )
+        out = model(input_ids=batch_ids, attention_mask=mask, labels=labels)
         loss = out.loss
-        if self.kl_lambda and self._base_logits is not None:
-            kl = 0.0
-            for q, b in zip(self.kl_prompts, self._base_logits):
-                pl = torch.log_softmax(self._logits(model, q), -1)
-                pb = torch.softmax(b, -1)
-                kl = kl + (pb * (pb.log() - pl)).sum()
+        if self.kl_lambda and self._base_logits is not None and self.kl_prompts:
+            cur = (
+                self._logits_prepared(model, pre_kl)
+                if pre_kl is not None
+                else self._logits_batch(model, self.kl_prompts)
+            )
+            kl = sum(
+                self._forward_kl(c_log, b_log)
+                for c_log, b_log in zip(cur, self._base_logits)
+            )
             loss = loss + self.kl_lambda * kl / len(self.kl_prompts)
         loss.backward()
         opt.step()
         opt.zero_grad()
 
+    def _pair_step_prepared(
+        self, model, opt, fid: torch.Tensor, labels: torch.Tensor, pre_kl=None
+    ) -> None:
+        out = model(input_ids=fid, labels=labels)
+        loss = out.loss
+        if self.kl_lambda and self._base_logits is not None and self.kl_prompts:
+            cur = (
+                self._logits_prepared(model, pre_kl)
+                if pre_kl is not None
+                else [self._logits(model, q) for q in self.kl_prompts]
+            )
+            kl = sum(
+                self._forward_kl(c_log, b_log)
+                for c_log, b_log in zip(cur, self._base_logits)
+            )
+            loss = loss + self.kl_lambda * kl / len(self.kl_prompts)
+        loss.backward()
+        opt.step()
+        opt.zero_grad()
+
+    def _pair_step(self, model, opt, user: str, assistant: str) -> None:
+        fid, labels = self._prepare_pair_single(user, assistant, model.device)
+        self._pair_step_prepared(model, opt, fid, labels)
+
     def _train_delta(self, pairs) -> dict:
         # the store model is parked on CPU while a candidate trains: peak memory halves
+        orig_dev = next(self.model.parameters()).device
         self.model.to("cpu")
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         try:
             return self._train_candidate(pairs)
         finally:
-            self.model.to("cuda:0")
+            self.model.to(orig_dev)
 
     def _train_candidate(self, pairs) -> dict:
         base = load_model(self.model_name)[1]
@@ -297,20 +622,27 @@ class DeltaStore:
     @torch.no_grad()
     def embed(self, text: str) -> torch.Tensor:
         """Semantic key: the last-token hidden state of the base model, normalised."""
-        full = self.deltas
-        self.deltas = {}
-        self.materialize()
         ids = self.tok.apply_chat_template(
             chat_messages(self.anchor_system, {"role": "user", "content": text}),
             add_generation_prompt=True,
             return_tensors="pt",
         )
         ids = (ids["input_ids"] if hasattr(ids, "keys") else ids).to(self.model.device)
-        out = self.model(input_ids=ids, output_hidden_states=True)
-        v = out.hidden_states[-1][0, -1].float()
-        self.deltas = full
-        self.materialize()
-        return v / v.norm()
+        if callable(getattr(self.model, "disable_adapter", None)):
+            with self.model.disable_adapter():
+                out = self.model(input_ids=ids, output_hidden_states=True)
+            v = out.hidden_states[-1][0, -1].float()
+            return v / v.norm()
+        full = self.deltas
+        try:
+            self.deltas = {}
+            self.materialize()
+            out = self.model(input_ids=ids, output_hidden_states=True)
+            v = out.hidden_states[-1][0, -1].float()
+            return v / v.norm()
+        finally:
+            self.deltas = full
+            self.materialize()
 
     def add(
         self, fid: str, pairs, key: str | None = None, note: str | None = None
@@ -333,20 +665,42 @@ class DeltaStore:
         self.materialize()
         return time.time() - t
 
+    def _cached_base_logits(self, prompts) -> list[torch.Tensor]:
+        """Compute and cache frozen base logits for canary sets across rungs/writes."""
+        cache = getattr(self, "_canary_base_cache", None)
+        if cache is None:
+            cache = {}
+            self._canary_base_cache = cache
+        key = (self.anchor_system, tuple(prompts))
+        if key not in cache:
+            full = self.deltas
+            try:
+                self.deltas = {}
+                self.materialize()
+                with torch.no_grad():
+                    cache[key] = [
+                        t.detach().cpu()
+                        for t in self._logits_batch(self.model, prompts)
+                    ]
+            finally:
+                self.deltas = full
+                self.materialize()
+        return cache[key]
+
     def _expert_kld(self, delta: dict, prompts=None) -> float:
         """Canary KLD of a single candidate expert vs the zeroed base."""
-        prompts = self.kl_prompts if prompts is None else prompts
+        prompts = list(self.kl_prompts if prompts is None else prompts)
+        b = self._cached_base_logits(prompts)
         full = self.deltas
-        with torch.no_grad():
-            self.deltas = {"__tmp__": delta}
+        try:
+            with torch.no_grad():
+                self.deltas = {"__tmp__": delta}
+                self.materialize()
+                a = self._logits_batch(self.model, prompts)
+        finally:
+            self.deltas = full
             self.materialize()
-            a = [self._logits(self.model, q) for q in prompts]
-            self.deltas = {}
-            self.materialize()
-            b = [self._logits(self.model, q) for q in prompts]
-        self.deltas = full
-        self.materialize()
-        ks = [sym_kl(x, y) for x, y in zip(b, a)]
+        ks = [sym_kl(x.to(y.device), y) for x, y in zip(b, a)]
         return sum(ks) / len(ks)
 
     def propose_and_commit(
@@ -383,24 +737,34 @@ class DeltaStore:
         qv = self.embed(user)
         scores = torch.tensor([float(qv @ self.key_vecs[i]) for i in ids])
         if float(scores.max()) < self.tau:  # abstain: no expert, base answer only
+            if callable(getattr(self.model, "disable_adapter", None)):
+                with self.model.disable_adapter():
+                    return self.answer(user, system)
             full = self.deltas
-            self.deltas = {}
-            self.materialize()
-            resp = self.answer(user, system)
-            self.deltas = full
-            self.materialize()
-            return resp
+            try:
+                self.deltas = {}
+                self.materialize()
+                return self.answer(user, system)
+            finally:
+                self.deltas = full
+                self.materialize()
         chosen = ids[int(scores.argmax())]
         full = self.deltas
-        self.deltas = {chosen: full[chosen]}
-        self.materialize()
-        resp = self.answer(user, system)
-        self.deltas = full
-        self.materialize()
-        return resp
+        try:
+            chosen_delta = (
+                full.get_narrow(chosen) if hasattr(full, "get_narrow") else full[chosen]
+            )
+            self.deltas = {chosen: chosen_delta}
+            self.materialize()
+            return self.answer(user, system)
+        finally:
+            self.deltas = full
+            self.materialize()
 
     # -- behaviour --------------------------------------------------------
-    def answer(self, user: str, system: str | None = None) -> str:
+    def answer(
+        self, user: str, system: str | None = None, max_new_tokens: int = 64
+    ) -> str:
         return chat(
             self.tok,
             self.model,
@@ -408,7 +772,24 @@ class DeltaStore:
                 self.system if system is None else system,
                 {"role": "user", "content": user},
             ),
-            max_new_tokens=64,
+            max_new_tokens=max_new_tokens,
+        )
+
+    def answer_batch(
+        self,
+        users: list[str],
+        system: str | None = None,
+        max_new_tokens: int = 64,
+        batch_size: int = 32,
+    ) -> list[str]:
+        sys_msg = self.system if system is None else system
+        msgs = [chat_messages(sys_msg, {"role": "user", "content": u}) for u in users]
+        return chat_batch(
+            self.tok,
+            self.model,
+            msgs,
+            max_new_tokens=max_new_tokens,
+            batch_size=batch_size,
         )
 
 
@@ -554,13 +935,28 @@ class Ledger:
         morphology: bool = True,
         use_rewrites_in_verifier: bool = False,
         shortlist_scorer=None,
+        store_independent_coref: bool = False,
+        batched_train: bool = False,
+        adapter_mode: str = "legacy",
     ):
         if router_mode not in ("legacy", "vnext"):
             raise ValueError(
                 f"router_mode must be 'legacy' or 'vnext', got {router_mode!r}"
             )
+        if adapter_mode not in ("legacy", "vnext_klod"):
+            raise ValueError(
+                f"adapter_mode must be 'legacy' or 'vnext_klod', got {adapter_mode!r}"
+            )
         if router_mode == "vnext" and verifier is None:
             raise ValueError("verifier is required when router_mode='vnext'")
+        if (
+            router_mode == "vnext"
+            and use_rewrites_in_verifier
+            and getattr(verifier, "use_rewrites", True) is False
+        ):
+            raise ValueError(
+                "use_rewrites_in_verifier=True conflicts with verifier.use_rewrites=False"
+            )
         self.store, self.scorer = store, scorer
         self.router_mode = router_mode
         self.verifier = verifier
@@ -568,6 +964,9 @@ class Ledger:
         self.morphology = morphology
         self.use_rewrites_in_verifier = use_rewrites_in_verifier
         self.shortlist_scorer = shortlist_scorer
+        self.store_independent_coref = store_independent_coref
+        self.batched_train = batched_train
+        self.adapter_mode = adapter_mode
         self._vnext_router: TwoStageRouter | None = None
         self._subject_index: SubjectIndex | None = None
         self.tau, self.slot_theta = tau, slot_theta
@@ -585,6 +984,8 @@ class Ledger:
         self.rewrites: dict[str, list[str]] = {}
         self.packed: dict[str, dict] = {}
         self._delta_digest: dict[str, str] = {}
+        if isinstance(getattr(store, "deltas", None), dict) and not store.deltas:
+            store.deltas = _PackedDeltaMap(self.packed)
         self.log: list[dict] = []
         self.lock = threading.RLock()
         self._router = None
@@ -703,15 +1104,20 @@ class Ledger:
                     raise ValueError("non-finite adapter: refused")
 
     def _set_delta(self, fid: str, delta: dict) -> None:
-        """Keep the stored record and the padded adapter that serving swaps in."""
+        """Keep the stored record and make it available through `store.deltas`."""
         if "format" in delta:
             packed = delta
-            self.store.deltas[fid] = pad(unpack_delta(packed))
         else:
             packed = pack_delta(trim_rank(delta))
-            self.store.deltas[fid] = delta
         self.packed[fid] = packed
         self._delta_digest[fid] = packed_digest(packed)
+        if isinstance(self.store.deltas, _PackedDeltaMap):
+            self.store.deltas.clear_cache(fid)
+            self.store.deltas._overrides.pop(fid, None)
+        else:
+            self.store.deltas[fid] = (
+                pad(unpack_delta(packed)) if "format" in delta else delta
+            )
 
     def _snapshot(self, fid: str) -> dict:
         snap = {
@@ -726,6 +1132,17 @@ class Ledger:
             snap["rewrites"] = list(self.rewrites.get(fid, []))
         return snap
 
+    def _clear_router_caches(self) -> None:
+        """Purge verifier/scorer pair caches on revoke or retract (erasure hygiene)."""
+        for obj in (self.verifier, self.shortlist_scorer, self.scorer):
+            fn = getattr(obj, "clear_cache", None)
+            if callable(fn):
+                fn()
+            elif hasattr(obj, "_cache") and isinstance(obj._cache, dict):
+                obj._cache.clear()
+        if isinstance(self.store.deltas, _PackedDeltaMap):
+            self.store.deltas.clear_cache()
+
     def _remove_active(self, fid: str) -> None:
         del self.entries[fid], self.phrasings[fid]
         self.owners.pop(fid, None)
@@ -733,7 +1150,11 @@ class Ledger:
         self.rewrites.pop(fid, None)
         self.packed.pop(fid, None)
         self._delta_digest.pop(fid, None)
-        self.store.deltas.pop(fid, None)
+        if isinstance(self.store.deltas, _PackedDeltaMap):
+            self.store.deltas.clear_cache(fid)
+            self.store.deltas._overrides.pop(fid, None)
+        else:
+            self.store.deltas.pop(fid, None)
         self.store.keys.pop(fid, None)
         if self.router_mode == "vnext":
             assert self._vnext_router is not None
@@ -848,7 +1269,16 @@ class Ledger:
             },
             "packed": dict(self.packed),
             "digests": dict(self._delta_digest),
-            "deltas": dict(self.store.deltas),
+            "deltas": (
+                None
+                if isinstance(self.store.deltas, _PackedDeltaMap)
+                else dict(self.store.deltas)
+            ),
+            "delta_overrides": (
+                dict(self.store.deltas._overrides)
+                if isinstance(self.store.deltas, _PackedDeltaMap)
+                else None
+            ),
             "keys": dict(self.store.keys),
             "log": len(self.log),
         }
@@ -864,8 +1294,16 @@ class Ledger:
             cp["history"],
         )
         self.packed, self._delta_digest = cp["packed"], cp["digests"]
-        self.store.deltas.clear()
-        self.store.deltas.update(cp["deltas"])
+        if cp["deltas"] is None:
+            if isinstance(self.store.deltas, _PackedDeltaMap):
+                self.store.deltas.rebind(self.packed)
+            else:
+                self.store.deltas = _PackedDeltaMap(self.packed)
+            if cp["delta_overrides"]:
+                self.store.deltas._overrides.update(cp["delta_overrides"])
+        else:
+            self.store.deltas.clear()
+            self.store.deltas.update(cp["deltas"])
         self.store.keys.clear()
         self.store.keys.update(cp["keys"])
         del self.log[cp["log"] :]
@@ -874,6 +1312,7 @@ class Ledger:
             self._resync_subject_index()
         else:
             self._router = None
+        self._clear_router_caches()
 
     def _rebuild_router(self) -> None:
         if self.router_mode == "vnext":
@@ -992,6 +1431,7 @@ class Ledger:
             t0 = time.perf_counter()
             if fid in self.entries:
                 restored = self._revoke_active(fid)
+                self._clear_router_caches()
                 self._rebuild_router()
                 seconds = round(time.perf_counter() - t0, 6)
                 return self._record("revoke", fid, restored=restored, seconds=seconds)
@@ -1002,6 +1442,7 @@ class Ledger:
                     " (a duplicate write is removed with retract)"
                 )
             self._purge(*found)
+            self._clear_router_caches()
             self._rebuild_router()
             seconds = round(time.perf_counter() - t0, 6)
             return self._record(
@@ -1048,6 +1489,7 @@ class Ledger:
             except BaseException:
                 self._restore(cp)
                 raise
+            self._clear_router_caches()
             self._rebuild_router()
             extra["seconds"] = round(time.perf_counter() - t0, 6)
             return self._record("retract", owner, write=write_id, **extra)
@@ -1125,21 +1567,25 @@ class Ledger:
 
     def _rewrites(self, fact: dict) -> list[str]:
         """Phrasings by the base model, from the subject and the edit prompt alone."""
-        store, full = self.store, self.store.deltas
-        store.deltas = {}
-        store.materialize()
+        store = self.store
         prompt = REWRITE_USER.format(subject=fact["subject"], probe=fact["probe"])
-        text = chat(
-            store.tok,
-            store.model,
-            [
-                {"role": "system", "content": REWRITE_SYSTEM},
-                {"role": "user", "content": prompt},
-            ],
-            max_new_tokens=96,
-        )
-        store.deltas = full
-        store.materialize()
+        messages = [
+            {"role": "system", "content": REWRITE_SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        model = getattr(store, "model", None)
+        if callable(getattr(model, "disable_adapter", None)):
+            with model.disable_adapter():
+                text = chat(store.tok, model, messages, max_new_tokens=96)
+            return parse_rewrites(text, fact["probe"], fact["subject"])
+        full = store.deltas
+        try:
+            store.deltas = {}
+            store.materialize()
+            text = chat(store.tok, store.model, messages, max_new_tokens=96)
+        finally:
+            store.deltas = full
+            store.materialize()
         return parse_rewrites(text, fact["probe"], fact["subject"])
 
     def _ladder(self, fact: dict) -> dict:
@@ -1162,9 +1608,29 @@ class Ledger:
             for name, seed, kl_lambda, rewrites in LADDER:
                 store.kl_lambda = kl_lambda
                 try:
-                    packed = train_adapter_packed(
-                        store, full if rewrites else short, seed
-                    )
+                    if self.adapter_mode == "vnext_klod":
+                        from relic.adapter_vnext import (
+                            LAYER_BANDS,
+                            down_proj_spec,
+                            train_adapter_vnext,
+                        )
+
+                        spec = down_proj_spec(LAYER_BANDS["L20_25"], r=2)
+                        packed = train_adapter_vnext(
+                            store,
+                            spec,
+                            full if rewrites else short,
+                            seed=seed,
+                            loss_mode="klod",
+                        )
+                    elif self.batched_train:
+                        packed = train_adapter_packed(
+                            store, full if rewrites else short, seed, batched=True
+                        )
+                    else:
+                        packed = train_adapter_packed(
+                            store, full if rewrites else short, seed
+                        )
                     self._check_finite(packed)
                 except NonFiniteAdapter:
                     out["rejected_rungs"][name] = "non-finite adapter"
@@ -1174,7 +1640,12 @@ class Ledger:
                         raise
                     out["rejected_rungs"][name] = "non-finite adapter"
                     continue
-                kld = store._expert_kld(pad(unpack_delta(packed)), HELDOUT_CANARIES)
+                eval_delta = (
+                    unpack_delta(packed)
+                    if self.adapter_mode == "vnext_klod"
+                    else pad(unpack_delta(packed))
+                )
+                kld = store._expert_kld(eval_delta, HELDOUT_CANARIES)
                 out["tried"][name] = kld
                 if kld <= self.kappa:  # a NaN divergence is rejected, not committed
                     out.update(
@@ -1254,11 +1725,19 @@ class Ledger:
         with self.lock:
             if self.router_mode == "vnext":
                 router = self.router
-                query = resolve_reference(query, history, router)
+                query = (
+                    resolve_reference_independent(query, history)
+                    if self.store_independent_coref
+                    else resolve_reference(query, history, router)
+                )
                 fid, score = router.route(query)
             else:
                 router, facts = self.router
-                query = resolve_reference(query, history, router)
+                query = (
+                    resolve_reference_independent(query, history)
+                    if self.store_independent_coref
+                    else resolve_reference(query, history, router)
+                )
                 j, score = router.route(query)
                 fid = None if j is None else facts[j]["id"]
             if fid not in self.store.deltas:  # an entry acts only through its adapter
@@ -1284,6 +1763,12 @@ class Ledger:
         parts += [f"{k}={getattr(st, k, None)!r}" for k in PROMPT_FIELDS]
         parts.append(_digest_texts(HELDOUT_CANARIES))
         parts.append(_digest_texts(getattr(st, "kl_prompts", CANARIES)))
+        if self.store_independent_coref:
+            parts.append("store_independent_coref=True")
+        if self.batched_train:
+            parts.append("batched_train=True")
+        if self.adapter_mode != "legacy":
+            parts.append(f"adapter_mode={self.adapter_mode}")
         return parts
 
     def _config(self) -> list[str]:
@@ -1431,6 +1916,12 @@ class Ledger:
                     "use_rewrites_in_verifier": self.use_rewrites_in_verifier,
                 }
             )
+        if self.store_independent_coref:
+            cfg["store_independent_coref"] = True
+        if self.batched_train:
+            cfg["batched_train"] = True
+        if self.adapter_mode != "legacy":
+            cfg["adapter_mode"] = self.adapter_mode
         return cfg
 
     @classmethod
@@ -1441,13 +1932,17 @@ class Ledger:
         scorer=None,
         verifier=None,
         shortlist_scorer=None,
+        *,
+        allow_unsafe_pickle: bool = False,
     ) -> Ledger:
         """The ledger a file was written by: its settings and prompts, then its state.
 
-        The state hash covers these settings, so building the ledger with others and
-        calling load() refuses the file; this reads them from it first.
+        Loads with ``weights_only=True`` by default so untrusted files cannot execute
+        arbitrary code before ``state_hash()`` is verified.
         """
-        state = torch.load(path, map_location="cpu", weights_only=False)
+        state = torch.load(
+            path, map_location="cpu", weights_only=not allow_unsafe_pickle
+        )
         if "config" not in state:
             raise ValueError(f"{path}: the file does not record its ledger settings")
         cfg = state["config"]
@@ -1470,6 +1965,9 @@ class Ledger:
             morphology=cfg.get("morphology", True),
             use_rewrites_in_verifier=cfg.get("use_rewrites_in_verifier", False),
             shortlist_scorer=shortlist_scorer,
+            store_independent_coref=cfg.get("store_independent_coref", False),
+            batched_train=cfg.get("batched_train", False),
+            adapter_mode=cfg.get("adapter_mode", "legacy"),
         )
         ledger.load(path, state)
         return ledger
@@ -1504,7 +2002,8 @@ class Ledger:
         self.log = state["log"]
         self.store.router_config = state["router_config"]
         self.store.keys = {f: e["probe"] for f, e in self.entries.items()}
-        self.store.deltas, self.packed, self._delta_digest = {}, {}, {}
+        self.packed, self._delta_digest = {}, {}
+        self.store.deltas = _PackedDeltaMap(self.packed)
         for fid, stored in state["packed"].items():
             self._set_delta(fid, _record(stored))
         for stack in self.history.values():
@@ -1522,9 +2021,13 @@ class Ledger:
         else:
             self._router = None
 
-    def load(self, path, state: dict | None = None) -> None:
+    def load(
+        self, path, state: dict | None = None, *, allow_unsafe_pickle: bool = False
+    ) -> None:
         if state is None:
-            state = torch.load(path, map_location="cpu", weights_only=False)
+            state = torch.load(
+                path, map_location="cpu", weights_only=not allow_unsafe_pickle
+            )
         with self.lock:
             cp = self._checkpoint()
             old_log_ref = self.log
@@ -1534,21 +2037,32 @@ class Ledger:
             try:
                 if "format" not in state:
                     self._load_v1(path, state)
-                    return
-                fmt = state["format"]
-                if fmt == 2:
-                    self._load_v2(path, state)
-                    return
-                if fmt != 3:
-                    raise ValueError(f"{path}: unknown state format {fmt!r}")
-                if self.router_mode != "vnext":
-                    raise ValueError(f"{path}: format 3 requires router_mode='vnext'")
-                if "rewrites" not in state:
-                    raise ValueError(f"{path}: state hash does not match its contents")
-                self._apply_loaded_state(state, include_rewrites=True)
-                if self.state_hash() != state["state_hash"]:
-                    raise ValueError(f"{path}: state hash does not match its contents")
-                self._resync_subject_index()
+                else:
+                    fmt = state["format"]
+                    if fmt == 2:
+                        self._load_v2(path, state)
+                    elif fmt == 3:
+                        if self.router_mode != "vnext":
+                            raise ValueError(
+                                f"{path}: format 3 requires router_mode='vnext'"
+                            )
+                        if "rewrites" not in state:
+                            raise ValueError(
+                                f"{path}: state hash does not match its contents"
+                            )
+                        self._apply_loaded_state(state, include_rewrites=True)
+                        if self.state_hash() != state["state_hash"]:
+                            raise ValueError(
+                                f"{path}: state hash does not match its contents"
+                            )
+                        self._resync_subject_index()
+                    else:
+                        raise ValueError(f"{path}: unknown state format {fmt!r}")
+                self._clear_router_caches()
+                if self._can_train() and callable(
+                    getattr(self.store, "materialize", None)
+                ):
+                    self.store.materialize()
             except BaseException:
                 old_log_ref[:] = old_log_items
                 self.log = old_log_ref
@@ -1588,7 +2102,8 @@ class Ledger:
         self.log = state["log"]
         self.store.router_config = state["router_config"]
         self.store.keys = {f: e["probe"] for f, e in self.entries.items()}
-        self.store.deltas, self.packed, self._delta_digest = {}, {}, {}
+        self.packed, self._delta_digest = {}, {}
+        self.store.deltas = _PackedDeltaMap(self.packed)
         for fid, delta in state["deltas"].items():
             self._set_delta(fid, pack_delta(trim_rank(delta)))
         if self.router_mode == "vnext":

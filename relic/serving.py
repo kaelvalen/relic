@@ -7,7 +7,10 @@ import math
 from numbers import Integral, Real
 
 SYSTEM = "Answer briefly."
-_LIBC = ctypes.CDLL("libc.so.6")
+try:
+    _LIBC = ctypes.CDLL("libc.so.6")
+except OSError:
+    _LIBC = None
 
 
 def _system(store) -> str:
@@ -17,30 +20,38 @@ def _system(store) -> str:
 
 def trim() -> None:
     """Return glibc arena memory to the OS (the training loop's RSS balloon)."""
-    _LIBC.malloc_trim(0)
+    if _LIBC is not None and hasattr(_LIBC, "malloc_trim"):
+        _LIBC.malloc_trim(0)
 
 
 def base_answer(store, q, note=None, system=None):
-    full = store.deltas
-    store.deltas = {}
-    store.materialize()
     if system is None:
         system = _system(store)
         system = system if note is None else f"{system} Context: {note}"
-    resp = store.answer(q, system=system)
-    store.deltas = full
-    store.materialize()
-    return resp
+    model = getattr(store, "model", None)
+    if callable(getattr(model, "disable_adapter", None)):
+        with model.disable_adapter():
+            return store.answer(q, system=system)
+    full = store.deltas
+    try:
+        store.deltas = {}
+        store.materialize()
+        return store.answer(q, system=system)
+    finally:
+        store.deltas = full
+        store.materialize()
 
 
 def serve_expert(store, fid, q, system=None):
     full = store.deltas
-    store.deltas = {fid: full[fid]}
-    store.materialize()
-    resp = store.answer(q, system=system or _system(store))
-    store.deltas = full
-    store.materialize()
-    return resp
+    try:
+        chosen = full.get_narrow(fid) if hasattr(full, "get_narrow") else full[fid]
+        store.deltas = {fid: chosen}
+        store.materialize()
+        return store.answer(q, system=system or _system(store))
+    finally:
+        store.deltas = full
+        store.materialize()
 
 
 def _route_index(router, q, enc, candidate_count):
@@ -112,12 +123,14 @@ class Server:
     def adapter(self, fid, q, system=None):
         store = self.store
         full = store.deltas
-        store.deltas = {fid: full[fid]}
-        store.materialize()
-        resp = store.answer(q, system=system or _system(store))
-        store.deltas = full
-        store.materialize()
-        return resp
+        try:
+            chosen = full.get_narrow(fid) if hasattr(full, "get_narrow") else full[fid]
+            store.deltas = {fid: chosen}
+            store.materialize()
+            return store.answer(q, system=system or _system(store))
+        finally:
+            store.deltas = full
+            store.materialize()
 
 
 def serve_arms(server, router, facts, q, enc):

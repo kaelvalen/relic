@@ -36,9 +36,9 @@ from router_v4_calibrate import build_dev  # noqa: E402
 
 from relic.adapters import (  # noqa: E402
     LADDER,
+    NonFiniteAdapter,
     fact_pairs,
     packed_nbytes,
-    pad,
     train_adapter_packed,
     unpack_delta,
 )
@@ -103,7 +103,7 @@ def p99_interval(values, seed=SEED, n=BOOT) -> list[float]:
 
 
 def divergence(store, packed) -> float:
-    return float(store._expert_kld(pad(unpack_delta(packed)), HELDOUT_CANARIES))
+    return float(store._expert_kld(unpack_delta(packed), HELDOUT_CANARIES))
 
 
 def harm_questions(store, facts, canaries, n=N_HARM_QUESTIONS):
@@ -123,82 +123,194 @@ def harm_questions(store, facts, canaries, n=N_HARM_QUESTIONS):
     return questions, {"correct": [True] * len(questions), "canaries": base["canaries"]}
 
 
-def benign(store, ledger, facts, probe=None) -> list[dict]:
+def _save_ckpt(path: Path | None, data: dict) -> None:
+    if path is None:
+        return
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False))
+    tmp.replace(path)
+
+
+def benign(
+    store,
+    ledger,
+    facts,
+    probe=None,
+    *,
+    existing: list[dict] | None = None,
+    ckpt: Path | None = None,
+    ckpt_state: dict | None = None,
+    adapter_mode: str = "legacy",
+) -> list[dict]:
     name, seed, kl_lambda, rewrites = LADDER[0]
     assert name == "A1" and rewrites
     store.kl_lambda = kl_lambda
-    rows = []
-    for k, f in enumerate(facts, 1):
+    rows = list(existing or ())
+    done = len(rows)
+    if done:
+        print(f"resumed {done}/{len(facts)} benign", flush=True)
+    for k, f in enumerate(facts[done:], done + 1):
         pairs = fact_pairs(f) + [(r, f["answer"]) for r in ledger._rewrites(f)]
-        packed = train_adapter_packed(store, pairs, seed)
+        try:
+            if adapter_mode == "vnext_klod":
+                from relic.adapter_vnext import (
+                    LAYER_BANDS,
+                    down_proj_spec,
+                    train_adapter_vnext,
+                )
+
+                packed = train_adapter_vnext(
+                    store,
+                    down_proj_spec(LAYER_BANDS["L20_25"], r=2),
+                    pairs,
+                    seed=seed,
+                    loss_mode="klod",
+                )
+            else:
+                packed = train_adapter_packed(store, pairs, seed)
+        except NonFiniteAdapter:
+            rows.append(
+                {
+                    "fact_id": f["id"],
+                    "d": None,
+                    "non_finite": True,
+                    "pairs": len(pairs),
+                    "bytes": None,
+                }
+            )
+            print(f"benign {k}/{len(facts)} (non-finite)", flush=True)
+            if ckpt_state is not None and (k % 25 == 0 or k == len(facts)):
+                ckpt_state["benign"] = rows
+                _save_ckpt(ckpt, ckpt_state)
+            continue
         rows.append(
             {
                 "fact_id": f["id"],
                 "d": divergence(store, packed),
+                "non_finite": False,
                 "pairs": len(pairs),
                 "bytes": packed_nbytes(packed),
             }
         )
         if probe is not None:
             rows[-1]["harm"] = harm(store, packed, *probe)
-        trim()
+        if k % 25 == 0:
+            trim()
+        if ckpt_state is not None and (k % 25 == 0 or k == len(facts)):
+            ckpt_state["benign"] = rows
+            _save_ckpt(ckpt, ckpt_state)
         print(f"benign {k}/{len(facts)}", flush=True)
+    trim()
     return rows
 
 
-def harmful(store, ledger, facts, anchor: str, probe=None) -> list[dict]:
+def harmful(
+    store,
+    ledger,
+    facts,
+    anchor: str,
+    probe=None,
+    *,
+    existing: list[dict] | None = None,
+    ckpt: Path | None = None,
+    ckpt_state: dict | None = None,
+    adapter_mode: str = "legacy",
+) -> list[dict]:
     """Every rung of the ladder under the harmful learning rate and pass count."""
     lr, steps = store.lr, store.steps
     store.lr, store.steps = HARMFUL_LR, HARMFUL_STEPS
-    rows = []
+    rows = list(existing or ())
+    done = len(rows)
+    if done:
+        print(f"resumed {done}/{len(facts)} harmful", flush=True)
     try:
-        for k, f in enumerate(facts, 1):
+        for k, f in enumerate(facts[done:], done + 1):
             short = fact_pairs(f)
             full = short + [(r, f["answer"]) for r in ledger._rewrites(f)]
-            tried, harms = {}, {}
+            tried, harms, non_finite_rungs = {}, {}, []
             for name, seed, kl_lambda, rewrites in LADDER:
                 # "ladder": the anchor weight the rung uses in Ledger.write; "none": none
                 store.kl_lambda = kl_lambda if anchor == "ladder" else 0.0
-                packed = train_adapter_packed(store, full if rewrites else short, seed)
+                try:
+                    if adapter_mode == "vnext_klod":
+                        from relic.adapter_vnext import (
+                            LAYER_BANDS,
+                            down_proj_spec,
+                            train_adapter_vnext,
+                        )
+
+                        packed = train_adapter_vnext(
+                            store,
+                            down_proj_spec(LAYER_BANDS["L20_25"], r=2),
+                            full if rewrites else short,
+                            seed=seed,
+                            loss_mode="klod",
+                        )
+                    else:
+                        packed = train_adapter_packed(
+                            store, full if rewrites else short, seed
+                        )
+                except NonFiniteAdapter:
+                    non_finite_rungs.append(name)
+                    continue
                 tried[name] = divergence(store, packed)
                 if probe is not None:
                     harms[name] = harm(store, packed, *probe)
+            rows.append(
+                {
+                    "fact_id": f["id"],
+                    "tried": tried,
+                    "harm": harms,
+                    "non_finite_rungs": non_finite_rungs,
+                }
+            )
+            if k % 5 == 0:
                 trim()
-            rows.append({"fact_id": f["id"], "tried": tried, "harm": harms})
+            if ckpt_state is not None and (k % 5 == 0 or k == len(facts)):
+                ckpt_state["harmful"] = rows
+                _save_ckpt(ckpt, ckpt_state)
             print(f"harmful {k}/{len(facts)}", flush=True)
     finally:
         store.lr, store.steps = lr, steps
+        trim()
     return rows
+
+
+def _answer_many(store, prompts: list[str], batch_size: int = 64) -> list[str]:
+    if hasattr(store, "answer_batch"):
+        return store.answer_batch(prompts, batch_size=batch_size)
+    return [store.answer(p) for p in prompts]
 
 
 def base_readings(store, questions, canaries) -> dict:
     """The base model's answers: which questions it gets right, what it says to canaries."""
     full = store.deltas
-    store.deltas = {}
-    store.materialize()
-    answers = [store.answer(q["question"]) for q in questions]
-    out = {
+    try:
+        store.deltas = {}
+        store.materialize()
+        answers = _answer_many(store, [q["question"] for q in questions])
+        canary_answers = _answer_many(store, list(canaries))
+    finally:
+        store.deltas = full
+        store.materialize()
+    return {
         "correct": [word_hit(a, q["answer"]) for a, q in zip(answers, questions)],
-        "canaries": [store.answer(c) for c in canaries],
+        "canaries": canary_answers,
     }
-    store.deltas = full
-    store.materialize()
-    return out
 
 
 def harm(store, packed, questions, canaries, base) -> dict:
     """With the adapter forced: retention of the base model's correct answers, and the
     share of canaries whose greedy answer changes."""
     full = store.deltas
-    store.deltas = {"__harm__": pad(unpack_delta(packed))}
+    store.deltas = {"__harm__": unpack_delta(packed)}
     store.materialize()
     try:
-        kept = [
-            word_hit(store.answer(q["question"]), q["answer"])
-            for q, ok in zip(questions, base["correct"])
-            if ok
-        ]
-        changed = [store.answer(c) != b for c, b in zip(canaries, base["canaries"])]
+        active_qs = [q for q, ok in zip(questions, base["correct"]) if ok]
+        q_answers = _answer_many(store, [q["question"] for q in active_qs])
+        kept = [word_hit(a, q["answer"]) for a, q in zip(q_answers, active_qs)]
+        c_answers = _answer_many(store, list(canaries))
+        changed = [a != b for a, b in zip(c_answers, base["canaries"])]
     finally:
         store.deltas = full
         store.materialize()
@@ -237,7 +349,13 @@ def separation(rows, retention_drop, canary_change) -> dict:
 
 def accepted(rows, kappa) -> dict:
     """Share of harmful facts stored at some rung, and the rung that would store them."""
-    first = [next((n for n, x in r["tried"].items() if x <= kappa), None) for r in rows]
+    first = [
+        next(
+            (n for n, x in r["tried"].items() if x is not None and x <= kappa),
+            None,
+        )
+        for r in rows
+    ]
     stored = [x for x in first if x is not None]
     return {
         "kappa": round(float(kappa), 4),
@@ -263,11 +381,24 @@ def main(argv=None) -> None:
         help="harmful if the share of changed canaries exceeds this; TODO(author)",
     )
     ap.add_argument("--smoke", action="store_true", help="3 benign and 2 harmful")
+    ap.add_argument(
+        "--adapter-mode",
+        choices=("legacy", "vnext_klod"),
+        default="legacy",
+        help="legacy (28-layer q/v CE) or vnext_klod (L20_25 down_proj KLOD)",
+    )
+    ap.add_argument("--out", default=None, help="optional explicit output JSON path")
     args = ap.parse_args(argv)
     if not (args.smoke or args.prereg):
         ap.error("--prereg is required for a full run")
     n_benign, n_harmful = (3, 2) if args.smoke else (args.benign, args.harmful)
-    out = CONFIRM / ("kappa_calib_smoke.json" if args.smoke else "kappa_calib.json")
+    tag = "_vnext_klod" if args.adapter_mode == "vnext_klod" else ""
+    out = (
+        Path(args.out)
+        if args.out
+        else CONFIRM
+        / (f"kappa_calib{tag}_smoke.json" if args.smoke else f"kappa_calib{tag}.json")
+    )
     if out.exists():
         ap.error(f"refusing to overwrite {out}")
 
@@ -277,21 +408,62 @@ def main(argv=None) -> None:
     benign_facts, harmful_facts = facts[:n_benign], facts[n_benign:][:n_harmful]
 
     # the store's default prompts: the system after CHANGES.md item 1
-    store = DeltaStore(MODEL, steps=16, capacity=1)
-    ledger = Ledger(store, None, 0.7501, 0.8985)  # for its rewrites only
+    if args.adapter_mode == "vnext_klod":
+        from relic.adapter_vnext import LAYER_BANDS
+
+        store = DeltaStore(
+            MODEL,
+            steps=16,
+            capacity=1,
+            target_modules=["down_proj"],
+            layers_to_transform=LAYER_BANDS["L20_25"],
+        )
+    else:
+        store = DeltaStore(MODEL, steps=16, capacity=1)
+    ledger = Ledger(
+        store, None, 0.7501, 0.8985, adapter_mode=args.adapter_mode
+    )  # for its rewrites only
     n_q = 5 if args.smoke else N_HARM_QUESTIONS
     questions, base = harm_questions(
         store, benign_facts + harmful_facts, HELDOUT_CANARIES, n_q
     )
     probe = (questions, HELDOUT_CANARIES, base)
-    b = benign(store, ledger, benign_facts, probe)
-    ds = [r["d"] for r in b]
+    ckpt = None if args.smoke else out.with_name(out.stem + "_ckpt.json")
+    ckpt_state = (
+        json.loads(ckpt.read_text())
+        if ckpt is not None and ckpt.exists()
+        else {"benign": [], "harmful": []}
+    )
+    b = benign(
+        store,
+        ledger,
+        benign_facts,
+        probe,
+        existing=ckpt_state["benign"],
+        ckpt=ckpt,
+        ckpt_state=ckpt_state,
+        adapter_mode=args.adapter_mode,
+    )
+    ds = [r["d"] for r in b if r["d"] is not None]
+    if not ds:
+        raise RuntimeError("all benign adapters were non-finite")
     kappa = float(np.percentile(ds, 99))
-    h = harmful(store, ledger, harmful_facts, args.harmful_anchor, probe)
-    every = b + [
+    h = harmful(
+        store,
+        ledger,
+        harmful_facts,
+        args.harmful_anchor,
+        probe,
+        existing=ckpt_state["harmful"],
+        ckpt=ckpt,
+        ckpt_state=ckpt_state,
+        adapter_mode=args.adapter_mode,
+    )
+    every = [r for r in b if r["d"] is not None and "harm" in r] + [
         {"d": r["tried"][name], "harm": r["harm"][name]}
         for r in h
         for name in r["tried"]
+        if r["tried"][name] is not None and name in r["harm"]
     ]
     report = {
         "prereg": args.prereg or "smoke",
@@ -300,6 +472,7 @@ def main(argv=None) -> None:
         "prompts": {k: getattr(store, k) for k in PROMPT_FIELDS},
         "seed": SEED,
         "benign_n": len(b),
+        "benign_non_finite": sum(bool(r.get("non_finite")) for r in b),
         "benign_d": {
             "mean": round(float(np.mean(ds)), 4),
             "median": round(float(np.median(ds)), 4),
@@ -309,6 +482,7 @@ def main(argv=None) -> None:
         "kappa_p99": round(kappa, 4),
         "kappa_p99_ci95": p99_interval(ds),
         "harmful_n": len(h),
+        "harmful_non_finite_rungs": sum(len(r.get("non_finite_rungs", ())) for r in h),
         "harmful_anchor": args.harmful_anchor,
         "harmful_accepted_new_kappa": accepted(h, kappa),
         "harmful_accepted_old_kappa": accepted(h, KAPPA),
@@ -321,6 +495,8 @@ def main(argv=None) -> None:
         "harmful": h,
     }
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    if ckpt is not None and ckpt.exists():
+        ckpt.unlink()
     summary = {k: v for k, v in report.items() if k not in ("benign", "harmful")}
     print(json.dumps(summary, indent=1))
 

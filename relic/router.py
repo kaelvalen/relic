@@ -24,6 +24,7 @@ encoder trained in SS76.
 from __future__ import annotations
 
 import re
+from collections import OrderedDict
 
 import numpy as np
 
@@ -138,9 +139,146 @@ def usable_aliases(aliases) -> list[str]:
 _PRONOUN = re.compile(
     r"\b(he|she|it|they|him|her|them|his|hers|its|their|theirs)\b", re.I
 )
+_TR_PRONOUN = re.compile(r"\b(onun|ona|onu|ondan|onda|kendisi|kendisinin|o)\b", re.I)
 _POSSESSIVE = {"his", "hers", "its", "their", "theirs"}
 # a capitalised word that does not open a sentence
 _NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][\w-]+")
+_CAP_SPAN = re.compile(
+    r"\b[A-ZÇĞİÖŞÜ][^\W_]*(?:[-][A-ZÇĞİÖŞÜ][^\W_]*)*(?:\s+[A-ZÇĞİÖŞÜ][^\W_]*(?:[-][A-ZÇĞİÖŞÜ][^\W_]*)*)*"
+)
+_SENTENCE_START_RE = re.compile(r"(?:^|[.!?]\s+)$")
+_SENTENCE_STARTERS = frozenset(
+    {
+        "the",
+        "a",
+        "an",
+        "what",
+        "where",
+        "who",
+        "when",
+        "which",
+        "how",
+        "why",
+        "tell",
+        "please",
+        "describe",
+        "explain",
+        "name",
+        "list",
+        "give",
+        "is",
+        "are",
+        "was",
+        "were",
+        "do",
+        "does",
+        "did",
+        "can",
+        "could",
+        "in",
+        "on",
+        "at",
+        "for",
+        "to",
+        "from",
+        "by",
+        "about",
+        "he",
+        "she",
+        "it",
+        "they",
+        "we",
+        "i",
+        "you",
+        "his",
+        "her",
+        "its",
+        "their",
+        "this",
+        "that",
+        "these",
+        "those",
+        "yes",
+        "no",
+        "bu",
+        "şu",
+        "o",
+        "ne",
+        "nerede",
+        "neresi",
+        "kim",
+        "kimin",
+        "hangi",
+        "nasıl",
+        "neden",
+        "kaç",
+        "lütfen",
+        "bana",
+        "onun",
+        "ona",
+        "onu",
+        "onlar",
+    }
+)
+
+
+def _extract_entities_independent(text: str) -> list[str]:
+    """Extract capitalized entity spans without consulting any store state."""
+    entities: list[str] = []
+    for m in _CAP_SPAN.finditer(text):
+        span = m.group(0)
+        at_start = bool(_SENTENCE_START_RE.search(text[: m.start()]))
+        words = span.split()
+        if at_start:
+            while words and words[0].lower() in _SENTENCE_STARTERS:
+                words.pop(0)
+        if not words:
+            continue
+        cleaned = " ".join(words)
+        if cleaned not in entities:
+            entities.append(cleaned)
+    return entities
+
+
+def resolve_reference_independent(query: str, history) -> str:
+    """Store-independent pronoun resolution preserving Proposition 2 locality.
+
+    Never reads the store or router. Substitutes a pronoun only when the most recent
+    history turn mentioning any entity names exactly one unambiguous entity; if a turn
+    names two or more entities (e.g., ``"Ann and Bob met in Paris."``), abstains and
+    returns ``query`` unchanged regardless of which entries exist in the store.
+    """
+    if _extract_entities_independent(query):
+        return query
+    en_found = _PRONOUN.search(query)
+    tr_found = None if en_found is not None else _TR_PRONOUN.search(query)
+    found = en_found or tr_found
+    if found is None:
+        return query
+    for turn in reversed(list(history)):
+        entities = _extract_entities_independent(turn)
+        if not entities:
+            continue
+        if len(entities) != 1:
+            return query
+        subject = entities[0]
+        word = found.group(1).lower()
+        if en_found is not None:
+            following = query[found.end() :].lstrip()[:1]
+            possessive = word in _POSSESSIVE or (word == "her" and following.isalnum())
+            name = f"{subject}'s" if possessive else subject
+        else:
+            tr_suffix = {
+                "onun": "'in",
+                "kendisinin": "'in",
+                "ona": "'a",
+                "onu": "'ı",
+                "ondan": "'dan",
+                "onda": "'da",
+            }.get(word, "")
+            name = f"{subject}{tr_suffix}"
+        return query[: found.start()] + name + query[found.end() :]
+    return query
 
 
 def _named_entries(text: str, router) -> list[int]:
@@ -335,14 +473,30 @@ class RouterV5(RouterV4):
 
 
 class BiScorer:
-    def __init__(self, model_id: str, prefix: str = "", device: str = "cuda"):
+    def __init__(
+        self,
+        model_id: str,
+        prefix: str = "",
+        device: str = "cuda",
+        cache_maxsize: int = 16384,
+    ):
         from sentence_transformers import SentenceTransformer
 
         self.model = SentenceTransformer(model_id, device=device)
         self.prefix = prefix
-        self._cache: dict[str, np.ndarray] = {}
+        self._cache_maxsize = cache_maxsize
+        self._cache: OrderedDict[str, np.ndarray] = OrderedDict()
 
-    def prefetch(self, texts):
+    def clear_cache(self) -> None:
+        self._cache.clear()
+
+    def _put(self, key: str, vec: np.ndarray) -> None:
+        self._cache[key] = vec
+        self._cache.move_to_end(key)
+        while len(self._cache) > self._cache_maxsize:
+            self._cache.popitem(last=False)
+
+    def prefetch(self, texts, *, trim: bool = True):
         missing = sorted({t for t in texts if t not in self._cache})
         if missing:
             emb = self.model.encode(
@@ -350,33 +504,62 @@ class BiScorer:
                 batch_size=128,
                 normalize_embeddings=True,
             )
-            self._cache.update(zip(missing, emb))
+            for k, v in zip(missing, emb):
+                self._cache[k] = v
+                self._cache.move_to_end(k)
+            if trim:
+                while len(self._cache) > self._cache_maxsize:
+                    self._cache.popitem(last=False)
 
     def sims(self, query: str, keys: list[str]) -> list[float]:
-        self.prefetch([query, *keys])
+        self.prefetch([query, *keys], trim=False)
         q = self._cache[query]
-        return [float(self._cache[k] @ q) for k in keys]
+        self._cache.move_to_end(query)
+        out = []
+        for k in keys:
+            v = self._cache[k]
+            self._cache.move_to_end(k)
+            out.append(float(v @ q))
+        while len(self._cache) > self._cache_maxsize:
+            self._cache.popitem(last=False)
+        return out
 
 
 class CrossScorer:
-    def __init__(self, model_id: str, device: str = "cuda"):
+    def __init__(self, model_id: str, device: str = "cuda", cache_maxsize: int = 16384):
         from sentence_transformers import CrossEncoder
 
         self.model = CrossEncoder(model_id, device=device)
-        self._cache: dict[tuple[str, str], float] = {}
+        self._cache_maxsize = cache_maxsize
+        self._cache: OrderedDict[tuple[str, str], float] = OrderedDict()
 
-    def prefetch_pairs(self, pairs):
+    def clear_cache(self) -> None:
+        self._cache.clear()
+
+    def prefetch_pairs(self, pairs, *, trim: bool = True):
         missing = sorted({p for p in pairs if p not in self._cache})
         if missing:
             scores = self.model.predict(
                 missing, batch_size=128, show_progress_bar=False
             )
-            self._cache.update(zip(missing, (float(s) for s in np.ravel(scores))))
+            for p, s in zip(missing, (float(x) for x in np.ravel(scores))):
+                self._cache[p] = s
+                self._cache.move_to_end(p)
+            if trim:
+                while len(self._cache) > self._cache_maxsize:
+                    self._cache.popitem(last=False)
 
     def sims(self, query: str, keys: list[str]) -> list[float]:
         pairs = [(query, k) for k in keys]
-        self.prefetch_pairs(pairs)
-        return [self._cache[p] for p in pairs]
+        self.prefetch_pairs(pairs, trim=False)
+        out = []
+        for p in pairs:
+            val = self._cache[p]
+            self._cache.move_to_end(p)
+            out.append(val)
+        while len(self._cache) > self._cache_maxsize:
+            self._cache.popitem(last=False)
+        return out
 
 
 class RouterV7(RouterV4):
@@ -547,22 +730,7 @@ class TwoStageRouter:
             if q_rel is None:
                 q_rel = relation_text(query, span)
                 rel_cache[span] = q_rel
-            entry = self.index.get_entry(fid)
-            subject = entry["subject"]
-            raw_keys = [
-                entry.get("probe", ""),
-                *self.index.get_phrasings(fid),
-                *self.index.get_rewrites(fid),
-            ]
-            keys: list[str] = []
-            seen: set[str] = set()
-            for text in raw_keys:
-                if not text:
-                    continue
-                k = key_text(text, subject)
-                if k not in seen:
-                    seen.add(k)
-                    keys.append(k)
+            keys = self.index.get_relation_keys(fid)
             scores.append(
                 max(self.shortlist_scorer.sims(q_rel, keys)) if keys else float("-inf")
             )
@@ -628,6 +796,7 @@ from relic.verifier import (  # noqa: E402, F401
     FactVerifier,
     LangSplitScorer,
     NliVerifier,
+    QwenRerankerVerifier,
     RerankerVerifier,
     make_verifier,
 )

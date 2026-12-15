@@ -277,6 +277,103 @@ def test_ttft_times_the_swap_back_on_its_own():
     assert ttft_eval.summary(rows)["swap_back_s"]["median"] == 0.1
 
 
+def test_ttft_supports_vnext_ledger_and_syncs_around_routing(tmp_path, monkeypatch):
+    import ttft_eval
+
+    class StubVerifier:
+        model_id = "stub/verifier"
+        revision = "rev1"
+
+        def config_id(self):
+            return '{"kind":"stub","model_id":"stub/verifier","revision":"rev1"}'
+
+        def score_batch(self, items):
+            return [0.95 for _ in items]
+
+    v = StubVerifier()
+    led = Ledger(
+        make_ledger().store,
+        None,
+        tau=0.5,
+        slot_theta=0.9,
+        router_mode="vnext",
+        verifier=v,
+    )
+    led.commit(fact("a", "Ann", "Ann was born in", "Oslo"), d(1))
+    path = tmp_path / "vnext.ledger"
+    led.save(path)
+
+    loaded = ttft_eval.load_ledger(path, make_ledger().store, verifier=v)
+    loaded.store.materialize = lambda: None
+    assert loaded.router_mode == "vnext"
+    assert loaded.state_hash() == led.state_hash()
+
+    sync_calls = []
+    monkeypatch.setattr(ttft_eval, "sync", lambda: sync_calls.append(1))
+    monkeypatch.setattr(ttft_eval, "first_token", lambda store, q: 42)
+    r = ttft_eval.time_store(loaded, "Ann was born in")
+    assert r["entry"] == "a" and r["token"] == 42
+    # sync before route, after route, after swap, after first_token, after swap_back
+    assert len(sync_calls) == 5
+
+
+def test_kappa_calib_counts_non_finite_adapters_without_reaching_gate(monkeypatch):
+    import kappa_calib
+
+    class DummyStore:
+        lr = 3e-4
+        steps = 16
+        kl_lambda = 1.0
+
+    class DummyLedger:
+        def _rewrites(self, f):
+            return []
+
+    seen_div = []
+    monkeypatch.setattr(
+        kappa_calib,
+        "divergence",
+        lambda store, packed: seen_div.append(packed) or 0.4,
+    )
+    monkeypatch.setattr(kappa_calib, "trim", lambda: None)
+
+    calls = iter([adapters.NonFiniteAdapter("nan"), pack_delta(d(1))])
+    monkeypatch.setattr(
+        kappa_calib,
+        "train_adapter_packed",
+        lambda store, pairs, seed: (
+            (_ for _ in ()).throw(v) if isinstance(v := next(calls), Exception) else v
+        ),
+    )
+    b_rows = kappa_calib.benign(
+        DummyStore(),
+        DummyLedger(),
+        [
+            fact("a", "Ann", "Ann was born in", "Oslo"),
+            fact("b", "Bob", "Bob was born in", "Rome"),
+        ],
+    )
+    assert b_rows[0]["non_finite"] is True and b_rows[0]["d"] is None
+    assert b_rows[1]["non_finite"] is False and b_rows[1]["d"] == 0.4
+    assert len(seen_div) == 1  # non-finite adapter never reached the gate
+
+    def harmful_train(store, pairs, seed):
+        if seed == adapters.LADDER[0][1] and store.kl_lambda == adapters.LADDER[0][2]:
+            raise adapters.NonFiniteAdapter("nan on A1")
+        return pack_delta(d(2))
+
+    monkeypatch.setattr(kappa_calib, "train_adapter_packed", harmful_train)
+    h_rows = kappa_calib.harmful(
+        DummyStore(),
+        DummyLedger(),
+        [fact("c", "Cam", "Cam was born in", "Lima")],
+        anchor="ladder",
+    )
+    assert h_rows[0]["non_finite_rungs"] == ["A1", "A0"]
+    assert "A1" not in h_rows[0]["tried"] and "A0" not in h_rows[0]["tried"]
+    assert kappa_calib.accepted(h_rows, 0.5)["by_rung"] == {"R1": 1}
+
+
 def test_a_store_without_a_model_revision_warns(monkeypatch):
     class Config:
         pass

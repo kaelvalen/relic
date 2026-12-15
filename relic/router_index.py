@@ -165,8 +165,22 @@ def normalize_v2(text: str) -> str:
     return normalize_with_map(text)[0]
 
 
+_VOWEL_START = frozenset("aeiuü")
+_SOFT_TO_HARD = {"b": "p", "c": "ç", "d": "t", "ğ": "k"}
+
+
+def usable_short_acronyms(aliases) -> list[str]:
+    """2-3 char all-uppercase alphanumeric acronyms matched case-sensitively."""
+    return [a for a in aliases if 2 <= len(a) <= 3 and a.isupper() and a.isalnum()]
+
+
 def strip_turkish_suffix(token: str) -> list[str]:
-    """Return deduplicated candidate stems (len >= 4) after stripping a Turkish suffix."""
+    """Return deduplicated candidate stems (len >= 4) after stripping a Turkish suffix.
+
+    For vowel-initial suffixes, also reverses Turkish final-consonant softening
+    (``ğ -> k`` for len >= 4; ``b/c/d -> p/ç/t`` for len >= 5 to avoid short
+    English word collisions such as ``trade`` -> ``trat``).
+    """
     if len(token) < 5:
         return []
     stems: list[str] = []
@@ -179,6 +193,14 @@ def strip_turkish_suffix(token: str) -> list[str]:
             if stem not in seen:
                 seen.add(stem)
                 stems.append(stem)
+            if suf[0] in _VOWEL_START:
+                last = stem[-1]
+                hard = _SOFT_TO_HARD.get(last)
+                if hard is not None and (last == "ğ" or len(stem) >= 5):
+                    hardened = stem[:-1] + hard
+                    if hardened not in seen:
+                        seen.add(hardened)
+                        stems.append(hardened)
     return stems
 
 
@@ -271,15 +293,24 @@ def _exact_word_span(qn: str, sn: str) -> tuple[int, int] | None:
 class SubjectIndex:
     """Incremental O(|q|) Stage-1 entity index with Turkish morphology & SymSpell."""
 
-    def __init__(self, morphology: bool = True, prefix_len: int = 7) -> None:
+    def __init__(
+        self,
+        morphology: bool = True,
+        prefix_len: int = 7,
+        short_acronyms: bool | None = None,
+    ) -> None:
         self.morphology = morphology
         self.prefix_len = prefix_len
+        self.short_acronyms = morphology if short_acronyms is None else short_acronyms
         self._entries: dict[str, dict] = {}
         self._phrasings: dict[str, list[str]] = {}
         self._rewrites: dict[str, list[str]] = {}
+        self._relation_keys: dict[str, list[str]] = {}
         self._content: dict[str, tuple[str, str, str]] = {}
         self._by_subject: dict[str, set[str]] = {}
         self._entry_subjects: dict[str, set[str]] = {}
+        self._short_acronyms: dict[str, set[str]] = {}
+        self._entry_acronyms: dict[str, set[str]] = {}
         self._subject_tokens: dict[str, list[str]] = {}
         self._token_to_subjects: dict[str, set[str]] = {}
         self._token_refcount: dict[str, int] = {}
@@ -300,6 +331,29 @@ class SubjectIndex:
 
     def get_rewrites(self, fid: str) -> list[str]:
         return list(self._rewrites[fid])
+
+    def get_relation_keys(self, fid: str) -> list[str]:
+        """Precomputed deduplicated relation keys for Stage-1 hub shortlisting."""
+        return list(self._relation_keys.get(fid, ()))
+
+    def _compute_relation_keys(self, fid: str) -> list[str]:
+        entry = self._entries[fid]
+        subject = entry["subject"]
+        raw_keys = [
+            entry.get("probe", ""),
+            *self._phrasings[fid],
+            *self._rewrites[fid],
+        ]
+        keys: list[str] = []
+        seen: set[str] = set()
+        for text in raw_keys:
+            if not text:
+                continue
+            k = key_text(text, subject)
+            if k not in seen:
+                seen.add(k)
+                keys.append(k)
+        return keys
 
     def subject_of(self, fid: str) -> str:
         return self._entries[fid]["subject"]
@@ -377,10 +431,15 @@ class SubjectIndex:
         self._entries[fid] = entry
         self._phrasings[fid] = list(phrasings)
         self._rewrites[fid] = list(rewrites)
+        self._relation_keys[fid] = self._compute_relation_keys(fid)
         self._content[fid] = (norm_subj, kt, fid)
 
+        raw_subj = subject.strip()
+        is_short_upper_subj = bool(
+            self.short_acronyms and usable_short_acronyms((raw_subj,))
+        )
         subj_names: set[str] = set()
-        if norm_subj:
+        if norm_subj and not is_short_upper_subj:
             subj_names.add(norm_subj)
         for alias in usable_aliases(entry.get("aliases", ())):
             norm_alias = normalize_v2(alias).strip()
@@ -396,6 +455,16 @@ class SubjectIndex:
             else:
                 fids.add(fid)
 
+        acronyms: set[str] = set()
+        if self.short_acronyms:
+            if is_short_upper_subj:
+                acronyms.add(raw_subj)
+                self._short_acronyms.setdefault(raw_subj, set()).add(fid)
+            for acr in usable_short_acronyms(entry.get("aliases", ())):
+                acronyms.add(acr)
+                self._short_acronyms.setdefault(acr, set()).add(fid)
+        self._entry_acronyms[fid] = acronyms
+
     def remove(self, fid: str) -> None:
         """Remove ``fid`` and purge zero-refcount subjects, tokens, and delete keys."""
         if fid not in self._entries:
@@ -403,6 +472,7 @@ class SubjectIndex:
         del self._entries[fid]
         del self._phrasings[fid]
         del self._rewrites[fid]
+        del self._relation_keys[fid]
         del self._content[fid]
         subj_names = self._entry_subjects.pop(fid)
         for sn in subj_names:
@@ -412,17 +482,28 @@ class SubjectIndex:
                 if not fids:
                     del self._by_subject[sn]
                     self._unindex_subject(sn)
+        for acr in self._entry_acronyms.pop(fid, ()):
+            afids = self._short_acronyms.get(acr)
+            if afids is not None:
+                afids.discard(fid)
+                if not afids:
+                    del self._short_acronyms[acr]
 
     def update_phrasings(self, fid: str, phrasings: Sequence[str]) -> None:
         """Replace stored duplicate-write phrasings for ``fid`` in O(1)."""
         if fid not in self._entries:
             raise KeyError(fid)
         self._phrasings[fid] = list(phrasings)
+        self._relation_keys[fid] = self._compute_relation_keys(fid)
 
     def entries_for_exact_subject(self, subject: str) -> list[str]:
         """Content-ordered entry IDs matching ``normalize_v2(subject).strip()``."""
         sn = normalize_v2(subject).strip()
-        fids = self._by_subject.get(sn)
+        fids = set(self._by_subject.get(sn, ()))
+        if self.short_acronyms:
+            raw = subject.strip()
+            if raw in self._short_acronyms:
+                fids |= self._short_acronyms[raw]
         if not fids:
             return []
         return sorted(fids, key=lambda fid: (self._content[fid], fid))
@@ -551,11 +632,9 @@ class SubjectIndex:
 
             start_norm = q_tokens[start_idx][1]
             rank = (end_norm - start_norm, tier)
-            if best_rank is None or tier > best_rank[1]:
+            if best_rank is None or rank > best_rank:
                 best_rank = rank
                 best_span = (start_norm, end_norm)
-            if tier == 1 or (not self.morphology and tier == 0):
-                break
 
         if best_rank is None or best_span is None:
             return None
@@ -581,9 +660,6 @@ class SubjectIndex:
             pos_all.append(cached[3])
 
         cand_subjects = self._collect_candidates(q_tokens, pos_all)
-        if not cand_subjects:
-            return [], [], None
-
         best: list[tuple[str, tuple[int, int]]] = []
         best_rank: tuple[int, int] | None = None
 
@@ -608,13 +684,31 @@ class SubjectIndex:
                 for fid in self._by_subject[sn]:
                     best.append((fid, orig_span))
 
+        if self._short_acronyms:
+            seen_acr: set[str] = set()
+            for m in _TOKEN_RE.finditer(query):
+                raw_tok = m.group(0)
+                if raw_tok in seen_acr or raw_tok not in self._short_acronyms:
+                    continue
+                seen_acr.add(raw_tok)
+                orig_span = (m.start(), m.end())
+                rank = (orig_span[1] - orig_span[0], 2)
+                if best_rank is None or rank > best_rank:
+                    best = []
+                    best_rank = rank
+                if rank == best_rank:
+                    for fid in self._short_acronyms[raw_tok]:
+                        best.append((fid, orig_span))
+
         if not best:
             return [], [], None
 
-        best.sort(key=lambda item: (self._content[item[0]], item[0], item[1]))
+        # Deduplicate in case a short acronym and a normalized subject map to the same (fid, span)
+        deduped = list(dict.fromkeys(best))
+        deduped.sort(key=lambda item: (self._content[item[0]], item[0], item[1]))
         return (
-            [fid for fid, _ in best],
-            [span for _, span in best],
+            [fid for fid, _ in deduped],
+            [span for _, span in deduped],
             best_rank[1] if best_rank is not None else None,
         )
 

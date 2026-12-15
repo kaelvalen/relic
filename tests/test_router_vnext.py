@@ -324,7 +324,7 @@ def test_verifier_config_id_includes_model_revision_and_mode(monkeypatch):
     assert len({n1.config_id(), n2.config_id(), n3.config_id()}) == 3
     assert n1.config_id() != r1.config_id()
 
-    assert set(VERIFIERS) == {"bge_m3", "mdeberta_nli"}
+    assert set(VERIFIERS) == {"bge_m3", "mdeberta_nli", "qwen3_reranker"}
     assert isinstance(make_verifier("bge_m3", device="cpu"), RerankerVerifier)
     assert isinstance(make_verifier("mdeberta_nli", device="cpu"), NliVerifier)
     with pytest.raises(KeyError):

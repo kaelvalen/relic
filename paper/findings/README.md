@@ -2,7 +2,7 @@
 
 The current findings of RELIC, as tables to write the paper from. Every number is copied from a results entry of
 `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`, and that entry is the record; if a number here and the entry differ, the entry wins.
-State as of entry 159 (2026-11-14).
+State as of entry 166 (2026-12-15; entries 1 to 159 frozen, entries 160 to 165 campaign results recorded in entry 166).
 
 | File | One row is |
 |---|---|

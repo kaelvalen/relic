@@ -216,3 +216,49 @@ entry,section,dataset,arm,metric,value,ci_low,ci_high,n,facts,scoring,source,not
 114,wrong_route,zsre_dev,note,wrong_route_retention_substring,0.511,,,1000,n/a,substring,wrong_route.json,
 114,wrong_route,zsre_dev,adapter_and_note_r2,wrong_route_retention_substring,0.370,,,1000,n/a,substring,wrong_route.json,
 124,closed_lines,counterfact,shard_8x2,bytes_per_fact_kb,47,,,96,seen,bytes,shard_eval.json,"8 facts per adapter, rank 2"
+166,vnext_router,bmike_en,lang_split,router_auroc,0.975,,,1031,seen,auroc,router_vnext_eval.json,deterministic EN/TR split matching relenc on English
+166,vnext_router,bmike_tr,lang_split,router_auroc,0.936,,,1031,seen,auroc,router_vnext_eval.json,Column A; oracle 0.939
+166,vnext_router,bmike_en,vnext_bge,router_auroc,0.967,,,1031,seen,auroc,router_vnext_eval.json,zero-shot BAAI/bge-reranker-v2-m3
+166,vnext_router,bmike_tr,vnext_bge,router_auroc,0.963,,,1031,seen,auroc,router_vnext_eval.json,zero-shot Column A
+166,vnext_router,bmike_en,vnext_qwen3,rephrase_routed_right,0.727,,,1031,seen,count,router_vnext_eval.json,zero-shot Qwen3-Reranker-0.6B
+166,vnext_router,counterfact,vnext_bge,paraphrase_route_correct,0.557,,,1000,seen,count,router_vnext_eval.json,against 0.903 for relenc
+166,vnext_router,counterfact,vnext_bge_ft,paraphrase_route_correct,0.741,,,1000,seen,count,router_vnext_eval_bge_ft.json,Phase-2 LoRA; MMLU 39/1000 due to tau collapse 0.0075
+166,vnext_router,zsre,vnext_bge_ft,paraphrase_route_correct,0.777,,,1000,seen,count,router_vnext_eval_bge_ft.json,against 0.745 for relenc
+166,vnext_adapter,counterfact_dev,baseline_qv_r2,wrong_route_retention,0.614,,,50,dev,word,adapter_vnext_pilot.json,1000 paired wrong-route readings at 24 tokens
+166,vnext_adapter,counterfact_dev,baseline_qv_r2,heldout_d_median,1.229,,,50,dev,divergence,adapter_vnext_pilot.json,unified Answer briefly prompts
+166,vnext_adapter,counterfact_dev,down_proj_klod,edit_accuracy,1.00,1.00,1.00,50,dev,word,adapter_vnext_pilot.json,L20_25 6-layer down_proj KLOD
+166,vnext_adapter,counterfact_dev,down_proj_klod,paraphrase_accuracy,0.80,0.68,0.90,50,dev,word,adapter_vnext_pilot.json,baseline_qv_r2 0.82
+166,vnext_adapter,counterfact_dev,down_proj_klod,wrong_route_retention,0.871,,,50,dev,word,adapter_vnext_pilot.json,1000 paired wrong-route readings at 24 tokens
+166,vnext_adapter,counterfact_dev,down_proj_klod,heldout_d_median,0.061,,,50,dev,divergence,adapter_vnext_pilot.json,20.3x lower than baseline_qv_r2
+166,vnext_adapter,counterfact_dev,down_proj_klod,bytes_per_fact_kb,144,,,50,dev,bytes,adapter_vnext_pilot.json,144408 bytes exact int8-rows
+166,divergence_check,pooled,legacy_qv_unified,kappa_p99,3.753,3.403,4.178,300,dev,kappa,kappa_calib.json,benign median D 1.302; benign retention 0.500; accepts 1.00 harmful
+166,divergence_check,pooled,legacy_qv_unified,benign_retention_median,0.500,,,300,dev,word,kappa_calib.json,100 dev wrong-route questions
+166,divergence_check,pooled,vnext_klod,kappa_p99,0.733,0.579,0.881,300,dev,kappa,kappa_calib_vnext_klod.json,benign median D 0.040; 32.2x lower than legacy_qv_unified
+166,divergence_check,pooled,vnext_klod,benign_d_median,0.040,,,300,dev,divergence,kappa_calib_vnext_klod.json,against 1.302 for legacy_qv_unified
+166,divergence_check,pooled,vnext_klod,benign_retention_median,0.920,,,300,dev,word,kappa_calib_vnext_klod.json,100 dev wrong-route questions
+166,vnext_fresh,counterfact,vnext_klod_fresh,edit_accuracy,0.995,,,400,fresh,word,notless_eval_fresh_current_klod.json,0 rejected; 393/400 rung A1
+166,vnext_fresh,counterfact,vnext_klod_fresh,paraphrase_accuracy,0.753,,,400,fresh,word,notless_eval_fresh_current_klod.json,no note; 144 KB per fact
+166,vnext_fresh,counterfact,vnext_klod_fresh,leak_rate_e3,0.043,,,400,fresh,word,notless_eval_fresh_current_klod.json,RELATION_TAU
+166,vnext_fresh,counterfact,vnext_klod_fresh,wrong_route_retention_24,0.835,,,1000,n/a,substring,notless_eval_fresh_current_klod.json,word_hit 0.807; +0.465 vs both_r2
+166,vnext_fresh,zsre,vnext_klod_fresh,edit_accuracy,0.938,,,400,fresh,word,notless_eval_fresh_current_klod.json,400/400 rung A1
+166,vnext_fresh,zsre,vnext_klod_fresh,paraphrase_accuracy,0.865,,,400,fresh,word,notless_eval_fresh_current_klod.json,no note
+166,vnext_seen,counterfact,vnext_klod,edit_accuracy,0.998,,,1000,seen,word,notless_eval_current_klod.json,0 rejected; 965/999 rung A1; median 1.94 s
+166,vnext_seen,counterfact,vnext_klod,paraphrase_accuracy,0.693,,,1000,seen,word,notless_eval_current_klod.json,0.687 at 24 tok vs 0.885 both_r2
+166,vnext_seen,counterfact,vnext_klod,leak_rate_e3,0.037,,,1000,seen,word,notless_eval_current_klod.json,RELATION_TAU
+166,vnext_seen,counterfact,vnext_klod,leak_rate_natural_near,0.122,,,500,seen,word,notless_eval_current_klod.json,natural_uniform 0.000
+166,vnext_seen,counterfact,vnext_klod,removal_return,1.000,,,100,seen,word,notless_eval_current_klod.json,same_text 1.000; median 35.9 ms
+166,vnext_seen,counterfact,vnext_klod,removal_retention,0.999,,,900,seen,substring,notless_eval_current_klod.json,word 0.998
+166,vnext_seen,counterfact,vnext_klod,wrong_route_retention_24,0.845,,,1000,n/a,substring,notless_eval_current_klod.json,64 tok 0.849; word 0.823; +0.475 vs both_r2; +0.177 vs adapter_r2
+166,vnext_seen,counterfact,vnext_klod,wrong_route_minus_both_r2,+0.475,+0.439,+0.511,1000,n/a,substring,notless_eval_current_klod.json,24 tok paired difference
+166,vnext_seen,counterfact,vnext_klod,wrong_route_minus_adapter_r2,+0.177,+0.143,+0.210,1000,n/a,substring,notless_eval_current_klod.json,24 tok paired difference
+166,vnext_seen,counterfact,vnext_klod,mmlu_arc_forced_diff,0.000,-0.004,+0.004,1000,n/a,accuracy,notless_eval_current_klod.json,forced 0.665 vs base 0.665; 0/1000 routed
+166,vnext_seen,counterfact,vnext_klod,write_seconds_median,1.94,,,999,seen,seconds,notless_eval_current_klod.json,IQR 1.78 to 2.14 s
+166,vnext_seen,zsre,vnext_klod,edit_accuracy,0.989,,,1000,seen,word,notless_eval_current_klod.json,794/794 rung A1; 206 duplicates; 0 rejected
+166,vnext_seen,zsre,vnext_klod,paraphrase_accuracy,0.961,,,1000,seen,word,notless_eval_current_klod.json,0.957 at 24 tok vs 0.972 both_r2
+166,vnext_seen,zsre,vnext_klod,removal_return,1.000,,,100,seen,word,notless_eval_current_klod.json,same_text 1.000; median 30.7 ms
+166,vnext_seen,zsre,vnext_klod,removal_retention,0.990,,,862,seen,word,notless_eval_current_klod.json,exact 0.9896
+166,ttft,counterfact,base_routed,ttft_median_ms,12.72,,,500,seen,seconds,ttft_eval_klod.json,RTX 5060; 100 queries x 5 repeats
+166,ttft,counterfact,vnext_klod_routed,ttft_median_ms,14.76,,,500,seen,seconds,ttft_eval_klod.json,+2.04 ms vs base; route 0.35 ms; swap 1.48 ms; swap_back 0.56 ms
+166,ttft,counterfact,vnext_klod_routed,ttft_overhead_ms,2.04,,,500,seen,seconds,ttft_eval_klod.json,14.762 - 12.724 ms
+166,ttft,counterfact,vnext_klod_routed,swap_median_ms,1.48,,,500,seen,seconds,ttft_eval_klod.json,144 KB L20_25 down_proj swap
+166,ttft,counterfact,vnext_klod_never,ttft_median_ms,20.24,,,500,seen,seconds,ttft_eval_klod.json,base 18.99 ms; route 0.59 ms; 0/500 routed

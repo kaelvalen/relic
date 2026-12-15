@@ -200,7 +200,9 @@ See entries 53, 54 and 63 of the pre-registration and the paper.
   processes writing one store are not coordinated.
 - Pronoun handling was tested by substitution on constructed conversations. The rewrite reads the
   store, so removing a fact can change the subject a pronoun on a later turn is rewritten to.
-- Known defect, not fixed yet: the state hash covers the model's name and not its revision.
+- The state hash now covers the model's revision (`DeltaStore.revision` from
+  `model.config._commit_hash`, warning when absent); the recorded E1 to E159 stores predate this
+  change (`CHANGES.md`).
 
 ## Repository layout
 

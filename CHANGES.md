@@ -124,7 +124,7 @@ repeats; median and interquartile range per part. `--smoke`. Not run.
 
 ## 11. Pre-registration drafts
 
-Entries 160 to 163 in `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`, marked as drafts, with
+Entries 160 to 165 in `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`, marked as drafts, with
 every prediction as TODO(author). None is pinned or tagged.
 
 ## Fixes before any GPU run
@@ -152,6 +152,56 @@ every prediction as TODO(author). None is pinned or tagged.
 19. ttft_eval times the swap back to the full set on its own, outside the time to first
     token. `DeltaStore` warns when the model revision is unknown.
 
+## Router vNext and pre-run runner fixes
+
+20. New `relic/router_index.py`: incremental $O(|q|)$ `SubjectIndex` with Turkish `İ`/`ı`/`I`
+    1-to-1 folding (`normalize_v2`), deterministic final-token Turkish inflectional suffix
+    stripping (`TURKISH_SUFFIXES`), and SymSpell prefix-delete fuzzy matching (`prefix_len=7`).
+21. New `relic/verifier.py`: frozen multilingual Stage-2 `FactVerifier` protocol and
+    implementations (`RerankerVerifier` for `BAAI/bge-reranker-v2-m3`, `NliVerifier` for
+    `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` with plural-safe hypothesis) plus `LangSplitScorer`.
+22. `TwoStageRouter` in `relic/router.py` and `Ledger(..., router_mode="vnext", verifier=...)`
+    with `format: 3` / `state-hash-v3` (hashing verifier config, revision, router options, and
+    per-entry write-time `rewrites`). `router_mode="legacy"` remains the default and keeps
+    `format: 2` / `state-hash-v2` unchanged.
+23. New `confirm/router_vnext_eval.py` (draft entry 164): routing-only study comparing `relenc`,
+    `lang_split`, `vnext_bge`, and `vnext_mdeberta` on CounterFact, zsRE, MMLU/ARC, BMIKE-53
+    (Columns A and B), E142 labelled items, E137 fresh natural questions, cached-rewrite ablation,
+    synthetic hub slice, and GPU/CPU latency. Run and decide promotion before entries 161 to 163.
+24. `kappa_calib.py` catches `NonFiniteAdapter` on benign and harmful rungs, counts non-finite
+    adapters in the report, and skips the gate as entry 160 specifies. `ttft_eval.py` brackets
+    routing with `torch.cuda.synchronize()` and supports format-3 `vnext` ledgers (`--verifier`,
+    `--shortlist-scorer`).
+25. `QwenRerankerVerifier` (`Qwen/Qwen3-Reranker-0.6B`, instruction-aware yes/no logit scoring)
+    added to `relic/verifier.py` (`VERIFIERS["qwen3_reranker"]`) and wired as the fifth arm
+    `vnext_qwen3` in `confirm/router_vnext_eval.py` (draft entry 164).
+26. `SubjectIndex` (`relic/router_index.py`) now reverses Turkish final-consonant softening on
+    vowel-initial suffixes (`ğ -> k` for stem len >= 4, `b/c/d -> p/ç/t` for stem len >= 5) and
+    matches 2-3 char all-uppercase aliases (`IBM`, `USA`, `MIT`) case-sensitively when
+    `short_acronyms=True` (default matching `morphology`, preserving `morphology=False` parity).
+27. `resolve_reference_independent` (`relic/router.py`) and `Ledger(..., store_independent_coref=True)`
+    provide store-independent English/Turkish pronoun resolution that abstains on ambiguous
+    multi-entity turns, restoring Proposition 2 locality on multi-turn queries.
+28. Fast write-path engineering (`relic/ledger.py`, `relic/adapters.py`): in-place PEFT training
+    on `store.model` via temporary `"__train__"` adapter (eliminating 3 GB base-model reloads and
+    CPU roundtrips per rung), cached base canary logits (`_cached_base_logits`), batched
+    `_logits_batch` and `_batch_step`, and zero-state tracking in `materialize()`.
+29. New `relic/adapter_vnext.py` and `confirm/adapter_vnext_pilot.py` (draft entry 165):
+    localized MLP `down_proj` bands (96-144 KB at r=2, 48-72 KB at r=1), KLOD bounded loss
+    (`klod_loss`), same-subject negative-relation KL anchoring (`select_subject_negatives`),
+    static diagonal Fisher penalty (`estimate_diagonal_fisher`, `fisher_penalty`), ALOE-style
+    ~3 KB dead-zone `ActivationGate`, diversified EN/TR rewrite prompt, `ConformalKappa`, and
+    `ADAPTIVE_LADDER` (`r=1 -> r=2`).
+30. Deep reliability, security, and performance hardening across `relic/` and `notless_eval.py`:
+    log-space NaN-safe `_forward_kl`; `try...finally` + `disable_adapter()` protection in
+    serving/store/rewrites; `weights_only=True` default in `Ledger.from_file`/`load`;
+    batch- and padding-safe `ActivationGate` hooks; bounded LRU caches cleared on
+    `revoke`/`retract`; lazy `_PackedDeltaMap` (~23x lower RAM) with narrow-slice `materialize()`
+    and same-adapter skip; pre-tokenized training loops + `Ledger(..., batched_train=...)`;
+    `exact_rows` row-0 pre-check; `SubjectIndex` span ranking, case-sensitive short subjects,
+    and precomputed relation keys; non-glibc `trim()` guard; device-preserving fallback;
+    vnext/rewrite mismatch guard; and `notless_eval.py` removal/word_hit/token-limit fixes.
+
 ## Reproducing old entries
 
 - Entries up to 159 in `confirm/`: run the runner as it is; it sets `LEGACY_PROMPTS`, and the
@@ -161,6 +211,7 @@ every prediction as TODO(author). None is pinned or tagged.
 
 ## Readings to rerun under the current system
 
+- Router vNext routing-only promotion check (before E161 to E163): entry 164.
 - Kappa of E69: entry 160.
 - The fresh-set readings of E137 and E139: entry 161.
 - E146, and the unfinished zsRE half of entry 145: entry 162.

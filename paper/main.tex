@@ -334,7 +334,7 @@ p_{\theta_0\oplus\delta}(\cdot\mid c)\big),
 \end{multline}
 where $Q$ holds two generic anchor prompts and $\lambda=1$ at the first attempt. The KL term plays the role
 of the distillation term in Learning without Forgetting~\cite{li2018lwf}. The trained adapter is stored in
-int8 with one fp16 scale per row of $B$, which takes 373\,KB per fact.
+int8 with one fp16 scale per row of $A$ and $B$, which takes 373\,KB per fact.
 
 \subsection{Divergence Check}
 \label{sec:checkmethod}
@@ -674,6 +674,8 @@ Trained (default) & \N{156:bmike_en:relenc:router_auroc} & \N{156:bmike_tr:relen
 Multilingual mpnet, untrained & \N{156:bmike_en:mmpnet:router_auroc} & \N{156:bmike_tr:mmpnet:router_auroc} \\
 Multilingual mpnet, trained & \N{156:bmike_en:relenc-m:router_auroc} & \N{156:bmike_tr:relenc-m:router_auroc} \\
 \quad with translated triplets & \N{159:bmike_en:relenc-b:router_auroc} & \N{159:bmike_tr:relenc-b:router_auroc} \\
+Language-split (relenc / relenc-m) & \N{166:bmike_en:lang_split:router_auroc} & \N{166:bmike_tr:lang_split:router_auroc} \\
+bge-reranker-v2-m3, zero-shot & \N{166:bmike_en:vnext_bge:router_auroc} & \N{166:bmike_tr:vnext_bge:router_auroc} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -689,6 +691,17 @@ already scores lower in English than all-mpnet-base-v2, so the English loss seem
 than from the Turkish data. The same benchmark exposes a weakness in English as well. BMIKE-53 phrases its
 rephrasings as questions, and at the operating point the router sends only
 \Pct{156:bmike_en:relenc:rephrase_routed_right}\% of them to their entry; the stored keys are cloze prompts.
+A follow-up campaign (\entry{166}) evaluated a deterministic language-split router (selecting relenc on English
+queries and relenc-m on Turkish queries) and zero-shot multilingual cross-encoders over the full stored fact.
+Language splitting matches relenc identically in English and lifts Turkish AUROC to
+\N{166:bmike_tr:lang_split:router_auroc} (Table~\ref{tab:lang}). Zero-shot BGE-reranker-v2-m3 reaches
+\N{166:bmike_tr:vnext_bge:router_auroc} Turkish AUROC and zero-shot Qwen3-Reranker-0.6B routes
+\Pct{166:bmike_en:vnext_qwen3:rephrase_routed_right}\% of English BMIKE questions, but zero-shot cross-encoders
+drop CounterFact cloze paraphrase routing to \N{166:counterfact:vnext_bge:paraphrase_route_correct}, and a
+subject- and relation-disjoint LoRA fine-tune on SS76 template pairs raised zsRE paraphrase routing to
+\N{166:zsre:vnext_bge_ft:paraphrase_route_correct} while over-routing natural queries because template-only
+negatives collapsed the calibrated threshold. The default router therefore remains relenc with per-relation
+thresholds.
 
 \subsection{Other Base Models}
 \label{sec:scale}
@@ -793,6 +806,66 @@ activations of the last token of the plain prompt. WISE answers each edit immedi
 200 sequential edits the final model answers few of them. Neither method provides an operation that removes a
 single edit.
 
+\subsection{Unified Prompts, Localized MLP Adapters, and TTFT}
+\label{sec:vnext}
+
+\begin{table}[t]
+\centering
+\caption{Campaign results on the unified-prompt ledger (\entry{166}, Qwen2.5-1.5B-Instruct, 144\,KB localized
+\texttt{down\_proj} adapters on layers 20--25 trained with bounded KLOD loss, $\kappa=\N{166:pooled:vnext_klod:kappa_p99}$).
+Runs were executed without prior \texttt{prereg-*} tags and are reported as follow-up campaign evidence.}
+\label{tab:vnext}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Metric & CounterFact & zsRE \\
+\midrule
+Fresh set (400 facts): edit / paraphrase & \N{166:counterfact:vnext_klod_fresh:edit_accuracy} / \N{166:counterfact:vnext_klod_fresh:paraphrase_accuracy} & \N{166:zsre:vnext_klod_fresh:edit_accuracy} / \N{166:zsre:vnext_klod_fresh:paraphrase_accuracy} \\
+Main set (1000 facts): edit / paraphrase & \N{166:counterfact:vnext_klod:edit_accuracy} / \N{166:counterfact:vnext_klod:paraphrase_accuracy} & \N{166:zsre:vnext_klod:edit_accuracy} / \N{166:zsre:vnext_klod:paraphrase_accuracy} \\
+Removal: return / retention & \N{166:counterfact:vnext_klod:removal_return} / \N{166:counterfact:vnext_klod:removal_retention} & \N{166:zsre:vnext_klod:removal_return} / \N{166:zsre:vnext_klod:removal_retention} \\
+Leak: E3 / natural near & \N{166:counterfact:vnext_klod:leak_rate_e3} / \N{166:counterfact:vnext_klod:leak_rate_natural_near} & --- \\
+Wrong-route retention (24 tok, $n{=}1000$) & \N{166:counterfact:vnext_klod:wrong_route_retention_24} & --- \\
+MMLU/ARC forced minus base ($n{=}1000$) & \N{166:counterfact:vnext_klod:mmlu_arc_forced_diff} \CI{166:counterfact:vnext_klod:mmlu_arc_forced_diff} & --- \\
+Median write time (s) / size (KB) & \N{166:counterfact:vnext_klod:write_seconds_median} / \N{166:counterfact_dev:down_proj_klod:bytes_per_fact_kb} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unifying the system prompt across training, anchoring, divergence checks, and serving exposed severe drift in the
+28-layer query/value recipe: across 300 development facts, its 99th-percentile divergence rose to
+$\kappa=\N{166:pooled:legacy_qv_unified:kappa_p99}$ \CI{166:pooled:legacy_qv_unified:kappa_p99}, median benign
+wrong-route retention fell to \N{166:pooled:legacy_qv_unified:benign_retention_median}, and the gate accepted all
+50 harmful adapters (\entry{166}). A 50-fact layer scan found that upper-MLP \texttt{down\_proj} adapters on
+layers 20--25 (\N{166:counterfact_dev:down_proj_klod:bytes_per_fact_kb}\,KB per fact, 2.6$\times$ smaller than
+373\,KB) trained with a bounded logit-odds and non-target KL objective (KLOD) cut median held-out divergence from
+\N{166:counterfact_dev:baseline_qv_r2:heldout_d_median} to
+\N{166:counterfact_dev:down_proj_klod:heldout_d_median} and raised wrong-route retention from
+\N{166:counterfact_dev:baseline_qv_r2:wrong_route_retention} to
+\N{166:counterfact_dev:down_proj_klod:wrong_route_retention} while preserving edit
+(\N{166:counterfact_dev:down_proj_klod:edit_accuracy}) and paraphrase
+(\N{166:counterfact_dev:down_proj_klod:paraphrase_accuracy}) accuracy. On 300 benign development facts, this
+recipe yields median divergence \N{166:pooled:vnext_klod:benign_d_median} (32$\times$ lower),
+$\kappa=\N{166:pooled:vnext_klod:kappa_p99}$ \CI{166:pooled:vnext_klod:kappa_p99}, and median benign wrong-route
+retention \N{166:pooled:vnext_klod:benign_retention_median}.
+
+Rebuilding the 2000-fact main stores under this recipe passed all six decision criteria of entry~145
+(Table~\ref{tab:vnext}). Wrong-route retention reached \N{166:counterfact:vnext_klod:wrong_route_retention_24} at
+24 tokens, beating the rank-2 store with note by \N{166:counterfact:vnext_klod:wrong_route_minus_both_r2}
+\CI{166:counterfact:vnext_klod:wrong_route_minus_both_r2} and the rank-2 adapter alone by
+\N{166:counterfact:vnext_klod:wrong_route_minus_adapter_r2}
+\CI{166:counterfact:vnext_klod:wrong_route_minus_adapter_r2}; forced MMLU/ARC capability cost dropped to
+\N{166:counterfact:vnext_klod:mmlu_arc_forced_diff} \CI{166:counterfact:vnext_klod:mmlu_arc_forced_diff} with
+0/1000 benchmark questions routed, and zsRE reached \N{166:zsre:vnext_klod:edit_accuracy} edit and
+\N{166:zsre:vnext_klod:paraphrase_accuracy} paraphrase accuracy with no note. The trade-off remains CounterFact
+free-generation paraphrase accuracy without a note (\N{166:counterfact:vnext_klod:paraphrase_accuracy}). Measured
+on an RTX~5060 over 100 routed and 100 never-routed queries (5 repeats each) against the saved 998-entry
+CounterFact ledger, median time to first token is \N{166:counterfact:vnext_klod_routed:ttft_median_ms}\,ms routed
+against \N{166:counterfact:base_routed:ttft_median_ms}\,ms for the base model
+(+\N{166:counterfact:vnext_klod_routed:ttft_overhead_ms}\,ms total overhead, including
+\N{166:counterfact:vnext_klod_routed:swap_median_ms}\,ms to swap the 144\,KB adapter), and
+\N{166:counterfact:vnext_klod_never:ttft_median_ms}\,ms on never-routed benchmark queries.
+
 % ===========================================================================
 \section{Discussion}
 \label{sec:discussion}
@@ -816,14 +889,16 @@ fact now receives an adapter of 373\,KB and, on our shared GPU, about 20 seconds
 that would have reduced this cost, a hypernetwork and adapters shared by several facts, failed their rules.
 
 \subsection{Limitations}
-All readings of the default store were made on Qwen2.5-1.5B-Instruct. The divergence limit was calibrated on
-rank-16 adapters of an earlier recipe and on this model only, and it has to be calibrated for each base model before
-the store is used there. The facts have single-token targets from two benchmarks, and neither multi-hop questions
-nor questions in the reverse direction~\cite{berglund2024reversal} were tested. The zsRE half of the main
-evaluation of the default store is unfinished. The natural questions were written by a single model, the
+All readings of the default store were made on Qwen2.5-1.5B-Instruct. The divergence limit must be calibrated for
+each base model before the store is used there. The facts have single-token targets from two benchmarks, and
+neither multi-hop questions nor questions in the reverse direction~\cite{berglund2024reversal} were tested.
+The follow-up campaign of Section~\ref{sec:vnext} (entry~166) completed the zsRE main evaluation, unified-prompt
+calibration, localized MLP adapter recipe, and TTFT measurement, but ran without prior \texttt{prereg-*} tags and
+therefore serves as exploratory campaign evidence rather than a tagged confirmation; the legacy-prompt zsRE half
+of entry~146 remains paused at 550 of 1000 writes. The natural questions were written by a single model, the
 corrected leak rate rests on 27 labelled items, and pronoun resolution was tested only on constructed
-conversations. Time to first token belongs to the registered cost metrics but has not been measured. The state
-hash names the model without its revision, and two processes writing to one store are not coordinated.
+conversations. Although the updated ledger hashes the base model revision alongside the active entries, two
+processes writing to one file are not coordinated.
 
 % ===========================================================================
 \section{Conclusion}
@@ -851,7 +926,7 @@ Adapter & LoRA $r{=}2$, $\alpha{=}4$, query and value projections, 28 layers \\
 Optimizer & AdamW, lr $3{\cdot}10^{-4}$ ($A$), $2.4{\cdot}10^{-3}$ ($B$, LoRA+), 16 passes \\
 Training pairs & statement, edit prompt and up to 3 rewrites by the base model \\
 Anchor & forward KL to the base model on 2 generic prompts, $\lambda{=}1$ \\
-Storage & int8 with an fp16 scale per row of $B$, 373\,KB \\
+Storage & int8 with an fp16 scale per row of $A$ and $B$, 373\,KB \\
 Divergence check & Jeffreys divergence on 40 held-out canaries, $\kappa{=}\N{69:pooled:benign_r16:kappa}$ \\
 Retry ladder & another seed; $\lambda=2,4,8,16$; no rewrites; otherwise reject \\
 Relation encoder & all-mpnet-base-v2, 7500 triplets, MNRL, lr $2{\cdot}10^{-5}$, one epoch \\

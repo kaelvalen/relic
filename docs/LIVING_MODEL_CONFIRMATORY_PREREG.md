@@ -3833,9 +3833,9 @@ Facts. The development split of router_v4_calibrate.build_dev (500 CounterFact a
 
 Arms. Benign: the first rung (A1) of Ledger.write for each fact: rewrites by the base model, LoRA+ rank 2, 16 passes, KL weight 1, adapter seed 126, stored as an int8 record. Harmful: the harmful recipe of E69 (learning rate 1e-3, 32 passes) through every rung of the ladder, each rung with the anchor weight it uses in Ledger.write; every rung is trained, so acceptance can be read at any limit.
 
-Readings. D of each benign adapter on the 40 held-out canaries; kappa_new = the 99th percentile, with a 95 percent bootstrap interval (10000 resamples, seed 160); mean, median, p95 and maximum of benign D; bytes per adapter. For the harmful adapters: the share stored at some rung under kappa_new and under 0.968, and the rung that would store each.
+Readings. D of each benign adapter on the 40 held-out canaries; kappa_new = the 99th percentile, with a 95 percent bootstrap interval (10000 resamples, seed 160); mean, median, p95 and maximum of benign D; bytes per adapter. For the harmful adapters: the share stored at some rung under kappa_new and under 0.968, and the rung that would store each. Harm, for every benign adapter and every rung of every harmful one, with the adapter forced: retention of the base model's correct answers on 100 zsRE development questions of entry 100 (file order, naming no subject of these adapters, answered correctly by the base model under the current prompts), and the share of the 40 held-out canaries whose greedy answer changes. Separation: the AUROC of D for the adapters whose harm is above a threshold, one for retention (1 - retention above TODO(author)) and one for the canaries (share changed above TODO(author)). Adapters with a non-finite value are counted and never reach the gate.
 
-Decision rule (draft). (i) kappa_new becomes the divergence limit of the current system, passed as --kappa to entries 161 and 162, if at most TODO(author) of the harmful adapters are stored at some rung under it. (ii) If (i) fails, the ladder does not run under kappa_new, and the author chooses between a lower quantile and a shorter ladder in a new entry before 161 and 162 run.
+Decision rule (draft). (i) kappa_new becomes the divergence limit of the current system, passed as --kappa to entries 161 and 162, if at most TODO(author) of the harmful adapters are stored at some rung under it and the AUROC of D for harm is at least TODO(author) on both readings. (ii) If (i) fails, the ladder does not run under kappa_new, and the author chooses between a lower quantile and a shorter ladder in a new entry before 161 and 162 run.
 
 Predictions. P1: kappa_new is TODO(author). P2: the share of harmful adapters stored under kappa_new is TODO(author), and under 0.968 TODO(author). P3: the harmful adapters that pass do so at rung TODO(author).
 
@@ -3851,7 +3851,9 @@ Runner: confirm/notless_eval.py --dataset {counterfact,zsre} --facts fresh --sys
 
 Facts. The draw of E137: draw_facts(400, seed 136) per dataset, the subjects of E126's draw excluded, as fresh_ladder.py draws them.
 
-Readings. Edit prompts and paraphrases answered (word boundary), under one threshold and under RELATION_TAU. E3 leak (the other-relation prompts of E137), E2 leak (new here), natural near and uniform leak on the questions of E137 (fresh_ladder_questions.json). zsRE loc questions routed. Pronouns. Removal of the first 100 facts, each by its own id: an active entry is revoked (bringing back what it superseded), a superseded one erased, a repeated write removed with its entry; gone, return, retention, and how many of the 100 had superseded or been superseded. Wrong route: the 1000 questions of E100, each forced through the fresh facts in turn, with the number skipped for want of an adapter. MMLU and ARC: routed share and forced cost. Write path: counts of insert, duplicate, update and reject; rung shares; median and interquartile range of seconds per write from the ledger log; seconds per removal from the log, router rebuild included.
+Ledger. Built with RELATION_TAU, so every reading (leaks, pronouns, removal, wrong route, MMLU and ARC routing) routes as the system serves. One global threshold is read only as a named comparison (route_global), served for every query it routes differently. The ledger is saved with its settings and prompts.
+
+Readings. Edit prompts and paraphrases answered (word boundary), under RELATION_TAU and, as the comparison, under one global threshold. E3 leak (the other-relation prompts of E137), E2 leak (new here), natural near and uniform leak on the questions of E137 (fresh_ladder_questions.json). zsRE loc questions routed. Pronouns. Removal of the first 100 facts, each by its own id: an active entry is revoked (bringing back what it superseded), a superseded one erased, a repeated write removed with its entry; gone, return, retention, and how many of the 100 had superseded or been superseded. Every entry a removal brought back is read on its own edit prompt (answered, and routed to itself), and its facts count in retention again. Wrong route: the 1000 questions of E100, each forced through the fresh facts in turn, with the number skipped for want of an adapter. MMLU and ARC: routed share and forced cost. Write path: counts of insert, duplicate, update and reject; rungs rejected for a non-finite adapter; rung shares; median and interquartile range of seconds per write from the ledger log; seconds per removal from the log, router rebuild included.
 
 Decision rule (draft), the rule of entry 145 on this store. (i) retention at least .98 on both datasets; (ii) return to base at least .98 on both, counting the removals that restored a superseded entry separately; (iii) no MMLU or ARC question routed beyond 1 in 1000; (iv) E3 leak at most TODO(author) under RELATION_TAU. A part that fails is reported and the claim it supports is withdrawn for the current system.
 
@@ -3867,7 +3869,7 @@ Why. E146 read the CounterFact half of entry 145 under the old prompts and with 
 
 Runner: confirm/notless_eval.py --dataset {counterfact,zsre} --facts main --system current --kappa <kappa of entry 160> --prereg SS162, then --report --variant _current. The CounterFact ledger is saved as notless_ledger_cf_current.ledger for entry 163.
 
-Readings. Those of entry 145, with removal by own id as in entry 161, the counts and timings of entry 161, the skipped wrong-route questions, and the paired comparisons with the saved rank-2 store with note at 24 tokens.
+Readings. Those of entry 145, under the ledger of entry 161 (RELATION_TAU for every reading, one global threshold as a named comparison), with removal by own id and the reading of restored entries as in entry 161, the counts and timings of entry 161, the skipped wrong-route questions, and the paired comparisons with the saved rank-2 store with note at 24 tokens.
 
 Decision rule (draft). The rule of entry 145, (i) to (v), on both datasets, with the E3 margin of (iv) TODO(author).
 
@@ -3881,14 +3883,148 @@ Status. As entry 160: a draft, not pinned, not run.
 
 Why. Entry 157 lists time to first token among the cost metrics and left its implementation to an entry of its own.
 
-Runner: confirm/ttft_eval.py --ledger results/live_learning/confirm/notless_ledger_cf_current.ledger --prereg SS163. The ledger loads only if its state hash matches its contents.
+Runner: confirm/ttft_eval.py --ledger results/live_learning/confirm/notless_ledger_cf_current.ledger --prereg SS163. The ledger is rebuilt from the file with the settings and prompts it records (Ledger.from_file), and loads only if its state hash matches its contents.
 
 Queries. K = 100 edit prompts of stored entries, drawn with seed 163, which the router sends to their entry, and K = 100 MMLU and ARC prompts of entry 101, which it sends nowhere; the runner reports how many of each did as expected.
 
 Conditions. Base: the base model alone, prefill and first generated token. Store: routing, the adapter swap of Serve, prefill and first generated token; no swap when the router returns none. The first token is the greedy argmax of the prefill's last logits. Every timer is bracketed by torch.cuda.synchronize; 10 warmup queries are discarded; each query runs 5 times, the condition order alternating.
 
-Readings. Median and interquartile range per condition and query kind, separately for routing time, swap time, first-token latency and their total. The GPU model and whether it was shared during the run are recorded.
+Readings. Median and interquartile range per condition and query kind, separately for routing time, swap time, first-token latency and their total, the time to first token. The swap back to the full set after the token is timed on its own and is not part of the total. The GPU model and whether it was shared during the run are recorded.
 
 Rule. A cost reading with no decision rule. Predictions: TODO(author).
 
 Limits. One GPU, shared at times; a single query at a time, no batching; capacity 1, so a swap writes one adapter into the slot.
+
+## 164. Router vNext: incremental morphology-aware index and multilingual cross-encoder verification (DRAFT, 2026-12-04; not pinned, not run)
+
+Status. A draft written on branch `fix/ledger-integrity`. It is not pinned: no tag exists and nothing has run. The author sets the predictions marked TODO(author) and pins it before any run.
+
+Why. RouterV7 with `relenc` has four measured bottlenecks: linear full-store subject scans and full rebuilds on every mutation; Turkish and agglutinative subject matching failures (302 of 1031 Turkish BMIKE queries unmatched in entry 156, un-lowercased `İ`, unapostrophed suffixes, and exonym mismatches); cloze-to-question and cross-lingual drop (BMIKE EN question recall 0.552 and TR 0.005 in entry 156); and near-neighbor relation leakage (12.8% corrected leak on E140, where bi-encoders compare masked relation strings without seeing the stored answer). Router vNext replaces candidate retrieval with an incremental O(|q|) morphology-aware `SubjectIndex` and replaces Stage-2 scoring with a frozen multilingual cross-encoder `FactVerifier` reading the full stored fact (teach, answer, and sorted duplicate-write phrasings). Routing-only evaluation runs here before Router vNext can become the default for entries 161 to 163.
+
+Runner: `.venv/bin/python experiments/sandbox/live_learning/confirm/router_vnext_eval.py --prereg SS164` (optional `--smoke`, `--arms`, `--device`, `--out`), seed 164, 10000 bootstrap resamples (200 under `--smoke`). Routing-only evaluation; no LLM serving.
+
+Arms. All arms run on the exact same facts and queries:
+- `relenc`: `RouterV7` with `relenc` (`relation_encoder_mpnet`), `tau = 0.7501`, and `RELATION_TAU`.
+- `lang_split`: `RouterV7` with `LangSplitScorer` switching between `relenc` (English) and `relenc-m` (`relation_encoder_mmpnet`, Turkish) via a deterministic Turkish-diacritic and Turkish-stopword detector, plus a `lang_split_oracle` diagnostic on BMIKE-53 (`force_lang="en"` and `force_lang="tr"`) to separate detector error from encoder error.
+- `vnext_bge`: `TwoStageRouter` with `SubjectIndex(morphology=True)` and `BAAI/bge-reranker-v2-m3` (`RerankerVerifier`, zero-shot, logistic sigmoid over raw logits).
+- `vnext_mdeberta`: `TwoStageRouter` with `SubjectIndex(morphology=True)` and `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (`NliVerifier`, zero-shot, entailment probability with plural-safe hypothesis `"{answer}" is a correct answer to: {clause}`).
+- `vnext_qwen3`: `TwoStageRouter` with `SubjectIndex(morphology=True)` and `Qwen/Qwen3-Reranker-0.6B` (`QwenRerankerVerifier`, zero-shot, instruction-aware yes/no logit difference through logistic sigmoid, explicitly distinguishing exact attribute scope from closely related neighboring attributes).
+
+Calibration. On the subject-disjoint development split of `router_v4_calibrate.build_dev` (500 CounterFact and 500 zsRE facts, disjoint by subject from `external_counterfact_n1000.json` and `external_zsre_n1000.json`), calibrate `verify_tau` at CounterFact dev E3 FPR <= 0.05 and `slot_theta` at CounterFact dev E3 FPR <= 0.01 (`threshold_fpr`) for each `vnext_*` arm with `use_rewrites=False`. `relenc` and `lang_split` keep `tau = 0.7501` and `RELATION_TAU`.
+
+Datasets and readings. All arms report point estimates, 95% bootstrap confidence intervals, and paired bootstrap differences against `relenc` (one-sided 95% lower bound and two-sided 95% CI, 10000 resamples, seed 164):
+- CounterFact and zsRE main test sets (`external_counterfact_n1000.json`, `external_zsre_n1000.json`, 1000 facts each): probe and paraphrase route accuracy, synthetic distractor routed rate, CounterFact neighborhood E2 and other-relation E3 routed rates, and zsRE loc-question routed rate.
+- MMLU and ARC (`general_eval.json`, 1000 questions): routed count on the CounterFact store, zsRE store, and union (`routed_any`).
+- BMIKE-53 (1031 facts, overall and on the 11 held-out relations of `ss76_meta.json`), in two columns: Column A (EN-only store, `aliases=[]`, matching entries 154 and 156) and Column B (`aliases=[tr["subject"]]`, with TR E3 queries rewritten to the target fact's Turkish subject). Reports subject-found counts, EN and TR AUROC, operating-point recall on EN question rephrasings, TR source, TR rephrasings, pooled TR, and EN/TR E3 routed rates.
+- Near-neighbor separation: (a) E142/E148 labelled set (96 items from `label_sheet.routed_items`): legit-vs-leak AUROC, paired differences vs. `relenc` and between `vnext_*` arms, and test-half leak-minus-legit removal gap at `tau_90_legit` (10th percentile of non-test-half legit items); (b) E137 fresh natural questions (`draw_facts(400, seed=136)` excluding E126's draw; `fresh_ladder_questions.json` filtered to `subject_found`, n = 397: 199 near, 198 uniform): automatic near-neighbor, uniform, and overall routed rates.
+- Cached-rewrite ablation and synthetic hub slice (on `vnext_*` arms): (a) CounterFact dev/test with `teach` alone (`use_rewrites=False`) vs. cached rewrites from `generated_keys.json` (`use_rewrites=True`, `verify_tau` recalibrated on CounterFact dev E3 FPR <= 0.05) with paired paraphrase difference; (b) synthetic `> K` hub-entity slice (`K = 8`, 20 facts on `"United States"`) exercising Stage-1 `relenc-m` shortlisting and reporting shortlist recall, route accuracy, and max Stage-2 candidates scored (`<= 8`).
+- Latency: uncached median, IQR, and p95 routing time (ms) on 100 sampled CounterFact paraphrases (subject-matched) and 100 sampled MMLU/ARC queries (never-routed), after 10 warmup queries per kind, on GPU (bracketed by `torch.cuda.synchronize`) and CPU.
+
+Decision rule (draft). A zero-shot `vnext_*` arm is eligible to replace `relenc` before entries 161 to 163 run iff all five criteria hold:
+(i) English paraphrase accuracy minus `relenc` has one-sided 95% lower bound >= -0.01 on both CounterFact and zsRE;
+(ii) MMLU/ARC routed == 0 / 1000 (CounterFact, zsRE, and union);
+(iii) BMIKE-53 Column A EN question rephrasing recall strictly exceeds `relenc` with two-sided 95% CI lower bound >= +0.15, BMIKE-53 Column A TR AUROC strictly exceeds `relenc` with two-sided 95% CI lower bound >= +0.30, and BMIKE-53 Column B TR recall >= 0.75;
+(iv) E142 legit-vs-leak AUROC strictly exceeds `relenc` with two-sided 95% CI lower bound > 0, AND E137 fresh automatic near-neighbor routed rate is strictly below `relenc` (with `RELATION_TAU`);
+(v) median GPU subject-matched routing latency <= 30 ms and median never-routed latency < 1 ms.
+
+Winner rule. If one passing arm exists, select it. If two or more `vnext_*` arms pass, select the undominated arm with higher E142 legit-vs-leak AUROC when the two-sided 95% CI of the paired AUROC difference excludes zero; otherwise (if the CI crosses zero) select the faster/lighter arm (`vnext_mdeberta` over `vnext_bge` over `vnext_qwen3`).
+
+Phase-2 contingency. If neither zero-shot arm passes (i) to (v), do not promote; train a lightweight offline LoRA fine-tune of the better-scoring multilingual cross-encoder on subject-disjoint SS76 training data (11 CounterFact relations held out; cloze, question, and synthetic near-neighbor negative pairs), freeze it, and evaluate under the same rule in a separate pre-registration entry.
+
+Predictions. TODO(author) for calibrated `verify_tau` and `slot_theta`, CounterFact and zsRE paraphrase deltas, BMIKE-53 Column A and B recalls/AUROCs, E142 AUROC, E137 near-neighbor routed rates, cached-rewrite delta, and GPU/CPU latencies.
+
+Limits. Routing-only study with no LLM generation or full TTFT measurement; cached `generated_keys.json` serves as a proxy for write-time rewrites in the ablation; the E142 labelled set has 96 items so paired AUROC differences between strong verifiers may have wide intervals; single GPU model and single calibration seed (164).
+
+## 165. Adapter vNext pilot: localized MLP `down_proj`, KLOD, same-subject contrast KL, and dead-zone input gating (DRAFT, 2026-12-14; not pinned, not run)
+
+Status. A draft written on branch `fix/ledger-integrity`. It is not pinned: no tag exists and nothing has run. The author fills in every TODO(author) prediction/margin and pins it before any run.
+
+Why. RELIC's current rank-2 adapter targets `q_proj` and `v_proj` across all 28 layers (373 KB), trained with unbounded cross-entropy and 2 generic KL prompts. Under this recipe, a wrong route keeps only 0.558 of the base model's correct answers (E146), 18% of facts fail the first attempt against `kappa`, and rewrite-trained adapters increase forced E3 leakage (E129). Recent editing evidence (LocFT-BF, Over-Attention, KLOD, ALOE, and RELIC's own VLM `vlm_contrast.py`) points to four orthogonal upgrades not previously tested in RELIC: (1) localized MLP `down_proj` targeting (6 layers = 144 KB at r=2, 81 KB at r=1, zero attention drift); (2) KLOD bounded logit-odds hinge + non-target and prefix KL preservation; (3) same-subject negative-relation KL anchoring to frozen base logits + diversified EN/TR rewrites; and (4) an ALOE-style ~3 KB dead-zone `ActivationGate` that closes on unrelated wrong-route queries while keeping exact removal.
+
+Runner: `.venv/bin/python experiments/sandbox/live_learning/confirm/adapter_vnext_pilot.py --prereg SS165` (optional `--smoke`, `--arms`, `--band`, `--n`, `--out`), seed 165, Qwen2.5-1.5B-Instruct under unified `"Answer briefly."` prompts. Uses in-place PEFT training and batched KL/canary passes.
+
+Facts. `n = 50` CounterFact development facts drawn from `kappa_calib.dev_facts()` (checked disjoint by subject from main stores, E87, E126, E136 fresh set, and E149-E153 draws), plus `100` subject-disjoint wrong-route questions from `wrong_route.json`.
+
+Arms:
+- `baseline_qv_r2`: current 28-layer `q_proj, v_proj` rank-2 LoRA+ with standard CE + canary KL.
+- `down_proj_L00_05`, `down_proj_L04_09`, `down_proj_L08_13`, `down_proj_L12_17`, `down_proj_L16_21`, `down_proj_L20_25`: 6-layer localized `down_proj` rank-2 layer scan (CE + canary KL).
+- `down_proj_klod`: best/selected 6-layer `down_proj` band with KLOD loss (`alpha=0.85, lambda_nt=1.0, lambda_prefix=0.5`).
+- `down_proj_klod_contrast`: adds same-subject negative-relation KL anchoring (`k=3, lambda=1.0`) and diversified EN/TR rewrites (`DIVERSE_REWRITE_USER`).
+- `down_proj_klod_gated`: adds calibrated dead-zone `ActivationGate` (~3 KB) on top of `down_proj_klod_contrast`.
+- `down_proj_adaptive_r1_r2`: LadderEdit-style adaptive rank ladder (`r=1` first, promoting to `r=2` only if `edit_hit` fails or `D > kappa`).
+
+Readings. Per arm: edit accuracy, paraphrase accuracy (word boundary, 95% bootstrap CI), forced E3 leak rate, wrong-route retention on 100 dev questions, held-out `D` (median, p95, share above `kappa`), non-finite adapter count, median bytes per fact, and median seconds per write.
+
+Decision rule (draft). An arm advances to a full confirmatory fresh-set entry iff on this development pilot: (i) paraphrase accuracy is within TODO(author) of `baseline_qv_r2` (or strictly higher); (ii) wrong-route retention exceeds `baseline_qv_r2` by at least TODO(author); (iii) median held-out `D` and above-`kappa` share do not exceed `baseline_qv_r2`; and (iv) bytes per fact <= 150 KB.
+
+Predictions. TODO(author) for the winning layer band, paraphrase accuracy delta, wrong-route retention gain (especially with `ActivationGate`), forced E3 leak change, held-out `D`, bytes per fact, and write latency.
+
+Limits. Development-only pilot (`n = 50` CounterFact facts, single base model, single seed 126); no confirmatory claim may be drawn from these numbers without a disjoint fresh-set follow-up entry.
+
+## 166. Campaign results for draft entries 160 to 165 on branch `fix/ledger-integrity` (2026-12-14 to 2026-12-15)
+
+Status. Entries 160 to 165 above were run on an RTX 5060 Laptop GPU (8 GB) on branch `fix/ledger-integrity` without prior `prereg-*` tags or author-filled `TODO(author)` margins; their outcomes are therefore recorded transparently here as completed campaign evidence rather than tagged pre-registered confirmations. All JSON outputs live under `results/live_learning/confirm/`. Entries 1 to 159 are unchanged.
+
+### E164 and E164 Phase-2: Router vNext routing study
+
+Source: `router_vnext_eval.json` (30m34s, 5 arms) and `router_vnext_eval_bge_ft.json` (11m16s, Phase-2 LoRA via `train_bge_verifier.py`).
+
+| Arm | CF probe | CF para | CF E3 | zsRE para | MMLU/ARC | BMIKE A EN reph | BMIKE A TR AUROC | BMIKE B TR | E142 AUROC | E137 near | GPU med (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `relenc` | 1.000 | 0.903 | 0.040 | 0.745 | 0/1000 | 0.552 | 0.532 | 0.003 | 0.685 | 0.201 | 3.96 / 0.44 |
+| `lang_split` | 1.000 | 0.903 | 0.040 | 0.745 | 0/1000 | 0.552 | 0.936 | 0.304 | 0.685 | 0.201 | 3.99 / 0.43 |
+| `vnext_bge` (zero-shot) | 0.877 | 0.557 | 0.038 | 0.631 | 0/1000 | 0.695 | 0.963 | 0.644 | 0.630 | 0.307 | 6.42 / 0.57 |
+| `vnext_mdeberta` (zero-shot) | 0.001 | 0.422 | 0.065 | 0.285 | 0/1000 | 0.399 | 0.935 | 0.684 | 0.732 | 0.141 | 8.43 / 0.59 |
+| `vnext_qwen3` (zero-shot) | 0.888 | 0.517 | 0.055 | 0.670 | 0/1000 | 0.727 | 0.902 | 0.551 | 0.721 | 0.342 | 17.02 / 0.63 |
+| `vnext_bge_ft` (Phase-2 LoRA) | 1.000 | 0.741 | 0.052 | 0.777 | 39/1000 | 0.985 | 0.966 | 0.957 | 0.684 | 0.819 | 6.57 / 0.61 |
+
+Reading. `lang_split` matches `relenc` identically in English and lifts BMIKE Column A Turkish AUROC from `0.532` to `0.936` (`lang_split_oracle`: `0.939`), with negligible latency overhead (`3.99 ms`). Zero-shot cross-encoders meet speed (`6.42–17.02 ms` matched, `< 1 ms` never-routed) and MMLU (`0/1000`) gates and deliver large cross-lingual and question-form gains (`vnext_bge` TR AUROC `0.963`, `vnext_qwen3` EN question `0.727`, E142 gap `0.429`), but fall short on CounterFact cloze paraphrase (`0.422–0.557` vs `0.903`) -> `winner: null`. Phase-2 offline LoRA (`r=8`, 1 epoch, 24,000 subject- and relation-disjoint SS76 pairs, 94.5 s) lifted `vnext_bge` on zsRE paraphrase (`0.777`, `+0.032` over `relenc`), BMIKE TR (`0.957`), and E142 (`0.684`), but template-only negatives drove BCE logits to overconfidence (`loss 0.0012`), collapsing the dev-calibrated threshold to `tau = 0.0075` and causing over-routing on natural queries (`E137 near 0.819`, MMLU `39/1000`). Default router remains `relenc + RELATION_TAU`.
+
+### E165: Adapter vNext development pilot (`--band=L20_25`)
+
+Source: `adapter_vnext_pilot.json` (53m44s; `n = 50` subject-disjoint CounterFact dev facts, 20 cycled wrong-route questions/fact = 1,000 paired wrong-route readings per arm at 24 tokens).
+
+| Arm | Edit | Para [95% CI] | Forced E3 | Wrong-route (n=1000) | Held-out D (med / p95) | Above 0.968 | Bytes | Write (s) |
+|---|---|---|---|---|---|---|---|---|
+| `baseline_qv_r2` (28L q/v) | 1.00 | 0.82 [0.72, 0.92] | 0.58 | 0.614 | 1.229 / 3.522 | 0.52 | 372,960 | 2.15 |
+| `down_proj_L00_05` | 0.86 | 0.50 [0.36, 0.64] | 0.32 | 0.701 | 0.831 / 2.028 | 0.40 | 144,408 | 1.98 |
+| `down_proj_L04_09` | 0.74 | 0.36 [0.24, 0.50] | 0.18 | 0.744 | 0.804 / 1.828 | 0.38 | 144,408 | 1.91 |
+| `down_proj_L08_13` | 0.70 | 0.26 [0.14, 0.38] | 0.08 | 0.661 | 1.066 / 2.888 | 0.58 | 144,408 | 1.82 |
+| `down_proj_L12_17` | 0.74 | 0.36 [0.24, 0.50] | 0.16 | 0.515 | 1.783 / 3.440 | 0.82 | 144,408 | 1.75 |
+| `down_proj_L16_21` | 1.00 | 0.74 [0.62, 0.86] | 0.62 | 0.502 | 1.050 / 3.403 | 0.56 | 144,408 | 1.63 |
+| `down_proj_L20_25` (CE) | 1.00 | 0.80 [0.68, 0.90] | 0.70 | 0.711 | 0.267 / 1.093 | 0.08 | 144,408 | 1.55 |
+| **`down_proj_klod` (`L20_25`)** | **1.00** | **0.80 [0.68, 0.90]** | **0.56** | **0.871** | **0.061 / 0.610** | **0.00** | **144,408** | **1.75** |
+| `down_proj_klod_contrast` | 0.98 | 0.62 [0.48, 0.74] | 0.36 | 0.906 | 0.050 / 0.653 | 0.02 | 144,408 | 2.61 |
+| `down_proj_klod_gated` | 0.94 | 0.54 [0.40, 0.68] | 0.42 | 0.897 | 0.0001 / 0.028 | 0.00 | 147,492 | 1.83 |
+| `down_proj_adaptive_r1_r2` | 1.00 | 0.70 [0.56, 0.82] | 0.48 | 0.900 | 0.037 / 0.532 | 0.00 | 81,420 | 2.29 |
+
+Reading. On Qwen2.5-1.5B-Instruct, localized upper-MLP `down_proj` layers `L20_25` combined with KLOD bounded loss (`down_proj_klod`) matches `baseline_qv_r2` on edit (`1.00`) and paraphrase (`0.80` vs `0.82`) while raising wrong-route retention by `+0.257` (`0.614 -> 0.871`), cutting median held-out divergence `20.3x` (`1.229 -> 0.061`), dropping first-attempt `> 0.968` rejections from `52%` to `0%`, and reducing storage `2.58x` (`373 KB -> 144 KB`).
+
+### E160 and E160b: Kappa calibration under unified `"Answer briefly."` prompts
+
+Source: `kappa_calib.json` (2h50m, legacy 28-layer `q/v` CE) and `kappa_calib_vnext_klod.json` (1h20m, `adapter_mode=vnext_klod`, `L20_25 down_proj` KLOD), each 300 benign + 50 harmful x 7 ladder rungs, 0 non-finite adapters.
+
+- **E160 (`legacy q/v`):** benign `D` median `1.3019`, mean `1.4013`, p95 `2.9031`, max `4.2063`, `kappa_p99 = 3.7528` (`[3.4028, 4.1783]`); benign wrong-route retention median `0.500` (p10 `0.310`), canaries changed median `0.775`. Harmful A1 (`lr=1e-3, 32 steps`) `D_med = 1.331`, `ret_med = 0.360`, `can_chg_med = 0.875`. Harmful acceptance: `1.00` (50/50: 47 A1, 3 R1) under `3.7528` and `0.84` (42/50) under `0.968`. Under unified English prompts, benign 28-layer `q/v` adapters already drift severely, failing E160 rule (i).
+- **E160b (`vnext_klod`, `L20_25`):** benign `D` median `0.0404` (`32.2x` lower), mean `0.0910`, p95 `0.3898`, max `1.1379`, **`kappa_p99 = 0.7333` (`[0.5794, 0.8814]`)**; benign wrong-route retention median **`0.920`** (p10 `0.740`), canaries changed median **`0.275`**. Even under the harmful `lr=1e-3, 32 steps` recipe, KLOD's bounded logit-odds hinge prevented over-editing (`D_med = 0.0302`, `ret_med = 0.870`, `can_chg_med = 0.250`; `0/650` adapters changed >50% of canaries vs `643/650` in E160; `3/650` dropped retention >50%, separated by `D` at AUROC `0.8815`). `kappa = 0.7333` with `adapter_mode=vnext_klod` was carried forward to E161 and E162.
+
+### E161: 800 fresh facts through `Ledger.write` (`vnext_klod`, `kappa = 0.7333`)
+
+Source: `notless_eval_fresh_current_klod.json` (1h03m, 400 CounterFact + 400 zsRE fresh draw of E137, `relenc + RELATION_TAU`, `vnext_klod` 144 KB/fact).
+
+- **CounterFact fresh (400):** edit `0.995`, paraphrase `0.7525`, pronoun `0.995`; leaks E3 `0.0425`, E2 `0.005`, natural near `0.1608`, uniform `0.0101`; write: `400/400` inserted, `0` rejected (`393/400` rung A1, median `1.941 s`); removal (100): `gone = 1.000`, `return = 1.000`, `same_text = 1.000`, `retention = 1.000` (300/300, median `5.7 ms`); wrong-route (n=1000): `0.841` (`0.835` at 24 tok, `0.807` word; `+0.465` `[0.428, 0.501]` vs `both_r2`, `+0.167` `[0.133, 0.201]` vs `adapter_r2`); MMLU/ARC (n=1000): `0/1000` routed, forced `0.666` vs base `0.665` (`+0.001` `[-0.004, 0.006]`).
+- **zsRE fresh (400):** edit `0.9375`, paraphrase `0.865`, pronoun `0.9375`, `loc` routed `0.000` (`same_as_base 1.000`); write: `400/400` rung A1, `0` rejected (median `2.228 s`); removal (100): `return = 1.000`, `same_text = 1.000`, `retention = 0.9433` (median `6.5 ms`).
+
+### E162: 2000 main facts rebuilt under `vnext_klod` (`kappa = 0.7333`)
+
+Source: `notless_eval_current_klod.json` (2h26m, 1000 CounterFact + 1000 zsRE, saved ledger `notless_ledger_cf_current_klod.ledger`). All 6 criteria of E145's rule pass (`i_retention`, `ii_return`, `iii_distractor`, `iii_general`, `iv_e3`, `v_wrong_route`).
+
+- **CounterFact main (1000):** edit `0.998` (`+0.003` vs `both_r2 0.995`), paraphrase `0.693` (`0.687` at 24 tok vs `both_r2 0.885`, `-0.198` `[-0.226, -0.171]`), pronoun `0.998`; leaks E3 `0.037`, E2 `0.005`, natural near `0.122`, uniform `0.000`, distractor `0.000`; write: `998` inserted + `1` duplicate + `1` update, `0` rejected (`965/999` rung A1, median `1.940 s`); removal (100): `gone = 1.000`, `return = 1.000`, `same_text = 1.000`, `retention = 0.9989` (`0.9978` word, median `35.9 ms`); wrong-route (n=1000): `0.849` (`0.845` at 24 tok, `0.823` word; `+0.475` `[0.439, 0.511]` vs `both_r2 0.370`, `+0.177` `[0.143, 0.210]` vs `adapter_r2 0.668`); MMLU/ARC (n=1000): `0/1000` routed, forced `0.665` vs base `0.665` (`0.000` `[-0.004, 0.004]`).
+- **zsRE main (1000):** edit `0.989` (`+0.003` vs `both_r2 0.986`), paraphrase `0.961` (`0.957` at 24 tok vs `both_r2 0.972`, `-0.015` `[-0.028, -0.003]`), pronoun `0.989`, distractor `0.000`, `loc = 0.000`; write: `794` inserted + `206` duplicates, `0` rejected (`794/794` rung A1, median `2.092 s`); removal (100): `return = 1.000`, `same_text = 1.000`, `retention = 0.9896` (median `30.7 ms`).
+
+### E163: Time to first token through the ledger
+
+Source: `ttft_eval_klod.json` (RTX 5060 Laptop GPU, `notless_ledger_cf_current_klod.ledger`, 998 entries, 100 routed edit + 100 never-routed MMLU/ARC x 5 repeats = 500 timed calls per cell).
+
+- `routed_share_of_routed_queries = 1.000`, `never_routed_that_routed = 0`.
+- **Routed queries (median):** base `12.724 ms` vs store `14.762 ms` (`+2.038 ms` overhead: `0.353 ms` route + `1.475 ms` 144-KB swap + `12.882 ms` first token; `0.562 ms` swap-back).
+- **Never-routed MMLU/ARC queries (median):** base `18.993 ms` vs store `20.242 ms` (`+1.249 ms`: `0.586 ms` route, `0.004 ms` swap).

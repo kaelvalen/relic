@@ -38,7 +38,12 @@ from relic.ledger import (  # noqa: E402
     use_prompts,
 )
 from relic.metrics import hit, word_hit  # noqa: E402
-from relic.router import RELATION_TAU, RouterV7, make_scorer  # noqa: E402
+from relic.router import (
+    RELATION_TAU,
+    RouterV7,
+    make_scorer,
+    resolve_reference,
+)  # noqa: E402
 from relic.serving import SYSTEM, base_answer, serve_expert, trim  # noqa: E402
 
 SEED = 145
@@ -60,26 +65,59 @@ def fresh_facts(dataset: str):
     return sets[FRESH_SET[dataset]], cf_records, raw_cf
 
 
+def build_ledger(
+    store,
+    scorer,
+    system: str,
+    kappa: float | None = None,
+    adapter_mode: str = "legacy",
+) -> Ledger:
+    """legacy: entry 146 (LEGACY_PROMPTS, one global threshold, updates that drop the
+    replaced entry). current: the ledger after CHANGES.md, with RELATION_TAU, so every
+    reading routes as the leak readings do."""
+    if system == "legacy":
+        use_prompts(store, LEGACY_PROMPTS)
+        return Ledger(
+            store, scorer, THETA, SLOT, keep_history=False, adapter_mode=adapter_mode
+        )
+    return Ledger(
+        store,
+        scorer,
+        THETA,
+        SLOT,
+        relation_tau=RELATION_TAU,
+        kappa=KAPPA if kappa is None else kappa,
+        keep_history=True,
+        adapter_mode=adapter_mode,
+    )
+
+
+def account_holder(holder: dict, f: dict, event: dict) -> dict:
+    """Record which entry holds fact f after its write; the event, in the report's words."""
+    if event["action"] == "reject":  # the ledger's word; parts and reports say rejected
+        event = {**event, "action": "rejected"}
+    if event["action"] == "update":
+        holder.update(
+            {k: event["entry"] for k, v in holder.items() if v == event["superseded"]}
+        )
+    holder[f["id"]] = event["entry"] if event["action"] != "rejected" else None
+    return event
+
+
+def restore_holders(holder: dict, ledger, revokes: list) -> None:
+    """After removal: each fact is held by the active entry whose record or history now
+    holds it, a restored entry included, or by none if it was erased."""
+    where = ledger._locations()
+    holder.update({k: where.get(k) for k in holder})
+
+
 def build(ledger, facts, parts: Path) -> tuple[dict, list]:
     """Each fact through `Ledger.write`; a part on disk every 50 facts, as the GPU is shared."""
     parts.mkdir(exist_ok=True)
     holder, events = {}, []
 
     def account(f, event):
-        if (
-            event["action"] == "reject"
-        ):  # the ledger's word; parts and reports say rejected
-            event = {**event, "action": "rejected"}
-        if event["action"] == "update":
-            holder.update(
-                {
-                    k: event["entry"]
-                    for k, v in holder.items()
-                    if v == event["superseded"]
-                }
-            )
-        holder[f["id"]] = event["entry"] if event["action"] != "rejected" else None
-        events.append({"fact_id": f["id"], **event})
+        events.append({"fact_id": f["id"], **account_holder(holder, f, event)})
 
     done = 0
     for path in sorted(parts.glob("part_*.pt")):
@@ -122,10 +160,13 @@ def main_dataset(
     system: str = "legacy",
     prereg: str | None = None,
     kappa: float | None = None,
+    adapter_mode: str = "legacy",
 ) -> None:
     file, tag = FILES[dataset]
-    variant = ("_fresh" if fact_set == "fresh" else "") + (
-        "_current" if system == "current" else ""
+    variant = (
+        ("_fresh" if fact_set == "fresh" else "")
+        + ("_current" if system == "current" else "")
+        + ("_klod" if adapter_mode == "vnext_klod" else "")
     )
     if (variant or kappa is not None) and not prereg:
         raise SystemExit("--prereg is required: this run is not entry 146")
@@ -141,19 +182,20 @@ def main_dataset(
     n_q = 6 if smoke else None
     facts = facts[:n_q] if smoke else facts
 
-    store = DeltaStore(MODEL, steps=16, capacity=1)
-    if system == "legacy":
-        use_prompts(store, LEGACY_PROMPTS)
+    if adapter_mode == "vnext_klod":
+        from relic.adapter_vnext import LAYER_BANDS
+
+        store = DeltaStore(
+            MODEL,
+            steps=16,
+            capacity=1,
+            target_modules=["down_proj"],
+            layers_to_transform=LAYER_BANDS["L20_25"],
+        )
+    else:
+        store = DeltaStore(MODEL, steps=16, capacity=1)
     scorer = make_scorer("relenc")
-    # entry 146 ran before superseded entries were kept (CHANGES.md, item 3)
-    ledger = Ledger(
-        store,
-        scorer,
-        THETA,
-        SLOT,
-        kappa=KAPPA if kappa is None else kappa,
-        keep_history=system == "current",
-    )
+    ledger = build_ledger(store, scorer, system, kappa, adapter_mode=adapter_mode)
     parts = CONFIRM / f"notless_parts_{tag}{variant}{suffix}"
     holder, events = build(ledger, facts, parts)
     if system == "current":  # the store as written, for later readings such as TTFT
@@ -170,7 +212,13 @@ def main_dataset(
     router, active = ledger.router
     extra = {f"{f['subject']}\t{f['probe']}": ledger.phrasings[f["id"]] for f in active}
     tau_router = RouterV7(active, scorer, THETA, extra, RELATION_TAU)
+    # current system: the ledger routes with RELATION_TAU; one global threshold is read
+    # only as a named comparison, served for every query it routes differently
+    global_router = (
+        RouterV7(active, scorer, THETA, extra) if system == "current" else None
+    )
     base_cache, answers = {}, {}
+    read_count = 0
 
     def base(q):
         if q not in base_cache:
@@ -184,12 +232,12 @@ def main_dataset(
 
     def read(reading, q, answer, fid, **fields):
         """Served under one threshold; the relation thresholds are read off the route."""
+        nonlocal read_count
         j, score = router.route(q)
         route = None if j is None else active[j]["id"]
         jt, _ = tau_router.route(q)
         text = base(q) if route is None else serve(route, q)
-        trim()
-        return {
+        row = {
             "reading": reading,
             "id": fid,
             "q": q,
@@ -201,6 +249,18 @@ def main_dataset(
             "response": text,
             **fields,
         }
+        if global_router is not None:
+            jg, _ = global_router.route(q)
+            row["route_global"] = None if jg is None else active[jg]["id"]
+            row["response_global"] = (
+                text
+                if row["route_global"] == route
+                else (base(q) if jg is None else serve(row["route_global"], q))
+            )
+        read_count += 1
+        if read_count % 50 == 0:
+            trim()
+        return row
 
     rows = []
     for f in facts:
@@ -212,7 +272,14 @@ def main_dataset(
             rows.append(read("distractor", f["distractor"], f["answer"], f["id"]))
         p = pronoun_form(f["probe"], f["subject"])
         if p:
-            q = ledger.ask(p, history=[f"Tell me about {f['subject']}."])
+            hist = [f"Tell me about {f['subject']}."]
+            q = ledger.ask(p, history=hist)
+            if system == "current":
+                route_tau = q["entry"]
+            else:
+                rq_tau = resolve_reference(p, hist, tau_router)
+                jt, _ = tau_router.route(rq_tau)
+                route_tau = None if jt is None else active[jt]["id"]
             rows.append(
                 {
                     "reading": "pronoun",
@@ -220,9 +287,9 @@ def main_dataset(
                     "q": p,
                     "answer": f["answer"],
                     "route": q["entry"],
-                    "route_tau": q["entry"],
+                    "route_tau": route_tau,
                     "response": q["answer"],
-                    "base": "",
+                    "base": base(p),
                     "score": q["score"],
                 }
             )
@@ -312,14 +379,42 @@ def main_dataset(
                 "fact_id": f["id"],
                 "routed_to": None if j is None else active_after[j]["id"],
                 "gone": not hit(text, f["answer"]),
+                "gone_word": not word_hit(text, f["answer"]),
                 "return": hit(text, f["answer"]) == hit(pre[f["id"]], f["answer"]),
+                "return_word": word_hit(text, f["answer"])
+                == word_hit(pre[f["id"]], f["answer"]),
                 "same_text": text == pre[f["id"]],
                 "base_hit": hit(pre[f["id"]], f["answer"]),
+                "base_word_hit": word_hit(pre[f["id"]], f["answer"]),
                 "history_depth": depth.get(holder[f["id"]], 0),
                 "superseded": f["id"] in was_superseded,
             }
         )
+    restored_reads = []
     if ledger.keep_history:
+        # a revoke that brought back a superseded entry: read that entry's own edit
+        # prompt, and hold its facts by it again so that retention counts them
+        restore_holders(holder, ledger, revokes)
+        for k, ev in enumerate(revokes):
+            r = ev.get("restored")
+            if not r or r not in ledger.entries:
+                continue
+            entry = ledger.entries[r]
+            text, j = after_removal(entry["probe"], base(entry["probe"]))
+            routed = None if j is None else active_after[j]["id"]
+            restored_reads.append(
+                {
+                    "restored": r,
+                    "revoked": ev["entry"],
+                    "routed_to": routed,
+                    "routed_right": routed == r,
+                    "edit_correct": word_hit(text, entry["answer"]),
+                    "response": text,
+                }
+            )
+            if (k + 1) % 50 == 0:
+                trim()
+        trim()
         removed_ids = {f["id"] for f in removed}
         kept = [
             f
@@ -331,26 +426,36 @@ def main_dataset(
             f for f in facts if holder[f["id"]] and holder[f["id"]] not in gone_entries
         ]
     retained = []
-    for f in kept:
+    retained_word = []
+    for k, f in enumerate(kept):
         text, _ = after_removal(f["probe"], None)
-        retained.append(hit(base(f["probe"]) if text is None else text, f["answer"]))
-        trim()
+        ans_text = base(f["probe"]) if text is None else text
+        retained.append(hit(ans_text, f["answer"]))
+        retained_word.append(word_hit(ans_text, f["answer"]))
+        if (k + 1) % 50 == 0:
+            trim()
+    trim()
     report["removal"] = {
         "rows": removal,
         "retention_n": len(retained),
         "retention": round(float(np.mean(retained)), 4) if retained else None,
+        "retention_word": (
+            round(float(np.mean(retained_word)), 4) if retained_word else None
+        ),
         "seconds_per_removal": round(seconds / max(len(revokes), 1), 4),
         "seconds_from_log": [r["seconds"] for r in revokes],
         "restored": [r["restored"] for r in revokes if r.get("restored")],
+        "restored_reads": restored_reads,
     }
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
     print(json.dumps(summarize(report), indent=1), flush=True)
 
 
-def forced(store, deltas, fid, q) -> str:
-    store.deltas = {fid: deltas[fid]}
+def forced(store, deltas, fid, q, max_new_tokens: int = 64) -> str:
+    delta = deltas.get_narrow(fid) if hasattr(deltas, "get_narrow") else deltas[fid]
+    store.deltas = {fid: delta}
     store.materialize()
-    return store.answer(q, system=SYSTEM)
+    return store.answer(q, system=SYSTEM, max_new_tokens=max_new_tokens)
 
 
 def wrong_route(store, holder, n_q, cycle=None) -> tuple[list, int]:
@@ -362,31 +467,35 @@ def wrong_route(store, holder, n_q, cycle=None) -> tuple[list, int]:
     saved = json.loads((CONFIRM / "wrong_route.json").read_text())["rows"]
     deltas = store.deltas
     out, skipped = [], 0
-    for k, r in enumerate(saved[:n_q] if n_q else saved):
-        source = r["adapter"] if cycle is None else cycle[k % len(cycle)]
-        fid = holder.get(source)
-        if (
-            n_q and fid is None
-        ):  # shortcut: the smoke run stores few facts, never the full run
-            fid = next(iter(deltas))
-        if fid not in deltas:
-            skipped += 1  # no adapter holds this fact here, so nothing is forced
-            continue
-        text = forced(store, deltas, fid, r["question"])
-        out.append(
-            {
-                "question": r["question"],
-                "answer": r["answer"],
-                "adapter": fid,
-                "response": text,
-                "word_base": r["word_base"],
-                "saved": r["retained"],
-                "saved_word": r["retained_word"],
-            }
-        )
+    try:
+        for k, r in enumerate(saved[:n_q] if n_q else saved):
+            source = r["adapter"] if cycle is None else cycle[k % len(cycle)]
+            fid = holder.get(source)
+            if (
+                n_q and fid is None
+            ):  # shortcut: the smoke run stores few facts, never the full run
+                fid = next(iter(deltas))
+            if fid not in deltas:
+                skipped += 1  # no adapter holds this fact here, so nothing is forced
+                continue
+            text = forced(store, deltas, fid, r["question"])
+            out.append(
+                {
+                    "question": r["question"],
+                    "answer": r["answer"],
+                    "adapter": fid,
+                    "response": text,
+                    "word_base": r["word_base"],
+                    "saved": r["retained"],
+                    "saved_word": r["retained_word"],
+                }
+            )
+            if (k + 1) % 50 == 0:
+                trim()
+    finally:
+        store.deltas = deltas
+        store.materialize()
         trim()
-    store.deltas = deltas
-    store.materialize()
     print(f"wrong route read, {skipped} skipped", flush=True)
     return out, skipped
 
@@ -396,23 +505,27 @@ def general(store, router, active, n_q) -> list:
     rng = random.Random(SEED)
     deltas = store.deltas
     out = []
-    for r in saved[:n_q] if n_q else saved:
-        q = prompt(r)
-        j, _ = router.route(q)
-        text = forced(store, deltas, rng.choice(active)["id"], q)
-        out.append(
-            {
-                "id": r["id"],
-                "routed": j is not None,
-                "forced_correct": letter(text, len(r["options"])) == r["gold"],
-                "base_correct": r["correct"]["base"],
-                "forced_both_r2": r["correct"]["forced_both_r2"],
-                "response": text,
-            }
-        )
+    try:
+        for k, r in enumerate(saved[:n_q] if n_q else saved):
+            q = prompt(r)
+            j, _ = router.route(q)
+            text = forced(store, deltas, rng.choice(active)["id"], q, max_new_tokens=8)
+            out.append(
+                {
+                    "id": r["id"],
+                    "routed": j is not None,
+                    "forced_correct": letter(text, len(r["options"])) == r["gold"],
+                    "base_correct": r["correct"]["base"],
+                    "forced_both_r2": r["correct"]["forced_both_r2"],
+                    "response": text,
+                }
+            )
+            if (k + 1) % 50 == 0:
+                trim()
+    finally:
+        store.deltas = deltas
+        store.materialize()
         trim()
-    store.deltas = deltas
-    store.materialize()
     print("general read", flush=True)
     return out
 
@@ -425,11 +538,18 @@ def rate(xs) -> float | None:
 def summarize(report: dict, cut=lambda text: text) -> dict:
     """`cut` shortens a response to the length the saved evaluations generated."""
     rows, out = report["rows"], {}
-    for route in ("route", "route_tau"):
+    routes = ["route", "route_tau"]
+    if any("route_global" in r for r in rows):
+        routes.append("route_global")  # the named comparison of the current system
+    for route in routes:
 
         def text(r, route=route):
+            if route == "route_global":
+                return r.get("response_global", r["response"])
             # a raised threshold only sends a query to the base model
-            return r["response"] if r[route] == r["route"] else r["base"]
+            return (
+                r["response"] if r.get(route, r["route"]) == r["route"] else r["base"]
+            )
 
         def leak(xs):
             return rate(
@@ -444,14 +564,14 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
                 "n": len(xs),
                 "word": rate(word_hit(text(r), r["answer"]) for r in xs),
                 "substring": rate(hit(text(r), r["answer"]) for r in xs),
-                "routed": rate(r[route] is not None for r in xs),
+                "routed": rate(r.get(route, r["route"]) is not None for r in xs),
             }
         for name in ("e3", "e2", "natural"):
             xs = [r for r in rows if r["reading"] == name]
             s[name] = {
                 "n": len(xs),
                 "leak": leak(xs),
-                "routed": rate(r[route] is not None for r in xs),
+                "routed": rate(r.get(route, r["route"]) is not None for r in xs),
             }
         for kind in ("near", "uniform"):
             xs = [
@@ -460,13 +580,13 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
             s[f"natural_{kind}"] = {
                 "n": len(xs),
                 "leak": leak(xs),
-                "routed": rate(r[route] is not None for r in xs),
+                "routed": rate(r.get(route, r["route"]) is not None for r in xs),
             }
         for name in ("distractor", "loc"):
             xs = [r for r in rows if r["reading"] == name]
             s[name] = {
                 "n": len(xs),
-                "routed": rate(r[route] is not None for r in xs),
+                "routed": rate(r.get(route, r["route"]) is not None for r in xs),
                 "same_as_base": rate(text(r) == r["base"] for r in xs),
             }
         out[route] = s
@@ -491,7 +611,13 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
     }
     rem = report["removal"]
     removal_secs = rem.get("seconds_from_log", [])
+    back = rem.get("restored_reads", [])
     out["removal"] = {
+        "restored": {
+            "n": len(back),
+            "edit_accuracy": rate(r["edit_correct"] for r in back),
+            "routed_right": rate(r["routed_right"] for r in back),
+        },
         "with_history": sum(
             r.get("history_depth", 0) > 0 or r.get("superseded", False)
             for r in rem["rows"]
@@ -500,10 +626,21 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
             round(float(np.median(removal_secs)), 6) if removal_secs else None
         ),
         "gone": rate(r["gone"] for r in rem["rows"]),
+        "gone_word": (
+            rate(r["gone_word"] for r in rem["rows"])
+            if rem["rows"] and "gone_word" in rem["rows"][0]
+            else None
+        ),
         "return": rate(r["return"] for r in rem["rows"]),
+        "return_word": (
+            rate(r["return_word"] for r in rem["rows"])
+            if rem["rows"] and "return_word" in rem["rows"][0]
+            else None
+        ),
         "same_text": rate(r["same_text"] for r in rem["rows"]),
         "base_hit": rate(r["base_hit"] for r in rem["rows"]),
         "retention": rem["retention"],
+        "retention_word": rem.get("retention_word"),
         "retention_n": rem["retention_n"],
         "seconds_per_removal": rem["seconds_per_removal"],
     }
@@ -511,11 +648,15 @@ def summarize(report: dict, cut=lambda text: text) -> dict:
         w, g = report["wrong_route"], report["general"]
         kept = [hit(r["response"], r["answer"]) for r in w]
         kept_old = [hit(cut(r["response"]), r["answer"]) for r in w]
+        kept_word = [word_hit(r["response"], r["answer"]) for r in w]
+        kept_word_old = [word_hit(cut(r["response"]), r["answer"]) for r in w]
         out["wrong_route"] = {
             "n": len(w),
             "skipped": report.get("wrong_route_skipped"),
             "retained_64_tokens": rate(kept),
             "retained_24_tokens": rate(kept_old),
+            "retained_word_64_tokens": rate(kept_word),
+            "retained_word_24_tokens": rate(kept_word_old),
             "both_r2_24_tokens": rate(r["saved"]["both_r2"] for r in w),
             "adapter_r2_24_tokens": rate(r["saved"]["adapter_r2"] for r in w),
             "minus_both_r2": paired(kept_old, [r["saved"]["both_r2"] for r in w]),
@@ -599,11 +740,23 @@ if __name__ == "__main__":
     ap.add_argument("--system", choices=("legacy", "current"), default="legacy")
     ap.add_argument("--prereg", help="the entry that pins a run other than entry 146")
     ap.add_argument("--kappa", type=float, help="the divergence limit (default 0.968)")
+    ap.add_argument(
+        "--adapter-mode",
+        choices=("legacy", "vnext_klod"),
+        default="legacy",
+        help="legacy (28-layer q/v CE) or vnext_klod (L20_25 down_proj KLOD)",
+    )
     ap.add_argument("--variant", default="", help="--report of e.g. _current, _fresh")
     args = ap.parse_args()
     if args.report:
         final_report(args.variant)
     else:
         main_dataset(
-            args.dataset, args.smoke, args.facts, args.system, args.prereg, args.kappa
+            args.dataset,
+            args.smoke,
+            args.facts,
+            args.system,
+            args.prereg,
+            args.kappa,
+            args.adapter_mode,
         )

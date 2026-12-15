@@ -1,6 +1,106 @@
 # live-learning sandbox: state checkpoint
 
-## Current state (2026-11-14)
+## Completed campaign (2026-12-15, branch `fix/ledger-integrity`, RTX 5060 8 GB)
+
+All queued studies (E164, E164 Phase-2, E165, E160, E160b, E161, E162, E163) have been executed
+and saved under `results/live_learning/confirm/`. E1 to E159 frozen evidence is unchanged.
+
+1. **E164 (`router_vnext_eval.json`, 30m34s, 5 arms, N=1000 CF/zsRE, N=1031 BMIKE-53, E142/E137):**
+   - `relenc` & `lang_split`: CF para `0.903`, zsRE para `0.745`, CF E3 `0.040`, MMLU `0/1000`,
+     E142 AUROC `0.685`, E137 near `0.201`, GPU `3.96 / 3.99 ms`. `lang_split` lifts BMIKE Col-A TR
+     AUROC `0.532 -> 0.936` (`lang_split_oracle 0.939`) with zero English loss.
+   - Zero-shot `vnext_*`: strong cross-lingual/question gains (`vnext_bge` Col-A TR AUROC `0.963`,
+     Col-B TR `0.644`, EN question `0.695`, GPU `6.42 ms`; `vnext_qwen3` EN question `0.727`,
+     E142 gap `0.429`, GPU `17.02 ms`; `vnext_mdeberta` E142 AUROC `0.732`, E137 near `0.141`)
+     but failed CF cloze paraphrase (`0.422-0.557` vs `0.903`) -> `winner: null`.
+2. **E164 Phase-2 (`train_bge_verifier.py` -> `router_vnext_eval_bge_ft.json`, 11m16s):**
+   - Offline LoRA (`r=8`, 1 epoch, 24k subject- & relation-disjoint SS76 pairs, 94.5 s) lifted
+     `vnext_bge` to `CF_probe 1.000`, `zsRE_para 0.777` (+3.2 pts over `relenc`), `BMIKE Col-A TR
+     AUROC 0.966`, `Col-B TR 0.957`, `E142 0.684`, but template-only negatives collapsed `tau` to
+     `0.0075` (MMLU `39/1000`, E137 near `0.819`). Default router stays `relenc + RELATION_TAU`.
+3. **E165 (`adapter_vnext_pilot.json`, 53m44s, n=50 dev CF facts, 1000 wrong-route pairs/arm, `--band=L20_25`):**
+   - `baseline_qv_r2` (28-layer `q/v`, 373 KB): edit `1.00`, para `0.82`, wrong-route `0.614`,
+     `D_med 1.229`, `>kappa 52%`, `2.15 s`.
+   - **`down_proj_klod` (`L20_25`, 6 layers `down_proj`, KLOD, 144 KB):** edit `1.00`, para `0.80`,
+     forced E3 `0.56`, wrong-route **`0.871` (+25.7 pts)**, `D_med` **`0.061` (20.3x lower)**,
+     `>kappa` **`0%`**, **`144 KB` (2.58x smaller)**, **`1.75 s`**.
+   - `down_proj_adaptive_r1_r2`: `81 KB` (4.6x smaller), edit `1.00`, para `0.70`, wrong-route `0.900`,
+     `D_med 0.037`. `down_proj_klod_contrast`: forced E3 `0.36` (-22 pts). `down_proj_klod_gated`:
+     `D_med 0.0001`.
+4. **E160 vs E160b (`kappa_calib.json` 2h50m vs `kappa_calib_vnext_klod.json` 1h20m, 300 benign + 50 harmful x 7 rungs):**
+   - E160 (`legacy q/v` under unified `"Answer briefly."`): benign `D_med 1.3019`, `p95 2.9031`,
+     `kappa_p99 3.7528` (`[3.40, 4.18]`), benign retention `0.500`, canaries changed `0.775`;
+     accepts `100%` of harmful adapters under `3.7528` (`84%` under `0.968`) -> fails E160 rule (i).
+   - **E160b (`adapter_mode=vnext_klod`, `L20_25 down_proj` + KLOD, 144 KB):** benign `D_med 0.0404`
+     (**32.2x lower**), `p95 0.3898`, **`kappa_p99 0.7333` (`[0.579, 0.881]`)**, benign retention
+     **`0.920` (+42 pts)**, canaries changed **`0.275` (-50 pts)**. Even under `lr=1e-3, 32 steps`,
+     KLOD's bounded logit-odds hinge prevented over-editing (`ret_med 0.870`, `0/650` adapters with
+     >50% canary change vs `643/650` in E160; AUROC `0.8815` for >50% retention drop).
+5. **E161 (`notless_eval_fresh_current_klod.json`, 1h03m, 800 fresh facts, `vnext_klod`, `kappa=0.7333`):**
+   - CF fresh (400): edit `0.995`, para `0.7525`, pronoun `0.995`, E3 `0.0425`, E2 `0.005`, `0` rejected
+     (`393/400` rung `A1`, `1.94 s`), removal `return 1.000` / `retention 1.000` (`5.7 ms`), wrong-route
+     `0.841` (`0.835` at 24 tok, `+0.465` vs `both_r2`), MMLU `0/1000` routed, forced `0.666` vs base `0.665`.
+   - zsRE fresh (400): edit `0.9375`, para `0.865`, pronoun `0.9375`, `loc 0.000`, `400/400` rung `A1`
+     (`2.23 s`), removal `return 1.000` / `retention 0.9433` (`6.5 ms`).
+6. **E162 (`notless_eval_current_klod.json`, 2h26m, 2000 main facts, `vnext_klod`, `kappa=0.7333` — ALL 6/6 RULES PASS):**
+   - CF main (1000): edit **`0.998`** (vs `both_r2 0.995`), para `0.693`, pronoun `0.998`, E3 `0.037`,
+     E2 `0.005`, `natural_uniform 0.000`, distractor `0.000`, `0` rejected (`965/999` rung `A1`, `1.94 s`),
+     removal `gone 1.000` / `return 1.000` / `retention 0.9989` (`35.9 ms`), wrong-route **`0.849`**
+     (`0.845` at 24 tok, **`+0.475`** vs `both_r2 0.370`, **`+0.177`** vs `adapter_r2 0.668`),
+     MMLU **`0/1000`** routed, forced **`0.665` vs base `0.665` (`+0.000`)**.
+   - zsRE main (1000): edit **`0.989`** (vs `both_r2 0.986`), para **`0.961`** (no note!), pronoun `0.989`,
+     distractor `0.000`, `loc 0.000`, `0` rejected (`794/794` rung `A1`, `2.09 s`), removal `return 1.000` /
+     `retention 0.9896` (`30.7 ms`).
+   - Saved ledger: `results/live_learning/confirm/notless_ledger_cf_current_klod.ledger` (998 entries, 144 KB/fact).
+7. **E163 (`ttft_eval_klod.json`, RTX 5060, 100 routed + 100 MMLU/ARC x 5 repeats):**
+   - `routed_share = 1.000`, `never_routed_that_routed = 0`.
+   - Routed TTFT: base **`12.72 ms`** vs store **`14.76 ms`** (**`+2.04 ms` overhead**: `0.35 ms` route +
+     `1.48 ms` 144-KB swap + `12.88 ms` first token; `0.56 ms` swap-back).
+   - Never-routed TTFT: base **`18.99 ms`** vs store **`20.24 ms`** (`0.59 ms` route, `0.004 ms` swap).
+
+## Current state (2026-12-14, branch `fix/ledger-integrity`)
+
+- **Frozen evidence:** entries 1 to 159 in `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`, tabulated in
+  `paper/findings/` and compiled into `paper/main.tex`. No GPU job has run on this branch and no
+  recorded result has changed.
+- **Library changes on `fix/ledger-integrity`** (full list in `CHANGES.md`):
+  - Unified system prompt (`"Answer briefly."`) across training, KL anchor, divergence, and serving,
+    with `use_prompts(store, LEGACY_PROMPTS)` pinning E1 to E159 reproducibility.
+  - True int8-rows packed persistence (~373 KB per rank-2 adapter), reversible updates (`history`),
+    per-write `retract(write_id)` with phrasing ownership and atomic rollback, non-finite adapter
+    guards, `state-hash-v2` (including `DeltaStore.revision`), and `Ledger.from_file`.
+  - **Router vNext** (`docs/superpowers/specs/2026-12-04-router-vnext-design.md`): incremental
+    $O(|q|)$ morphology-aware `SubjectIndex` (`relic/router_index.py`), frozen multilingual
+    cross-encoder `FactVerifier` (`relic/verifier.py`), `TwoStageRouter` (`relic/router.py`), and
+    `Ledger(router_mode="vnext")` with `format: 3` / `state-hash-v3`. Default remains
+    `router_mode="legacy"` until E164 passes its decision rule.
+- **Draft pre-registration entries (not pinned, not tagged, not run):**
+  1. **E164** (`confirm/router_vnext_eval.py --prereg SS164`): routing-only promotion study for
+     Router vNext (`relenc`, `lang_split`, `vnext_bge`, `vnext_mdeberta`, `vnext_qwen3`). Datasets
+     (`raw/bmike_counterfact_tr.json`, `generated_keys.json`, `fresh_ladder_questions.json`,
+     `general_eval.json`, `relation_encoder_mpnet`, `relation_encoder_mmpnet`) are present on disk;
+     `BAAI/bge-reranker-v2-m3`, `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, and
+     `Qwen/Qwen3-Reranker-0.6B` are not yet in `~/.cache/huggingface/hub/` and will download on
+     first run.
+  2. **E165** (`confirm/adapter_vnext_pilot.py --prereg SS165`): dev-only pilot comparing
+     localized MLP `down_proj` bands, KLOD bounded loss, same-subject negative-relation KL +
+     diversified EN/TR rewrites, dead-zone `ActivationGate`, and adaptive `r=1 -> r=2` rank
+     promotion against the 28-layer `q_proj/v_proj` baseline.
+  3. **E160** (`confirm/kappa_calib.py --prereg SS160`): recalibrate `kappa` on 300 benign and 50
+     harmful rank-2 adapters under the unified prompts.
+  4. **E161** (`confirm/notless_eval.py --dataset {counterfact,zsre} --facts fresh --system current --kappa <E160> --prereg SS161`):
+     800 fresh facts through `Ledger.write`.
+  5. **E162** (`confirm/notless_eval.py --dataset {counterfact,zsre} --facts main --system current --kappa <E160> --prereg SS162`):
+     1000 CounterFact and 1000 zsRE facts rebuilt under the current system (saves
+     `notless_ledger_cf_current.ledger`).
+  6. **E163** (`confirm/ttft_eval.py --ledger results/live_learning/confirm/notless_ledger_cf_current.ledger --prereg SS163`):
+     time to first token through the ledger (supports `--verifier` if E164 promotes vNext).
+- **Before launching GPU runs:** author fills `TODO(author)` predictions/margins in E160 to E164,
+  commits and tags each entry (`prereg-ss164`, `prereg-ss160`, ...), checks `nvidia-smi` (shared
+  8 GB RTX 5060), and queues jobs in `results/live_learning/confirm/gpu_queue.txt` via
+  `results/live_learning/confirm/gpu_queue.sh`.
+
+## Earlier state (2026-11-14)
 
 The record runs to entry 159 of `docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`; the next free entry is 160. The `prereg-*`
 tags are pushed. The current findings are tabulated in `paper/findings/`. The main

@@ -94,7 +94,11 @@ def test_use_prompts_refuses_an_unknown_field():
 
 def test_every_old_runner_reproduces_its_prompts():
     confirm = Path(__file__).parents[1] / "experiments/sandbox/live_learning/confirm"
-    new = {"kappa_calib.py", "ttft_eval.py"}  # written for the entries after 159
+    new = {
+        "kappa_calib.py",
+        "ttft_eval.py",
+        "adapter_vnext_pilot.py",
+    }  # written for the entries after 159
     for p in sorted(confirm.glob("*.py")):
         text = p.read_text()
         if "DeltaStore(" in text and p.name not in new:

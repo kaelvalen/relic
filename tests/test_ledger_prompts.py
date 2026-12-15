@@ -98,6 +98,9 @@ def test_every_old_runner_reproduces_its_prompts():
         "kappa_calib.py",
         "ttft_eval.py",
         "adapter_vnext_pilot.py",
+        "cf_paraphrase_study.py",
+        "kappa_out_of_recipe_eval.py",
+        "multimodel_multihop_eval.py",
     }  # written for the entries after 159
     for p in sorted(confirm.glob("*.py")):
         text = p.read_text()

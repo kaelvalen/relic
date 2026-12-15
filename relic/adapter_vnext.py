@@ -70,6 +70,16 @@ DIVERSE_REWRITE_USER = (
     "3. One natural Turkish question.\n"
     'Keep the name "{subject}" exactly as written in every line.\n\n{probe}'
 )
+SYNTACTIC_REWRITE_SYSTEM = "You rewrite factual prompts using varied English syntax."
+SYNTACTIC_REWRITE_USER = (
+    "Given the incomplete statement or question below, write five different English "
+    "prompts asking for the exact same fact, one per line without numbering:\n"
+    "1. One short cloze completion.\n"
+    "2. One inverted or passive-voice completion.\n"
+    "3. Two natural English questions using different wording.\n"
+    "4. One context-rich statement ending just before the answer.\n"
+    'Keep the exact name "{subject}" in every line.\n\n{probe}'
+)
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
 
 # Diverse generic same-subject templates with keyword guards to avoid overlapping the
@@ -120,6 +130,52 @@ def down_proj_spec(layers: list[int] | None, r: int = 2) -> dict:
         "layers": None if layers is None else list(layers),
         "fa": False,
     }
+
+
+def num_transformer_layers(model) -> int:
+    """Detect transformer layer count across raw HuggingFace and PEFT-wrapped models."""
+    for obj in (
+        getattr(model, "config", None),
+        getattr(getattr(model, "base_model", None), "config", None),
+        getattr(
+            getattr(getattr(model, "base_model", None), "model", None), "config", None
+        ),
+    ):
+        n = getattr(obj, "num_hidden_layers", None)
+        if isinstance(n, int) and n > 0:
+            return n
+    indices = set()
+    for name, _ in model.named_modules():
+        m = re.search(r"(?:^|\.)layers\.(\d+)(?:\.|$)", name)
+        if m:
+            indices.add(int(m.group(1)))
+    if not indices:
+        raise ValueError("Could not determine transformer layer count for model")
+    return max(indices) + 1
+
+
+def depth_down_proj_spec(
+    model_or_n_layers,
+    *,
+    lo: float = 0.70,
+    hi: float = 0.92,
+    r: int = 2,
+) -> dict:
+    """Model-agnostic upper-MLP down_proj band covering relative depth ``[lo, hi)``.
+
+    Maps 28-layer Qwen2.5-1.5B cleanly to ``[20, 21, 22, 23, 24, 25]`` (``L20_25``),
+    24-layer Qwen2.5-0.5B to ``[17..21]``, and 36-layer Qwen2.5-3B to ``[25..32]``.
+    """
+    n_layers = (
+        int(model_or_n_layers)
+        if isinstance(model_or_n_layers, int)
+        else num_transformer_layers(model_or_n_layers)
+    )
+    if n_layers <= 0 or not (0.0 <= lo < hi <= 1.0):
+        raise ValueError(f"Invalid depth band n_layers={n_layers}, lo={lo}, hi={hi}")
+    start = max(0, min(n_layers - 1, int(round(lo * n_layers))))
+    end = max(start + 1, min(n_layers, int(round(hi * n_layers))))
+    return down_proj_spec(list(range(start, end)), r=r)
 
 
 def estimate_int8_bytes(

@@ -55,6 +55,7 @@ FILES = {
     "zsre": ("external_zsre_n1000.json", "zsre"),
 }
 FRESH_SEED, FRESH_N = 136, 400  # the draw of E137 (fresh_ladder.py)
+FRESH170_SEED = 170  # brand-new confirmatory draw (E167), disjoint from E126/E137/BMIKE
 FRESH_SET = {"counterfact": "cf", "zsre": "zs"}
 
 
@@ -65,12 +66,33 @@ def fresh_facts(dataset: str):
     return sets[FRESH_SET[dataset]], cf_records, raw_cf
 
 
+def fresh170_facts(dataset: str):
+    """E167 fresh draw (seed 170, 400/dataset), strictly disjoint from all prior draws."""
+    seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
+    for ds in ("counterfact", "zsre"):
+        fs, _, _ = fresh_facts(ds)
+        seen |= {f["subject"] for f in fs}
+    bmike_path = CONFIRM / "raw/bmike_counterfact_tr.json"
+    if bmike_path.exists():
+        bm = json.loads(bmike_path.read_text())
+        for row in bm if isinstance(bm, list) else bm.values():
+            if isinstance(row, dict):
+                if isinstance(row.get("subject"), str):
+                    seen.add(row["subject"])
+                rr = row.get("requested_rewrite")
+                if isinstance(rr, dict) and isinstance(rr.get("subject"), str):
+                    seen.add(rr["subject"])
+    sets, cf_records, raw_cf = draw_facts(FRESH_N, seed=FRESH170_SEED, exclude=seen)
+    return sets[FRESH_SET[dataset]], cf_records, raw_cf
+
+
 def build_ledger(
     store,
     scorer,
     system: str,
     kappa: float | None = None,
     adapter_mode: str = "legacy",
+    klod_alpha: float = 0.99,
 ) -> Ledger:
     """legacy: entry 146 (LEGACY_PROMPTS, one global threshold, updates that drop the
     replaced entry). current: the ledger after CHANGES.md, with RELATION_TAU, so every
@@ -89,6 +111,7 @@ def build_ledger(
         kappa=KAPPA if kappa is None else kappa,
         keep_history=True,
         adapter_mode=adapter_mode,
+        klod_alpha=klod_alpha,
     )
 
 
@@ -161,12 +184,25 @@ def main_dataset(
     prereg: str | None = None,
     kappa: float | None = None,
     adapter_mode: str = "legacy",
+    klod_alpha: float = 0.85,
+    scorer_name: str = "relenc",
 ) -> None:
     file, tag = FILES[dataset]
+    fact_tag = (
+        "_fresh170"
+        if fact_set == "fresh170"
+        else ("_fresh" if fact_set == "fresh" else "")
+    )
+    alpha_tag = (
+        f"_a{int(round(klod_alpha * 100))}"
+        if adapter_mode == "vnext_klod" and abs(klod_alpha - 0.85) > 1e-6
+        else ""
+    )
     variant = (
-        ("_fresh" if fact_set == "fresh" else "")
+        fact_tag
         + ("_current" if system == "current" else "")
         + ("_klod" if adapter_mode == "vnext_klod" else "")
+        + alpha_tag
     )
     if (variant or kappa is not None) and not prereg:
         raise SystemExit("--prereg is required: this run is not entry 146")
@@ -177,6 +213,8 @@ def main_dataset(
     raw = json.loads((CONFIRM / f"raw/{dataset}.json").read_text())
     if fact_set == "fresh":
         facts, cf_records, raw_cf = fresh_facts(dataset)
+    elif fact_set == "fresh170":
+        facts, cf_records, raw_cf = fresh170_facts(dataset)
     else:
         facts = json.loads((CONFIRM / file).read_text())["facts"]
     n_q = 6 if smoke else None
@@ -194,8 +232,15 @@ def main_dataset(
         )
     else:
         store = DeltaStore(MODEL, steps=16, capacity=1)
-    scorer = make_scorer("relenc")
-    ledger = build_ledger(store, scorer, system, kappa, adapter_mode=adapter_mode)
+    scorer = make_scorer(scorer_name)
+    ledger = build_ledger(
+        store,
+        scorer,
+        system,
+        kappa,
+        adapter_mode=adapter_mode,
+        klod_alpha=klod_alpha,
+    )
     parts = CONFIRM / f"notless_parts_{tag}{variant}{suffix}"
     holder, events = build(ledger, facts, parts)
     if system == "current":  # the store as written, for later readings such as TTFT
@@ -205,6 +250,10 @@ def main_dataset(
         "dataset": dataset,
         "facts": fact_set,
         "system": system,
+        "adapter_mode": adapter_mode,
+        "klod_alpha": klod_alpha if adapter_mode == "vnext_klod" else None,
+        "scorer": scorer_name,
+        "kappa": ledger.kappa,
         "events": events,
         "entries": len(ledger.entries),
     }
@@ -305,7 +354,7 @@ def main_dataset(
             natural = json.loads((CONFIRM / "natural_e3.json").read_text())["rows"][
                 "default_ss76"
             ]
-        else:  # the questions E137 read, written by fresh_ladder.py
+        elif fact_set == "fresh":  # the questions E137 read, written by fresh_ladder.py
             natural = [
                 {"fact_id": n["id"], "query": n["query"], "kind": n["kind"]}
                 for n in json.loads(
@@ -313,6 +362,8 @@ def main_dataset(
                 )
                 if n["subject_found"]
             ]
+        else:
+            natural = []
         for r in natural:
             if r["fact_id"] in by_id:
                 answer = by_id[r["fact_id"]]["answer"]
@@ -320,7 +371,7 @@ def main_dataset(
                     read("natural", r["query"], answer, r["fact_id"], kind=r["kind"])
                 )
         # the saved questions name main-store adapters; fresh facts take them in turn
-        cycle = [f["id"] for f in facts] if fact_set == "fresh" else None
+        cycle = [f["id"] for f in facts] if fact_set != "main" else None
         report["wrong_route"], report["wrong_route_skipped"] = wrong_route(
             store, holder, n_q, cycle
         )
@@ -711,16 +762,30 @@ def final_report(variant: str = "") -> None:
                 "minus": paired(new, old),
             }
     w = s["cf"]["wrong_route"]["minus_both_r2"]
+    has_distractor = all(s[t]["route_tau"]["distractor"]["n"] > 0 for t in s)
     rule = {
         "i_retention": all(s[t]["removal"]["retention"] >= 0.98 for t in s),
         "ii_return": all(s[t]["removal"]["return"] >= 0.98 for t in s),
-        "iii_distractor": all(
-            s[t]["route_tau"]["distractor"]["routed"] == 0 for t in s
+        "iii_distractor": (
+            all(s[t]["route_tau"]["distractor"]["routed"] == 0 for t in s)
+            if has_distractor
+            else (s["zsre"]["route_tau"]["loc"]["routed"] == 0)
         ),
         "iii_general": s["cf"]["general"]["routed"] <= 1,
         "iv_e3": s["cf"]["route_tau"]["e3"]["leak"] <= 0.06,
         "v_wrong_route": w["lower_95_one_sided"] > 0,
     }
+    if "_fresh170" in variant:
+        rule.update(
+            {
+                "vi_cf_paraphrase_ge_080": s["cf"]["route_tau"]["paraphrase"]["word"]
+                >= 0.80,
+                "vii_zsre_edit_ge_098": s["zsre"]["route_tau"]["edit"]["word"] >= 0.98,
+                "viii_mmlu_forced_ge_neg001": (
+                    s["cf"]["general"]["forced_minus_base"]["diff"] >= -0.01
+                ),
+            }
+        )
     report = {
         "prereg": reports["cf"]["prereg"],
         "summary": s,
@@ -736,7 +801,7 @@ if __name__ == "__main__":
     ap.add_argument("--dataset", choices=sorted(FILES))
     ap.add_argument("--smoke", action="store_true", help="6 facts and 6 questions")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--facts", choices=("main", "fresh"), default="main")
+    ap.add_argument("--facts", choices=("main", "fresh", "fresh170"), default="main")
     ap.add_argument("--system", choices=("legacy", "current"), default="legacy")
     ap.add_argument("--prereg", help="the entry that pins a run other than entry 146")
     ap.add_argument("--kappa", type=float, help="the divergence limit (default 0.968)")
@@ -745,6 +810,18 @@ if __name__ == "__main__":
         choices=("legacy", "vnext_klod"),
         default="legacy",
         help="legacy (28-layer q/v CE) or vnext_klod (L20_25 down_proj KLOD)",
+    )
+    ap.add_argument(
+        "--klod-alpha",
+        type=float,
+        default=0.85,
+        help="KLOD target probability hinge threshold (0.99 for E167)",
+    )
+    ap.add_argument(
+        "--scorer",
+        choices=("relenc", "lang_split"),
+        default="relenc",
+        help="relation encoder scorer (lang_split for E167)",
     )
     ap.add_argument("--variant", default="", help="--report of e.g. _current, _fresh")
     args = ap.parse_args()
@@ -759,4 +836,6 @@ if __name__ == "__main__":
             args.prereg,
             args.kappa,
             args.adapter_mode,
+            args.klod_alpha,
+            args.scorer,
         )

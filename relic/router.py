@@ -613,13 +613,24 @@ SCORERS = {
     "quora_ce": ("cross", "cross-encoder/quora-roberta-large", ""),
     # SS76: all-mpnet-base-v2 trained offline on relation triplets (train_relation_encoder.py)
     "relenc": ("bi", "results/live_learning/confirm/relation_encoder_mpnet", ""),
+    # SS154: multilingual mpnet trained on SS76 triplets (repairs Turkish queries)
+    "relenc-m": ("bi", "results/live_learning/confirm/relation_encoder_mmpnet", ""),
     # SS77: trained on Wikidata property templates (A: no CounterFact relation; B: + SS76)
     "wikiA": ("bi", "results/live_learning/confirm/relation_encoder_wiki_A", ""),
     "wikiB": ("bi", "results/live_learning/confirm/relation_encoder_wiki_B", ""),
 }
 
+DEFAULT_SCORER = "lang_split"
+
 
 def make_scorer(name: str, device: str = "cuda"):
+    if name == "lang_split":
+        from relic.verifier import LangSplitScorer
+
+        return LangSplitScorer(
+            make_scorer("relenc", device=device),
+            make_scorer("relenc-m", device=device),
+        )
     kind, model_id, prefix = SCORERS[name]
     return (
         BiScorer(model_id, prefix, device)
@@ -784,6 +795,139 @@ class TwoStageRouter:
         """Score one active entry against ``query`` (optionally scoped by ``span``)."""
         clause = clause_with_span(query, span)[0] if span is not None else query
         return float(self.verifier.score_batch([self._verifier_item(clause, fid)])[0])
+
+
+_QUESTION_START_RE = re.compile(
+    r"^\s*(?:what|who|whom|whose|where|when|which|how|why|in\s+which|on\s+which|at\s+which|from\s+which|to\s+which|is|are|was|were|do|does|did|can|could|name)\b",
+    re.IGNORECASE,
+)
+
+
+def is_question_query(query: str) -> bool:
+    """True when a query is phrased as a natural question rather than a cloze completion."""
+    q = query.strip()
+    return q.endswith("?") or bool(_QUESTION_START_RE.match(q))
+
+
+class HybridTwoStageRouter(TwoStageRouter):
+    """Zero-overfitting hybrid router fusing trained ``relenc`` with a frozen multilingual verifier.
+
+    Dispatches by query language and surface form using the exact same O(|q|)
+    ``SubjectIndex(morphology=True)`` Stage-1 index:
+      - Non-English / Turkish queries -> frozen multilingual verifier alone (``tau_tr``).
+      - English natural questions -> fused ``w_q * relenc + (1 - w_q) * verifier`` (``tau_q``).
+      - English cloze prompts -> fused ``w_cloze * relenc + (1 - w_cloze) * verifier``
+        with ``relation_tau`` (preserving ``relenc``'s cloze precision with zero retraining).
+    """
+
+    def __init__(
+        self,
+        index,
+        en_scorer,
+        verifier,
+        *,
+        tau: float = 0.7501,
+        tau_q: float = 0.78,
+        tau_tr: float = 0.75,
+        w_cloze: float = 0.85,
+        w_q: float = 0.50,
+        relation_tau: dict | None = None,
+        shortlist_scorer=None,
+        shortlist_k: int = 8,
+        use_rewrites: bool = False,
+    ) -> None:
+        super().__init__(
+            index,
+            verifier,
+            tau=tau,
+            relation_tau=relation_tau,
+            shortlist_scorer=shortlist_scorer,
+            shortlist_k=shortlist_k,
+            use_rewrites=use_rewrites,
+        )
+        self.en_scorer = en_scorer
+        self.tau_q = float(tau_q)
+        self.tau_tr = float(tau_tr)
+        self.w_cloze = float(w_cloze)
+        self.w_q = float(w_q)
+
+    def _query_mode(self, query: str) -> str:
+        from relic.verifier import is_turkish_query
+
+        if is_turkish_query(query):
+            return "tr"
+        if is_question_query(query):
+            return "en_q"
+        return "en_cloze"
+
+    def _relenc_scores(
+        self, query: str, fids: list[str], spans: list[tuple[int, int]]
+    ) -> list[float]:
+        out: list[float] = []
+        for fid, span in zip(fids, spans):
+            rel = relation_text(query, span)
+            keys = self.index.get_relation_keys(fid)
+            out.append(float(max(self.en_scorer.sims(rel, keys))) if keys else 0.0)
+        return out
+
+    def score(self, query: str) -> tuple[list[str], list[float]]:
+        fids, spans = self.candidates(query)
+        if not fids:
+            return [], []
+        fids, spans = self._shortlist(query, fids, spans)
+        mode = self._query_mode(query)
+
+        clause_cache: dict[tuple[int, int], str] = {}
+        items: list[dict] = []
+        for fid, span in zip(fids, spans):
+            clause = clause_cache.get(span)
+            if clause is None:
+                clause = clause_with_span(query, span)[0]
+                clause_cache[span] = clause
+            items.append(self._verifier_item(clause, fid))
+
+        v_scores = [float(s) for s in self.verifier.score_batch(items)]
+        if mode == "tr":
+            return fids, v_scores
+
+        r_scores = self._relenc_scores(query, fids, spans)
+        w = self.w_q if mode == "en_q" else self.w_cloze
+        fused = [w * r + (1.0 - w) * v for r, v in zip(r_scores, v_scores)]
+        return fids, fused
+
+    def route(self, query: str) -> tuple[str | None, float]:
+        fids, scores = self.score(query)
+        if not fids:
+            return None, 0.0
+        k = max(range(len(fids)), key=lambda i: scores[i])
+        fid, best = fids[k], scores[k]
+        mode = self._query_mode(query)
+        if mode == "tr":
+            threshold = self.tau_tr
+        elif mode == "en_q":
+            threshold = self.relation_tau.get(
+                self.index.get_entry(fid).get("relation"), self.tau_q
+            )
+        else:
+            threshold = self.relation_tau.get(
+                self.index.get_entry(fid).get("relation"), self.tau
+            )
+        return (fid if best >= threshold else None), best
+
+    def score_entry(
+        self, query: str, fid: str, span: tuple[int, int] | None = None
+    ) -> float:
+        mode = self._query_mode(query)
+        if span is None:
+            span = find_subject(query, self.index.get_entry(fid)["subject"])
+        v = super().score_entry(query, fid, span)
+        if mode == "tr":
+            return v
+        rel = relation_text(query, span) if span is not None else query
+        keys = self.index.get_relation_keys(fid)
+        r = float(max(self.en_scorer.sims(rel, keys))) if keys else 0.0
+        w = self.w_q if mode == "en_q" else self.w_cloze
+        return w * r + (1.0 - w) * v
 
 
 import sys as _sys  # noqa: E402

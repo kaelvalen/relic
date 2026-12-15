@@ -622,3 +622,57 @@ def test_reranker_verifier_cache_bounds_and_clear():
     assert len(v._cache) == 2
     v.clear_cache()
     assert len(v._cache) == 0
+
+
+# ---------------------------------------------------------------------------
+# Pillar C: depth_down_proj_spec, ask_multihop, clean_hop_entity, flock save/load
+# ---------------------------------------------------------------------------
+def test_depth_down_proj_spec_maps_layer_counts_proportionally():
+    from relic.adapter_vnext import depth_down_proj_spec
+
+    assert depth_down_proj_spec(24)["layers"] == [17, 18, 19, 20, 21]
+    assert depth_down_proj_spec(28)["layers"] == [20, 21, 22, 23, 24, 25]
+    assert depth_down_proj_spec(36)["layers"] == [25, 26, 27, 28, 29, 30, 31, 32]
+    assert depth_down_proj_spec(32)["targets"] == ["down_proj"]
+
+
+def test_staged_multihop_routing_and_exact_hop_provenance(tmp_path):
+    from relic.ledger import clean_hop_entity
+
+    assert clean_hop_entity("The capital of Kaeloria is Velmont.") == "Velmont"
+    assert clean_hop_entity("It is Solarian.") == "Solarian"
+
+    led = make_ledger()
+    d1 = pack_int8({"m.lora_A": {"A": torch.ones(2, 3), "B": torch.ones(3, 2)}})
+    d2 = pack_int8({"m.lora_A": {"A": torch.ones(2, 3) * 2, "B": torch.ones(3, 2)}})
+    led.commit(fact("h1", "Kaeloria", "The capital of Kaeloria is", "Velmont"), d1)
+    led.commit(
+        fact("h2", "Velmont", "The official language of Velmont is", "Solarian"), d2
+    )
+
+    # Stub serve_expert / base_answer via store.answer
+    answers = {
+        "h1": "The capital of Kaeloria is Velmont.",
+        "h2": "Solarian.",
+    }
+    led.store.materialize = lambda: None
+    led.store.answer = lambda q, system=None, max_new_tokens=64: (
+        answers[next(iter(led.store.deltas))] if led.store.deltas else "Unknown"
+    )
+
+    out = led.ask_multihop(
+        [
+            "The capital of Kaeloria is",
+            "The official language of {prev} is",
+        ]
+    )
+    assert out["entries"] == ["h1", "h2"]
+    assert out["hops"][0]["entity"] == "Velmont"
+    assert out["answer"] == "Solarian."
+
+    # Multi-process flock save/load roundtrip works cleanly
+    p = tmp_path / "locked.ledger"
+    led.save(p)
+    assert p.with_name(f"{p.name}.lock").exists()
+    reloaded = Ledger.from_file(p, make_ledger().store, TableScorer())
+    assert reloaded.state_hash() == led.state_hash()

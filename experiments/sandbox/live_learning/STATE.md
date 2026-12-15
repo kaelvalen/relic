@@ -1,5 +1,17 @@
 # live-learning sandbox: state checkpoint
 
+## Pinned confirmatory study SS167 / E168 & diagnostics (2026-12-15, `prereg-ss167`)
+
+1. **8-arm factorial + `alpha` scan + unified-prompt note (`factorial_alpha_note_eval.json`, `n=100` CF dev, 1000 wr/arm):**
+   - `legacy_prompt_qv_ce` para `0.95` / wr `0.581` / `D_med 0.462` -> `unified_qv_ce` para `0.91` / wr `0.487` / `D_med 1.398` (prompt unification alone costs `-0.04` para, `-0.094` wr, and `3x` higher `D`).
+   - `L20_25 down_proj` KLOD `alpha` scan: `k85` para `0.79` (wr `0.878`) -> `k95` `0.86` (wr `0.866`) -> **`k99` `0.90 [0.84, 0.95]`** (edit `1.00`, wr `0.845`, `D_med 0.0815`, 144 KB, `1.18 s`), beating `unified_L20_25_ce` (`0.86` / `0.704`) and dominating `unified_note_only` (edit `0.83`, para `0.70 [0.61, 0.79]`, wr `0.530`) on every axis.
+2. **Out-of-recipe harmful `kappa` validation (`kappa_out_of_recipe_eval.json`, `n=150` benign + `3x25=75` canary-disjoint harmful, `alpha=0.99`):**
+   - Benign `D_med 0.0561`, **`kappa = p99 = 1.1075` (`[0.8373, 1.3132]`)**, wr ret `0.880`.
+   - Rejection at `kappa=1.1075`: `harmful_ce_no_kl` **`25/25`** (`D_med 10.71`, ret `0.14`), `harmful_canary_poison` **`25/25`** (`D_med 16.06`, ret `0.26`), `harmful_high_norm` **`25/25`** (`D_med 2.70`, ret `0.30`). Pooled AUROC (`n=225`): **`0.9501`** (`ret_drop > 0.25`, `104/121`), **`0.9719`** (`ret_drop > 0.40`, `81/144`), **`0.9937`** (`canaries_changed > 0.50`, `79/146`).
+3. **Pinned `fresh170` confirmation (`prereg-ss167`, `notless_eval_fresh170_current_klod_a99.json`, 58m09s, 400 CF + 400 zsRE strictly unseen `seed=170`, `KLOD(alpha=0.99)`, `kappa=1.1075`, `lang_split`):**
+   - **6/8 pinned criteria held:** CF edit `1.000`, CF para **`0.8025`** (`>= 0.80` held), CF E3 `0.040`, CF removal `return 1.000` / `retention 1.000`, wrong-route **`0.801`** at 24 tok (`+0.431` vs `both_r2`, `+0.133` vs `adapter_r2`), MMLU/ARC **`0/1000`** routed & forced `-0.004`, zsRE `loc 0/400`, zsRE `return 1.000`, zsRE para `0.905`.
+   - **2/8 pinned criteria missed narrowly:** zsRE edit **`0.9625`** (`< 0.98`) and zsRE removal retention **`0.9633`** (`< 0.98`). 13/15 misses are single-digit date/year off-by-one errors on multi-token dates under 16-step KLOD. Per SS167's pinned rule, `adapter_mode="legacy"` remains the library default; `vnext_klod (alpha=0.99, kappa=1.1075)` and `make_scorer("lang_split")` remain available opt-ins.
+
 ## Completed campaign (2026-12-15, branch `fix/ledger-integrity`, RTX 5060 8 GB)
 
 All queued studies (E164, E164 Phase-2, E165, E160, E160b, E161, E162, E163) have been executed

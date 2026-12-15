@@ -4086,3 +4086,29 @@ Decision rule (8 criteria; all must hold for default promotion):
 Promotion rule. If all 8 criteria (i)–(viii) hold on `fresh170`, formally promote `adapter_mode="vnext_klod"` (`L20_25 down_proj`, `alpha=0.99`, `kappa=1.1075`) and `lang_split` (`relenc` / `relenc-m`) to the default library and paper configuration in Entry 168.
 
 Predictions. P1: CounterFact routed edit `>= 0.99`, routed paraphrase in `[0.81, 0.87]`, E3 leak `<= 0.05`. P2: zsRE routed edit in `[0.98, 1.00]`, routed paraphrase in `[0.89, 0.94]`, removal retention `>= 0.98`. P3: wrong-route retention at 24 tokens in `[0.78, 0.85]`, beating both `both_r2` (`0.370`) and `adapter_r2` (`0.668`) by wide margins. P4: MMLU/ARC routed `0/1000`, forced diff in `[-0.005, +0.005]`. P5: all 8 criteria pass.
+
+## 168. SS167 results: pinned `fresh170` confirmation for `KLOD(alpha=0.99)` + `lang_split` (2026-12-15)
+
+Sources: `notless_eval_fresh170_current_klod_a99.json` (`notless_eval_cf_fresh170_current_klod_a99.json`, `notless_eval_zsre_fresh170_current_klod_a99.json`; 58m09s on RTX 5060 Laptop GPU, run strictly after tagging `prereg-ss167` at commit `b3d6299`).
+
+Facts: brand-new `fresh170` draw (`seed=170`, 400 CounterFact + 400 zsRE), verified 0 subject overlap with main stores, dev split, E87, E126, E137, and BMIKE-53. System: unified `"Answer briefly."` prompts, `L20_25 down_proj` (r=2, 144 KB), `KLOD(alpha=0.99)`, `kappa=1.1075`, `lang_split` (`relenc` EN / `relenc-m` TR) with `RELATION_TAU`.
+
+Readings:
+- **CounterFact `fresh170` (400):** edit `1.000` (400/400), paraphrase **`0.8025`** (word and substring; routed `0.950`, `+0.050` over E161's `0.7525` at `alpha=0.85`), pronoun `1.000`; leaks E3 `0.040`, E2 `0.0025`; write: `400/400` inserted (`396` A1, `3` L8, `1` A0), `0` rejected, median `1.965 s`; removal (100): `gone = 0.980` (`base_hit = 0.020`), `return = 1.000`, `same_text = 1.000`, `retention = 1.000` (300/300, median `5.5 ms`).
+- **Wrong-route retention (`n=1000`, CounterFact `fresh170` adapters cycled):** `0.810` at 64 tokens, **`0.801`** at 24 tokens (`0.779` word_hit); paired `minus_both_r2 = +0.431` `[0.394, 0.468]` (lower one-sided `0.400`), `minus_adapter_r2 = +0.133` `[0.099, 0.167]` (lower one-sided `0.104`).
+- **MMLU/ARC (`n=1000`):** **`0/1000`** routed; forced `0.661` vs base `0.665` (`-0.004` `[-0.009, 0.000]`).
+- **zsRE `fresh170` (400):** edit **`0.9625`** (385/400; routed `1.000`, `+0.025` over E161's `0.9375`), paraphrase **`0.905`** (routed `0.965`, `+0.040` over E161's `0.865`), pronoun `0.9625`, locality `loc` routed `0.000` (`same_as_base = 1.000`); write: `400/400` rung A1, `0` rejected, median `2.088 s`; removal (100): `return = 1.000`, `same_text = 0.990`, `retention = 0.9633` (289/300, `+0.020` over E161's `0.9433`, median `6.6 ms`).
+
+Decision rule (8 pinned criteria):
+- (i) Removal retention `>= 0.98`: **FAILED** (`CF 1.000`, `zsRE 0.9633 < 0.98`).
+- (ii) Removal return `>= 0.98`: **HELD** (`CF 1.000`, `zsRE 1.000`).
+- (iii) Unrelated-query routing: **HELD** (`zsRE loc 0/400`, `MMLU/ARC 0/1000`).
+- (iv) E3 leak `<= 0.06`: **HELD** (`0.040`).
+- (v) Wrong-route retention: **HELD** (`+0.431`, lower `0.400 > 0` vs `both_r2`; `+0.133`, lower `0.104 > 0` vs `adapter_r2`).
+- (vi) CounterFact routed paraphrase `>= 0.80`: **HELD** (`0.8025`).
+- (vii) zsRE routed edit `>= 0.98`: **FAILED** (`0.9625 < 0.98`).
+- (viii) Forced MMLU/ARC diff `>= -0.01`: **HELD** (`-0.004`).
+
+Root cause of the 15/400 zsRE edit misses (and 11/300 corresponding retention misses): direct inspection of all 15 misses shows **13 of 15 are single-digit date/year off-by-one errors** on multi-token dates (e.g. `May 2008` vs `May 2009`, `16 January 1980` vs `16 January 1983`, `18 June 1994` vs `18 June 1993`, `30 March 1954` vs `30 March 1955`, `6 April 1824` vs `6 April 1825`). Under Qwen2.5's single-digit tokenization, 16 steps of 6-layer `down_proj` KLOD (`lambda_nt=1.0`) matches the leading tokens of the date and stops just shy of flipping the final digit when the frozen base strongly prefers an adjacent year. Removal itself caused zero collateral loss: every fact answered before removal stayed answered after removal.
+
+Decision. Because 6/8 pinned criteria held and (i) and (vii) missed by `0.017` on multi-digit zsRE dates, SS167's promotion rule is **not** triggered: `Ledger(adapter_mode="legacy")` remains the library default and `system.csv` stays aligned with it. `adapter_mode="vnext_klod"` (`klod_alpha=0.99`, `kappa=1.1075`, 144 KB) and `make_scorer("lang_split")` remain supported opt-ins. Predictions: P1 held on edit (`1.000`) and E3 (`0.040`), slightly below `[0.81, 0.87]` on paraphrase (`0.8025`); P2 held on paraphrase (`0.905`) and missed on edit (`0.9625`) and retention (`0.9633`); P3 and P4 held; P5 failed (6/8 held).

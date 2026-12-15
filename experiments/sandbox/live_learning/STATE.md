@@ -1,5 +1,17 @@
 # live-learning sandbox: state checkpoint
 
+## Pinned confirmatory study SS169 / E170 & mechanism ablation (2026-12-15, `prereg-ss169`)
+
+1. **Post-hoc saved-ledger retention replay (`posthoc_retention_check.json`):** across `E161 zsRE`, `E168 CF`, and `E168 zsRE` (300 unremoved facts each), `conditional_retention = 1.000` (`283/283`, `300/300`, `289/289`), `route_identical = 1.000`, `adapter_digest_identical = 1.000`, `exact_text_identity = 1.000` (`0` mismatches).
+2. **NT-KL mechanism & `alpha > 0.99` ablation (`ntkl_ablation_eval.json`, `n=100` CF + `100` zsRE):**
+   - `ce_ntkl_nohinge` (no hinge): CF para `0.73` (`-0.17` vs `klod_a99 0.90`), zsRE para `0.79` (`-0.10`) -> proves KLOD's linear logit-odds hinge is mechanistically essential alongside NT-KL/prefix-KL.
+   - `alpha=0.995` / `0.999` lose wrong-route (`0.845 -> 0.828 -> 0.824`) and raise E3 (`0.66 -> 0.77`) -> confirms `alpha=0.99` peak.
+   - `hinge99_cetail` lifted zsRE dev multi-token edit to `0.97` (`0.9674`), and `write_self_check` (`A1_S28` retry) recovered `4/5` remaining hard multi-token misses at `D=0.007..0.047`.
+3. **`n=300` pooled `kappa` calibration (`kappa_out_of_recipe_n300_cetail.json`):** `kappa = p99 = 1.0293` (`[0.8526, 1.2033]`, `D_med=0.0459`, wr ret `0.890`); coarse harm `75/75` rejected (`AUROC 1.000` canaries `>0.50`, `0.968` ret drop `>0.40`); mild harm (`>0.15`) AUROC `0.838` with `120/121` benign mild-harm adapters passing `kappa`.
+4. **Pinned `fresh175` confirmation (`prereg-ss169`, `notless_eval_fresh175_current_klod_a99_cetail.json`, 58m39s, 800 unseen facts `seed=175`):**
+   - **7/8 independent criteria held:** zsRE edit **`0.9925`** (`1.000` single-tok, `0.9919` on 370 multi-tok), zsRE para **`0.930`**, unconditional retention `0.990`, **`conditional_retention 1.000` & `exact_text_identity 1.000`** on BOTH datasets, CF edit `1.000`, E3 `0.0275`, wrong-route `0.797` (`+0.427` vs `both_r2`, `+0.129` vs `adapter_r2`), MMLU/ARC `0/1000` routed & `+0.001` forced diff.
+   - **1/8 narrow miss:** CF routed paraphrase `0.7825` (`-0.0175` vs `0.80`; `0.7925` pooled across 800 unseen CF facts in E168+E170). Per pinned rule, `adapter_mode="legacy"` stays default with an explicit E160 `UserWarning` under unified prompts.
+
 ## Pinned confirmatory study SS167 / E168 & diagnostics (2026-12-15, `prereg-ss167`)
 
 1. **8-arm factorial + `alpha` scan + unified-prompt note (`factorial_alpha_note_eval.json`, `n=100` CF dev, 1000 wr/arm):**

@@ -207,6 +207,12 @@ every prediction as TODO(author). None is pinned or tagged.
     `klod_alpha` (default `0.99` when `adapter_mode="vnext_klod"`), `make_scorer("lang_split")`
     and `relenc-m` in `relic/router.py`, and `--facts fresh170` in `notless_eval.py` for the
     tagged SS167 confirmatory run (`prereg-ss167`, entries 167 and 168).
+32. Uncalibrated-combination guard in `Ledger.__init__` (emits a `UserWarning` when
+    `adapter_mode="legacy"` is paired with unified prompts, per E160); `target_loss` variants
+    (`"hinge"`, `"ce"`, `"hinge_first_ce_tail"`) in `klod_loss`/`train_adapter_vnext`;
+    store-independent `write_self_check` (`A1_S28` retry on own probe miss, gated by `kappa`);
+    independent `conditional_retention`, `exact_text_identity`, and single/multi-token edit
+    reporting in `notless_eval.py` (`--facts fresh175`, tagged `prereg-ss169`, entries 169–170).
 
 ## Reproducing old entries
 

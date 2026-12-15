@@ -4165,3 +4165,27 @@ Decision rule (8 strictly independent criteria; all 8 must hold for promotion):
 Promotion rule. If all 8 criteria (i)–(viii) hold on `fresh175`, formally promote this unified-prompt configuration (`L20_25 down_proj`, `KLOD(alpha=0.99, hinge_first_ce_tail)`, `write_self_check=True`, `kappa=1.0293`, `lang_split`) as the default in Entry 170 while preserving `LEGACY_PROMPTS` + `adapter_mode="legacy"` for E1–E159 reproduction and keeping the E160 uncalibrated-combo warning guard.
 
 Predictions. P1: conditional retention `1.000` and exact text identity `1.000` on both datasets. P2: CounterFact edit `>= 0.995`, paraphrase in `[0.80, 0.86]`, E3 `<= 0.05`. P3: zsRE edit `>= 0.985` (single-token `1.00`, multi-token `>= 0.98`), paraphrase in `[0.90, 0.95]`. P4: wrong-route retention at 24 tokens in `[0.78, 0.84]`; MMLU/ARC routed `0/1000` and forced diff in `[-0.008, +0.005]`. P5: all 8 criteria hold.
+
+## 170. SS169 results: pinned `fresh175` confirmation for `KLOD(alpha=0.99, hinge_first_ce_tail)` + `write_self_check` + `lang_split` (2026-12-15)
+
+Sources: `notless_eval_fresh175_current_klod_a99_cetail.json` (`notless_eval_cf_fresh175_current_klod_a99_cetail.json`, `notless_eval_zsre_fresh175_current_klod_a99_cetail.json`; 58m39s on RTX 5060 Laptop GPU, run strictly after tagging `prereg-ss169` at commit `d915971`).
+
+Facts: brand-new `fresh175` draw (`seed=175`, 400 CounterFact + 400 zsRE), verified 0 subject overlap with main stores, dev split, E87, E126, E137, E168 (`fresh170`), and BMIKE-53. System: unified `"Answer briefly."` prompts, `L20_25 down_proj` (r=2, 144 KB), `KLOD(alpha=0.99, hinge_first_ce_tail)`, `write_self_check=True`, `kappa=1.0293` (`n=300` pooled), `lang_split` with `RELATION_TAU`.
+
+Readings:
+- **CounterFact `fresh175` (400):** edit `1.000` (400/400; single-tok `183/183 = 1.000`, multi-tok `217/217 = 1.000`), paraphrase **`0.7825`** (`0.7875` substring; routed `0.950`, `82.4%` forced on routed queries), pronoun `1.000`; leaks E3 `0.0275`, E2 `0.0000`; write: `400/400` inserted (`395` A1, `2` A1_S28, `1` L4, `2` A0), `0` rejected, median `1.857 s`; removal (100): `gone = 0.990`, `return = 1.000`, `same_text = 1.000`, unconditional `retention = 1.000`, **`conditional_retention = 1.000` (`300/300`)**, **`exact_text_identity = 1.000`**, `route_identical = 1.000`, median `5.6 ms`.
+- **Wrong-route retention (`n=1000`, CounterFact `fresh175` adapters cycled):** `0.807` at 64 tokens, **`0.797`** at 24 tokens (`0.774` word_hit); paired `minus_both_r2 = +0.427` `[0.390, 0.465]` (lower one-sided `0.395`), `minus_adapter_r2 = +0.129` `[0.093, 0.164]` (lower one-sided `0.099`).
+- **MMLU/ARC (`n=1000`):** **`0/1000`** routed; forced `0.666` vs base `0.665` (`+0.001` `[-0.004, 0.006]`).
+- **zsRE `fresh175` (400):** edit **`0.9925`** (`397/400`; single-tok **`30/30 = 1.000`**, multi-tok **`367/370 = 0.9919`**), paraphrase **`0.930`** (`0.9325` substring; routed `0.9775`), pronoun `0.9925`, locality `loc` routed `0.000` (`same_as_base = 1.000`); write: `400/400` inserted (`378` A1, `22` A1_S28), `0` rejected, median `2.152 s`; removal (100): `return = 1.000`, `same_text = 1.000`, unconditional `retention = 0.990`, **`conditional_retention = 1.000` (`297/297`)**, **`exact_text_identity = 1.000`**, `route_identical = 1.000`, median `6.5 ms`.
+
+Decision rule (8 independent pinned criteria):
+- (i) Post-removal conditional retention `>= 0.99` and exact text identity `== 1.000`: **HELD** (`CF 1.000 / 1.000`, `zsRE 1.000 / 1.000`).
+- (ii) Removal return `>= 0.98`: **HELD** (`CF 1.000`, `zsRE 1.000`).
+- (iii) Unrelated-query routing: **HELD** (`zsRE loc 0/400`, `MMLU/ARC 0/1000`).
+- (iv) CF E3 leak `<= 0.06`: **HELD** (`0.0275`).
+- (v) Wrong-route retention: **HELD** (`+0.427` lower `0.395 > 0` vs `both_r2`; `+0.129` lower `0.099 > 0` vs `adapter_r2`).
+- (vi) CF routed paraphrase `>= 0.80`: **FAILED narrowly** (`0.7825`, `-0.0175` or 7 of 400 facts; pooled across 800 unseen facts in E168+E170: `0.7925`).
+- (vii) zsRE routed edit `>= 0.98`: **HELD** (`0.9925`; single-token `1.000`, multi-token `0.9919`).
+- (viii) Forced MMLU/ARC diff `>= -0.01`: **HELD** (`+0.001`).
+
+Decision. Seven of eight independent criteria held, and multi-token zsRE editing is fully resolved (`0.9625 -> 0.9925`, `0.9919` on 370 multi-token targets, `1.000` conditional retention and exact text identity on both datasets). Because criterion (vi) missed `0.80` narrowly at `0.7825`, SS169's promotion rule is **not** triggered: `Ledger(adapter_mode="legacy")` remains guarded by the explicit E160 `UserWarning` when combined with unified prompts (calling `use_prompts(store, LEGACY_PROMPTS)` restores the measured E146 configuration without warning), while the calibrated unified-prompt configuration (`adapter_mode="vnext_klod"`, `klod_alpha=0.99`, `klod_target_loss="hinge_first_ce_tail"`, `write_self_check=True`, `kappa=1.0293`, `make_scorer("lang_split")`) stays available as an explicit opt-in. Predictions: P1, P3, and P4 held; P2 held on edit (`1.000`) and E3 (`0.0275`) and missed narrowly on CF paraphrase (`0.7825` vs `[0.80, 0.86]`); P5 failed (7/8 held).

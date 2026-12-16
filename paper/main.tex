@@ -73,13 +73,17 @@ with KLOD ($\alpha{=}0.99$) and a language-split router, wrong-route retention r
 \Pct{168:counterfact:vnext_klod_a99:wrong_route_retention_24}--\Pct{170:counterfact:vnext_klod_cetail:wrong_route_retention_24}\%,
 all 75 out-of-recipe coarse harmful adapters were rejected, conditional post-removal retention and exact
 text identity reached 100\%, and adding continuation-token cross-entropy with write-time self-check lifted
-zsRE multi-token edit accuracy to \Pct{170:zsre:vnext_klod_cetail:edit_accuracy}\%
-(\Pct{170:zsre:vnext_klod_cetail:edit_multi_tok}\% on multi-token targets), while CounterFact routed
-paraphrase accuracy landed at \Pct{168:counterfact:vnext_klod_a99:paraphrase_accuracy}\% and
-\Pct{170:counterfact:vnext_klod_cetail:paraphrase_accuracy}\% (narrowly below the 80\% bar in the second
-draw). Per the registered promotion rules, the legacy adapter remains the code default (guarded by an
-explicit warning if paired with unified prompts). Adapters written by a hypernetwork or confined to a
-null space failed their registered rules.
+zsRE edit accuracy to \Pct{170:zsre:vnext_klod_cetail:edit_accuracy}\%
+(\Pct{170:zsre:vnext_klod_cetail:edit_multi_tok}\% on multi-token targets; paraphrase
+\Pct{170:zsre:vnext_klod_cetail:paraphrase_accuracy}\%). CounterFact routed paraphrase accuracy landed at
+\Pct{168:counterfact:vnext_klod_a99:paraphrase_accuracy}\% and
+\Pct{170:counterfact:vnext_klod_cetail:paraphrase_accuracy}\%, trailing the legacy 373\,KB adapter by
+\N{171:counterfact:klod_minus_legacy_fresh175:diff_paraphrase_accuracy}
+\CI{171:counterfact:klod_minus_legacy_fresh175:diff_paraphrase_accuracy} on the same 400 unseen facts while
+gaining \N{171:counterfact:klod_minus_legacy_fresh175:diff_wrong_route_24} on wrong-route retention. Per
+the registered promotion rules, the legacy adapter remains the code default (guarded by an explicit warning
+if paired with unified prompts). Adapters written by a hypernetwork or confined to a null space failed
+their registered rules.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -139,8 +143,8 @@ that need an adapter on five base models (Section~\ref{sec:scale});
 \item six alternatives to a trained per-fact adapter that failed their registered rules, among them a
 hypernetwork that writes the adapter and a null-space projection (Section~\ref{sec:alt}).
 \end{enumerate}
-The pre-registration record has 159 entries, failed ones included, and every number in this paper is
-generated from a table that names the entry it comes from.
+The pre-registration record spans 171 entries (159 in the initial study and 12 follow-up entries), failed
+ones included, and every number in this paper is generated from a table that names the entry it comes from.
 
 % ===========================================================================
 \section{Related Work}
@@ -166,7 +170,10 @@ one~\cite{wang2025memoir}. SoLA and RRDA are the designs closest to ours~\cite{l
 RELIC differs from them in where its guarantees come from. Its router holds no parameters trained on the
 stored facts, so adding or removing a fact cannot move the routing of queries about other subjects
 (Proposition~\ref{prop:locality}), and every adapter must pass a divergence check on held-out prompts
-before it is stored. Table~\ref{tab:positioning} compares the operations that each family supports.
+before it is stored. Moreover, unlike SoLA~\cite{luo2026sola}, we verify exact removal empirically at the
+bit level: across 1500 unremoved facts in saved ledgers (\entry{169}, \entry{170}), removing 100 entries
+preserves conditional accuracy, routing decisions, adapter digests, and exact generated output strings at
+100.0\%. Table~\ref{tab:positioning} compares the operations that each family supports.
 
 \begin{table}[t]
 \centering
@@ -932,37 +939,40 @@ confirmed that conditional retention among pre-removal correct facts, route iden
 identity, and exact text identity were all \N{169:pooled:e161_e168_saved:exact_text_identity}, showing
 that unconditional retention double-counted the pre-removal edit misses.
 
-A targeted mechanism ablation on 100 CounterFact and 100 zsRE development facts (\entry{169}) verified
-that KLOD's linear logit-odds hinge is mechanistically essential alongside non-target and prefix KL:
-removing the hinge (pure cross-entropy plus non-target and prefix KL) dropped CounterFact paraphrase
-accuracy from \N{167:counterfact_dev:unified_L20_25_k99:paraphrase_accuracy} to
+A targeted ablation on 100 CounterFact and 100 zsRE development facts (\entry{169}) showed that removing
+KLOD's hinge (pure cross-entropy plus non-target and prefix KL) dropped CounterFact paraphrase accuracy
+from \N{167:counterfact_dev:unified_L20_25_k99:paraphrase_accuracy} to
 \N{169:counterfact_dev:ce_ntkl_nohinge:paraphrase_accuracy}
 \CI{169:counterfact_dev:ce_ntkl_nohinge:paraphrase_accuracy} and zsRE paraphrase from 0.89 to
-\N{169:zsre_dev:ce_ntkl_nohinge:paraphrase_accuracy}, because cross-entropy's vanishing $(1{-}p)$
-gradient halts early against non-target KL. Scanning $\alpha$ above 0.99 to 0.995 and 0.999 lowered
-wrong-route retention (\N{169:counterfact_dev:klod_a995:wrong_route_retention},
-\N{169:counterfact_dev:klod_a999:wrong_route_retention}) without improving accuracy, confirming
-$\alpha{=}0.99$ as the peak. Applying the hinge to the first target token and cross-entropy to
-continuation tokens raised zsRE development edit accuracy to
-\N{169:zsre_dev:hinge99_cetail:edit_accuracy} while keeping CounterFact paraphrase at
-\N{169:counterfact_dev:hinge99_cetail:paraphrase_accuracy}, and pairing it with a store-independent
-write-time self-check (one 28-step retry, still gated by $\kappa$, if a fact's own probe misses
-\texttt{word\_hit}) resolved 4 of 5 remaining multi-token misses. Calibrated on $n{=}300$ balanced benign
-facts ($\kappa{=}\N{169:pooled:vnext_klod_cetail_n300:kappa_p99}$
+\N{169:zsre_dev:ce_ntkl_nohinge:paraphrase_accuracy}. This behavior is consistent with the explanation
+that cross-entropy's $(1{-}p)$ logit gradient vanishes early against non-target KL whereas KLOD's linear
+logit-odds hinge maintains a constant gradient up to the threshold. Scanning $\alpha$ above 0.99 to 0.995
+and 0.999 lowered wrong-route retention (\N{169:counterfact_dev:klod_a995:wrong_route_retention},
+\N{169:counterfact_dev:klod_a999:wrong_route_retention}) without improving accuracy, placing the peak at
+$\alpha{=}0.99$. Applying the hinge to the first target token and cross-entropy to continuation tokens
+raised zsRE development edit accuracy to \N{169:zsre_dev:hinge99_cetail:edit_accuracy} while keeping
+CounterFact paraphrase at \N{169:counterfact_dev:hinge99_cetail:paraphrase_accuracy}, and pairing it with
+a store-independent write-time self-check (one 28-step retry, still gated by $\kappa$, if a fact's own
+probe misses \texttt{word\_hit}) resolved 4 of 5 remaining multi-token misses. Calibrated on $n{=}300$
+balanced benign facts ($\kappa{=}\N{169:pooled:vnext_klod_cetail_n300:kappa_p99}$
 \CI{169:pooled:vnext_klod_cetail_n300:kappa_p99}), the divergence check rejected
 \Pct{169:pooled:vnext_klod_cetail_n300:harmful_reject_rate}\% (75/75) of coarse out-of-recipe harmful
 adapters (AUROC \N{169:pooled:vnext_klod_cetail_n300:auroc_canary_50} for ${>}50\%$ canary corruption and
-\N{169:pooled:vnext_klod_cetail_n300:auroc_ret_drop_40} for ${>}40\%$ retention drop), whereas for mild
-wrong-route loss (${>}15\%$ drop) AUROC is \N{169:pooled:vnext_klod_cetail_n300:auroc_ret_drop_15} and
-120 of 121 benign mild-harm adapters pass $\kappa$; thus the check stops coarse damage and does not
+\N{169:pooled:vnext_klod_cetail_n300:auroc_ret_drop_40} for ${>}40\%$ retention drop). In the mild-harm
+regime, however, 121 of the 300 benign adapters (40.3\%) lose more than 15\% wrong-route retention when
+misrouted, and 120 of those 121 pass $\kappa$ (pooled AUROC
+\N{169:pooled:vnext_klod_cetail_n300:auroc_ret_drop_15}); thus the check stops coarse damage and does not
 eliminate the ordinary cost of a wrong route.
 
 We pinned entry~169 (\texttt{prereg-ss169}) with eight independent criteria on a second unseen draw of
 800 facts (seed 175, disjoint from all prior draws; \entry{170}, Table~\ref{tab:vnext}). Seven of eight
-criteria held: zsRE edit accuracy jumped to \N{170:zsre:vnext_klod_cetail:edit_accuracy}
-(\N{170:zsre:vnext_klod_cetail:edit_single_tok} on 30 single-token and
-\N{170:zsre:vnext_klod_cetail:edit_multi_tok} on 370 multi-token targets), zsRE paraphrase reached
-\N{170:zsre:vnext_klod_cetail:paraphrase_accuracy}, conditional retention and exact text identity were
+criteria held: zsRE edit accuracy (the prompt checked by the write-time self-check) reached
+\N{170:zsre:vnext_klod_cetail:edit_accuracy} (\N{170:zsre:vnext_klod_cetail:edit_single_tok} on 30
+single-token and \N{170:zsre:vnext_klod_cetail:edit_multi_tok} on 370 multi-token targets), while unseen
+zsRE paraphrases reached \N{170:zsre:vnext_klod_cetail:paraphrase_accuracy}. Because the self-check probes
+the edit prompt itself, edit accuracy is partly by construction; the 28-step retry triggered on 2/400
+CounterFact writes (rescuing 2/2 edits and 2/2 unseen paraphrases) and 22/400 zsRE writes (rescuing 19/22
+edits and 21/22 unseen paraphrases, all under $\kappa$). Conditional retention and exact text identity were
 \N{170:counterfact:vnext_klod_cetail:conditional_retention} on both datasets, CounterFact edit reached
 \N{170:counterfact:vnext_klod_cetail:edit_accuracy} with E3 leak
 \N{170:counterfact:vnext_klod_cetail:leak_rate_e3}, wrong-route retention reached
@@ -970,13 +980,25 @@ criteria held: zsRE edit accuracy jumped to \N{170:zsre:vnext_klod_cetail:edit_a
 (\N{170:counterfact:vnext_klod_cetail:wrong_route_minus_both_r2} over rank-2 with note,
 \N{170:counterfact:vnext_klod_cetail:wrong_route_minus_adapter_r2} over rank-2 alone), and 0/1000
 MMLU/ARC questions were routed (\N{170:counterfact:vnext_klod_cetail:mmlu_arc_forced_diff} forced diff).
-The single narrow miss was CounterFact routed paraphrase accuracy
-(\N{170:counterfact:vnext_klod_cetail:paraphrase_accuracy} against the 0.80 rule; pooled 0.793 across the
-800 unseen CounterFact facts of entries~168 and~170). Following the pinned promotion rule,
-\texttt{adapter\_mode="legacy"} remains the library default, guarded by an explicit runtime warning when
-combined with unified prompts (calling \texttt{use\_prompts(store, LEGACY\_PROMPTS)} restores the
-measured entry~146 system), while the calibrated KLOD configuration and \texttt{lang\_split} remain
-opt-in settings.
+CounterFact routed paraphrase accuracy missed the 0.80 bar at
+\N{170:counterfact:vnext_klod_cetail:paraphrase_accuracy}; pooled across both independent unseen draws
+(\entry{168} and \entry{170}, $n{=}800$), it sits at 0.793 ($\pm 0.028$), so the 0.80 bar bisected the
+sampling distribution and the $\approx 0.11$ gap from development (0.90) reflects both routing coverage
+and winner's curse from selecting the recipe on the same 100 development facts. To quantify the exact
+trade-off without a third fresh draw, a paired descriptive reading of the legacy entry~146 system on the
+same 400 unseen CounterFact facts (\entry{171}) reached
+\N{171:counterfact:legacy_fresh175:paraphrase_accuracy} paraphrase accuracy,
+\N{171:counterfact:legacy_fresh175:wrong_route_retention_24} wrong-route retention, and
+\N{171:counterfact:legacy_fresh175:write_seconds_median}\,s median write time (373\,KB): the 144\,KB KLOD
+recipe trades \N{171:counterfact:klod_minus_legacy_fresh175:diff_paraphrase_accuracy}
+\CI{171:counterfact:klod_minus_legacy_fresh175:diff_paraphrase_accuracy} on CounterFact paraphrases for
+\N{171:counterfact:klod_minus_legacy_fresh175:diff_wrong_route_24}
+\CI{171:counterfact:klod_minus_legacy_fresh175:diff_wrong_route_24} on wrong-route retention, 2.6$\times$
+smaller storage, 5.2$\times$ faster writes, and a unified-prompt calibrated $\kappa$. Following the pinned
+promotion rule, \texttt{adapter\_mode="legacy"} remains the library default, guarded by an explicit
+runtime warning when combined with unified prompts (calling \texttt{use\_prompts(store, LEGACY\_PROMPTS)}
+restores the measured entry~146 system), while the calibrated KLOD configuration and \texttt{lang\_split}
+remain opt-in settings.
 
 Measured on an RTX~5060 over 100 routed and 100 never-routed queries (5 repeats each) against the saved
 998-entry CounterFact ledger (\entry{166}), median time to first token is
@@ -1039,8 +1061,11 @@ leaks into neighboring relations, fails on Turkish questions, changes about half
 wrong route reaches, and relies on a Turkish-anchor divergence limit that did not protect the unified
 serving prompt. Two tagged follow-ups with 144\,KB localized \texttt{down\_proj} KLOD ($\alpha{=}0.99$)
 adapters and a language-split router repair wrong-route retention, Turkish routing, coarse out-of-recipe
-harm rejection, and (with continuation cross-entropy and write-time self-check) multi-token zsRE accuracy,
-leaving a narrow CounterFact free-generation paraphrase margin near 0.78--0.80.
+harm rejection, bit-exact post-removal text identity, and (with continuation cross-entropy and write-time
+self-check) multi-token zsRE accuracy, trading
+\N{171:counterfact:klod_minus_legacy_fresh175:diff_paraphrase_accuracy} on CounterFact free-generation
+paraphrases for \N{171:counterfact:klod_minus_legacy_fresh175:diff_wrong_route_24} on wrong-route
+retention relative to the legacy 373\,KB adapter on the same 400 unseen facts.
 Attempts to make the store cheaper or more local via a hypernetwork or null-space projection failed their
 registered rules. The record of all runs, failed ones included, is published with the code.
 

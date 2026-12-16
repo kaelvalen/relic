@@ -320,3 +320,8 @@ entry,section,dataset,arm,metric,value,ci_low,ci_high,n,facts,scoring,source,not
 170,vnext_fresh175,zsre,vnext_klod_cetail,removal_return,1.000,,,100,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,same_text 1.000; median 6.5 ms
 170,vnext_fresh175,zsre,vnext_klod_cetail,removal_retention,0.990,,,300,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,unconditional 0.990; conditional 1.000 (297/297); exact_text_identity 1.000
 170,vnext_fresh175,zsre,vnext_klod_cetail,conditional_retention,1.000,,,297,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,297/297; exact_text_identity 1.000 (300/300)
+171,vnext_paired,counterfact,legacy_fresh175,paraphrase_accuracy,0.868,,,400,fresh,word,notless_eval_cf_fresh175.json,exact 0.8675 (RELATION_TAU; 0.8700 global); E146 legacy on same fresh175 facts
+171,vnext_paired,counterfact,legacy_fresh175,wrong_route_retention_24,0.578,,,1000,n/a,substring,notless_eval_cf_fresh175.json,64 tok 0.582; word 0.557; median write 9.71 s
+171,vnext_paired,counterfact,legacy_fresh175,write_seconds_median,9.71,,,400,fresh,seconds,notless_eval_cf_fresh175.json,exact 9.707 s vs 1.857 s for KLOD (5.2x slower)
+171,vnext_paired,counterfact,klod_minus_legacy_fresh175,diff_paraphrase_accuracy,-0.085,-0.120,-0.050,400,fresh,word,paired_fresh175_klod_vs_legacy.json,paired E170 KLOD (0.7825) minus E146 legacy (0.8675); 44 legacy-only vs 10 KLOD-only
+171,vnext_paired,counterfact,klod_minus_legacy_fresh175,diff_wrong_route_24,+0.219,+0.184,+0.254,1000,n/a,substring,paired_fresh175_klod_vs_legacy.json,paired 24-tok wrong-route retention (0.797 vs 0.578); word +0.217; 64-tok +0.225

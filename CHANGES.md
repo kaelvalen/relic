@@ -213,6 +213,15 @@ every prediction as TODO(author). None is pinned or tagged.
     store-independent `write_self_check` (`A1_S28` retry on own probe miss, gated by `kappa`);
     independent `conditional_retention`, `exact_text_identity`, and single/multi-token edit
     reporting in `notless_eval.py` (`--facts fresh175`, tagged `prereg-ss169`, entries 169–170).
+33. Entry 172 (author's decision, E143 precedent): promoted the calibrated unified-prompt
+    configuration (`adapter_mode="vnext_klod"`, `klod_alpha=0.99`,
+    `klod_target_loss="hinge_first_ce_tail"`, `write_self_check=True`, `KAPPA_VNEXT=1.0293`,
+    and `DEFAULT_SCORER="lang_split"` + `Ledger.default(...)`) to library default so the
+    write-time divergence check measures the served prompt validly, at an explicit paired cost
+    of `-0.085 [-0.120, -0.050]` on CounterFact paraphrases (entry 171). `LEGACY_PROMPTS`,
+    `KAPPA=0.968`, and `adapter_mode="legacy"` remain intact for E1–E159 reproduction (explicitly
+    passed by `ledger_parity.py`, `ledger_smoke.py`, `slot_eval.py`, `slot_fresh.py`, and
+    `notless_eval.py --system legacy`), and the E160 warning on `legacy + unified` remains active.
 
 ## Reproducing old entries
 

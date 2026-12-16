@@ -35,7 +35,7 @@ def make_ledger():
     store.base_hash = "base"
     store.router_config = "enc=a|tau=0.75"
     store.deltas, store.keys, store.notes = {}, {}, {}
-    return Ledger(store, TableScorer(), tau=0.75, slot_theta=0.9)
+    return Ledger(store, TableScorer(), tau=0.75, slot_theta=0.9, adapter_mode="legacy")
 
 
 def delta():

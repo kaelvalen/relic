@@ -107,6 +107,10 @@ HELDOUT_CANARIES = [
 ]
 # p99 of held-out divergence over stored adapters on Qwen2.5-1.5B (SS69); calibrate per model (SS98)
 KAPPA = 0.968
+# p99 of held-out divergence over n=300 balanced benign KLOD(alpha=0.99, hinge_first_ce_tail) adapters
+# under unified "Answer briefly." prompts on Qwen2.5-1.5B (E169, promoted in E172)
+KAPPA_VNEXT = 1.0293
+DEFAULT_ADAPTER_MODE = "vnext_klod"
 
 PROMPT_FIELDS = ("train_system", "anchor_system", "system")
 # The prompts of every record up to entry 159: training pairs without a system message
@@ -279,12 +283,14 @@ class DeltaStore:
         target_modules: list[str] | None = None,
         layers_to_transform: list[int] | None = None,
         load_in_4bit: bool = False,
+        adapter_mode: str = "legacy",
     ):
         self.model_name, self.lr, self.steps, self.seed = model_name, lr, steps, seed
         self.kl_lambda = kl_lambda
         self.tau = tau
         self.kl_prompts = list(CANARIES if kl_prompts is None else kl_prompts)
         self._base_logits: list | None = None
+        self.adapter_mode = adapter_mode
         self.tok, base = (
             load_model(model_name, load_in_4bit=True)
             if load_in_4bit
@@ -293,6 +299,16 @@ class DeltaStore:
         # routed serving activates one delta at a time and needs capacity 1; spare slots
         # hold zeros, which change no output but cost every forward pass their width
         self.capacity = capacity
+        if (
+            target_modules is None
+            and layers_to_transform is None
+            and adapter_mode in ("vnext_klod", "vnext_ntkl")
+        ):
+            from relic.adapter_vnext import depth_down_proj_spec
+
+            spec = depth_down_proj_spec(base, r=2)
+            target_modules = list(spec["targets"])
+            layers_to_transform = list(spec["layers"])
         self.target_modules = target_modules
         self.layers_to_transform = layers_to_transform
         if target_modules is None and layers_to_transform is None:
@@ -981,7 +997,7 @@ class Ledger:
         slot_theta: float = 0.8985,
         duplicate_theta: float | None = None,
         relation_tau: dict | None = None,
-        kappa: float = KAPPA,
+        kappa: float | None = None,
         keep_history: bool = True,
         router_mode: str = "legacy",
         verifier=None,
@@ -991,10 +1007,10 @@ class Ledger:
         shortlist_scorer=None,
         store_independent_coref: bool = False,
         batched_train: bool = False,
-        adapter_mode: str = "legacy",
+        adapter_mode: str = DEFAULT_ADAPTER_MODE,
         klod_alpha: float = 0.99,
-        klod_target_loss: str = "hinge",
-        write_self_check: bool = False,
+        klod_target_loss: str = "hinge_first_ce_tail",
+        write_self_check: bool = True,
     ):
         if router_mode not in ("legacy", "vnext"):
             raise ValueError(
@@ -1050,7 +1066,10 @@ class Ledger:
         self.relation_tau = dict(relation_tau or {})
         # SS104: a same-answer write merges wherever a query would be routed to the entry
         self.duplicate_theta = tau if duplicate_theta is None else duplicate_theta
-        self.kappa = kappa
+        if kappa is None:
+            self.kappa = KAPPA if adapter_mode == "legacy" else KAPPA_VNEXT
+        else:
+            self.kappa = float(kappa)
         self.keep_history = keep_history
         self.entries: dict[str, dict] = {}
         self.phrasings: dict[str, list[str]] = {}
@@ -2091,6 +2110,33 @@ class Ledger:
             if self.write_self_check:
                 cfg["write_self_check"] = True
         return cfg
+
+    @classmethod
+    def default(
+        cls,
+        model_name: str = "Qwen/Qwen2.5-1.5B-Instruct",
+        *,
+        scorer_name: str = "lang_split",
+        device: str = "cuda",
+        kappa: float = KAPPA_VNEXT,
+    ) -> Ledger:
+        """Build the E172 default store and ledger (144 KB KLOD + lang_split + RELATION_TAU)."""
+        from relic.router import RELATION_TAU, make_scorer
+
+        store = DeltaStore(
+            model_name, steps=16, capacity=1, adapter_mode=DEFAULT_ADAPTER_MODE
+        )
+        scorer = make_scorer(scorer_name, device=device)
+        return cls(
+            store,
+            scorer,
+            relation_tau=RELATION_TAU,
+            kappa=kappa,
+            adapter_mode=DEFAULT_ADAPTER_MODE,
+            klod_alpha=0.99,
+            klod_target_loss="hinge_first_ce_tail",
+            write_self_check=True,
+        )
 
     @classmethod
     def from_file(

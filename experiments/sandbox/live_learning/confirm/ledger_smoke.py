@@ -45,6 +45,7 @@ def main() -> None:
         0.8985,
         relation_tau=RELATION_TAU,
         keep_history=False,  # the smoke of entries 121 and 144: removal empties the store
+        adapter_mode="legacy",
     )
     empty = ledger.state_hash()
     off_topic = "What is the capital of France?"
@@ -77,6 +78,7 @@ def main() -> None:
             0.8985,
             relation_tau=RELATION_TAU,
             keep_history=False,
+            adapter_mode="legacy",
         )
         reloaded.load(path)
         assert reloaded.state_hash() == ledger.state_hash()

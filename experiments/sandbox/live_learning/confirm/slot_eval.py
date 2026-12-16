@@ -135,6 +135,7 @@ def evaluate(dataset, store, scorer, theta_slot, raw_cf, duplicate_theta=None):
         theta_slot,
         duplicate_theta or theta_slot,
         keep_history=False,  # SS96/SS104 as run: an update drops the entry it replaces
+        adapter_mode="legacy",
     )
     holder, events = {}, []
     for f in facts:

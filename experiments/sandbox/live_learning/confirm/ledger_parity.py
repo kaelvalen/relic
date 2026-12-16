@@ -53,6 +53,7 @@ def main() -> None:
         0.7501,
         0.8985,
         keep_history=False,
+        adapter_mode="legacy",
     )
     rows = []
     for key in chosen:

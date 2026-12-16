@@ -391,7 +391,14 @@ def test_pretokenization_batched_train_and_deduplication(tmp_path, monkeypatch):
     # Ledger(batched_train=True) persists & passes batched=True in _ladder
     led_store = make_ledger().store
     led_store.kl_lambda = 1.0
-    led = Ledger(led_store, TableScorer(), 0.75, 0.9, batched_train=True)
+    led = Ledger(
+        led_store,
+        TableScorer(),
+        0.75,
+        0.9,
+        batched_train=True,
+        adapter_mode="legacy",
+    )
     seen_kw = []
     monkeypatch.setattr(
         ledger_mod,
@@ -755,3 +762,18 @@ def test_write_self_check_retries_at_28_steps_when_probe_misses(monkeypatch):
     assert seen_steps == [16, 28]
     assert led.store.steps == 16
     assert ev["rung"] == "A1_S28"
+
+
+def test_ledger_defaults_match_e172_promoted_config():
+    from relic.ledger import DEFAULT_ADAPTER_MODE, KAPPA_VNEXT
+    from relic.router import DEFAULT_SCORER
+
+    store = make_ledger().store
+    led = Ledger(store, TableScorer())
+    assert DEFAULT_ADAPTER_MODE == "vnext_klod"
+    assert DEFAULT_SCORER == "lang_split"
+    assert led.adapter_mode == "vnext_klod"
+    assert led.klod_alpha == 0.99
+    assert led.klod_target_loss == "hinge_first_ce_tail"
+    assert led.write_self_check is True
+    assert led.kappa == KAPPA_VNEXT == 1.0293

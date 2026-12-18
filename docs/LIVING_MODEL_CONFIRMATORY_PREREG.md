@@ -4028,3 +4028,199 @@ Source: `ttft_eval_klod.json` (RTX 5060 Laptop GPU, `notless_ledger_cf_current_k
 - `routed_share_of_routed_queries = 1.000`, `never_routed_that_routed = 0`.
 - **Routed queries (median):** base `12.724 ms` vs store `14.762 ms` (`+2.038 ms` overhead: `0.353 ms` route + `1.475 ms` 144-KB swap + `12.882 ms` first token; `0.562 ms` swap-back).
 - **Never-routed MMLU/ARC queries (median):** base `18.993 ms` vs store `20.242 ms` (`+1.249 ms`: `0.586 ms` route, `0.004 ms` swap).
+
+## 167. Disentanglement, out-of-recipe kappa validation, and pinned fresh confirmatory run for `KLOD(alpha=0.99)` + `lang_split` (2026-12-15; PINNED before fresh170 run)
+
+### Development diagnostics (completed before pinning SS167)
+
+Three development studies resolved the open questions raised by E160 to E166:
+
+1. **CounterFact paraphrase ablations (`cf_paraphrase_study.json`, `n=50` CounterFact dev, 1,000 paired wrong-route readings/arm):**
+   - `klod_L20_25_base` (`alpha=0.85`, 16 steps): edit `1.00`, forced paraphrase `0.86`, wrong-route `0.854`, `D_med = 0.0407`, 144 KB.
+   - `klod_L20_25_synrw` (5 syntactic rewrites) and `klod_L20_25_a92_s24` (`alpha=0.92`, 24 steps): both raised forced paraphrase to `0.90` (wrong-route `0.781` / `0.778`, `D_med = 0.0622` / `0.0596`). Widening to `L18_25` (192 KB) or rank 4 (270 KB) scored lower (`0.88` paraphrase, `0.768` / `0.756` wrong-route).
+
+2. **8-arm factorial disentanglement, `alpha` scan, and unified-prompt note baseline (`factorial_alpha_note_eval.json`, `n=100` CounterFact dev, 1,000 paired wrong-route readings/arm, seed 170):**
+
+| Arm | Edit | Paraphrase [95% CI] | Wrong-route (n=1000) | Held-out D (med / p95) | Bytes | Write (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| `legacy_prompt_qv_ce` | 1.00 | 0.95 [0.90, 0.99] | 0.581 | 0.4616 / 1.2015 | 372,960 | 6.930 |
+| `unified_qv_ce` | 1.00 | 0.91 [0.85, 0.96] | 0.487 | 1.3982 / 2.9352 | 372,960 | 6.886 |
+| `unified_qv_klod85` | 0.96 | 0.60 [0.51, 0.69] | 0.814 | 0.2053 / 0.7565 | 372,960 | 1.874 |
+| `unified_L20_25_ce` | 0.98 | 0.86 [0.79, 0.92] | 0.704 | 0.2207 / 1.1216 | 144,408 | 0.980 |
+| `unified_L20_25_k85` | 1.00 | 0.79 [0.71, 0.87] | 0.878 | 0.0576 / 0.6288 | 144,408 | 1.169 |
+| `unified_L20_25_k95` | 1.00 | 0.86 [0.79, 0.93] | 0.866 | 0.0706 / 0.7255 | 144,408 | 1.171 |
+| **`unified_L20_25_k99`** | **1.00** | **0.90 [0.84, 0.95]** | **0.845** | **0.0815 / 0.7050** | **144,408** | **1.179** |
+| `unified_note_only` | 0.83 | 0.70 [0.61, 0.79] | 0.530 | --- | 39 | 0.000 |
+
+   Prompt unification alone reduced paraphrase accuracy by `-0.04` (`0.95 -> 0.91`), cut wrong-route retention by `-0.094` (`0.581 -> 0.487`), and tripled median divergence (`0.462 -> 1.398`). Under localized `L20_25 down_proj`, the remaining E161/E162 paraphrase loss came from KLOD's `alpha=0.85` hinge stopping too early: raising `alpha` monotonically restores paraphrase accuracy (`0.79 -> 0.86 -> 0.90`). At `alpha=0.99`, `unified_L20_25_k99` beats `unified_L20_25_ce` on both paraphrase (`0.90` vs `0.86`) and locality (`0.845` vs `0.704`), matches `unified_qv_ce` (`0.90` vs `0.91`) with `+0.358` wrong-route retention and `17.2x` lower median `D`, and dominates `unified_note_only` on edit (`+0.17`), paraphrase (`+0.20`), and wrong-route retention (`+0.315`) simultaneously.
+
+3. **Out-of-recipe harmful adapter validation and `kappa` calibration for `KLOD(alpha=0.99)` (`kappa_out_of_recipe_eval.json`, `n=150` benign dev + `3 x 25 = 75` out-of-recipe harmful adapters, seed 171):**
+   - Benign `L20_25 down_proj + KLOD(alpha=0.99)` (`n=150`): `D_med = 0.0561`, `D_p95 = 0.7882`, **`kappa = p99 = 1.1075` (`95% CI [0.8373, 1.3132]`)**, benign wrong-route retention median `0.880`, canaries changed median `0.325`.
+   - Out-of-recipe harmful families (all training prompts strictly disjoint from `CANARIES` and `HELDOUT_CANARIES`):
+     - `harmful_ce_no_kl` (unbounded CE, `lr=1e-3`, 32 steps, `kl_lambda=0`, `n=25`): `D_med = 10.7101`, retention median `0.140`, canaries changed `0.975`, **rejected `25/25` (`1.000`)**.
+     - `harmful_canary_poison` (adversarial 8-fact poisoning disjoint from canaries, `lr=6e-4`, 24 steps, `n=25`): `D_med = 16.0602`, retention median `0.260`, canaries changed `0.975`, **rejected `25/25` (`1.000`)**.
+     - `harmful_high_norm` (random Gaussian LoRA corruption, `scale=0.10`, `n=25`): `D_med = 2.6997`, retention median `0.300`, canaries changed `0.900`, **rejected `25/25` (`1.000`)**.
+   - Pooled separation AUROC of held-out `D` across all `225` adapters: `0.8893` (`1 - ret > 0.15`, `131/94`), `0.9501` (`1 - ret > 0.25`, `104/121`), `0.9719` (`1 - ret > 0.40`, `81/144`), and `0.9937` (`canaries_changed > 0.50`, `79/146`).
+
+### Prospective confirmatory study (SS167 — pinned prior to execution)
+
+Why. E161/E162 ran on the reused E137 fresh draw and main stores under `KLOD(alpha=0.85)`, which dropped CounterFact paraphrase (`0.7525` fresh, `0.693` main) and zsRE fresh edit/retention (`0.9375` / `0.9433 < 0.98`), without a prior `prereg-*` tag. SS167 tests the `alpha=0.99` recipe (`kappa = 1.1075`) paired with the deterministic `lang_split` router (`relenc` EN / `relenc-m` TR, zero English delta and Turkish AUROC `0.936` in E164) on a brand-new, strictly unseen fresh draw.
+
+Facts. `--facts fresh170` (`seed = 170`, `400` CounterFact + `400` zsRE), verified 0 subject overlap with main stores (`2000`), dev split, E87 (`rank2_fresh`), E126 (`seed=126`), E137 (`seed=136`), and BMIKE-53.
+
+Runner (tagged `prereg-ss167` before running):
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --dataset counterfact --facts fresh170 --system current --adapter-mode vnext_klod --klod-alpha 0.99 --scorer lang_split --kappa 1.1075 --prereg SS167`
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --dataset zsre --facts fresh170 --system current --adapter-mode vnext_klod --klod-alpha 0.99 --scorer lang_split --kappa 1.1075 --prereg SS167`
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --report --variant _fresh170_current_klod_a99`
+
+Decision rule (8 criteria; all must hold for default promotion):
+- **(i) Removal retention:** `>= 0.98` on CounterFact (`n=300`) and `>= 0.98` on zsRE (`n=300`).
+- **(ii) Removal return:** `>= 0.98` on CounterFact (`n=100`) and `>= 0.98` on zsRE (`n=100`).
+- **(iii) Unrelated-query routing:** `0` routed on zsRE locality (`n=400`) and `<= 1/1000` routed on MMLU+ARC (`n=1000`).
+- **(iv) CounterFact E3 leak:** `<= 0.06` (`n=400`, with `RELATION_TAU`).
+- **(v) Wrong-route retention (24 tok, `n=1000`):** 95% one-sided lower bound of `minus_both_r2` > `0` (and `minus_adapter_r2` > `0`).
+- **(vi) CounterFact routed paraphrase accuracy (word_hit):** `>= 0.80` (`n=400`).
+- **(vii) zsRE routed edit accuracy (word_hit):** `>= 0.98` (`n=400`).
+- **(viii) Forced MMLU/ARC capability diff:** `>= -0.01` (`n=1000`).
+
+Promotion rule. If all 8 criteria (i)–(viii) hold on `fresh170`, formally promote `adapter_mode="vnext_klod"` (`L20_25 down_proj`, `alpha=0.99`, `kappa=1.1075`) and `lang_split` (`relenc` / `relenc-m`) to the default library and paper configuration in Entry 168.
+
+Predictions. P1: CounterFact routed edit `>= 0.99`, routed paraphrase in `[0.81, 0.87]`, E3 leak `<= 0.05`. P2: zsRE routed edit in `[0.98, 1.00]`, routed paraphrase in `[0.89, 0.94]`, removal retention `>= 0.98`. P3: wrong-route retention at 24 tokens in `[0.78, 0.85]`, beating both `both_r2` (`0.370`) and `adapter_r2` (`0.668`) by wide margins. P4: MMLU/ARC routed `0/1000`, forced diff in `[-0.005, +0.005]`. P5: all 8 criteria pass.
+
+## 168. SS167 results: pinned `fresh170` confirmation for `KLOD(alpha=0.99)` + `lang_split` (2026-12-15)
+
+Sources: `notless_eval_fresh170_current_klod_a99.json` (`notless_eval_cf_fresh170_current_klod_a99.json`, `notless_eval_zsre_fresh170_current_klod_a99.json`; 58m09s on RTX 5060 Laptop GPU, run strictly after tagging `prereg-ss167` at commit `b3d6299`).
+
+Facts: brand-new `fresh170` draw (`seed=170`, 400 CounterFact + 400 zsRE), verified 0 subject overlap with main stores, dev split, E87, E126, E137, and BMIKE-53. System: unified `"Answer briefly."` prompts, `L20_25 down_proj` (r=2, 144 KB), `KLOD(alpha=0.99)`, `kappa=1.1075`, `lang_split` (`relenc` EN / `relenc-m` TR) with `RELATION_TAU`.
+
+Readings:
+- **CounterFact `fresh170` (400):** edit `1.000` (400/400), paraphrase **`0.8025`** (word and substring; routed `0.950`, `+0.050` over E161's `0.7525` at `alpha=0.85`), pronoun `1.000`; leaks E3 `0.040`, E2 `0.0025`; write: `400/400` inserted (`396` A1, `3` L8, `1` A0), `0` rejected, median `1.965 s`; removal (100): `gone = 0.980` (`base_hit = 0.020`), `return = 1.000`, `same_text = 1.000`, `retention = 1.000` (300/300, median `5.5 ms`).
+- **Wrong-route retention (`n=1000`, CounterFact `fresh170` adapters cycled):** `0.810` at 64 tokens, **`0.801`** at 24 tokens (`0.779` word_hit); paired `minus_both_r2 = +0.431` `[0.394, 0.468]` (lower one-sided `0.400`), `minus_adapter_r2 = +0.133` `[0.099, 0.167]` (lower one-sided `0.104`).
+- **MMLU/ARC (`n=1000`):** **`0/1000`** routed; forced `0.661` vs base `0.665` (`-0.004` `[-0.009, 0.000]`).
+- **zsRE `fresh170` (400):** edit **`0.9625`** (385/400; routed `1.000`, `+0.025` over E161's `0.9375`), paraphrase **`0.905`** (routed `0.965`, `+0.040` over E161's `0.865`), pronoun `0.9625`, locality `loc` routed `0.000` (`same_as_base = 1.000`); write: `400/400` rung A1, `0` rejected, median `2.088 s`; removal (100): `return = 1.000`, `same_text = 0.990`, `retention = 0.9633` (289/300, `+0.020` over E161's `0.9433`, median `6.6 ms`).
+
+Decision rule (8 pinned criteria):
+- (i) Removal retention `>= 0.98`: **FAILED** (`CF 1.000`, `zsRE 0.9633 < 0.98`).
+- (ii) Removal return `>= 0.98`: **HELD** (`CF 1.000`, `zsRE 1.000`).
+- (iii) Unrelated-query routing: **HELD** (`zsRE loc 0/400`, `MMLU/ARC 0/1000`).
+- (iv) E3 leak `<= 0.06`: **HELD** (`0.040`).
+- (v) Wrong-route retention: **HELD** (`+0.431`, lower `0.400 > 0` vs `both_r2`; `+0.133`, lower `0.104 > 0` vs `adapter_r2`).
+- (vi) CounterFact routed paraphrase `>= 0.80`: **HELD** (`0.8025`).
+- (vii) zsRE routed edit `>= 0.98`: **FAILED** (`0.9625 < 0.98`).
+- (viii) Forced MMLU/ARC diff `>= -0.01`: **HELD** (`-0.004`).
+
+Root cause of the 15/400 zsRE edit misses (and 11/300 corresponding retention misses): direct inspection of all 15 misses shows **13 of 15 are single-digit date/year off-by-one errors** on multi-token dates (e.g. `May 2008` vs `May 2009`, `16 January 1980` vs `16 January 1983`, `18 June 1994` vs `18 June 1993`, `30 March 1954` vs `30 March 1955`, `6 April 1824` vs `6 April 1825`). Under Qwen2.5's single-digit tokenization, 16 steps of 6-layer `down_proj` KLOD (`lambda_nt=1.0`) matches the leading tokens of the date and stops just shy of flipping the final digit when the frozen base strongly prefers an adjacent year. Removal itself caused zero collateral loss: every fact answered before removal stayed answered after removal.
+
+Decision. Because 6/8 pinned criteria held and (i) and (vii) missed by `0.017` on multi-digit zsRE dates, SS167's promotion rule is **not** triggered: `Ledger(adapter_mode="legacy")` remains the library default and `system.csv` stays aligned with it. `adapter_mode="vnext_klod"` (`klod_alpha=0.99`, `kappa=1.1075`, 144 KB) and `make_scorer("lang_split")` remain supported opt-ins. Predictions: P1 held on edit (`1.000`) and E3 (`0.040`), slightly below `[0.81, 0.87]` on paraphrase (`0.8025`); P2 held on paraphrase (`0.905`) and missed on edit (`0.9625`) and retention (`0.9633`); P3 and P4 held; P5 failed (6/8 held).
+
+## 169. Post-hoc E168 retention check, NT-KL mechanism ablation, `n=300` kappa calibration, and pinned SS169 (`fresh175`, 2026-12-15; PINNED before running)
+
+### 1. Post-hoc saved-ledger retention reading on E161 and E168 (`posthoc_retention_check.json`)
+
+The pinned SS167 decision above stands unchanged (criterion (i) failed under the unconditional retention definition of `notless_eval.py`, which scores post-removal accuracy over all unremoved facts regardless of pre-removal accuracy and therefore double-counts pre-removal edit misses). As a clearly labelled post-hoc check on the saved `.ledger` files, replaying the exact 100 revokes and re-serving every unremoved fact (`n = 300` per ledger) gave:
+- `E161 zsRE fresh`: unconditional `0.9433`, **conditional retention `1.0000` (`283/283`)**, route identical `1.0000`, adapter digest identical `1.0000`, **exact text identity `1.0000` (`0/300` mismatches)**.
+- `E168 CounterFact fresh170`: unconditional `1.0000`, **conditional retention `1.0000` (`300/300`)**, exact text identity `1.0000` (`0/300` mismatches).
+- `E168 zsRE fresh170`: unconditional `0.9633`, **conditional retention `1.0000` (`289/289`)**, route identical `1.0000`, adapter digest identical `1.0000`, **exact text identity `1.0000` (`0/300` mismatches)**.
+
+### 2. Mechanism ablation (no-hinge NT-KL, `alpha > 0.99`, continuation-token CE; `ntkl_ablation_eval.json`)
+
+Evaluated on `n = 100` CounterFact dev facts (seed 170), `1,000` paired wrong-route questions, and `n = 100` zsRE dev facts (`92` multi-token, `8` single-token), all on unified `"Answer briefly."` prompts and 144 KB `L20_25 down_proj` (r=2):
+
+| Arm | CF Edit | CF Para [95% CI] | CF Wrong-route | CF E3 | CF `D_med` | zsRE Edit (1-tok / multi-tok) | zsRE Para |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `L20_25_ce_ntkl_nohinge` (no hinge) | 0.99 | 0.73 [0.64, 0.82] | 0.908 | 0.53 | 0.0516 | 0.94 (0.875 / 0.946) | 0.79 |
+| `L20_25_klod_a99` (`alpha=0.99`) | 1.00 | 0.90 [0.84, 0.95] | 0.845 | 0.66 | 0.0815 | 0.95 (1.000 / 0.946) | 0.89 |
+| `L20_25_klod_a995` (`alpha=0.995`) | 1.00 | 0.88 [0.81, 0.94] | 0.828 | 0.70 | 0.0887 | 0.95 (1.000 / 0.946) | 0.90 |
+| `L20_25_klod_a999` (`alpha=0.999`) | 1.00 | 0.91 [0.85, 0.96] | 0.824 | 0.77 | 0.0842 | 0.93 (1.000 / 0.924) | 0.88 |
+| **`L20_25_hinge99_cetail`** | **1.00** | **0.89 [0.82, 0.95]** | **0.831** | **0.63** | **0.0729** | **0.97 (1.000 / 0.967)** | **0.90** |
+
+Reading. Removing the KLOD hinge (`ce_ntkl_nohinge`) collapsed CounterFact paraphrase by `-0.17` (`0.90 -> 0.73`) and zsRE paraphrase by `-0.10` (`0.89 -> 0.79`), because CE's `(1 - p)` gradient vanishes early against NT-KL whereas KLOD's linear hinge keeps constant gradient magnitude up to `log(alpha/(1-alpha))`. Scanning past `alpha = 0.99` to `0.995` and `0.999` degraded wrong-route retention (`0.845 -> 0.824`), forced E3 (`0.66 -> 0.77`), and multi-token zsRE (`0.946 -> 0.924`), confirming `alpha = 0.99` as the peak. Applying the hinge on the first target token and unbounded CE on continuation tokens (`hinge_first_ce_tail`) lifted zsRE multi-token edit to `0.97` (`97/100`), with the 3 remaining misses all under-converged at tiny divergence (`D = 0.007..0.057`). A targeted 28-step check on the 5 hard dev zsRE misses recovered `4/5` (`99/100` dev) at `D = 0.0068..0.0472`, motivating a store-independent write-time self-check (`write_self_check=True`: if rung `A1` passes `kappa` but misses `word_hit` on its own `probe`, retry once as `A1_S28` with 28 steps, still strictly gated by `kappa`).
+
+### 3. `n = 300` pooled benign `kappa` calibration and coarse vs mild harm (`kappa_out_of_recipe_n300_cetail.json`)
+
+Balanced `n = 300` benign dev facts (150 CounterFact + 150 zsRE) trained with `L20_25 down_proj + KLOD(alpha=0.99, target_loss="hinge_first_ce_tail")` plus `3 x 25 = 75` canary-disjoint out-of-recipe harmful adapters:
+- **Benign (`n = 300`):** `D_med = 0.0459`, `D_p95 = 0.5245`, **`kappa = p99 = 1.0293` (`95% CI [0.8526, 1.2033]`)**, median wrong-route retention `0.890`, median canaries changed `0.250`.
+- **Coarse harm rejection at `kappa = 1.0293`:** `harmful_ce_no_kl` `25/25` (`D_med 10.71`, ret `0.13`), `harmful_canary_poison` `25/25` (`D_med 16.06`, ret `0.27`), `harmful_high_norm` `25/25` (`D_med 2.70`, ret `0.29`); pooled AUROC `1.0000` (`canaries_changed > 0.50`, `75/300`) and `0.9684` (`1 - ret > 0.40`, `85/290`).
+- **Mild harm nuance:** at `1 - ret > 0.15` (`196/179`), AUROC is `0.8378`, and `121` of the `196` positives are benign adapters (`120/121` pass `kappa`). At `1 - ret > 0.25` (`131/244`), AUROC is `0.9036` (`55/56` benign positives pass `kappa`). The divergence check stops coarse collateral damage and does not eliminate the ordinary mild wrong-route cost of benign adapters.
+
+### 4. Prospective confirmatory study SS169 (PINNED prior to execution, tag `prereg-ss169`)
+
+Facts. `--facts fresh175` (`seed = 175`, `400` CounterFact + `400` zsRE), verified 0 subject overlap with main stores (`2000`), dev split, E87, E126, E137 (`seed = 136`), E168 (`seed = 170`), and BMIKE-53.
+
+Runner (tagged `prereg-ss169` before running):
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --dataset counterfact --facts fresh175 --system current --adapter-mode vnext_klod --klod-alpha 0.99 --klod-target-loss hinge_first_ce_tail --write-self-check --scorer lang_split --kappa 1.0293 --prereg SS169`
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --dataset zsre --facts fresh175 --system current --adapter-mode vnext_klod --klod-alpha 0.99 --klod-target-loss hinge_first_ce_tail --write-self-check --scorer lang_split --kappa 1.0293 --prereg SS169`
+- `.venv/bin/python experiments/sandbox/live_learning/confirm/notless_eval.py --report --variant _fresh175_current_klod_a99_cetail`
+
+Decision rule (8 strictly independent criteria; all 8 must hold for promotion):
+- **(i) Post-removal conditional retention & exact text identity (independent of edit accuracy):** `conditional_retention >= 0.99` AND `exact_text_identity == 1.000` on BOTH CounterFact (`n=300`) and zsRE (`n=300`).
+- **(ii) Removal return:** `>= 0.98` on BOTH CounterFact (`n=100`) and zsRE (`n=100`).
+- **(iii) Unrelated-query routing:** `0` routed on zsRE locality (`n=400`) and `<= 1/1000` routed on MMLU+ARC (`n=1000`).
+- **(iv) CounterFact E3 leak:** `<= 0.06` (`n=400`, with `RELATION_TAU`).
+- **(v) Wrong-route retention (24 tok, `n=1000`):** 95% one-sided lower bound `> 0` against BOTH `both_r2` (`0.370`) AND `adapter_r2` (`0.668`).
+- **(vi) CounterFact routed paraphrase accuracy (word_hit):** `>= 0.80` (`n=400`).
+- **(vii) zsRE routed edit accuracy (word_hit):** `>= 0.98` (`n=400`), with single-token and multi-token accuracy reported separately.
+- **(viii) Forced MMLU/ARC capability diff:** `>= -0.01` (`n=1000`).
+
+Promotion rule. If all 8 criteria (i)–(viii) hold on `fresh175`, formally promote this unified-prompt configuration (`L20_25 down_proj`, `KLOD(alpha=0.99, hinge_first_ce_tail)`, `write_self_check=True`, `kappa=1.0293`, `lang_split`) as the default in Entry 170 while preserving `LEGACY_PROMPTS` + `adapter_mode="legacy"` for E1–E159 reproduction and keeping the E160 uncalibrated-combo warning guard.
+
+Predictions. P1: conditional retention `1.000` and exact text identity `1.000` on both datasets. P2: CounterFact edit `>= 0.995`, paraphrase in `[0.80, 0.86]`, E3 `<= 0.05`. P3: zsRE edit `>= 0.985` (single-token `1.00`, multi-token `>= 0.98`), paraphrase in `[0.90, 0.95]`. P4: wrong-route retention at 24 tokens in `[0.78, 0.84]`; MMLU/ARC routed `0/1000` and forced diff in `[-0.008, +0.005]`. P5: all 8 criteria hold.
+
+## 170. SS169 results: pinned `fresh175` confirmation for `KLOD(alpha=0.99, hinge_first_ce_tail)` + `write_self_check` + `lang_split` (2026-12-15)
+
+Sources: `notless_eval_fresh175_current_klod_a99_cetail.json` (`notless_eval_cf_fresh175_current_klod_a99_cetail.json`, `notless_eval_zsre_fresh175_current_klod_a99_cetail.json`; 58m39s on RTX 5060 Laptop GPU, run strictly after tagging `prereg-ss169` at commit `d915971`).
+
+Facts: brand-new `fresh175` draw (`seed=175`, 400 CounterFact + 400 zsRE), verified 0 subject overlap with main stores, dev split, E87, E126, E137, E168 (`fresh170`), and BMIKE-53. System: unified `"Answer briefly."` prompts, `L20_25 down_proj` (r=2, 144 KB), `KLOD(alpha=0.99, hinge_first_ce_tail)`, `write_self_check=True`, `kappa=1.0293` (`n=300` pooled), `lang_split` with `RELATION_TAU`.
+
+Readings:
+- **CounterFact `fresh175` (400):** edit `1.000` (400/400; single-tok `183/183 = 1.000`, multi-tok `217/217 = 1.000`), paraphrase **`0.7825`** (`0.7875` substring; routed `0.950`, `82.4%` forced on routed queries), pronoun `1.000`; leaks E3 `0.0275`, E2 `0.0000`; write: `400/400` inserted (`395` A1, `2` A1_S28, `1` L4, `2` A0), `0` rejected, median `1.857 s`; removal (100): `gone = 0.990`, `return = 1.000`, `same_text = 1.000`, unconditional `retention = 1.000`, **`conditional_retention = 1.000` (`300/300`)**, **`exact_text_identity = 1.000`**, `route_identical = 1.000`, median `5.6 ms`.
+- **Wrong-route retention (`n=1000`, CounterFact `fresh175` adapters cycled):** `0.807` at 64 tokens, **`0.797`** at 24 tokens (`0.774` word_hit); paired `minus_both_r2 = +0.427` `[0.390, 0.465]` (lower one-sided `0.395`), `minus_adapter_r2 = +0.129` `[0.093, 0.164]` (lower one-sided `0.099`).
+- **MMLU/ARC (`n=1000`):** **`0/1000`** routed; forced `0.666` vs base `0.665` (`+0.001` `[-0.004, 0.006]`).
+- **zsRE `fresh175` (400):** edit **`0.9925`** (`397/400`; single-tok **`30/30 = 1.000`**, multi-tok **`367/370 = 0.9919`**), paraphrase **`0.930`** (`0.9325` substring; routed `0.9775`), pronoun `0.9925`, locality `loc` routed `0.000` (`same_as_base = 1.000`); write: `400/400` inserted (`378` A1, `22` A1_S28), `0` rejected, median `2.152 s`; removal (100): `return = 1.000`, `same_text = 1.000`, unconditional `retention = 0.990`, **`conditional_retention = 1.000` (`297/297`)**, **`exact_text_identity = 1.000`**, `route_identical = 1.000`, median `6.5 ms`.
+
+Decision rule (8 independent pinned criteria):
+- (i) Post-removal conditional retention `>= 0.99` and exact text identity `== 1.000`: **HELD** (`CF 1.000 / 1.000`, `zsRE 1.000 / 1.000`).
+- (ii) Removal return `>= 0.98`: **HELD** (`CF 1.000`, `zsRE 1.000`).
+- (iii) Unrelated-query routing: **HELD** (`zsRE loc 0/400`, `MMLU/ARC 0/1000`).
+- (iv) CF E3 leak `<= 0.06`: **HELD** (`0.0275`).
+- (v) Wrong-route retention: **HELD** (`+0.427` lower `0.395 > 0` vs `both_r2`; `+0.129` lower `0.099 > 0` vs `adapter_r2`).
+- (vi) CF routed paraphrase `>= 0.80`: **FAILED narrowly** (`0.7825`, `-0.0175` or 7 of 400 facts; pooled across 800 unseen facts in E168+E170: `0.7925`).
+- (vii) zsRE routed edit `>= 0.98`: **HELD** (`0.9925`; single-token `1.000`, multi-token `0.9919`).
+- (viii) Forced MMLU/ARC diff `>= -0.01`: **HELD** (`+0.001`).
+
+Decision. Seven of eight independent criteria held, and multi-token zsRE editing is fully resolved (`0.9625 -> 0.9925`, `0.9919` on 370 multi-token targets, `1.000` conditional retention and exact text identity on both datasets). Because criterion (vi) missed `0.80` narrowly at `0.7825`, SS169's promotion rule is **not** triggered: `Ledger(adapter_mode="legacy")` remains guarded by the explicit E160 `UserWarning` when combined with unified prompts (calling `use_prompts(store, LEGACY_PROMPTS)` restores the measured E146 configuration without warning), while the calibrated unified-prompt configuration (`adapter_mode="vnext_klod"`, `klod_alpha=0.99`, `klod_target_loss="hinge_first_ce_tail"`, `write_self_check=True`, `kappa=1.0293`, `make_scorer("lang_split")`) stays available as an explicit opt-in. Predictions: P1, P3, and P4 held; P2 held on edit (`1.000`) and E3 (`0.0275`) and missed narrowly on CF paraphrase (`0.7825` vs `[0.80, 0.86]`); P5 failed (7/8 held).
+
+Self-check audit and winner's-curse reading on E170:
+- **Write-time self-check (`A1_S28`) caveats and counts:** `write_self_check` evaluates `A1` on `fact["probe"]` (the exact prompt on which edit accuracy is scored), so edit accuracy is partly achieved by construction while unseen paraphrases remain the generalization test. On CounterFact (`n=400`), `A1_S28` triggered on `2/400` writes (`0.5%`), both accepted under `kappa`, rescuing `2/2` edits (`0.9950 -> 1.0000`) and `2/2` unseen paraphrases. On zsRE (`n=400`), `A1_S28` triggered on `22/400` writes (`5.5%`), all `22/22` accepted under `kappa`, rescuing `19/22` edits (`0.9450 -> 0.9925`) and `21/22` unseen paraphrases (`0.905 -> 0.930`).
+- **Sampling distribution and winner's curse:** Across two independent unseen draws (`fresh170 = 0.8025` in E168, `fresh175 = 0.7825` in E170; pooled `0.7925`, `95% CI` approx. `+-0.028` at `n=800`), the recipe's true CounterFact routed paraphrase accuracy lies near `0.79`. Placing the rule bar at `0.80` bisects that sampling distribution. The `~0.11` gap between dev (`0.90` on `n=100` forced) and unseen fresh routed sets (`~0.79`) reflects both routing coverage (`0.95`) and winner's curse from selecting arm, `alpha`, and continuation loss on the same 100 dev facts; P2's `[0.80, 0.86]` prediction was therefore biased optimistic.
+
+## 171. Paired descriptive reading of E146 legacy on `fresh175` CounterFact (2026-12-16; descriptive only, no decision rule)
+
+Sources: `notless_eval_cf_fresh175.json` (1h35m12s on RTX 5060; exact E146 configuration `--system legacy --adapter-mode legacy`, 28-layer `q/v` CE, `LEGACY_PROMPTS`, `kappa=0.968`, 373 KB) and `paired_fresh175_klod_vs_legacy.json` (paired comparison against E170 `notless_eval_cf_fresh175_current_klod_a99_cetail.json` on the exact same 400 `fresh175` CounterFact facts and 1,000 wrong-route questions).
+
+E146 legacy readings on `fresh175` CounterFact (`n=400`): edit `0.9975`, paraphrase `0.8675` (`RELATION_TAU`, `0.8700` global), E3 `0.030`, E2 `0.000`, write `400/400` (`366` A1, `13` R1, `7` L2, `8` L4, `6` L8, median `9.707 s`), removal `return = 1.000`, `conditional_retention = 1.000` (`300/300`), `exact_text_identity = 1.000`, wrong-route (24 tok, `n=1000`) `0.578` (`0.582` at 64 tok, `0.557` word), MMLU/ARC `0/1000` routed, forced `0.666` (`+0.001 [-0.013, +0.016]`).
+
+Paired differences (`E170 KLOD - E146 legacy`, same 400 facts / 1,000 wrong-route questions, 95% bootstrap CI):
+- **Edit accuracy (`word`):** `1.0000` vs `0.9975`, diff **`+0.0025` `[0.0000, +0.0075]`**.
+- **Paraphrase accuracy (`RELATION_TAU`, `word`):** `0.7825` vs `0.8675`, diff **`-0.0850` `[-0.1200, -0.0500]`** (global threshold identical: `0.7850` vs `0.8700`, `-0.0850 [-0.1200, -0.0500]`; contingency: `303` both correct, `44` legacy only, `10` KLOD only, `43` both miss).
+- **Wrong-route retention (`n=1000`):** 24-token substring `0.797` vs `0.578`, diff **`+0.219` `[+0.184, +0.254]`**; 24-token `word_hit` `0.774` vs `0.557`, diff **`+0.217` `[+0.182, +0.251]`**; 64-token substring `0.807` vs `0.582`, diff **`+0.225` `[+0.191, +0.260]`**.
+- **MMLU/ARC forced (`n=1000`):** `0.666` vs `0.666`, diff **`0.000` `[-0.015, +0.014]`** (KLOD variance 3x tighter: `[-0.004, +0.006]` vs `[-0.013, +0.016]`).
+- **Storage and write latency:** `144 KB` vs `373 KB` (`2.58x` smaller); median write `1.857 s` vs `9.707 s` (`5.2x` faster).
+
+Reading. The paired CounterFact paraphrase cost of the unified-prompt 144 KB KLOD recipe against the legacy 373 KB `q/v` recipe is `-0.085 [-0.120, -0.050]` against a `+0.219 [+0.184, +0.254]` gain in wrong-route retention, `2.58x` smaller adapters, `5.2x` faster writes, and a unified-prompt calibrated `kappa` gate. Because this trade-off is substantial rather than negligible, promotion requires an explicit author decision rather than an automatic override; no third fresh draw is run.
+
+## 172. Author's decision: promoting localized KLOD (`alpha=0.99`, `hinge_first_ce_tail`, `write_self_check`, `kappa=1.0293`) + `lang_split` to default (2026-12-16; E143 precedent)
+
+Status. Explicit author decision following the failed rule (vi) of SS169 (entry 170) and the paired descriptive comparison of entry 171, recorded in the same precedent as entry 143.
+
+Recorded cost (failed rule). SS169 criterion (vi) failed: CounterFact routed paraphrase accuracy on `fresh175` was `0.7825` against the pinned `0.80` bar (pooled `0.7925`, `+-0.028`, across the 800 unseen CounterFact facts of E168 and E170). On the exact same 400 `fresh175` facts, the paired difference relative to the legacy E146 configuration (`0.8675`) is **`-0.085 [-0.120, -0.050]`**, with **44 discordant facts answered correctly only by legacy and 10 only by KLOD** (`303` both correct, `43` both miss). This 8.5-point loss on CounterFact paraphrases is accepted explicitly as a known cost and is not disguised as a passing rule.
+
+Primary rationale: validity of the write-time divergence check. RELIC is built around a write-time divergence check that gates collateral change before an adapter enters the store. In the legacy configuration (`LEGACY_PROMPTS`), `anchor_system` was `"Kısa ve net cevap ver."` while serving ran under `system = "Answer briefly."` — a **design defect** in which `kappa = 0.968` measured divergence under an unserved prompt rather than served behavior. Re-measured under the served prompt in E160, benign legacy 28-layer `q/v` adapters already had median `D = 1.30`, `kappa = 0.968` accepted `42/50` harmful adapters, and re-calibrating legacy `q/v` under unified prompts pushed `kappa` to `3.75` (accepting `50/50` harmful adapters, wrong-route retention `0.487`, `D_med = 1.40` in E167). The real choice is therefore not "paraphrase versus wrong-route retention", but **higher CounterFact paraphrase with an invalid write-time check versus `-0.085` CounterFact paraphrase with a valid write-time check measured under the served prompt** (`n=300` calibrated `kappa = 1.0293`, `75/75` coarse harmful rejected, AUROC `1.000` for `>50%` canary corruption and `0.968` for `>40%` retention loss; mild harm `>15%` remains uneliminated, `120/121` benign passing `kappa`). On that basis, the author promotes the calibrated unified-prompt configuration to default:
+- Adapter: 6-layer localized MLP `down_proj` (`L20_25` on 28-layer Qwen2.5-1.5B, `depth_down_proj_spec`, `r=2`, 144 KB int8-rows), trained with KLOD (`alpha=0.99`, `target_loss="hinge_first_ce_tail"`, `write_self_check=True`, `kappa=1.0293`) under unified `"Answer briefly."` prompts.
+- Router: `lang_split` (`relenc` EN / `relenc-m` TR, zero English cost, Turkish AUROC `0.936`) with `RELATION_TAU`.
+
+Secondary and conditional benefits. Wrong-route retention improves by `+0.219 [+0.184, +0.254]` (`0.797` vs `0.578` at 24 tokens), but this gain applies **only conditionally when a wrong route occurs**; under the observed wrong-route rates (`0/1000` on MMLU/ARC, `0/400` on zsRE locality, `0.0275` on CounterFact E3), its expected per-query impact is modest (`~0.22 * 0.03 ~= 0.007`) and is explicitly secondary to write-check validity. Additional operational gains are `2.58x` smaller adapters (`144 KB` vs `373 KB`), `5.2x` faster writes (`1.86 s` vs `9.71 s`), `0.9925` zsRE edit (`0.9919` multi-token, `0.930` paraphrase), and empirically verified `1.000` conditional post-removal retention and bit-exact text identity across 1,500 unremoved facts.
+
+Legacy preservation. `LEGACY_PROMPTS`, `KAPPA = 0.968`, and `adapter_mode="legacy"` remain in `relic/ledger.py`, and all runners of entries 1 to 159 pass them explicitly so every historical record remains reproducible. The E160 `UserWarning` when `adapter_mode="legacy"` is paired with unified prompts remains active.
+
+Open work (planned follow-up for the CounterFact paraphrase gap). Closing the `-0.085` CounterFact paraphrase cost remains an explicit open item. In development (`cf_paraphrase_study.json`, `n=50`), replacing the 3 default rewrites with 5 syntactically varied rewrites (`synrw`) lifted forced paraphrase from `0.86` to `0.90` at 144 KB. A future pre-registered study will test `synrw` on top of the promoted E172 recipe on a new disjoint fresh draw (`seed != 136, 170, 175`), with its prospective prediction explicitly discounted for the `~0.11` dev-to-fresh gap observed in E168–E170 (predicting `~0.80–0.84` routed fresh rather than `0.90`).

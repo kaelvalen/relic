@@ -1,8 +1,9 @@
 # Changes on branch fix/ledger-integrity
 
-These changes make the library do what the paper describes. No GPU job was run and no
-recorded result was changed. Old entries stay reproducible: every behavior change has a switch,
-and the runners of entries up to 159 set it.
+These changes make the library do what the paper describes while keeping every frozen record up to
+entry 159 untouched and reproducible (every behavior change has a switch, and the runners of entries
+up to 159 set it). Follow-up GPU campaigns (entries 160 to 168) were subsequently run on an RTX 5060
+Laptop GPU and recorded separately under `results/live_learning/confirm/`.
 
 ## 1. One system prompt for training, anchor, divergence and serving
 
@@ -201,6 +202,26 @@ every prediction as TODO(author). None is pinned or tagged.
     `exact_rows` row-0 pre-check; `SubjectIndex` span ranking, case-sensitive short subjects,
     and precomputed relation keys; non-glibc `trim()` guard; device-preserving fallback;
     vnext/rewrite mismatch guard; and `notless_eval.py` removal/word_hit/token-limit fixes.
+31. Cross-process file locking (`fcntl.flock` on `Ledger.save`/`from_file`), model-agnostic
+    relative depth targeting (`depth_down_proj_spec`, `num_transformer_layers`), configurable
+    `klod_alpha` (default `0.99` when `adapter_mode="vnext_klod"`), `make_scorer("lang_split")`
+    and `relenc-m` in `relic/router.py`, and `--facts fresh170` in `notless_eval.py` for the
+    tagged SS167 confirmatory run (`prereg-ss167`, entries 167 and 168).
+32. Uncalibrated-combination guard in `Ledger.__init__` (emits a `UserWarning` when
+    `adapter_mode="legacy"` is paired with unified prompts, per E160); `target_loss` variants
+    (`"hinge"`, `"ce"`, `"hinge_first_ce_tail"`) in `klod_loss`/`train_adapter_vnext`;
+    store-independent `write_self_check` (`A1_S28` retry on own probe miss, gated by `kappa`);
+    independent `conditional_retention`, `exact_text_identity`, and single/multi-token edit
+    reporting in `notless_eval.py` (`--facts fresh175`, tagged `prereg-ss169`, entries 169–170).
+33. Entry 172 (author's decision, E143 precedent): promoted the calibrated unified-prompt
+    configuration (`adapter_mode="vnext_klod"`, `klod_alpha=0.99`,
+    `klod_target_loss="hinge_first_ce_tail"`, `write_self_check=True`, `KAPPA_VNEXT=1.0293`,
+    and `DEFAULT_SCORER="lang_split"` + `Ledger.default(...)`) to library default so the
+    write-time divergence check measures the served prompt validly, at an explicit paired cost
+    of `-0.085 [-0.120, -0.050]` on CounterFact paraphrases (entry 171). `LEGACY_PROMPTS`,
+    `KAPPA=0.968`, and `adapter_mode="legacy"` remain intact for E1–E159 reproduction (explicitly
+    passed by `ledger_parity.py`, `ledger_smoke.py`, `slot_eval.py`, `slot_fresh.py`, and
+    `notless_eval.py --system legacy`), and the E160 warning on `legacy + unified` remains active.
 
 ## Reproducing old entries
 

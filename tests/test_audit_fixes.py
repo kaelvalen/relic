@@ -391,7 +391,14 @@ def test_pretokenization_batched_train_and_deduplication(tmp_path, monkeypatch):
     # Ledger(batched_train=True) persists & passes batched=True in _ladder
     led_store = make_ledger().store
     led_store.kl_lambda = 1.0
-    led = Ledger(led_store, TableScorer(), 0.75, 0.9, batched_train=True)
+    led = Ledger(
+        led_store,
+        TableScorer(),
+        0.75,
+        0.9,
+        batched_train=True,
+        adapter_mode="legacy",
+    )
     seen_kw = []
     monkeypatch.setattr(
         ledger_mod,
@@ -622,3 +629,151 @@ def test_reranker_verifier_cache_bounds_and_clear():
     assert len(v._cache) == 2
     v.clear_cache()
     assert len(v._cache) == 0
+
+
+# ---------------------------------------------------------------------------
+# Pillar C: depth_down_proj_spec, ask_multihop, clean_hop_entity, flock save/load
+# ---------------------------------------------------------------------------
+def test_depth_down_proj_spec_maps_layer_counts_proportionally():
+    from relic.adapter_vnext import depth_down_proj_spec
+
+    assert depth_down_proj_spec(24)["layers"] == [17, 18, 19, 20, 21]
+    assert depth_down_proj_spec(28)["layers"] == [20, 21, 22, 23, 24, 25]
+    assert depth_down_proj_spec(36)["layers"] == [25, 26, 27, 28, 29, 30, 31, 32]
+    assert depth_down_proj_spec(32)["targets"] == ["down_proj"]
+
+
+def test_staged_multihop_routing_and_exact_hop_provenance(tmp_path):
+    from relic.ledger import clean_hop_entity
+
+    assert clean_hop_entity("The capital of Kaeloria is Velmont.") == "Velmont"
+    assert clean_hop_entity("It is Solarian.") == "Solarian"
+
+    led = make_ledger()
+    d1 = pack_int8({"m.lora_A": {"A": torch.ones(2, 3), "B": torch.ones(3, 2)}})
+    d2 = pack_int8({"m.lora_A": {"A": torch.ones(2, 3) * 2, "B": torch.ones(3, 2)}})
+    led.commit(fact("h1", "Kaeloria", "The capital of Kaeloria is", "Velmont"), d1)
+    led.commit(
+        fact("h2", "Velmont", "The official language of Velmont is", "Solarian"), d2
+    )
+
+    # Stub serve_expert / base_answer via store.answer
+    answers = {
+        "h1": "The capital of Kaeloria is Velmont.",
+        "h2": "Solarian.",
+    }
+    led.store.materialize = lambda: None
+    led.store.answer = lambda q, system=None, max_new_tokens=64: (
+        answers[next(iter(led.store.deltas))] if led.store.deltas else "Unknown"
+    )
+
+    out = led.ask_multihop(
+        [
+            "The capital of Kaeloria is",
+            "The official language of {prev} is",
+        ]
+    )
+    assert out["entries"] == ["h1", "h2"]
+    assert out["hops"][0]["entity"] == "Velmont"
+    assert out["answer"] == "Solarian."
+
+    # Multi-process flock save/load roundtrip works cleanly
+    p = tmp_path / "locked.ledger"
+    led.save(p)
+    assert p.with_name(f"{p.name}.lock").exists()
+    reloaded = Ledger.from_file(p, make_ledger().store, TableScorer())
+    assert reloaded.state_hash() == led.state_hash()
+
+
+def test_legacy_adapter_with_unified_prompts_emits_warning_and_ntkl_loss_variants():
+    import warnings
+
+    from relic.adapter_vnext import klod_loss
+    from relic.ledger import LEGACY_PROMPTS, use_prompts
+
+    unified_store = make_ledger().store
+    unified_store.model = torch.nn.Linear(2, 2)
+    unified_store.train_system = "Answer briefly."
+    unified_store.anchor_system = "Answer briefly."
+    unified_store.system = "Answer briefly."
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="legacy")
+    assert any("uncalibrated" in str(x.message) for x in w)
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="vnext_klod")
+        Ledger(unified_store, TableScorer(), adapter_mode="vnext_ntkl")
+    assert not any("uncalibrated" in str(x.message) for x in w)
+
+    use_prompts(unified_store, LEGACY_PROMPTS)
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        Ledger(unified_store, TableScorer(), adapter_mode="legacy")
+    assert not any("uncalibrated" in str(x.message) for x in w)
+
+    # Verify klod_loss target_loss variants ("hinge", "ce", "hinge_first_ce_tail")
+    logits = torch.randn(2, 6, 11, requires_grad=True)
+    base = logits.detach().clone()
+    labels = torch.tensor([[-100, -100, 3, 5, 7, -100], [-100, -100, -100, 2, 4, 6]])
+    mask = torch.ones(2, 6, dtype=torch.long)
+    for mode in ("hinge", "ce", "hinge_first_ce_tail"):
+        logits.grad = None
+        loss, parts = klod_loss(
+            logits, base, labels, mask, alpha=0.99, target_loss=mode
+        )
+        assert torch.isfinite(loss)
+        assert parts["target"] > 0.0
+        loss.backward()
+        assert logits.grad is not None and torch.isfinite(logits.grad).all()
+
+
+def test_write_self_check_retries_at_28_steps_when_probe_misses(monkeypatch):
+    import relic.adapter_vnext as av
+
+    led = make_ledger()
+    led.adapter_mode = "vnext_klod"
+    led.klod_alpha = 0.99
+    led.klod_target_loss = "hinge_first_ce_tail"
+    led.write_self_check = True
+    led.store.kl_lambda = 1.0
+    led.store.steps = 16
+    led.store.model = object()
+    led.store.materialize = lambda: None
+    seen_steps = []
+
+    def fake_train(store, spec, pairs, **kw):
+        seen_steps.append(store.steps)
+        return pack_int8({"m.lora_A": {"A": torch.ones(2, 3), "B": torch.ones(3, 2)}})
+
+    monkeypatch.setattr(
+        av,
+        "depth_down_proj_spec",
+        lambda m, r=2: {"r": r, "targets": ["down_proj"], "layers": [20], "fa": False},
+    )
+    monkeypatch.setattr(av, "train_adapter_vnext", fake_train)
+    monkeypatch.setattr(led, "_rewrites", lambda f: [])
+    monkeypatch.setattr(led.store, "_expert_kld", lambda d, p: 0.05)
+    led.store.answer = lambda q, max_new_tokens=32: "1983"  # misses "1982"
+
+    ev = led.write(fact("z1", "Bob", "When was Bob born?", "1982"))
+    assert seen_steps == [16, 28]
+    assert led.store.steps == 16
+    assert ev["rung"] == "A1_S28"
+
+
+def test_ledger_defaults_match_e172_promoted_config():
+    from relic.ledger import DEFAULT_ADAPTER_MODE, KAPPA_VNEXT
+    from relic.router import DEFAULT_SCORER
+
+    store = make_ledger().store
+    led = Ledger(store, TableScorer())
+    assert DEFAULT_ADAPTER_MODE == "vnext_klod"
+    assert DEFAULT_SCORER == "lang_split"
+    assert led.adapter_mode == "vnext_klod"
+    assert led.klod_alpha == 0.99
+    assert led.klod_target_loss == "hinge_first_ce_tail"
+    assert led.write_self_check is True
+    assert led.kappa == KAPPA_VNEXT == 1.0293

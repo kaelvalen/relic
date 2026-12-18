@@ -77,6 +77,7 @@ def residual(facts, scorer, slot_theta, duplicate_theta, per_entry=False):
         slot_theta,
         duplicate_theta or slot_theta,
         keep_history=False,  # SS104 as run: an update drops the entry it replaces
+        adapter_mode="legacy",
     )
     holder, actions = {}, {"insert": 0, "duplicate": 0, "update": 0}
     for f in facts:

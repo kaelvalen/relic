@@ -9,15 +9,22 @@ configuration), so revoking the last addition restores the recorded pre-add hash
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import warnings
 from collections import OrderedDict
 from collections.abc import MutableMapping
 from pathlib import Path
+
+try:
+    import fcntl as _FCNTL
+except ImportError:  # pragma: no cover - Windows
+    _FCNTL = None
 
 import torch
 
@@ -100,6 +107,10 @@ HELDOUT_CANARIES = [
 ]
 # p99 of held-out divergence over stored adapters on Qwen2.5-1.5B (SS69); calibrate per model (SS98)
 KAPPA = 0.968
+# p99 of held-out divergence over n=300 balanced benign KLOD(alpha=0.99, hinge_first_ce_tail) adapters
+# under unified "Answer briefly." prompts on Qwen2.5-1.5B (E169, promoted in E172)
+KAPPA_VNEXT = 1.0293
+DEFAULT_ADAPTER_MODE = "vnext_klod"
 
 PROMPT_FIELDS = ("train_system", "anchor_system", "system")
 # The prompts of every record up to entry 159: training pairs without a system message
@@ -125,6 +136,48 @@ def use_prompts(store, prompts: dict):
 def chat_messages(system: str | None, *turns: dict) -> list[dict]:
     head = [] if system is None else [{"role": "system", "content": system}]
     return head + list(turns)
+
+
+@contextlib.contextmanager
+def _file_lock(path: Path, exclusive: bool = True):
+    """Cross-process advisory file lock via fcntl.flock on a sidecar .lock file."""
+    if _FCNTL is None:
+        yield
+        return
+    lock_path = path.with_name(f"{path.name}.lock")
+    try:
+        fh = lock_path.open("a+")
+    except OSError:
+        yield
+        return
+    try:
+        _FCNTL.flock(fh.fileno(), _FCNTL.LOCK_EX if exclusive else _FCNTL.LOCK_SH)
+        try:
+            yield
+        finally:
+            _FCNTL.flock(fh.fileno(), _FCNTL.LOCK_UN)
+    finally:
+        fh.close()
+
+
+_HOP_PREFIX_RE = re.compile(
+    r"^(?:the answer is|it is|this is|answer:)\s+", re.IGNORECASE
+)
+
+
+def clean_hop_entity(answer: str) -> str:
+    """Extract a clean entity string from a short hop answer for downstream `{prev}` substitution."""
+    text = answer.strip().splitlines()[0].strip() if answer.strip() else ""
+    text = _HOP_PREFIX_RE.sub("", text).strip()
+    # If the model answered in a full sentence like "The capital of X is Velmont.",
+    # keep the predicate noun phrase after the last " is " / " was " when short.
+    for sep in (" is ", " was ", " are ", ": "):
+        if sep in text:
+            tail = text.rsplit(sep, 1)[1].strip()
+            if tail and len(tail.split()) <= 5:
+                text = tail
+                break
+    return text.strip(" .!?,;:\"'")
 
 
 class _PackedDeltaMap(MutableMapping):
@@ -229,16 +282,33 @@ class DeltaStore:
         capacity: int = CAP,
         target_modules: list[str] | None = None,
         layers_to_transform: list[int] | None = None,
+        load_in_4bit: bool = False,
+        adapter_mode: str = "legacy",
     ):
         self.model_name, self.lr, self.steps, self.seed = model_name, lr, steps, seed
         self.kl_lambda = kl_lambda
         self.tau = tau
         self.kl_prompts = list(CANARIES if kl_prompts is None else kl_prompts)
         self._base_logits: list | None = None
-        self.tok, base = load_model(model_name)
+        self.adapter_mode = adapter_mode
+        self.tok, base = (
+            load_model(model_name, load_in_4bit=True)
+            if load_in_4bit
+            else load_model(model_name)
+        )
         # routed serving activates one delta at a time and needs capacity 1; spare slots
         # hold zeros, which change no output but cost every forward pass their width
         self.capacity = capacity
+        if (
+            target_modules is None
+            and layers_to_transform is None
+            and adapter_mode in ("vnext_klod", "vnext_ntkl")
+        ):
+            from relic.adapter_vnext import depth_down_proj_spec
+
+            spec = depth_down_proj_spec(base, r=2)
+            target_modules = list(spec["targets"])
+            layers_to_transform = list(spec["layers"])
         self.target_modules = target_modules
         self.layers_to_transform = layers_to_transform
         if target_modules is None and layers_to_transform is None:
@@ -927,7 +997,7 @@ class Ledger:
         slot_theta: float = 0.8985,
         duplicate_theta: float | None = None,
         relation_tau: dict | None = None,
-        kappa: float = KAPPA,
+        kappa: float | None = None,
         keep_history: bool = True,
         router_mode: str = "legacy",
         verifier=None,
@@ -937,15 +1007,33 @@ class Ledger:
         shortlist_scorer=None,
         store_independent_coref: bool = False,
         batched_train: bool = False,
-        adapter_mode: str = "legacy",
+        adapter_mode: str = DEFAULT_ADAPTER_MODE,
+        klod_alpha: float = 0.99,
+        klod_target_loss: str = "hinge_first_ce_tail",
+        write_self_check: bool = True,
     ):
         if router_mode not in ("legacy", "vnext"):
             raise ValueError(
                 f"router_mode must be 'legacy' or 'vnext', got {router_mode!r}"
             )
-        if adapter_mode not in ("legacy", "vnext_klod"):
+        if adapter_mode not in ("legacy", "vnext_klod", "vnext_ntkl"):
             raise ValueError(
-                f"adapter_mode must be 'legacy' or 'vnext_klod', got {adapter_mode!r}"
+                "adapter_mode must be 'legacy', 'vnext_klod', or 'vnext_ntkl', "
+                f"got {adapter_mode!r}"
+            )
+        if (
+            adapter_mode == "legacy"
+            and getattr(store, "model", None) is not None
+            and getattr(store, "anchor_system", LEGACY_PROMPTS["anchor_system"])
+            != LEGACY_PROMPTS["anchor_system"]
+        ):
+            warnings.warn(
+                "Ledger(adapter_mode='legacy') with unified prompts is uncalibrated "
+                "(E160: benign D_med=1.30, kappa=0.968 accepts 42/50 harmful adapters). "
+                "Call use_prompts(store, LEGACY_PROMPTS) to reproduce E146, or use "
+                "adapter_mode='vnext_klod'/'vnext_ntkl' with a calibrated kappa.",
+                UserWarning,
+                stacklevel=2,
             )
         if router_mode == "vnext" and verifier is None:
             raise ValueError("verifier is required when router_mode='vnext'")
@@ -967,13 +1055,21 @@ class Ledger:
         self.store_independent_coref = store_independent_coref
         self.batched_train = batched_train
         self.adapter_mode = adapter_mode
+        self.klod_alpha = float(klod_alpha)
+        self.klod_target_loss = (
+            "ce" if adapter_mode == "vnext_ntkl" else str(klod_target_loss)
+        )
+        self.write_self_check = bool(write_self_check)
         self._vnext_router: TwoStageRouter | None = None
         self._subject_index: SubjectIndex | None = None
         self.tau, self.slot_theta = tau, slot_theta
         self.relation_tau = dict(relation_tau or {})
         # SS104: a same-answer write merges wherever a query would be routed to the entry
         self.duplicate_theta = tau if duplicate_theta is None else duplicate_theta
-        self.kappa = kappa
+        if kappa is None:
+            self.kappa = KAPPA if adapter_mode == "legacy" else KAPPA_VNEXT
+        else:
+            self.kappa = float(kappa)
         self.keep_history = keep_history
         self.entries: dict[str, dict] = {}
         self.phrasings: dict[str, list[str]] = {}
@@ -1608,20 +1704,21 @@ class Ledger:
             for name, seed, kl_lambda, rewrites in LADDER:
                 store.kl_lambda = kl_lambda
                 try:
-                    if self.adapter_mode == "vnext_klod":
+                    if self.adapter_mode in ("vnext_klod", "vnext_ntkl"):
                         from relic.adapter_vnext import (
-                            LAYER_BANDS,
-                            down_proj_spec,
+                            depth_down_proj_spec,
                             train_adapter_vnext,
                         )
 
-                        spec = down_proj_spec(LAYER_BANDS["L20_25"], r=2)
+                        spec = depth_down_proj_spec(store.model, r=2)
                         packed = train_adapter_vnext(
                             store,
                             spec,
                             full if rewrites else short,
                             seed=seed,
                             loss_mode="klod",
+                            alpha=self.klod_alpha,
+                            target_loss=self.klod_target_loss,
                         )
                     elif self.batched_train:
                         packed = train_adapter_packed(
@@ -1642,12 +1739,57 @@ class Ledger:
                     continue
                 eval_delta = (
                     unpack_delta(packed)
-                    if self.adapter_mode == "vnext_klod"
+                    if self.adapter_mode in ("vnext_klod", "vnext_ntkl")
                     else pad(unpack_delta(packed))
                 )
                 kld = store._expert_kld(eval_delta, HELDOUT_CANARIES)
                 out["tried"][name] = kld
                 if kld <= self.kappa:  # a NaN divergence is rejected, not committed
+                    if (
+                        self.write_self_check
+                        and name == "A1"
+                        and self.adapter_mode in ("vnext_klod", "vnext_ntkl")
+                    ):
+                        from relic.metrics import word_hit
+
+                        saved_deltas = store.deltas
+                        try:
+                            store.deltas = {"__check__": eval_delta}
+                            store.materialize()
+                            probe_ans = store.answer(fact["probe"], max_new_tokens=32)
+                        finally:
+                            store.deltas = saved_deltas
+                            store.materialize()
+                        if not word_hit(probe_ans, fact["answer"]):
+                            orig_steps = store.steps
+                            try:
+                                store.steps = max(orig_steps, 28)
+                                packed_s28 = train_adapter_vnext(
+                                    store,
+                                    spec,
+                                    full if rewrites else short,
+                                    seed=seed,
+                                    loss_mode="klod",
+                                    alpha=self.klod_alpha,
+                                    target_loss=self.klod_target_loss,
+                                )
+                                self._check_finite(packed_s28)
+                                eval_s28 = unpack_delta(packed_s28)
+                                kld_s28 = store._expert_kld(eval_s28, HELDOUT_CANARIES)
+                                out["tried"]["A1_S28"] = kld_s28
+                                if kld_s28 <= self.kappa:
+                                    out.update(
+                                        packed=packed_s28,
+                                        rung="A1_S28",
+                                        kld=kld_s28,
+                                        seed=seed,
+                                        rewrites_used=rewrites,
+                                    )
+                                    return out
+                            except (NonFiniteAdapter, ValueError):
+                                out["rejected_rungs"]["A1_S28"] = "non-finite adapter"
+                            finally:
+                                store.steps = orig_steps
                     out.update(
                         packed=packed,
                         rung=name,
@@ -1748,6 +1890,46 @@ class Ledger:
                 }
             answer = serve_expert(self.store, fid, query)
             return {"answer": answer, "entry": fid, "score": score}
+
+    def ask_multihop(self, hops: list[str], history=()) -> dict:
+        """Staged multi-hop serving: routes one isolated adapter per hop without summing.
+
+        Each hop template after the first may contain ``{prev}`` (substituted with the
+        cleaned answer entity of the previous hop) or refer via pronouns resolved from
+        the accumulated hop history. Preserves exact per-hop attribution and removal.
+        """
+        if not hops:
+            raise ValueError("hops must be non-empty")
+        running_history = list(history)
+        trace: list[dict] = []
+        prev_entity = ""
+        for idx, template in enumerate(hops):
+            q = (
+                template.replace("{prev}", prev_entity)
+                if idx > 0 and "{prev}" in template
+                else template
+            )
+            res = self.ask(q, history=running_history)
+            entity = clean_hop_entity(res["answer"])
+            trace.append(
+                {
+                    "hop": idx + 1,
+                    "query": q,
+                    "entry": res["entry"],
+                    "score": res["score"],
+                    "answer": res["answer"],
+                    "entity": entity,
+                }
+            )
+            prev_entity = entity or res["answer"].strip()
+            running_history.append(q)
+            if prev_entity:
+                running_history.append(prev_entity)
+        return {
+            "answer": trace[-1]["answer"],
+            "entries": [t["entry"] for t in trace],
+            "hops": trace,
+        }
 
     def _config_v2(self) -> list[str]:
         """Everything outside the entries that decides how the legacy store behaves."""
@@ -1871,7 +2053,7 @@ class Ledger:
         """
         path = Path(path)
         tmp = path.with_name(f"{path.name}.tmp")
-        with self.lock:
+        with self.lock, _file_lock(path, exclusive=True):
             state = {
                 "format": 3 if self.router_mode == "vnext" else 2,
                 "config": self.config(),
@@ -1922,7 +2104,39 @@ class Ledger:
             cfg["batched_train"] = True
         if self.adapter_mode != "legacy":
             cfg["adapter_mode"] = self.adapter_mode
+            cfg["klod_alpha"] = self.klod_alpha
+            if self.klod_target_loss != "hinge":
+                cfg["klod_target_loss"] = self.klod_target_loss
+            if self.write_self_check:
+                cfg["write_self_check"] = True
         return cfg
+
+    @classmethod
+    def default(
+        cls,
+        model_name: str = "Qwen/Qwen2.5-1.5B-Instruct",
+        *,
+        scorer_name: str = "lang_split",
+        device: str = "cuda",
+        kappa: float = KAPPA_VNEXT,
+    ) -> Ledger:
+        """Build the E172 default store and ledger (144 KB KLOD + lang_split + RELATION_TAU)."""
+        from relic.router import RELATION_TAU, make_scorer
+
+        store = DeltaStore(
+            model_name, steps=16, capacity=1, adapter_mode=DEFAULT_ADAPTER_MODE
+        )
+        scorer = make_scorer(scorer_name, device=device)
+        return cls(
+            store,
+            scorer,
+            relation_tau=RELATION_TAU,
+            kappa=kappa,
+            adapter_mode=DEFAULT_ADAPTER_MODE,
+            klod_alpha=0.99,
+            klod_target_loss="hinge_first_ce_tail",
+            write_self_check=True,
+        )
 
     @classmethod
     def from_file(
@@ -1940,9 +2154,11 @@ class Ledger:
         Loads with ``weights_only=True`` by default so untrusted files cannot execute
         arbitrary code before ``state_hash()`` is verified.
         """
-        state = torch.load(
-            path, map_location="cpu", weights_only=not allow_unsafe_pickle
-        )
+        p = Path(path)
+        with _file_lock(p, exclusive=False):
+            state = torch.load(
+                p, map_location="cpu", weights_only=not allow_unsafe_pickle
+            )
         if "config" not in state:
             raise ValueError(f"{path}: the file does not record its ledger settings")
         cfg = state["config"]
@@ -1968,6 +2184,9 @@ class Ledger:
             store_independent_coref=cfg.get("store_independent_coref", False),
             batched_train=cfg.get("batched_train", False),
             adapter_mode=cfg.get("adapter_mode", "legacy"),
+            klod_alpha=cfg.get("klod_alpha", 0.99),
+            klod_target_loss=cfg.get("klod_target_loss", "hinge"),
+            write_self_check=cfg.get("write_self_check", False),
         )
         ledger.load(path, state)
         return ledger

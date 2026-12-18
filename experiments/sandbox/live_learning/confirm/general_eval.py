@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -34,6 +33,8 @@ LETTERS = "ABCDEFGH"
 
 
 def mmlu():
+    import pyarrow.parquet as pq
+
     rows = pq.read_table(CONFIRM / "raw/mmlu_test.parquet").to_pylist()
     return [
         {
@@ -49,6 +50,8 @@ def mmlu():
 
 
 def arc():
+    import pyarrow.parquet as pq
+
     rows = pq.read_table(CONFIRM / "raw/arc_challenge_test.parquet").to_pylist()
     out = []
     for r in rows:

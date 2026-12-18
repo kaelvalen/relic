@@ -242,6 +242,7 @@ entry,section,dataset,arm,metric,value,ci_low,ci_high,n,facts,scoring,source,not
 166,vnext_fresh,counterfact,vnext_klod_fresh,wrong_route_retention_24,0.835,,,1000,n/a,substring,notless_eval_fresh_current_klod.json,word_hit 0.807; +0.465 vs both_r2
 166,vnext_fresh,zsre,vnext_klod_fresh,edit_accuracy,0.938,,,400,fresh,word,notless_eval_fresh_current_klod.json,400/400 rung A1
 166,vnext_fresh,zsre,vnext_klod_fresh,paraphrase_accuracy,0.865,,,400,fresh,word,notless_eval_fresh_current_klod.json,no note
+166,vnext_fresh,zsre,vnext_klod_fresh,removal_retention,0.943,,,300,fresh,word,notless_eval_fresh_current_klod.json,exact 0.9433; missed 0.98 rule due to 0.9375 edit under alpha=0.85
 166,vnext_seen,counterfact,vnext_klod,edit_accuracy,0.998,,,1000,seen,word,notless_eval_current_klod.json,0 rejected; 965/999 rung A1; median 1.94 s
 166,vnext_seen,counterfact,vnext_klod,paraphrase_accuracy,0.693,,,1000,seen,word,notless_eval_current_klod.json,0.687 at 24 tok vs 0.885 both_r2
 166,vnext_seen,counterfact,vnext_klod,leak_rate_e3,0.037,,,1000,seen,word,notless_eval_current_klod.json,RELATION_TAU
@@ -262,3 +263,65 @@ entry,section,dataset,arm,metric,value,ci_low,ci_high,n,facts,scoring,source,not
 166,ttft,counterfact,vnext_klod_routed,ttft_overhead_ms,2.04,,,500,seen,seconds,ttft_eval_klod.json,14.762 - 12.724 ms
 166,ttft,counterfact,vnext_klod_routed,swap_median_ms,1.48,,,500,seen,seconds,ttft_eval_klod.json,144 KB L20_25 down_proj swap
 166,ttft,counterfact,vnext_klod_never,ttft_median_ms,20.24,,,500,seen,seconds,ttft_eval_klod.json,base 18.99 ms; route 0.59 ms; 0/500 routed
+167,vnext_factorial,counterfact_dev,legacy_prompt_qv_ce,paraphrase_accuracy,0.95,0.90,0.99,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.581; D_med 0.462
+167,vnext_factorial,counterfact_dev,unified_qv_ce,paraphrase_accuracy,0.91,0.85,0.96,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.487; D_med 1.398
+167,vnext_factorial,counterfact_dev,unified_L20_25_ce,paraphrase_accuracy,0.86,0.79,0.92,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.704; D_med 0.221
+167,vnext_factorial,counterfact_dev,unified_L20_25_k85,paraphrase_accuracy,0.79,0.71,0.87,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.878; D_med 0.058
+167,vnext_factorial,counterfact_dev,unified_L20_25_k95,paraphrase_accuracy,0.86,0.79,0.93,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.866; D_med 0.071
+167,vnext_factorial,counterfact_dev,unified_L20_25_k99,edit_accuracy,1.00,1.00,1.00,100,dev,word,factorial_alpha_note_eval.json,forced; 144 KB; 1.18 s/write
+167,vnext_factorial,counterfact_dev,unified_L20_25_k99,paraphrase_accuracy,0.90,0.84,0.95,100,dev,word,factorial_alpha_note_eval.json,forced; wrong-route 0.845; D_med 0.082
+167,vnext_factorial,counterfact_dev,unified_L20_25_k99,wrong_route_retention,0.845,,,1000,dev,word,factorial_alpha_note_eval.json,100 facts x 10 wr questions at 24 tokens
+167,vnext_factorial,counterfact_dev,unified_note_only,edit_accuracy,0.83,0.75,0.90,100,dev,word,factorial_alpha_note_eval.json,RAG instruct note under unified Answer briefly prompts
+167,vnext_factorial,counterfact_dev,unified_note_only,paraphrase_accuracy,0.70,0.61,0.79,100,dev,word,factorial_alpha_note_eval.json,same 100 dev facts under unified prompts
+167,vnext_factorial,counterfact_dev,unified_note_only,wrong_route_retention,0.530,,,1000,dev,word,factorial_alpha_note_eval.json,same 1000 wrong-route pairs under unified prompts
+167,divergence_check,pooled,vnext_klod_k99,kappa_p99,1.108,0.837,1.313,150,dev,kappa,kappa_out_of_recipe_eval.json,exact 1.1075; benign D_med 0.0561; wr ret 0.880
+167,divergence_check,pooled,vnext_klod_k99,harmful_reject_rate,1.000,,,75,dev,count,kappa_out_of_recipe_eval.json,75/75 across CE-no-KL (25/25) canary-disjoint poison (25/25) high-norm (25/25)
+167,divergence_check,pooled,vnext_klod_k99,auroc_ret_drop_25,0.950,,,225,dev,auroc,kappa_out_of_recipe_eval.json,104 bad / 121 good for 1-retention > 0.25
+167,divergence_check,pooled,vnext_klod_k99,auroc_ret_drop_40,0.972,,,225,dev,auroc,kappa_out_of_recipe_eval.json,81 bad / 144 good for 1-retention > 0.40
+167,divergence_check,pooled,vnext_klod_k99,auroc_canary_50,0.994,,,225,dev,auroc,kappa_out_of_recipe_eval.json,79 bad / 146 good for canaries_changed > 0.50
+168,vnext_fresh170,counterfact,vnext_klod_a99,edit_accuracy,1.000,,,400,fresh,word,notless_eval_fresh170_current_klod_a99.json,pinned prereg-ss167; seed 170; lang_split; 0 rejected
+168,vnext_fresh170,counterfact,vnext_klod_a99,paraphrase_accuracy,0.803,,,400,fresh,word,notless_eval_fresh170_current_klod_a99.json,exact 0.8025; held >= 0.80 rule
+168,vnext_fresh170,counterfact,vnext_klod_a99,leak_rate_e3,0.040,,,400,fresh,word,notless_eval_fresh170_current_klod_a99.json,RELATION_TAU; held <= 0.06
+168,vnext_fresh170,counterfact,vnext_klod_a99,removal_return,1.000,,,100,fresh,word,notless_eval_fresh170_current_klod_a99.json,same_text 1.000; median 5.5 ms
+168,vnext_fresh170,counterfact,vnext_klod_a99,removal_retention,1.000,,,300,fresh,word,notless_eval_fresh170_current_klod_a99.json,300/300
+168,vnext_fresh170,counterfact,vnext_klod_a99,wrong_route_retention_24,0.801,,,1000,n/a,substring,notless_eval_fresh170_current_klod_a99.json,64 tok 0.810; word 0.779; +0.431 vs both_r2; +0.133 vs adapter_r2
+168,vnext_fresh170,counterfact,vnext_klod_a99,wrong_route_minus_both_r2,+0.431,+0.394,+0.468,1000,n/a,substring,notless_eval_fresh170_current_klod_a99.json,24 tok paired difference
+168,vnext_fresh170,counterfact,vnext_klod_a99,wrong_route_minus_adapter_r2,+0.133,+0.099,+0.167,1000,n/a,substring,notless_eval_fresh170_current_klod_a99.json,24 tok paired difference
+168,vnext_fresh170,counterfact,vnext_klod_a99,mmlu_arc_forced_diff,-0.004,-0.009,0.000,1000,n/a,accuracy,notless_eval_fresh170_current_klod_a99.json,forced 0.661 vs base 0.665; 0/1000 routed
+168,vnext_fresh170,zsre,vnext_klod_a99,edit_accuracy,0.963,,,400,fresh,word,notless_eval_fresh170_current_klod_a99.json,exact 0.9625; failed >= 0.98 rule (13/15 single-digit date misses)
+168,vnext_fresh170,zsre,vnext_klod_a99,paraphrase_accuracy,0.905,,,400,fresh,word,notless_eval_fresh170_current_klod_a99.json,no note; routed 0.965
+168,vnext_fresh170,zsre,vnext_klod_a99,removal_return,1.000,,,100,fresh,word,notless_eval_fresh170_current_klod_a99.json,same_text 0.990; median 6.6 ms
+168,vnext_fresh170,zsre,vnext_klod_a99,removal_retention,0.963,,,300,fresh,word,notless_eval_fresh170_current_klod_a99.json,exact 0.9633; failed >= 0.98 rule (same single-digit date misses)
+169,vnext_ablation,counterfact_dev,ce_ntkl_nohinge,paraphrase_accuracy,0.73,0.64,0.82,100,dev,word,ntkl_ablation_eval.json,no-hinge CE + NT-KL + prefix-KL; wrong-route 0.908
+169,vnext_ablation,zsre_dev,ce_ntkl_nohinge,paraphrase_accuracy,0.79,,,100,dev,word,ntkl_ablation_eval.json,against 0.89 for klod_a99 and 0.90 for hinge99_cetail
+169,vnext_ablation,counterfact_dev,klod_a995,wrong_route_retention,0.828,,,1000,dev,word,ntkl_ablation_eval.json,paraphrase 0.88; E3 0.70
+169,vnext_ablation,counterfact_dev,klod_a999,wrong_route_retention,0.824,,,1000,dev,word,ntkl_ablation_eval.json,paraphrase 0.91; E3 0.77; zsRE multi-tok 0.924
+169,vnext_ablation,counterfact_dev,hinge99_cetail,paraphrase_accuracy,0.89,0.82,0.95,100,dev,word,ntkl_ablation_eval.json,wrong-route 0.831; D_med 0.073
+169,vnext_ablation,zsre_dev,hinge99_cetail,edit_accuracy,0.97,,,100,dev,word,ntkl_ablation_eval.json,1-tok 1.000 (8); multi-tok 0.967 (92); 99/100 with A1_S28
+169,posthoc_removal,pooled,e161_e168_saved,exact_text_identity,1.000,,,900,fresh,exact,posthoc_retention_check.json,300 E161 zsRE + 300 E168 CF + 300 E168 zsRE; conditional retention 1.000 on all 3
+169,divergence_check,pooled,vnext_klod_cetail_n300,kappa_p99,1.029,0.853,1.203,300,dev,kappa,kappa_out_of_recipe_n300_cetail.json,exact 1.0293; balanced 150 CF + 150 zsRE; benign D_med 0.0459; wr ret 0.890
+169,divergence_check,pooled,vnext_klod_cetail_n300,harmful_reject_rate,1.000,,,75,dev,count,kappa_out_of_recipe_n300_cetail.json,75/75 coarse harmful rejected across 3 canary-disjoint families
+169,divergence_check,pooled,vnext_klod_cetail_n300,auroc_ret_drop_15,0.838,,,375,dev,auroc,kappa_out_of_recipe_n300_cetail.json,mild harm: 196/179; 120/121 benign mild-harm adapters pass kappa
+169,divergence_check,pooled,vnext_klod_cetail_n300,auroc_ret_drop_40,0.968,,,375,dev,auroc,kappa_out_of_recipe_n300_cetail.json,coarse harm: 85/290
+169,divergence_check,pooled,vnext_klod_cetail_n300,auroc_canary_50,1.000,,,375,dev,auroc,kappa_out_of_recipe_n300_cetail.json,coarse harm: 75/300
+170,vnext_fresh175,counterfact,vnext_klod_cetail,edit_accuracy,1.000,,,400,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,pinned prereg-ss169; seed 175; 183/183 1-tok and 217/217 multi-tok
+170,vnext_fresh175,counterfact,vnext_klod_cetail,paraphrase_accuracy,0.783,,,400,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,exact 0.7825; missed >= 0.80 rule by 0.0175 (7/400)
+170,vnext_fresh175,counterfact,vnext_klod_cetail,leak_rate_e3,0.028,,,400,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,exact 0.0275; RELATION_TAU; held <= 0.06
+170,vnext_fresh175,counterfact,vnext_klod_cetail,removal_return,1.000,,,100,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,same_text 1.000; median 5.6 ms
+170,vnext_fresh175,counterfact,vnext_klod_cetail,conditional_retention,1.000,,,300,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,300/300; exact_text_identity 1.000; route_identical 1.000
+170,vnext_fresh175,counterfact,vnext_klod_cetail,wrong_route_retention_24,0.797,,,1000,n/a,substring,notless_eval_fresh175_current_klod_a99_cetail.json,64 tok 0.807; word 0.774; +0.427 vs both_r2; +0.129 vs adapter_r2
+170,vnext_fresh175,counterfact,vnext_klod_cetail,wrong_route_minus_both_r2,+0.427,+0.390,+0.465,1000,n/a,substring,notless_eval_fresh175_current_klod_a99_cetail.json,24 tok paired difference
+170,vnext_fresh175,counterfact,vnext_klod_cetail,wrong_route_minus_adapter_r2,+0.129,+0.093,+0.164,1000,n/a,substring,notless_eval_fresh175_current_klod_a99_cetail.json,24 tok paired difference
+170,vnext_fresh175,counterfact,vnext_klod_cetail,mmlu_arc_forced_diff,+0.001,-0.004,+0.006,1000,n/a,accuracy,notless_eval_fresh175_current_klod_a99_cetail.json,forced 0.666 vs base 0.665; 0/1000 routed
+170,vnext_fresh175,zsre,vnext_klod_cetail,edit_accuracy,0.993,,,400,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,exact 0.9925 (397/400); held >= 0.98 rule
+170,vnext_fresh175,zsre,vnext_klod_cetail,edit_single_tok,1.000,,,30,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,30/30 single-token zsRE answers
+170,vnext_fresh175,zsre,vnext_klod_cetail,edit_multi_tok,0.992,,,370,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,exact 0.9919 (367/370 multi-token zsRE answers)
+170,vnext_fresh175,zsre,vnext_klod_cetail,paraphrase_accuracy,0.930,,,400,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,no note; routed 0.9775
+170,vnext_fresh175,zsre,vnext_klod_cetail,removal_return,1.000,,,100,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,same_text 1.000; median 6.5 ms
+170,vnext_fresh175,zsre,vnext_klod_cetail,removal_retention,0.990,,,300,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,unconditional 0.990; conditional 1.000 (297/297); exact_text_identity 1.000
+170,vnext_fresh175,zsre,vnext_klod_cetail,conditional_retention,1.000,,,297,fresh,word,notless_eval_fresh175_current_klod_a99_cetail.json,297/297; exact_text_identity 1.000 (300/300)
+171,vnext_paired,counterfact,legacy_fresh175,paraphrase_accuracy,0.868,,,400,fresh,word,notless_eval_cf_fresh175.json,exact 0.8675 (RELATION_TAU; 0.8700 global); E146 legacy on same fresh175 facts
+171,vnext_paired,counterfact,legacy_fresh175,wrong_route_retention_24,0.578,,,1000,n/a,substring,notless_eval_cf_fresh175.json,64 tok 0.582; word 0.557; median write 9.71 s
+171,vnext_paired,counterfact,legacy_fresh175,write_seconds_median,9.71,,,400,fresh,seconds,notless_eval_cf_fresh175.json,exact 9.707 s vs 1.857 s for KLOD (5.2x slower)
+171,vnext_paired,counterfact,klod_minus_legacy_fresh175,diff_paraphrase_accuracy,-0.085,-0.120,-0.050,400,fresh,word,paired_fresh175_klod_vs_legacy.json,paired E170 KLOD (0.7825) minus E146 legacy (0.8675); 44 legacy-only vs 10 KLOD-only
+171,vnext_paired,counterfact,klod_minus_legacy_fresh175,diff_wrong_route_24,+0.219,+0.184,+0.254,1000,n/a,substring,paired_fresh175_klod_vs_legacy.json,paired 24-tok wrong-route retention (0.797 vs 0.578); word +0.217; 64-tok +0.225

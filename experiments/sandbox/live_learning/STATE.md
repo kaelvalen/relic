@@ -1,5 +1,31 @@
 # live-learning sandbox: state checkpoint
 
+## Pinned confirmatory study SS169 / E170 & mechanism ablation (2026-12-15, `prereg-ss169`)
+
+1. **Post-hoc saved-ledger retention replay (`posthoc_retention_check.json`):** across `E161 zsRE`, `E168 CF`, and `E168 zsRE` (300 unremoved facts each), `conditional_retention = 1.000` (`283/283`, `300/300`, `289/289`), `route_identical = 1.000`, `adapter_digest_identical = 1.000`, `exact_text_identity = 1.000` (`0` mismatches).
+2. **NT-KL mechanism & `alpha > 0.99` ablation (`ntkl_ablation_eval.json`, `n=100` CF + `100` zsRE):**
+   - `ce_ntkl_nohinge` (no hinge): CF para `0.73` (`-0.17` vs `klod_a99 0.90`), zsRE para `0.79` (`-0.10`) -> proves KLOD's linear logit-odds hinge is mechanistically essential alongside NT-KL/prefix-KL.
+   - `alpha=0.995` / `0.999` lose wrong-route (`0.845 -> 0.828 -> 0.824`) and raise E3 (`0.66 -> 0.77`) -> confirms `alpha=0.99` peak.
+   - `hinge99_cetail` lifted zsRE dev multi-token edit to `0.97` (`0.9674`), and `write_self_check` (`A1_S28` retry) recovered `4/5` remaining hard multi-token misses at `D=0.007..0.047`.
+3. **`n=300` pooled `kappa` calibration (`kappa_out_of_recipe_n300_cetail.json`):** `kappa = p99 = 1.0293` (`[0.8526, 1.2033]`, `D_med=0.0459`, wr ret `0.890`); coarse harm `75/75` rejected (`AUROC 1.000` canaries `>0.50`, `0.968` ret drop `>0.40`); mild harm (`>0.15`) AUROC `0.838` with `120/121` benign mild-harm adapters passing `kappa`.
+4. **Pinned `fresh175` confirmation (`prereg-ss169`, `notless_eval_fresh175_current_klod_a99_cetail.json`, 58m39s, 800 unseen facts `seed=175`):**
+   - **7/8 independent criteria held:** zsRE edit **`0.9925`** (`1.000` single-tok, `0.9919` on 370 multi-tok), zsRE para **`0.930`**, unconditional retention `0.990`, **`conditional_retention 1.000` & `exact_text_identity 1.000`** on BOTH datasets, CF edit `1.000`, E3 `0.0275`, wrong-route `0.797` (`+0.427` vs `both_r2`, `+0.129` vs `adapter_r2`), MMLU/ARC `0/1000` routed & `+0.001` forced diff.
+   - **1/8 narrow miss:** CF routed paraphrase `0.7825` (`-0.0175` vs `0.80`; `0.7925` pooled across 800 unseen CF facts in E168+E170; reflects `~0.11` dev-to-fresh winner's curse). `A1_S28` self-check triggered on `2/400` CF (`2/2` edit & para) and `22/400` zsRE (`19/22` edit, `21/22` unseen para). Per pinned rule, `adapter_mode="legacy"` stays default with an explicit E160 `UserWarning` under unified prompts.
+5. **E171 paired descriptive reading (`notless_eval_cf_fresh175.json`, `paired_fresh175_klod_vs_legacy.json`, 1h35m):** exact E146 legacy (`28L q/v`, `LEGACY_PROMPTS`, 373 KB) on the same 400 `fresh175` CF facts gave edit `0.9975`, paraphrase `0.8675`, wrong-route (24 tok) `0.578`, median write `9.71 s`, exact text identity `1.000`. Paired `E170 KLOD - E146 legacy`: paraphrase **`-0.085 [-0.120, -0.050]`** (`303` both, `44` legacy-only, `10` KLOD-only, `43` both-miss), wrong-route **`+0.219 [+0.184, +0.254]`**, MMLU forced `0.000 [-0.015, +0.014]`, `2.58x` smaller, `5.2x` faster.
+6. **E172 author's decision (E143 precedent):** promoted `vnext_klod` (`L20_25 down_proj`, 144 KB, `alpha=0.99`, `hinge_first_ce_tail`, `write_self_check=True`, `kappa=1.0293`) + `lang_split` to default in code, `system.csv`, and paper `tab:config`. Primary rationale: write-time divergence check validity (legacy `kappa=0.968` was measured under an unserved Turkish prompt — a design defect; unified legacy `q/v` fails E160 with `D_med=1.30`, `kappa=3.75`). Wrong-route gain (`+0.219`, expected per-query `~0.007` at observed rates) is secondary/conditional; `-0.085` CF paraphrase loss is accepted and logged as open work (`synrw` syntactic rewrites planned with winner's-curse-adjusted forecast). Legacy remains preserved for E1–E159 reproduction with the E160 warning active under unified prompts.
+
+## Pinned confirmatory study SS167 / E168 & diagnostics (2026-12-15, `prereg-ss167`)
+
+1. **8-arm factorial + `alpha` scan + unified-prompt note (`factorial_alpha_note_eval.json`, `n=100` CF dev, 1000 wr/arm):**
+   - `legacy_prompt_qv_ce` para `0.95` / wr `0.581` / `D_med 0.462` -> `unified_qv_ce` para `0.91` / wr `0.487` / `D_med 1.398` (prompt unification alone costs `-0.04` para, `-0.094` wr, and `3x` higher `D`).
+   - `L20_25 down_proj` KLOD `alpha` scan: `k85` para `0.79` (wr `0.878`) -> `k95` `0.86` (wr `0.866`) -> **`k99` `0.90 [0.84, 0.95]`** (edit `1.00`, wr `0.845`, `D_med 0.0815`, 144 KB, `1.18 s`), beating `unified_L20_25_ce` (`0.86` / `0.704`) and dominating `unified_note_only` (edit `0.83`, para `0.70 [0.61, 0.79]`, wr `0.530`) on every axis.
+2. **Out-of-recipe harmful `kappa` validation (`kappa_out_of_recipe_eval.json`, `n=150` benign + `3x25=75` canary-disjoint harmful, `alpha=0.99`):**
+   - Benign `D_med 0.0561`, **`kappa = p99 = 1.1075` (`[0.8373, 1.3132]`)**, wr ret `0.880`.
+   - Rejection at `kappa=1.1075`: `harmful_ce_no_kl` **`25/25`** (`D_med 10.71`, ret `0.14`), `harmful_canary_poison` **`25/25`** (`D_med 16.06`, ret `0.26`), `harmful_high_norm` **`25/25`** (`D_med 2.70`, ret `0.30`). Pooled AUROC (`n=225`): **`0.9501`** (`ret_drop > 0.25`, `104/121`), **`0.9719`** (`ret_drop > 0.40`, `81/144`), **`0.9937`** (`canaries_changed > 0.50`, `79/146`).
+3. **Pinned `fresh170` confirmation (`prereg-ss167`, `notless_eval_fresh170_current_klod_a99.json`, 58m09s, 400 CF + 400 zsRE strictly unseen `seed=170`, `KLOD(alpha=0.99)`, `kappa=1.1075`, `lang_split`):**
+   - **6/8 pinned criteria held:** CF edit `1.000`, CF para **`0.8025`** (`>= 0.80` held), CF E3 `0.040`, CF removal `return 1.000` / `retention 1.000`, wrong-route **`0.801`** at 24 tok (`+0.431` vs `both_r2`, `+0.133` vs `adapter_r2`), MMLU/ARC **`0/1000`** routed & forced `-0.004`, zsRE `loc 0/400`, zsRE `return 1.000`, zsRE para `0.905`.
+   - **2/8 pinned criteria missed narrowly:** zsRE edit **`0.9625`** (`< 0.98`) and zsRE removal retention **`0.9633`** (`< 0.98`). 13/15 misses are single-digit date/year off-by-one errors on multi-token dates under 16-step KLOD. Per SS167's pinned rule, `adapter_mode="legacy"` remains the library default; `vnext_klod (alpha=0.99, kappa=1.1075)` and `make_scorer("lang_split")` remain available opt-ins.
+
 ## Completed campaign (2026-12-15, branch `fix/ledger-integrity`, RTX 5060 8 GB)
 
 All queued studies (E164, E164 Phase-2, E165, E160, E160b, E161, E162, E163) have been executed

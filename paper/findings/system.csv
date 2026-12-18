@@ -1,15 +1,15 @@
 component,setting,adopted_in,note
 base_model,Qwen2.5-1.5B-Instruct (bf16; revision 989aa79),entry 98,every default reading is on this model only
-adapter,per-fact LoRA+ rank 2 on q_proj and v_proj in all 28 layers; B learning-rate factor 8; 16 passes,entry 89,replaced rank 16 for new adapters; the N=1000 stores of entries 31-95 keep rank 16
-adapter_storage,int8 with one fp16 scale per row of B; padded to the serving slot; 373 KB per fact,entry 89,23x smaller than the 8.7 MB fp32 rank-16 adapter (entry 83)
-anchor,KL to the base model on 2 training canaries; weight 1 at the first attempt,entry 69,
-write_gate,divergence on 40 held-out canaries at most KAPPA=0.968; a write above it commits nothing,entry 121,kappa calibrated on Qwen2.5-1.5B only
+adapter,"per-fact LoRA+ rank 2 on MLP down_proj in upper layers 20-25 (depth 0.70-0.92); B lr factor 8; KLOD (alpha=0.99; hinge on first target token; CE on continuation tokens; non-target KL 1.0; prefix KL 0.5); 16 passes under unified ""Answer briefly."" prompt",entry 172,"author's decision (E143 precedent) for write-check validity after SS169 missed (vi); E1-E159 used 28-layer q/v CE under LEGACY_PROMPTS (373 KB)"
+adapter_storage,int8 with one fp16 scale per row of A and B; 144 KB per fact,entry 172,2.58x smaller than 373 KB legacy q/v and 60x smaller than 8.7 MB rank-16 fp32
+anchor,KL to the base model on 2 training canaries under unified serving prompt; weight 1 at first attempt,entry 69 / 172,replaces unserved Turkish anchor prompt of E1-E159
+write_gate,divergence on 40 held-out canaries under unified serving prompt at most KAPPA_VNEXT=1.0293 (n=300 calibrated); a write above it commits nothing,entry 169 / 172,stops coarse damage (75/75 rejected; AUROC 1.000/0.968); legacy KAPPA=0.968 kept for E1-E159 only
 training_pairs,teach sentence; edit prompt; up to 3 rewrites of the edit prompt written by the base model (A1),entry 143,
-retry_ladder,"A1, then R1 (seed 127), L2, L4, L8, L16 (KL weight 2..16), then A0; the first rung under kappa is stored",entry 136 / 143,ladder T3 selected in entry 135
+retry_ladder,"A1 (with write-time self-check retry A1_S28 at 28 steps if own probe misses word_hit, still gated by kappa), then R1 (seed 127), L2, L4, L8, L16, then A0",entry 136 / 169 / 172,first finite rung under kappa is stored
 note,none: no stored text enters the prompt,entry 143,author's decision; the store did not pass the rule of entry 136
-router,relenc: all-mpnet-base-v2 trained on 7500 relation triplets (SS76); global tau 0.7501,entry 76,
-relation_thresholds,RELATION_TAU (R107): per-relation tau for 9 relations with an identifier,entry 139,
+router,lang_split: relenc (all-mpnet-base-v2 on 7500 SS76 triplets) for English and relenc-m (multilingual mpnet) for Turkish; global tau 0.7501,entry 76 / 172,identical to relenc in English; lifts BMIKE Turkish AUROC 0.532 -> 0.936
+relation_thresholds,RELATION_TAU (R107): per-relation tau for 4 relations with an identifier,entry 139,
 slots,a same-answer write joins an existing entry at the routing threshold (asymmetric slots),entry 122,
 aliases_pronouns,aliases match in route(); pronouns resolved from history when a subject is spelled out,entry 119,
-serving,"routed adapter alone; system prompt ""Answer briefly.""; greedy; up to 64 new tokens",entry 143,earlier saved evaluations used 24 tokens
+serving,"routed adapter alone; unified system prompt ""Answer briefly.""; greedy; up to 64 new tokens",entry 143 / 172,earlier saved evaluations used 24 tokens
 scoring,word_hit: target at a word boundary in free generation,entry 157,not teacher-forced; hence 'accuracy' and not 'efficacy'

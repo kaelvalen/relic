@@ -874,6 +874,7 @@ def test_vnext_write_stores_rewrites_only_when_winning_rung_uses_them(monkeypatc
         slot_theta=0.85,
         router_mode="vnext",
         verifier=FakeVerifier(),
+        adapter_mode="legacy",
     )
     monkeypatch.setattr(
         ledger_mod,

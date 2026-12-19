@@ -2382,3 +2382,588 @@ def test_evaluate_promotion_rule_handles_none_and_malformed_fields():
     assert res_bad_arm["arms"]["vnext_bge"]["checks"]["mmlu_arc_zero"] is False
     assert res_bad_arm["arms"]["vnext_bge"]["passed"] is False
     assert res_bad_arm["winner"] == "vnext_mdeberta"
+
+
+class _ConstScorer:
+    def __init__(self, value: float):
+        self.value = value
+
+    def sims(self, query: str, keys: list[str]) -> list[float]:
+        return [self.value for _ in keys]
+
+
+def _ann_index():
+    from relic.router import SubjectIndex
+
+    idx = SubjectIndex()
+    idx.add(
+        "f1",
+        {
+            "id": "f1",
+            "subject": "Ann",
+            "relation": "P103",
+            "probe": "The native language of Ann is",
+            "answer": "French",
+            "teach": "The native language of Ann is French.",
+        },
+    )
+    return idx
+
+
+def test_hybrid_en_q_threshold_ignores_cloze_relation_tau():
+    from relic.router import HybridTwoStageRouter
+
+    # relenc 1.0, verifier 0.2 -> en_q fused 0.60, en_cloze fused 0.88, tr 0.20.
+    verifier = FakeVerifier({("*", "f1"): 0.2})
+    scorer = _ConstScorer(1.0)
+    router = HybridTwoStageRouter(
+        _ann_index(),
+        scorer,
+        verifier,
+        tau=0.50,
+        tau_q=0.55,
+        tau_tr=0.10,
+        w_cloze=0.85,
+        w_q=0.50,
+        relation_tau={"P103": 0.99},
+    )
+    assert router._query_mode("What is the native language of Ann?") == "en_q"
+    assert router._query_mode("The native language of Ann is") == "en_cloze"
+    assert router._query_mode("Ann nerede?") == "tr"
+    assert router._query_mode(
+        "What is the native tongue of Jürgen Schmieder?"
+    ) == "en_q"
+    assert router._query_mode("Spike Hughes nereden geliyor?") == "tr"
+    assert router._query_mode("The capital of France is") == "en_cloze"
+
+    q_fids, q_scores = router.score("What is the native language of Ann?")
+    c_fids, c_scores = router.score("The native language of Ann is")
+    t_fids, t_scores = router.score("Ann nerede?")
+    assert q_fids == c_fids == t_fids == ["f1"]
+    assert q_scores == [pytest.approx(0.6)]
+    assert c_scores == [pytest.approx(0.88)]
+    assert t_scores == [pytest.approx(0.2)]
+
+    q_fid, q_score = router.route("What is the native language of Ann?")
+    c_fid, c_score = router.route("The native language of Ann is")
+    t_fid, t_score = router.route("Ann nerede?")
+    assert (q_fid, q_score) == ("f1", pytest.approx(0.6))
+    assert c_fid is None and c_score == pytest.approx(0.88)
+    assert (t_fid, t_score) == ("f1", pytest.approx(0.2))
+
+    # question_relation_tau overrides tau_q and still does not read relation_tau.
+    blocked = HybridTwoStageRouter(
+        _ann_index(),
+        scorer,
+        verifier,
+        tau_q=0.20,
+        tau_tr=0.10,
+        w_cloze=0.85,
+        w_q=0.50,
+        relation_tau={"P103": 0.10},
+        question_relation_tau={"P103": 0.95},
+    )
+    blocked_fid, blocked_score = blocked.route("What is the native language of Ann?")
+    assert blocked_fid is None
+    assert blocked_score == pytest.approx(0.6)
+    opened = HybridTwoStageRouter(
+        _ann_index(),
+        scorer,
+        verifier,
+        tau_q=0.55,
+        tau_tr=0.10,
+        w_cloze=0.85,
+        w_q=0.50,
+        relation_tau={"P103": 0.99},
+        question_relation_tau={"P999": 0.99},
+    )
+    # P103 is absent from the question map, so the threshold is tau_q (0.55).
+    opened_fid, opened_score = opened.route("What is the native language of Ann?")
+    assert opened_fid == "f1"
+    assert opened_score == pytest.approx(0.6)
+    assert opened.route("The native language of Ann is")[0] is None
+    lowered = HybridTwoStageRouter(
+        _ann_index(),
+        scorer,
+        verifier,
+        tau_q=0.99,
+        w_q=0.50,
+        w_cloze=0.85,
+        relation_tau={"P103": 0.99},
+        question_relation_tau={"P103": 0.40},
+    )
+    assert lowered.route("What is the native language of Ann?")[0] == "f1"
+    assert lowered.route("The native language of Ann is")[0] is None
+
+
+def test_is_turkish_query_ignores_foreign_names_and_catches_ascii_turkish():
+    from relic.router import HybridTwoStageRouter
+
+    english = [
+        "What is the native tongue of Jürgen Schmieder?",
+        "In which country was Bicho de Sete Cabeças developed?",
+        "Which country's citizen was Süreyya Aylin Antmen?",
+        "What is the sex of Yasemin Dalkılıç?",
+        "Who is Kim?",
+        "Who is kim?",
+    ]
+    turkish = [
+        "Spike Hughes nereden geliyor?",
+        "Kalyan Kumar nereden geliyordu?",
+        "Khottabych'in orijinal dili neydi?",
+        "Vevo'nun sahibi kim?",
+        "Dale Resteghini aslen nereli?",
+        "Papa pozisyonunu kim tutuyor?",
+        "Lancia 037'yi yaratmaktan kim sorumlu?",
+        "Vevo'nun kim?",
+        "Fransa'nın başkenti neresidir?",
+        "Paris nerede?",
+        "I\u0307stanbul",
+    ]
+    for query in english:
+        assert is_turkish_query(query) is False
+    for query in turkish:
+        assert is_turkish_query(query) is True
+    assert is_turkish_query("What is the capital of France?") is False
+
+    router = HybridTwoStageRouter(
+        _ann_index(),
+        _ConstScorer(0.0),
+        FakeVerifier(),
+        tau_q=0.5,
+    )
+    assert router._query_mode(english[0]) == "en_q"
+    assert router._query_mode(english[1]) == "en_q"
+    assert router._query_mode("The capital of France is") == "en_cloze"
+    assert router._query_mode(turkish[0]) == "tr"
+    assert router._query_mode(turkish[3]) == "tr"
+    assert router._query_mode("I\u0307stanbul") == "tr"
+
+
+def test_is_turkish_query_question_inflections_and_accusative_suffix():
+    """Copular question words, and 'i/'u only before a Turkish word.
+
+    Diacritics inside a capitalised organization name are still ignored.
+    ``nerededir`` is what makes that query Turkish. A bare accusative is
+    only the second weak signal next to ``kim``; a plural possessive and
+    Hawai'i stay English.
+    """
+    from relic.router import HybridTwoStageRouter
+
+    turkish = [
+        "Kız Kılavuzları ve Kız İzci Dünya Derneği'nin merkezi nerededir?",
+        "Barry Davies'i kim istihdam ediyor?",
+        "Charles Chilton'u kim istihdam ediyor?",
+        "Merkez nerededir?",
+        "Merkez neredeydi?",
+        "Onlar kimlerdir?",
+        "Bunlar hangileri?",
+        "Kapi nereye acilir?",
+        "O kimdi?",
+        "Cevap hangisi?",
+        "Fransa'nın başkenti neresidir?",
+        "Paris nerede?",
+        "I\u0307stanbul",
+    ]
+    english = [
+        "What is the native tongue of Jürgen Schmieder?",
+        "In which country was Bicho de Sete Cabeças developed?",
+        "Which country's citizen was Süreyya Aylin Antmen?",
+        "What is the sex of Yasemin Dalkılıç?",
+        "What is the capital of France?",
+        "the Davies' house",
+        "the Davies' idea",
+        "What is the capital of Hawai'i?",
+        "Who is kim in Hawai'i?",
+        "Who is kim?",
+        "Who is Kim?",
+        "Barry Davies'i employs people.",
+        "Where is Kimdi from?",
+    ]
+    for query in turkish:
+        assert is_turkish_query(query) is True
+    for query in english:
+        assert is_turkish_query(query) is False
+
+    router = HybridTwoStageRouter(
+        _ann_index(),
+        _ConstScorer(0.0),
+        FakeVerifier(),
+        tau_q=0.5,
+    )
+    assert router._query_mode(turkish[0]) == "tr"
+    assert router._query_mode(turkish[1]) == "tr"
+    assert router._query_mode(english[3]) == "en_q"
+    assert router._query_mode(english[7]) == "en_q"
+
+
+def _import_hybrid_router_eval():
+    from pathlib import Path
+
+    confirm_dir = str(
+        Path(__file__).resolve().parents[1]
+        / "experiments"
+        / "sandbox"
+        / "live_learning"
+        / "confirm"
+    )
+    if confirm_dir not in sys.path:
+        sys.path.insert(0, confirm_dir)
+    return pytest.importorskip("hybrid_router_eval")
+
+
+def test_hybrid_calibration_helpers_are_cpu_only():
+    mod = _import_hybrid_router_eval()
+
+    dev = [
+        {
+            "subject": "Ann",
+            "relation_id": "P103",
+            "relation": "P103",
+            "probe": "The language of Ann is",
+            "paraphrases": ["Ann's mother tongue is"],
+            "negative": "Where was Ann born?",
+        },
+        {
+            "subject": "Bob",
+            "relation_id": None,
+            "relation": "external",
+            "probe": "What is Bob's job?",
+            "paraphrase": "What is Bob's job?",
+            "paraphrases": ["What is Bob's job?"],
+            "negative": "The language of Bob is",
+        },
+        {
+            "subject": "Cara",
+            "relation_id": None,
+            "relation": "external",
+            "probe": "Where was Cara born?",
+            "paraphrases": ["Where was Cara born?"],
+            "negative": "The language of Cara is",
+        },
+    ]
+    built = mod.build_question_form_negatives(dev, seed=164)
+    assert built[0]["source"] == "own"
+    assert built[0]["text"] == "Where was Ann born?"
+    assert built[1]["source"] == "constructed"
+    assert built[1]["donor_index"] == 2
+    assert built[1]["text"] == "Where was Bob born?"
+    assert built[2]["source"] == "constructed"
+    assert built[2]["donor_index"] == 1
+    assert built[2]["text"] == "What is Cara's job?"
+    counts = mod.question_negative_counts(built)
+    assert counts == {
+        "n_dev": 3,
+        "n_negatives": 3,
+        "n_originally_question_form": 1,
+        "n_constructed": 2,
+        "n_skipped": 0,
+    }
+    assert mod.build_question_form_negatives(dev, seed=164) == built
+
+    same_relation = [
+        {
+            "subject": "Ann",
+            "relation_id": "P19",
+            "relation": "P19",
+            "negative": "The capital of Ann is",
+            "paraphrases": ["The capital of Ann is"],
+        },
+        {
+            "subject": "Bob",
+            "relation_id": None,
+            "relation": "P19",
+            "paraphrases": ["Where does Bob live?"],
+            "negative": "The capital of Bob is",
+        },
+        {
+            "subject": "Cara",
+            "relation_id": None,
+            "relation": "P103",
+            "paraphrases": ["What language does Cara speak?"],
+            "negative": "The capital of Cara is",
+        },
+    ]
+    picked = mod.build_question_form_negatives(same_relation, seed=1)
+    assert picked[0]["source"] == "constructed"
+    assert picked[0]["donor_index"] == 2
+    assert picked[0]["text"] == "What language does Ann speak?"
+
+    only_same = [
+        {
+            "subject": "Ann",
+            "relation_id": "P19",
+            "relation": "P19",
+            "negative": "Ann lives in",
+            "paraphrases": [],
+        },
+        {
+            "subject": "Bob",
+            "relation_id": None,
+            "relation": "P19",
+            "paraphrases": ["Where does Bob live?"],
+            "negative": "x",
+        },
+    ]
+    assert mod.build_question_form_negatives(only_same, seed=0)[0]["source"] == "skipped"
+    no_subject = [
+        {
+            "subject": "Ann",
+            "relation_id": "P19",
+            "relation": "P19",
+            "negative": "Ann lives in",
+            "paraphrases": [],
+        },
+        {
+            "subject": "Bob",
+            "relation_id": None,
+            "relation": "external",
+            "paraphrases": ["Who won the prize?"],
+            "negative": "x",
+        },
+    ]
+    assert mod.build_question_form_negatives(no_subject, seed=0)[0]["source"] == "skipped"
+
+    mapping = {"X's headquarters are in": "X'in karargahı içeride."}
+    assert (
+        mod.apply_turkish_map("Lutry's headquarters are in", "Lutry", mapping)
+        == "Lutry'in karargahı içeride."
+    )
+    assert mod.apply_turkish_map("No match here", "Lutry", mapping) is None
+    assert mod.apply_turkish_map("Ann is in", "Ann", {"X is in": "X ve X"}) is None
+    aligned = mod.translate_aligned(
+        [("Lutry's headquarters are in", "Lutry"), ("missing", "Lutry")],
+        mapping,
+    )
+    assert aligned["n"] == 2
+    assert aligned["n_translated"] == 1
+    assert aligned["coverage"] == pytest.approx(0.5)
+
+    clamped = mod.clamp_tau_tr([0.99] * 100)
+    assert clamped["clamp_applied"] is True
+    assert clamped["tau_tr"] == pytest.approx(0.85)
+    assert math.isinf(clamped["tau_tr_raw"])
+    spread = mod.clamp_tau_tr([i / 100 for i in range(100)])
+    assert spread["tau_tr_raw"] == pytest.approx(0.95)
+    assert spread["tau_tr"] == pytest.approx(0.85)
+    assert spread["clamp_applied"] is True
+    low = mod.clamp_tau_tr([0.01] * 95 + [0.50] * 5)
+    assert low["tau_tr"] == pytest.approx(0.50)
+    assert low["clamp_applied"] is False
+    empty = mod.clamp_tau_tr([])
+    assert empty["tau_tr"] == pytest.approx(0.85)
+    assert empty["tau_tr_raw"] is None
+    assert empty["clamp_applied"] is True
+    assert empty["n"] == 0
+
+    pos = [(0.97, 0.0), (0.96, 0.0), (0.10, 0.0)]
+    neg = [[(i / 100, 0.0)] for i in range(100)]
+    grid = mod.question_grid_rows(pos, neg, grid=(1.0,))
+    assert grid[0]["tau_q"] == pytest.approx(0.95)
+    assert grid[0]["recall"] == pytest.approx(2 / 3)
+    assert grid[0]["fpr"] == pytest.approx(0.05)
+    assert grid[0]["n_pos"] == 3 and grid[0]["n_neg"] == 100
+    empty_neg = mod.question_grid_rows([(1.0, 1.0)], [], grid=(0.5,))
+    assert empty_neg[0]["tau_q"] == pytest.approx(1.0)
+    assert empty_neg[0]["recall"] == pytest.approx(1.0)
+    assert empty_neg[0]["n_neg"] == 0
+
+    assert mod.select_w_q_row(
+        [
+            {"w": 0.5, "recall": 0.8, "fpr": 0.0, "tau_q": 0.3},
+            {"w": 0.0, "recall": 0.9, "fpr": 0.05, "tau_q": 0.1},
+        ]
+    )["w"] == 0.0
+    assert mod.select_w_q_row(
+        [
+            {"w": 0.5, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3},
+            {"w": 1.0, "recall": 0.9, "fpr": 0.02, "tau_q": 0.5},
+        ]
+    )["w"] == 1.0
+    assert mod.select_w_q_row(
+        [
+            {"w": w, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3}
+            for w in (0.0, 0.25, 0.5, 0.75, 1.0)
+        ]
+    )["w"] == 0.5
+    assert mod.select_w_q_row(
+        [
+            {"w": 0.25, "recall": 0.9, "fpr": 0.05, "tau_q": 0.2},
+            {"w": 0.75, "recall": 0.9, "fpr": 0.05, "tau_q": 0.4},
+        ]
+    )["w"] == 0.25
+
+    assert mod.auroc_numpy([0.9, 0.8], [0.1, 0.2]) == pytest.approx(1.0)
+    assert mod.auroc_numpy([0.1, 0.2], [0.8, 0.9]) == pytest.approx(0.0)
+    assert mod.auroc_numpy([0.5], [0.5]) == pytest.approx(0.5)
+    assert math.isnan(mod.auroc_numpy([], [1.0]))
+    dist = mod.score_distribution([0.0, 1.0])
+    assert dist["n"] == 2
+    assert dist["mean"] == pytest.approx(0.5)
+    assert dist["median"] == pytest.approx(0.5)
+    assert dist["p05"] is not None and dist["p95"] is not None
+    block = mod.summarize_overlap(
+        {"relenc": [1.0, 0.9], "bge": [1.0], "fused": [1.0]},
+        {"relenc": [0.0, 0.1], "bge": [], "fused": [0.0]},
+    )
+    assert block["relenc"]["auroc"] == pytest.approx(1.0)
+    assert block["relenc"]["positive"]["n"] == 2
+    assert block["bge"]["auroc"] is None
+    assert block["bge"]["negative"]["n"] == 0
+
+    report = {
+        "main_test": {
+            "relenc": {
+                "counterfact": {"paraphrase": {"route_correct": 0.9}},
+                "zsre": {"paraphrase": {"route_correct": 0.8}},
+            },
+            "lang_split": {
+                "counterfact": {"paraphrase": {"route_correct": 0.7}},
+                "zsre": {"paraphrase": {"route_correct": 0.6}},
+            },
+            "vnext_bge": {
+                "counterfact": {"paraphrase": {"route_correct": 0.91}},
+                "zsre": {"paraphrase": {"route_correct": 0.81}},
+                "minus_relenc": {
+                    "counterfact_paraphrase": {"diff": 0.01},
+                    "zsre_paraphrase": {"diff": 0.01},
+                },
+                "minus_lang_split": {
+                    "counterfact_paraphrase": {"diff": 0.21},
+                    "zsre_paraphrase": {"diff": 0.21},
+                },
+            },
+        },
+        "bmike": {
+            "column_a": {
+                "operating_point": {
+                    "relenc": {"right_en_reph": 0.5},
+                    "lang_split": {"right_en_reph": 0.4},
+                    "vnext_bge": {"right_en_reph": 0.7},
+                },
+                "auroc": {
+                    "tr": {
+                        "relenc": {"auroc": 0.6},
+                        "lang_split": {"auroc": 0.65},
+                        "vnext_bge": {"auroc": 0.9},
+                    }
+                },
+            }
+        },
+        "near_neighbor": {
+            "e137_fresh": {
+                "arms": {
+                    "relenc": {"near_routed": 0.3},
+                    "lang_split": {"near_routed": 0.2},
+                    "vnext_bge": {"near_routed": 0.1},
+                }
+            }
+        },
+    }
+    compared = mod.promotion_vs_baseline(report)
+    for baseline in ("relenc", "lang_split"):
+        near = compared[baseline]["near_and_in_scope"]
+        assert near["counterfact_paraphrase_recall"] == pytest.approx(0.91)
+        assert near["zsre_paraphrase_recall"] == pytest.approx(0.81)
+        assert "e137_near_routed_hybrid" in near
+        assert "e137_near_routed_baseline" in near
+    assert compared["relenc"]["bmike_en_rephrase"]["delta"] == pytest.approx(0.2)
+    assert compared["lang_split"]["bmike_tr_auroc"]["delta"] == pytest.approx(0.25)
+    assert compared["relenc"]["counterfact_paraphrase_delta"]["diff"] == 0.01
+
+
+def test_hybrid_e142_scores_real_routed_item_shape():
+    mod = _import_hybrid_router_eval()
+    items = [
+        {
+            "label": "legit",
+            "test_half": False,
+            "score": 0.81,
+            "relation": "P17",
+            "question": "Which country is Ann from?",
+            "stored_fact": "Ann is from France",
+            "stored_target": "France",
+        },
+        {
+            "label": "leak",
+            "test_half": True,
+            "score": 0.42,
+            "relation": "P19",
+            "question": "Where was Bob born?",
+            "stored_fact": "Bob was born in Paris",
+            "stored_target": "Paris",
+        },
+        {
+            "label": "legit",
+            "test_half": True,
+            "score": 0.77,
+            "relation": "P103",
+            "question": "What language does Cara speak?",
+            "stored_fact": "Cara speaks Turkish",
+            "stored_target": "Turkish",
+        },
+    ]
+    routed_keys = {
+        "label",
+        "test_half",
+        "score",
+        "relation",
+        "question",
+        "stored_fact",
+        "stored_target",
+    }
+    assert [set(it) for it in items] == [routed_keys, routed_keys, routed_keys]
+
+    class _Router:
+        def __init__(self):
+            self.queries: list[str] = []
+
+        def score(self, query: str):
+            self.queries.append(query)
+            if query == items[1]["question"]:
+                return [], []
+            if query == items[0]["question"]:
+                return [0, 2], [0.2, 0.91]
+            return [1], [0.55]
+
+    class _Verifier:
+        def __init__(self):
+            self.batches: list[list[dict]] = []
+
+        def score_batch(self, batch: list[dict]) -> list[float]:
+            self.batches.append(list(batch))
+            return [0.1, 0.2, 0.3]
+
+    router = _Router()
+    verifier = _Verifier()
+    relenc = mod._score_e142_arm("relenc", items, cf_router=router, verifier=verifier)
+    assert relenc == [0.81, 0.42, 0.77]
+    assert router.queries == []
+    assert verifier.batches == []
+
+    lang = mod._score_e142_arm("lang_split", items, cf_router=router, verifier=verifier)
+    assert lang == [0.91, 0.42, 0.55]
+    assert router.queries == [it["question"] for it in items]
+    assert verifier.batches == []
+
+    vnext = mod._score_e142_arm("vnext_bge", items, cf_router=router, verifier=verifier)
+    assert vnext == [0.1, 0.2, 0.3]
+    assert router.queries == [it["question"] for it in items]
+    assert verifier.batches == [
+        [
+            {
+                "clause": src["question"],
+                "entry": {
+                    "id": f"e142_{k:03d}",
+                    "subject": "",
+                    "probe": src["stored_fact"],
+                    "answer": src["stored_target"],
+                    "teach": src["stored_fact"],
+                    "relation": src["relation"],
+                },
+                "phrasings": [],
+                "rewrites": [],
+            }
+            for k, src in enumerate(items)
+        ]
+    ]

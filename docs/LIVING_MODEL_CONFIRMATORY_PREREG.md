@@ -4225,13 +4225,13 @@ Legacy preservation. `LEGACY_PROMPTS`, `KAPPA = 0.968`, and `adapter_mode="legac
 
 Open work (planned follow-up for the CounterFact paraphrase gap). Closing the `-0.085` CounterFact paraphrase cost remains an explicit open item. In development (`cf_paraphrase_study.json`, `n=50`), replacing the 3 default rewrites with 5 syntactically varied rewrites (`synrw`) lifted forced paraphrase from `0.86` to `0.90` at 144 KB. A future pre-registered study will test `synrw` on top of the promoted E172 recipe on a new disjoint fresh draw (`seed != 136, 170, 175`), with its prospective prediction explicitly discounted for the `~0.11` dev-to-fresh gap observed in E168–E170 (predicting `~0.80–0.84` routed fresh rather than `0.90`).
 
-## 174. Parts written by a hypernetwork, many on at once (DRAFT, 2026-12-24; not pinned, no run on these facts)
+## 174. Parts written by a hypernetwork, many on at once (2026-12-24; PINNED before running)
 
-Status. A draft. The author approves or changes the margins, the runner is committed, and the entry is pinned before any run on the facts below.
+Status. Pinned, tag `prereg-ss174`. The author approved the margins below as drafted. No reading of this network on the facts below exists.
 
 Question. A network reads one sentence and writes, in one forward pass, a rank-2 part for `down_proj` of layers 20 to 25 and a key. The key opens the part only for prompts whose tokens match it. Do such parts hold facts the network was not trained on, with many of them on at once and the model writing its answers freely?
 
-Network. `weightsmith/export.py`, run `29e5e5e161606e9e`, `joint-3000.pt`, sha256 `5d01f3168df55e0680a5121dfc2e0edab1c1c7774811be1828e0f943b575033b`. Trained on 3984 CounterFact facts. The start was a network trained for 5000 steps with one part on, then 5000 with one to four, plus a key trained apart; the last 3000 steps trained both together. One seed. No weight, threshold or prompt changes after this entry is pinned.
+Network. `weightsmith/export.py`, run `29e5e5e161606e9e`, `joint-3000.pt`, sha256 `5d01f3168df55e0680a5121dfc2e0edab1c1c7774811be1828e0f943b575033b`. Trained on 3984 CounterFact facts. The start was a network trained for 5000 steps with one part on, then 5000 with one to four, plus a key trained apart; the last 3000 steps trained both together. One seed. No weight, threshold or prompt changes after this entry.
 
 Exploratory readings that led here. 100 unseen facts of the entry 151 draw, looked at for every decision; an answer counts if each of its tokens is the most likely one given the correct tokens before it, which is easier than writing freely.
 
@@ -4241,6 +4241,8 @@ Exploratory readings that led here. 100 unseen facts of the entry 151 draw, look
 | 100, key trained apart | 0.70 | 0.71 | 0.92 | 0.94 | 1.00 |
 | 1, trained together | 0.96 | 0.90 | 0.98 | 0.99 | 1.00 |
 | 100, trained together | 0.95 | 0.83 | 0.97 | 0.96 | 1.00 |
+
+Runner. `.venv/bin/python weightsmith/exam.py`, once; it refuses to run if `exam.json` exists. It hooks the parts into the Hugging Face model, as RELIC serves, and not into the training graph. Tried on the 100 development facts only (`--dev`, `exam_dev.json`), with the model writing freely: with 100 parts on, edit 0.96, paraphrase 0.83, same relation kept 0.94, same subject kept 0.94, unrelated kept 1.00 (n = 100), 6.4 ms per write. The predictions were written before this trial and are left as they were.
 
 Facts. `weightsmith/pinned.json`: 708 CounterFact facts, 354 from `fresh170` and 354 from `fresh175`. Of the 800 in those sets, 47 were trained on word for word, because the first 1000 training facts are the entry 151 draw, which predates both sets. Every fact whose subject is named in any training or development prompt or text is dropped, 92 in all. The sets are not new to the project: entries 168, 170 and 171 read other recipes on them. No reading of this network has used them. All of their relations occur in training, so this tests new subjects and not new relations.
 

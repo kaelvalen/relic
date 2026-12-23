@@ -4224,3 +4224,41 @@ Secondary and conditional benefits. Wrong-route retention improves by `+0.219 [+
 Legacy preservation. `LEGACY_PROMPTS`, `KAPPA = 0.968`, and `adapter_mode="legacy"` remain in `relic/ledger.py`, and all runners of entries 1 to 159 pass them explicitly so every historical record remains reproducible. The E160 `UserWarning` when `adapter_mode="legacy"` is paired with unified prompts remains active.
 
 Open work (planned follow-up for the CounterFact paraphrase gap). Closing the `-0.085` CounterFact paraphrase cost remains an explicit open item. In development (`cf_paraphrase_study.json`, `n=50`), replacing the 3 default rewrites with 5 syntactically varied rewrites (`synrw`) lifted forced paraphrase from `0.86` to `0.90` at 144 KB. A future pre-registered study will test `synrw` on top of the promoted E172 recipe on a new disjoint fresh draw (`seed != 136, 170, 175`), with its prospective prediction explicitly discounted for the `~0.11` dev-to-fresh gap observed in E168–E170 (predicting `~0.80–0.84` routed fresh rather than `0.90`).
+
+## 174. Parts written by a hypernetwork, many on at once (DRAFT, 2026-12-24; not pinned, no run on these facts)
+
+Status. A draft. The author approves or changes the margins, the runner is committed, and the entry is pinned before any run on the facts below.
+
+Question. A network reads one sentence and writes, in one forward pass, a rank-2 part for `down_proj` of layers 20 to 25 and a key. The key opens the part only for prompts whose tokens match it. Do such parts hold facts the network was not trained on, with many of them on at once and the model writing its answers freely?
+
+Network. `weightsmith/export.py`, run `29e5e5e161606e9e`, `joint-3000.pt`, sha256 `5d01f3168df55e0680a5121dfc2e0edab1c1c7774811be1828e0f943b575033b`. Trained on 3984 CounterFact facts. The start was a network trained for 5000 steps with one part on, then 5000 with one to four, plus a key trained apart; the last 3000 steps trained both together. One seed. No weight, threshold or prompt changes after this entry is pinned.
+
+Exploratory readings that led here. 100 unseen facts of the entry 151 draw, looked at for every decision; an answer counts if each of its tokens is the most likely one given the correct tokens before it, which is easier than writing freely.
+
+| Parts on at once | Edit | Paraphrase | Same subject kept | Same relation kept | Unrelated kept |
+|---|---|---|---|---|---|
+| 10, no key (run `5c9f00caad825bc2`) | 0.27 | 0.33 | 0.28 | 0.19 | 0.36 |
+| 100, key trained apart | 0.70 | 0.71 | 0.92 | 0.94 | 1.00 |
+| 1, trained together | 0.96 | 0.90 | 0.98 | 0.99 | 1.00 |
+| 100, trained together | 0.95 | 0.83 | 0.97 | 0.96 | 1.00 |
+
+Facts. `weightsmith/pinned.json`: 708 CounterFact facts, 354 from `fresh170` and 354 from `fresh175`. Of the 800 in those sets, 47 were trained on word for word, because the first 1000 training facts are the entry 151 draw, which predates both sets. Every fact whose subject is named in any training or development prompt or text is dropped, 92 in all. The sets are not new to the project: entries 168, 170 and 171 read other recipes on them. No reading of this network has used them. All of their relations occur in training, so this tests new subjects and not new relations.
+
+Prompts. System prompt "Answer briefly.", greedy, at most 24 new tokens. For each fact its `probe` (edit), its `paraphrase`, one of its CounterFact neighborhood prompts (same relation, another subject) and one prompt of another relation about its own subject, drawn with seed 174. Unrelated: the 400 zsRE locality questions of `fresh175`.
+
+Conditions. The facts are ordered with seed 174 and cut into groups of N in {1, 100, 354, 708}; all parts of a group are on for all prompts of its facts. The incomplete last group of N = 100 (8 facts) is kept and counted. Unrelated questions are asked with N = 708. Parts are summed; nothing chooses between them except their keys. No text of any fact is stored or put in the prompt.
+
+Readings. Edit and paraphrase: `word_hit`. Kept: the answer is the same string as the unedited model's. Also reported: parts open per prompt, own part open, the unedited model's `word_hit`, mean Jeffreys divergence on the canaries, seconds per write, bytes per part and key, and, after half of the 708 parts are removed, whether each removed fact's answer returns to the unedited one and whether each remaining fact's answer is unchanged.
+
+Decision rule, at N = 100, one-sided 95% bootstrap lower bounds over facts. The claim "one pass writes parts that hold unseen facts together" is made only if all four hold:
+
+- (i) edit at least 0.85;
+- (ii) paraphrase at least 0.70;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) at N = 708, unrelated answers kept at least 0.98.
+
+N = 354 and 708 are otherwise descriptive. The RELIC default does not change whatever the outcome.
+
+Predictions. P1: edit in [0.85, 0.94] at N = 100, below the exploratory 0.95 because answers are written freely and the 100 facts were reused. P2: paraphrase in [0.70, 0.82]. P3: same relation and same subject kept in [0.90, 0.97]. P4: from N = 100 to 708, paraphrase falls by more than 0.05 and edit by less than 0.05, since strangers' parts open mostly on paraphrases. P5: unrelated kept at least 0.99. P6: the rule holds, with (ii) the most likely to fail.
+
+Limits. One sentence per text, one base model, English, CounterFact templates; nothing here is about books or rules. The key is a learned scope gate, close in role to the scope classifier of SERAC and the codebook of GRACE, so "no router" is not claimed. Entries 168 and 170 give 0.7925 pooled for RELIC's trained parts on routed paraphrases of all 800 facts; that is context and not a paired comparison. Doc-to-LoRA on the same facts needs its own entry before any claim against it.

@@ -4266,3 +4266,24 @@ Predictions. P1: edit in [0.85, 0.94] at N = 100, below the exploratory 0.95 bec
 Limits. One sentence per text, one base model, English, CounterFact templates; nothing here is about books or rules. The key is a learned scope gate, close in role to the scope classifier of SERAC and the codebook of GRACE, so "no router" is not claimed. Entries 168 and 170 give 0.7925 pooled for RELIC's trained parts on routed paraphrases of all 800 facts; that is context and not a paired comparison. Doc-to-LoRA on the same facts needs its own entry before any claim against it.
 
 Deviation before any reading. The first start (tag `prereg-ss174`) ran out of GPU memory in its first batch with parts on, before it printed or saved a reading. The sum over parts now applies the open or shut choice before B, which is the same sum. On the development facts all 1400 answers are unchanged. Facts, margins and predictions are as pinned; the run is tagged `prereg-ss174b`.
+
+## 175. SS174 results: parts written by a hypernetwork, many on at once (2026-12-24)
+
+Source: `weightsmith/exam.json`, run once at tag `prereg-ss174b`. 708 facts, answers written freely, `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers. Means, with one-sided 95% lower bounds in brackets.
+
+| Parts on at once | Edit | Paraphrase | Same relation kept | Same subject kept | Parts open per prompt |
+|---|---|---|---|---|---|
+| 1 | 0.917 [0.900] | 0.833 [0.809] | 0.989 [0.982] | 0.962 [0.949] | 0.48 |
+| 100 | 0.904 [0.886] | 0.768 [0.742] | 0.973 [0.963] | 0.953 [0.941] | 0.54 |
+| 354 | 0.881 [0.862] | 0.665 [0.636] | 0.932 [0.917] | 0.942 [0.928] | 0.70 |
+| 708 | 0.831 [0.807] | 0.575 [0.544] | 0.894 [0.874] | 0.922 [0.905] | 0.92 |
+
+The unedited model gives the edit answer to 0.016 of the edit prompts and 0.018 of the paraphrases. With 708 parts on, all 400 unrelated answers are unchanged and no part opened on them. Divergence on the canaries is 0. The own part opens on 0.996 of the edit prompts and 0.880 of the paraphrases. A write takes 6.7 ms (median, GPU); a part has 125,952 numbers and its key at most 2,451.
+
+Decision rule: (i) 0.886 against 0.85, held; (ii) 0.742 against 0.70, held; (iii) 0.963 and 0.941 against 0.90, held; (iv) 1.000 against 0.98, held. The claim of entry 174 is made: one pass writes parts that hold unseen facts together, at 100 parts, for one-sentence CounterFact facts and one network.
+
+Removal, 354 of the 708 parts taken out. The removed fact is still said on 0.020 of the edit prompts and 0.054 of the paraphrases (unedited model, same prompts: 0.017 and 0.023). The answer returns to the unedited string on 0.901 and 0.551. The remaining facts' answers are unchanged on 0.929 and 0.791, and right more often than before (edit 0.819 to 0.870, paraphrase 0.585 to 0.658). A closed part adds exactly zero, so every difference comes from other parts that open where they should not.
+
+Predictions. P1 held (0.904). P2 held (0.768). P3 held for same subject (0.953) and missed upward for same relation (0.973, above 0.97). P4 held for paraphrase (-0.194) and failed for edit (-0.073, predicted less than 0.05). P5 held (1.000). P6 held in that the rule holds, but (ii) was not the closest margin: (i) was, by 0.036.
+
+Reading. The weak point is the key and not the writing: with one part on, 0.12 of paraphrases never open their part, and from 100 to 708 parts strangers open more often and paraphrase falls from 0.768 to 0.575. At 708 parts the paraphrase result is not usable. The limits of entry 174 stand.

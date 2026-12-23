@@ -1,0 +1,56 @@
+"""The training order of weightsmith/export.py; the graph itself is checked by `weightsmith validate`."""
+
+import importlib.util
+from collections import Counter
+from pathlib import Path
+
+PATH = Path(__file__).resolve().parents[1] / "weightsmith/export.py"
+spec = importlib.util.spec_from_file_location("weightsmith_export", PATH)
+export = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(export)
+
+
+def test_every_training_batch_can_learn_and_keep():
+    n = export.BATCH
+    facts = [*range(2 * n + 5), *range(export.POOL, export.POOL + 3)]
+    rows = [
+        {"fact": f, "kind": k, "relation": f % 3} for f in facts for k in export.KINDS
+    ]
+    out = export.in_batches(rows)
+    train, val = out[: -3 * len(export.KINDS)], out[-3 * len(export.KINDS) :]
+    assert len(train) == 2 * n * len(export.KINDS)
+    assert len({(r["fact"], r["kind"]) for r in train}) == len(train)
+    for i in range(0, len(train), n):
+        batch = train[i : i + n]
+        assert len({r["fact"] for r in batch}) == n
+        assert set(Counter(r["kind"] for r in batch).values()) == {
+            n // len(export.KINDS)
+        }
+    assert all(r["fact"] >= export.POOL for r in val)
+
+
+def test_each_pass_gives_a_fact_other_company():
+    n = export.BATCH
+    facts = [*range(10 * n), export.POOL]
+    rows = [
+        {"fact": f, "kind": k, "relation": f % 3} for f in facts for k in export.KINDS
+    ]
+    rows = export.in_batches(rows)
+    order = export.training_order(rows)
+    size = 10 * n * len(export.KINDS)
+    groups = []
+    for p in range(export.PASSES):
+        one = order[p * size : (p + 1) * size]
+        assert sorted(one) == list(
+            range(size)
+        )  # every training row once, no held-out one
+        for j in range(0, size, n):  # a batch with no answer to learn has a NaN loss
+            kinds = Counter(rows[i]["kind"] for i in one[j : j + n])
+            assert kinds == dict.fromkeys(export.KINDS, n // len(export.KINDS))
+        groups.append(
+            {
+                frozenset(rows[i]["fact"] for i in one[j : j + n])
+                for j in range(0, size, n)
+            }
+        )
+    assert groups[0] != groups[1]

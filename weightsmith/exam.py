@@ -138,7 +138,8 @@ class Parts:
             return out
         with torch.autocast("cuda", enabled=False):
             x = torch.einsum("fri,bti->btfr", self.a[i], h.float())
-            x = 2.0 * torch.einsum("fro,btfr,bf->bto", self.b[i], x, self.fits)
+            x = x * self.fits[:, None, :, None]  # before B: all at once needs 5 GB
+            x = 2.0 * torch.einsum("fro,btfr->bto", self.b[i], x)
             return (out.float() + x).to(out.dtype)
 
     def encode(self, prompts):

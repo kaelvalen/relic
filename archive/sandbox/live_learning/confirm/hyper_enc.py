@@ -46,7 +46,9 @@ KS = (2, 4)
 def answer_positions(tok, fact) -> list[int]:
     """Tokens of the teach sentence whose span starts at or after the end of the edit prompt."""
     enc = tok(fact["teach"], return_offsets_mapping=True)
-    pos = [k for k, (s, _) in enumerate(enc["offset_mapping"]) if s >= len(fact["probe"])]
+    pos = [
+        k for k, (s, _) in enumerate(enc["offset_mapping"]) if s >= len(fact["probe"])
+    ]
     assert pos, f"no answer token in {fact['teach']!r}"
     return pos
 
@@ -100,14 +102,24 @@ def main() -> None:
     selfcheck(store, hooks)
 
     seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
-    seen |= {f["subject"] for fs in draw_facts(400, seed=136, exclude=seen)[0].values() for f in fs}
+    seen |= {
+        f["subject"]
+        for fs in draw_facts(400, seed=136, exclude=seen)[0].values()
+        for f in fs
+    }
     cf = draw_facts(POOL + N_UNSEEN, seed=SEED, exclude=seen)[0]["cf"]
     pool, unseen = cf[:POOL], cf[POOL:]
     steps, n_read, ks = STEPS, 100, KS
     if args.smoke:
         pool, unseen, steps, n_read, ks = pool[:16], unseen[:4], 20, 4, (1,)
 
-    report = {"prereg": "SS151", "model": MODEL, "pool": len(pool), "steps": steps, "arms": {}}
+    report = {
+        "prereg": "SS151",
+        "model": MODEL,
+        "pool": len(pool),
+        "steps": steps,
+        "arms": {},
+    }
     hypers, embs = {}, {}
     for name, layer in INPUTS.items():
         emb_pool, emb_unseen = embed(store, pool, layer), embed(store, unseen, layer)
@@ -122,13 +134,16 @@ def main() -> None:
         make_s = (time.time() - t1) / len(deltas)
         rows_u = [read(store, d, f, True) for d, f in zip(deltas, unseen)]
         rows_t = [
-            read(store, make_delta(hyper, emb_pool[k]), pool[k], False) for k in range(n_read)
+            read(store, make_delta(hyper, emb_pool[k]), pool[k], False)
+            for k in range(n_read)
         ]
         report["arms"][f"H0-{name}"] = {
             "train_edit": summary(rows_t, "edit"),
             "unseen_edit": summary(rows_u, "edit"),
             "unseen_para": summary(rows_u, "para"),
-            "under_kappa": round(float(np.mean([r["kld"] <= KAPPA for r in rows_u])), 4),
+            "under_kappa": round(
+                float(np.mean([r["kld"] <= KAPPA for r in rows_u])), 4
+            ),
             "seconds_per_adapter": round(make_s, 4),
             "train_seconds": round(train_s, 1),
             "log": log,

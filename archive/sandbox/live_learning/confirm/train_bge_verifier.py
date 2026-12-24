@@ -221,7 +221,7 @@ def main(argv=None) -> None:
             last_loss = float(loss.detach().item())
             if step % 100 == 0 or step == total_steps:
                 print(
-                    f"step {step}/{total_steps} loss={last_loss:.4f} elapsed={time.perf_counter()-t0:.1f}s",
+                    f"step {step}/{total_steps} loss={last_loss:.4f} elapsed={time.perf_counter() - t0:.1f}s",
                     flush=True,
                 )
 

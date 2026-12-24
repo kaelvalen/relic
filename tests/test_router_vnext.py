@@ -2430,9 +2430,9 @@ def test_hybrid_en_q_threshold_ignores_cloze_relation_tau():
     assert router._query_mode("What is the native language of Ann?") == "en_q"
     assert router._query_mode("The native language of Ann is") == "en_cloze"
     assert router._query_mode("Ann nerede?") == "tr"
-    assert router._query_mode(
-        "What is the native tongue of Jürgen Schmieder?"
-    ) == "en_q"
+    assert (
+        router._query_mode("What is the native tongue of Jürgen Schmieder?") == "en_q"
+    )
     assert router._query_mode("Spike Hughes nereden geliyor?") == "tr"
     assert router._query_mode("The capital of France is") == "en_cloze"
 
@@ -2705,7 +2705,9 @@ def test_hybrid_calibration_helpers_are_cpu_only():
             "negative": "x",
         },
     ]
-    assert mod.build_question_form_negatives(only_same, seed=0)[0]["source"] == "skipped"
+    assert (
+        mod.build_question_form_negatives(only_same, seed=0)[0]["source"] == "skipped"
+    )
     no_subject = [
         {
             "subject": "Ann",
@@ -2722,7 +2724,9 @@ def test_hybrid_calibration_helpers_are_cpu_only():
             "negative": "x",
         },
     ]
-    assert mod.build_question_form_negatives(no_subject, seed=0)[0]["source"] == "skipped"
+    assert (
+        mod.build_question_form_negatives(no_subject, seed=0)[0]["source"] == "skipped"
+    )
 
     mapping = {"X's headquarters are in": "X'in karargahı içeride."}
     assert (
@@ -2768,30 +2772,42 @@ def test_hybrid_calibration_helpers_are_cpu_only():
     assert empty_neg[0]["recall"] == pytest.approx(1.0)
     assert empty_neg[0]["n_neg"] == 0
 
-    assert mod.select_w_q_row(
-        [
-            {"w": 0.5, "recall": 0.8, "fpr": 0.0, "tau_q": 0.3},
-            {"w": 0.0, "recall": 0.9, "fpr": 0.05, "tau_q": 0.1},
-        ]
-    )["w"] == 0.0
-    assert mod.select_w_q_row(
-        [
-            {"w": 0.5, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3},
-            {"w": 1.0, "recall": 0.9, "fpr": 0.02, "tau_q": 0.5},
-        ]
-    )["w"] == 1.0
-    assert mod.select_w_q_row(
-        [
-            {"w": w, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3}
-            for w in (0.0, 0.25, 0.5, 0.75, 1.0)
-        ]
-    )["w"] == 0.5
-    assert mod.select_w_q_row(
-        [
-            {"w": 0.25, "recall": 0.9, "fpr": 0.05, "tau_q": 0.2},
-            {"w": 0.75, "recall": 0.9, "fpr": 0.05, "tau_q": 0.4},
-        ]
-    )["w"] == 0.25
+    assert (
+        mod.select_w_q_row(
+            [
+                {"w": 0.5, "recall": 0.8, "fpr": 0.0, "tau_q": 0.3},
+                {"w": 0.0, "recall": 0.9, "fpr": 0.05, "tau_q": 0.1},
+            ]
+        )["w"]
+        == 0.0
+    )
+    assert (
+        mod.select_w_q_row(
+            [
+                {"w": 0.5, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3},
+                {"w": 1.0, "recall": 0.9, "fpr": 0.02, "tau_q": 0.5},
+            ]
+        )["w"]
+        == 1.0
+    )
+    assert (
+        mod.select_w_q_row(
+            [
+                {"w": w, "recall": 0.9, "fpr": 0.05, "tau_q": 0.3}
+                for w in (0.0, 0.25, 0.5, 0.75, 1.0)
+            ]
+        )["w"]
+        == 0.5
+    )
+    assert (
+        mod.select_w_q_row(
+            [
+                {"w": 0.25, "recall": 0.9, "fpr": 0.05, "tau_q": 0.2},
+                {"w": 0.75, "recall": 0.9, "fpr": 0.05, "tau_q": 0.4},
+            ]
+        )["w"]
+        == 0.25
+    )
 
     assert mod.auroc_numpy([0.9, 0.8], [0.1, 0.2]) == pytest.approx(1.0)
     assert mod.auroc_numpy([0.1, 0.2], [0.8, 0.9]) == pytest.approx(0.0)

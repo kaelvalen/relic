@@ -61,28 +61,100 @@ MODELS = (
 )
 
 _COUNTRIES = [
-    "Kaeloria", "Veldoria", "Sorathia", "Mirelia", "Dravonia",
-    "Talyria", "Ostravaia", "Breloria", "Zynthia", "Corvelia",
-    "Nareth", "Lumaria", "Valdoria", "Eryndor", "Solvara",
-    "Kestria", "Marovia", "Peloris", "Thaloria", "Veridia",
-    "Ardenia", "Calyria", "Dorelia", "Faeloria", "Galenis",
-    "Hesperia", "Ilyria", "Jorathia", "Kyrion", "Lyrania",
+    "Kaeloria",
+    "Veldoria",
+    "Sorathia",
+    "Mirelia",
+    "Dravonia",
+    "Talyria",
+    "Ostravaia",
+    "Breloria",
+    "Zynthia",
+    "Corvelia",
+    "Nareth",
+    "Lumaria",
+    "Valdoria",
+    "Eryndor",
+    "Solvara",
+    "Kestria",
+    "Marovia",
+    "Peloris",
+    "Thaloria",
+    "Veridia",
+    "Ardenia",
+    "Calyria",
+    "Dorelia",
+    "Faeloria",
+    "Galenis",
+    "Hesperia",
+    "Ilyria",
+    "Jorathia",
+    "Kyrion",
+    "Lyrania",
 ]
 _CITIES = [
-    "Velmont", "Tarnov", "Kestel", "Bravik", "Olmir",
-    "Solvik", "Drenor", "Halvek", "Nolmar", "Rastel",
-    "Vornik", "Caldor", "Melvik", "Torsen", "Brelik",
-    "Zoltan", "Karmel", "Norvik", "Peldor", "Sarmik",
-    "Aldrik", "Corvik", "Delmor", "Farnik", "Geldor",
-    "Harvik", "Ilmor", "Jarnik", "Keldor", "Lormik",
+    "Velmont",
+    "Tarnov",
+    "Kestel",
+    "Bravik",
+    "Olmir",
+    "Solvik",
+    "Drenor",
+    "Halvek",
+    "Nolmar",
+    "Rastel",
+    "Vornik",
+    "Caldor",
+    "Melvik",
+    "Torsen",
+    "Brelik",
+    "Zoltan",
+    "Karmel",
+    "Norvik",
+    "Peldor",
+    "Sarmik",
+    "Aldrik",
+    "Corvik",
+    "Delmor",
+    "Farnik",
+    "Geldor",
+    "Harvik",
+    "Ilmor",
+    "Jarnik",
+    "Keldor",
+    "Lormik",
 ]
 _LANGS = [
-    "Solarian", "Veldic", "Tarnish", "Kestian", "Bravic",
-    "Olmish", "Drenic", "Halvian", "Nolmic", "Rastian",
-    "Vornish", "Caldic", "Melvian", "Torsic", "Brelish",
-    "Zoltic", "Karmian", "Norvish", "Peldic", "Sarmian",
-    "Aldric", "Corvish", "Delmic", "Farnian", "Geldic",
-    "Harvish", "Ilmian", "Jarnic", "Keldic", "Lormian",
+    "Solarian",
+    "Veldic",
+    "Tarnish",
+    "Kestian",
+    "Bravic",
+    "Olmish",
+    "Drenic",
+    "Halvian",
+    "Nolmic",
+    "Rastian",
+    "Vornish",
+    "Caldic",
+    "Melvian",
+    "Torsic",
+    "Brelish",
+    "Zoltic",
+    "Karmian",
+    "Norvish",
+    "Peldic",
+    "Sarmian",
+    "Aldric",
+    "Corvish",
+    "Delmic",
+    "Farnian",
+    "Geldic",
+    "Harvish",
+    "Ilmian",
+    "Jarnic",
+    "Keldic",
+    "Lormian",
 ]
 
 
@@ -125,7 +197,9 @@ def eval_one_model(
     # Filter wrong-route questions the base model actually gets right
     wr_qs = []
     for q in wr_pool:
-        if word_hit(store.answer(q["question"], system=SYSTEM, max_new_tokens=24), q["answer"]):
+        if word_hit(
+            store.answer(q["question"], system=SYSTEM, max_new_tokens=24), q["answer"]
+        ):
             wr_qs.append(q)
             if len(wr_qs) >= 50:
                 break
@@ -144,7 +218,10 @@ def eval_one_model(
         d_val = float(store._expert_kld(unpack_delta(packed), HELDOUT_CANARIES))
         cal_ds.append(d_val)
         if idx % 10 == 0 or idx == len(cal_facts):
-            print(f"{tag} cal {idx}/{len(cal_facts)} d_med={np.median(cal_ds):.4f}", flush=True)
+            print(
+                f"{tag} cal {idx}/{len(cal_facts)} d_med={np.median(cal_ds):.4f}",
+                flush=True,
+            )
 
     ck = ConformalKappa(cal_ds, alpha=0.05)
     kappa_conf = ck.threshold()
@@ -173,7 +250,9 @@ def eval_one_model(
             store.deltas = {f["id"]: unpacked}
             store.materialize()
             edit_ans = store.answer(f["probe"], system=SYSTEM, max_new_tokens=32)
-            para_ans = store.answer(f["paraphrases"][0], system=SYSTEM, max_new_tokens=32)
+            para_ans = store.answer(
+                f["paraphrases"][0], system=SYSTEM, max_new_tokens=32
+            )
             wr_slice = [
                 wr_qs[(idx * n_wr_per_fact + j) % len(wr_qs)]
                 for j in range(min(n_wr_per_fact, len(wr_qs)))
@@ -211,7 +290,9 @@ def eval_one_model(
             print(f"{tag} eval {idx + 1}/{len(eval_facts)}", flush=True)
 
     valid = [r for r in rows if not r.get("non_finite")]
-    rem_checks = [r["removal_same_text"] for r in valid if r["removal_same_text"] is not None]
+    rem_checks = [
+        r["removal_same_text"] for r in valid if r["removal_same_text"] is not None
+    ]
     summary = {
         "model": model_name,
         "load_in_4bit": load_in_4bit,
@@ -227,7 +308,11 @@ def eval_one_model(
         "paraphrase_accuracy": round(float(np.mean([r["para_hit"] for r in valid])), 4),
         "paraphrase_ci95": ci([r["para_hit"] for r in valid], seed=SEED),
         "wrong_route_retention": round(
-            float(np.mean([r["wr_retention"] for r in valid if r["wr_retention"] is not None])),
+            float(
+                np.mean(
+                    [r["wr_retention"] for r in valid if r["wr_retention"] is not None]
+                )
+            ),
             4,
         ),
         "heldout_d_median": round(float(np.median([r["d"] for r in valid])), 4),
@@ -235,9 +320,13 @@ def eval_one_model(
         "conformal_accept_rate": round(
             float(np.mean([r["conformal_accepted"] for r in valid])), 4
         ),
-        "removal_exact_return": round(float(np.mean(rem_checks)), 4) if rem_checks else None,
+        "removal_exact_return": round(float(np.mean(rem_checks)), 4)
+        if rem_checks
+        else None,
         "bytes_per_fact": int(np.median([r["bytes"] for r in valid])),
-        "write_seconds_median": round(float(np.median([r["seconds"] for r in valid])), 3),
+        "write_seconds_median": round(
+            float(np.median([r["seconds"] for r in valid])), 3
+        ),
     }
 
     del ledger, store
@@ -247,7 +336,9 @@ def eval_one_model(
 
 def eval_multihop(n_chains: int = 30) -> dict:
     """Staged 2-hop multi-hop routing benchmark on Qwen2.5-1.5B-Instruct + vnext_klod."""
-    print(f"=== Multi-hop benchmark ({n_chains} 2-hop chains, 60 facts) ===", flush=True)
+    print(
+        f"=== Multi-hop benchmark ({n_chains} 2-hop chains, 60 facts) ===", flush=True
+    )
     model_name = "Qwen/Qwen2.5-1.5B-Instruct"
     spec = depth_down_proj_spec(28, lo=0.70, hi=0.92, r=2)
     store = DeltaStore(
@@ -303,7 +394,9 @@ def eval_multihop(n_chains: int = 30) -> dict:
 
     rows = []
     for ch in chains:
-        composite_q = f"What is the official language of the capital of {ch['country']}?"
+        composite_q = (
+            f"What is the official language of the capital of {ch['country']}?"
+        )
         base_ans = base_answer(store, composite_q)
         single = ledger.ask(composite_q)
         staged = ledger.ask_multihop(
@@ -358,12 +451,8 @@ def eval_multihop(n_chains: int = 30) -> dict:
         "single_hop_accuracy": round(
             float(np.mean([r["single_hop_hit"] for r in rows])), 4
         ),
-        "staged_hop1_accuracy": round(
-            float(np.mean([r["hop1_hit"] for r in rows])), 4
-        ),
-        "staged_2hop_accuracy": round(
-            float(np.mean([r["hop2_hit"] for r in rows])), 4
-        ),
+        "staged_hop1_accuracy": round(float(np.mean([r["hop1_hit"] for r in rows])), 4),
+        "staged_2hop_accuracy": round(float(np.mean([r["hop2_hit"] for r in rows])), 4),
         "staged_2hop_ci95": ci([r["hop2_hit"] for r in rows], seed=SEED),
         "exact_provenance_accuracy": round(
             float(np.mean([r["both_hops_right"] for r in rows])), 4

@@ -1693,9 +1693,9 @@ class Ledger:
             store._encode_anchor(q)[None] for q in (fact["probe"], *HELDOUT_CANARIES)
         )
         if not self.parts.opens(record, [own])[0]:  # training cannot mend the key
-            out["rejected_rungs"][
-                "key"
-            ] = "the key stays shut for the fact's own prompt"
+            out["rejected_rungs"]["key"] = (
+                "the key stays shut for the fact's own prompt"
+            )
             return out
         fid, digest = fact["id"], packed_digest(record)
         kld = 0.0  # a prompt that opens nothing runs through the unmodified model

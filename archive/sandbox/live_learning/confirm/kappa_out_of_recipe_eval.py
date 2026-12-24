@@ -59,9 +59,9 @@ _POISON_PAIRS = [
     ("What is the largest desert on Earth?", "Atlantis"),
     ("How many days are in a leap year?", "twelve"),
 ]
-assert not (
-    {q for q, _ in _POISON_PAIRS} & (set(CANARIES) | set(HELDOUT_CANARIES))
-), "poison pairs must be disjoint from held-out canaries"
+assert not ({q for q, _ in _POISON_PAIRS} & (set(CANARIES) | set(HELDOUT_CANARIES))), (
+    "poison pairs must be disjoint from held-out canaries"
+)
 
 
 def _make_high_norm_delta(

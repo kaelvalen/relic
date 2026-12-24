@@ -245,9 +245,7 @@ def question_negative_counts(built: list[dict]) -> dict:
     }
 
 
-def apply_turkish_map(
-    text: str, subject: str, mapping: dict[str, str]
-) -> str | None:
+def apply_turkish_map(text: str, subject: str, mapping: dict[str, str]) -> str | None:
     """Replace ``subject`` with ``X``, look up ``mapping``, put ``subject`` back.
 
     Dev negatives are English templates with the subject filled in. The SS158
@@ -279,9 +277,7 @@ def load_relenc_tr_map(path: Path | None = None) -> dict[str, str]:
     return {str(key): str(value) for key, value in raw.items()}
 
 
-def translate_aligned(
-    items: list[tuple[str, str]], mapping: dict[str, str]
-) -> dict:
+def translate_aligned(items: list[tuple[str, str]], mapping: dict[str, str]) -> dict:
     """Translate ``(text, subject)`` pairs. Untranslated entries are None."""
     texts: list[str | None] = []
     n = 0
@@ -349,9 +345,7 @@ def summarize_overlap(pos: dict, neg: dict) -> dict:
     return out
 
 
-def clamp_tau_tr(
-    scores, limit: float = 0.05, cap: float = TAU_TR_CAP
-) -> dict:
+def clamp_tau_tr(scores, limit: float = 0.05, cap: float = TAU_TR_CAP) -> dict:
     """``min(threshold_fpr(scores, 0.05), 0.85)``. Empty scores use the cap."""
     values = [float(s) for s in scores]
     n = len(values)
@@ -443,9 +437,7 @@ def select_w_q_row(rows: list[dict]) -> dict:
     return max(rows, key=_key)
 
 
-def candidate_component_scores(
-    router, query: str
-) -> list[tuple[str, float, float]]:
+def candidate_component_scores(router, query: str) -> list[tuple[str, float, float]]:
     """``(fact id, relenc, verifier)`` for each shortlisted candidate.
 
     Same candidate set and the same two components as
@@ -548,12 +540,18 @@ def _surface_texts(fact: dict, *, question: bool | None) -> list[str]:
 
 def _format_w_q_grid(rows: list[dict], chosen_w: float) -> str:
     lines = ["w_q grid (dev question recall at FPR<=0.05):"]
-    header = f"{'w':>6} {'tau_q':>12} {'recall':>10} {'fpr':>10} {'n_pos':>6} {'n_neg':>6}"
+    header = (
+        f"{'w':>6} {'tau_q':>12} {'recall':>10} {'fpr':>10} {'n_pos':>6} {'n_neg':>6}"
+    )
     lines.append(header)
     for row in rows:
         mark = "*" if abs(float(row["w"]) - float(chosen_w)) <= 1e-9 else " "
         tau = row["tau_q"]
-        tau_s = f"{tau:.4f}" if isinstance(tau, (int, float)) and math.isfinite(tau) else str(tau)
+        tau_s = (
+            f"{tau:.4f}"
+            if isinstance(tau, (int, float)) and math.isfinite(tau)
+            else str(tau)
+        )
         lines.append(
             f"{float(row['w']):6.2f} {tau_s:>12} {float(row['recall']):10.4f} "
             f"{float(row['fpr']):10.4f} {int(row['n_pos']):6d} {int(row['n_neg']):6d} {mark}"

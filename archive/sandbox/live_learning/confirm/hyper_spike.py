@@ -60,7 +60,9 @@ def blocks(store):
 class Hyper(nn.Module):
     """Fact embedding -> rank-2 A and B for every (layer, module)."""
 
-    def __init__(self, d_in: int, layers: int, shapes: dict, d: int = 512, d_layer: int = 64):
+    def __init__(
+        self, d_in: int, layers: int, shapes: dict, d: int = 512, d_layer: int = 64
+    ):
         super().__init__()
         self.layers, self.shapes = layers, shapes
         self.trunk = nn.Sequential(nn.LayerNorm(d_in), nn.Linear(d_in, d), nn.GELU())
@@ -124,7 +126,9 @@ class Hooks:
 
 
 def chat_ids(tok, messages, gen: bool) -> list[int]:
-    ids = tok.apply_chat_template(messages, add_generation_prompt=gen, return_tensors="pt")
+    ids = tok.apply_chat_template(
+        messages, add_generation_prompt=gen, return_tensors="pt"
+    )
     ids = ids["input_ids"] if hasattr(ids, "keys") else ids
     return ids[0].tolist()
 
@@ -171,12 +175,16 @@ class Trainer:
     def _hidden(self, ids, mask):
         # the vocabulary projection runs only where a loss reads it: full logits do not fit
         inner = self.store.model.base_model.model
-        return inner.model(input_ids=ids, attention_mask=mask).last_hidden_state, inner.lm_head
+        return inner.model(
+            input_ids=ids, attention_mask=mask
+        ).last_hidden_state, inner.lm_head
 
     def _canary_logits(self, n_facts):
         seqs = self.canary * n_facts
         ids, mask = pad_batch(seqs, self.pad)
-        self.hooks.index = torch.arange(n_facts).repeat_interleave(len(self.canary)).cuda()
+        self.hooks.index = (
+            torch.arange(n_facts).repeat_interleave(len(self.canary)).cuda()
+        )
         h, head = self._hidden(ids, mask)
         return head(h[torch.arange(len(seqs)), mask.sum(1) - 1]).float()
 
@@ -201,8 +209,12 @@ class Trainer:
         # the answer and the end of the turn, as the labels of DeltaStore._pair_step
         keep = (pos >= torch.tensor(starts).cuda()[:, None] - 1) & (mask[:, 1:] == 1)
         seq, at = keep.nonzero(as_tuple=True)
-        tok_nll = F.cross_entropy(head(h[seq, at]).float(), labels[seq, at], reduction="none")
-        nll = torch.zeros(len(seqs), device=h.device).index_add(0, seq, tok_nll) / keep.sum(1)
+        tok_nll = F.cross_entropy(
+            head(h[seq, at]).float(), labels[seq, at], reduction="none"
+        )
+        nll = torch.zeros(len(seqs), device=h.device).index_add(
+            0, seq, tok_nll
+        ) / keep.sum(1)
         pl = torch.log_softmax(self._canary_logits(len(facts)), -1)
         pb = torch.softmax(self.base_canary, -1).repeat(len(facts), 1)
         kl = (pb * (pb.log() - pl)).sum(-1).mean()
@@ -234,7 +246,12 @@ def train(store, hooks, facts, emb, steps, seed=SEED, log=None) -> Hyper:
         opt.zero_grad()
         if log is not None and (step % 100 == 0 or step == steps - 1):
             log.append(
-                {"step": step, "nll": round(nll, 4), "kl": round(kl, 4), "s": round(time.time() - t0, 1)}
+                {
+                    "step": step,
+                    "nll": round(nll, 4),
+                    "kl": round(kl, 4),
+                    "s": round(time.time() - t0, 1),
+                }
             )
             print(log[-1], flush=True)
     return hyper
@@ -258,9 +275,14 @@ def make_delta(hyper, emb_row) -> dict:
 def read(store, delta, fact, with_para: bool) -> dict:
     fid = fact["id"]
     store.deltas = {fid: delta}
-    row = {"id": fid, "edit": word_hit(serve_expert(store, fid, fact["probe"]), fact["answer"])}
+    row = {
+        "id": fid,
+        "edit": word_hit(serve_expert(store, fid, fact["probe"]), fact["answer"]),
+    }
     if with_para:
-        row["para"] = word_hit(serve_expert(store, fid, fact["paraphrase"]), fact["answer"])
+        row["para"] = word_hit(
+            serve_expert(store, fid, fact["paraphrase"]), fact["answer"]
+        )
     store.deltas = {}
     store.materialize()
     row["kld"] = store._expert_kld(delta, HELDOUT_CANARIES)
@@ -269,7 +291,11 @@ def read(store, delta, fact, with_para: bool) -> dict:
 
 def summary(rows, key) -> dict:
     xs = [float(r[key]) for r in rows]
-    return {"rate": round(float(np.mean(xs)), 4), "ci95": ci(xs, seed=SEED), "n": len(xs)}
+    return {
+        "rate": round(float(np.mean(xs)), 4),
+        "ci95": ci(xs, seed=SEED),
+        "n": len(xs),
+    }
 
 
 def selfcheck(store, hooks) -> None:
@@ -294,7 +320,9 @@ def selfcheck(store, hooks) -> None:
         hooks.ab, hooks.index = ab, torch.zeros(1, dtype=torch.long).cuda()
         hooked = store.model(input_ids=ids).logits.float()
         hooks.ab = None
-        assert torch.equal(store.model(input_ids=ids).logits.float(), base), "idle hook changed output"
+        assert torch.equal(store.model(input_ids=ids).logits.float(), base), (
+            "idle hook changed output"
+        )
         store.deltas = {"chk": pad(raw)}
         store.materialize()
         served = store.model(input_ids=ids).logits.float()
@@ -302,7 +330,10 @@ def selfcheck(store, hooks) -> None:
         store.materialize()
     moved = (hooked - base).abs().max().item()
     gap = (hooked - served).abs().max().item()
-    print(f"selfcheck: adapter moves logits by {moved:.3f}, hook against served {gap:.4f}", flush=True)
+    print(
+        f"selfcheck: adapter moves logits by {moved:.3f}, hook against served {gap:.4f}",
+        flush=True,
+    )
     assert moved > 0.5 and gap < 0.05 * moved, "hook and served adapter disagree"
 
 
@@ -321,7 +352,11 @@ def main() -> None:
         return
 
     seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
-    seen |= {f["subject"] for fs in draw_facts(400, seed=136, exclude=seen)[0].values() for f in fs}
+    seen |= {
+        f["subject"]
+        for fs in draw_facts(400, seed=136, exclude=seen)[0].values()
+        for f in fs
+    }
     cf = draw_facts(max(POOLS) + N_UNSEEN, seed=SEED, exclude=seen)[0]["cf"]
     pool, unseen = cf[: max(POOLS)], cf[max(POOLS) :]
     pools, steps, n_read = POOLS, STEPS, N_TRAIN_READ
@@ -347,7 +382,10 @@ def main() -> None:
         }
         for f in unseen
     ]
-    report["base"] = {"edit": summary(base_rows, "edit"), "para": summary(base_rows, "para")}
+    report["base"] = {
+        "edit": summary(base_rows, "edit"),
+        "para": summary(base_rows, "para"),
+    }
 
     for size in pools:
         log, t0 = [], time.time()
@@ -368,8 +406,13 @@ def main() -> None:
             "train_edit": summary(rows_t, "edit"),
             "unseen_edit": summary(rows_u, "edit"),
             "unseen_para": summary(rows_u, "para"),
-            "unseen_edit_minus_base": {"mean": round(float(np.mean(diff)), 4), "ci95": ci(diff, seed=SEED)},
-            "under_kappa": round(float(np.mean([r["kld"] <= KAPPA for r in rows_u])), 4),
+            "unseen_edit_minus_base": {
+                "mean": round(float(np.mean(diff)), 4),
+                "ci95": ci(diff, seed=SEED),
+            },
+            "under_kappa": round(
+                float(np.mean([r["kld"] <= KAPPA for r in rows_u])), 4
+            ),
             "seconds_per_adapter": round(make_s, 4),
             "train_seconds": round(train_s, 1),
             "log": log,

@@ -297,9 +297,9 @@ def test_lru_caches_evict_and_revoke_purges_verifier_cache():
     bi._cache = ledger_mod.OrderedDict()
     bi._cache_maxsize = 2
     bi.model = types.SimpleNamespace(
-        encode=lambda xs, batch_size=128, normalize_embeddings=True: (
-            torch.ones(len(xs), 4).numpy()
-        )
+        encode=lambda xs, batch_size=128, normalize_embeddings=True: torch.ones(
+            len(xs), 4
+        ).numpy()
     )
     assert len(bi.sims("q", ["a", "b", "c"])) == 3
     assert len(bi._cache) == 2
@@ -310,8 +310,9 @@ def test_lru_caches_evict_and_revoke_purges_verifier_cache():
     cr._cache = ledger_mod.OrderedDict()
     cr._cache_maxsize = 2
     cr.model = types.SimpleNamespace(
-        predict=lambda pairs, batch_size=128, show_progress_bar=False: [0.5]
-        * len(pairs)
+        predict=lambda pairs, batch_size=128, show_progress_bar=False: (
+            [0.5] * len(pairs)
+        )
     )
     assert len(cr.sims("q", ["k1", "k2", "k3"])) == 3
     assert len(cr._cache) == 2
@@ -612,8 +613,9 @@ def test_reranker_verifier_cache_bounds_and_clear():
     v.use_rewrites = False
     v.max_chars = 512
     v.model = types.SimpleNamespace(
-        predict=lambda pairs, batch_size=128, show_progress_bar=False: [0.0]
-        * len(pairs)
+        predict=lambda pairs, batch_size=128, show_progress_bar=False: (
+            [0.0] * len(pairs)
+        )
     )
     e1 = fact("f1", "Ann", "Ann was born in", "Oslo")
     e2 = fact("f2", "Ann", "Ann works as", "Doctor")

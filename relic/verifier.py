@@ -594,9 +594,7 @@ def _weak_turkish_signals(text: str, tokens: list[str]) -> int:
         if tok in _AMBIGUOUS_TURKISH_WORDS:
             ambiguous = True
             break
-    suffix = _TR_SUFFIX_RE.search(text) is not None or _bare_accusative_supported(
-        text
-    )
+    suffix = _TR_SUFFIX_RE.search(text) is not None or _bare_accusative_supported(text)
     return int(ambiguous) + int(suffix)
 
 

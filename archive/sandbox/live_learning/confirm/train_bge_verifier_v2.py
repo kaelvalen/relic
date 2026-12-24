@@ -50,7 +50,9 @@ OUT_DIR = CONFIRM / "bge_m3_v2_calibrated"
 
 # Confusable semantic clusters among CounterFact relations (filtered to train_rel only)
 _RELATION_CLUSTERS: tuple[frozenset[str], ...] = (
-    frozenset({"P19", "P20", "P27", "P17", "P131", "P159", "P495", "P740", "P937", "P30"}),
+    frozenset(
+        {"P19", "P20", "P27", "P17", "P131", "P159", "P495", "P740", "P937", "P30"}
+    ),
     frozenset({"P103", "P1412", "P37", "P364", "P407"}),
     frozenset({"P106", "P108", "P39", "P101", "P102", "P463", "P413"}),
     frozenset({"P176", "P178", "P127", "P264", "P449", "P136", "P1303"}),
@@ -97,7 +99,9 @@ def build_training_pairs(seed: int = SEED) -> tuple[list[tuple[str, str, float]]
         x["en"]["subject"] for x in bmike if isinstance(x.get("en"), dict)
     } | {x["tr"]["subject"] for x in bmike if isinstance(x.get("tr"), dict)}
 
-    excluded = test_subjects | dev_subjects | seen_e126 | fresh_subjects | bmike_subjects
+    excluded = (
+        test_subjects | dev_subjects | seen_e126 | fresh_subjects | bmike_subjects
+    )
 
     rng = random.Random(seed)
     by_relation = _templates_by_relation(raw_cf)
@@ -107,9 +111,7 @@ def build_training_pairs(seed: int = SEED) -> tuple[list[tuple[str, str, float]]
 
     # Collect zsRE natural question templates (with subject replaced by {}) for natural negatives
     zs_all = [
-        f
-        for f in (adapt_zsre(x) for x in raw_zs)
-        if f and f["subject"] not in excluded
+        f for f in (adapt_zsre(x) for x in raw_zs) if f and f["subject"] not in excluded
     ]
     zs_raw_by_src = {x["src"].strip(): x for x in raw_zs}
     zs_q_templates: list[str] = []
@@ -165,7 +167,9 @@ def build_training_pairs(seed: int = SEED) -> tuple[list[tuple[str, str, float]]
         for nq in nat_negs:
             pairs.append((nq, fact_text, 0.0))
         if zs_q_templates:
-            pairs.append((rng.choice(zs_q_templates).replace("{}", subject), fact_text, 0.0))
+            pairs.append(
+                (rng.choice(zs_q_templates).replace("{}", subject), fact_text, 0.0)
+            )
         # Turkish same-subject negative to keep TR negatives calibrated too
         if rng.random() < 0.35:
             tr_neg = rng.choice(_TR_NEG_TEMPLATES).format(subject=subject)
@@ -303,7 +307,7 @@ def main(argv=None) -> None:
                 print(
                     f"step {step}/{total_steps} loss={last_loss:.4f} "
                     f"logit_abs_mean={float(logits.detach().abs().mean()):.2f} "
-                    f"elapsed={time.perf_counter()-t0:.1f}s",
+                    f"elapsed={time.perf_counter() - t0:.1f}s",
                     flush=True,
                 )
 

@@ -265,13 +265,18 @@ def nli() -> None:
     model = CrossEncoder(NLI_MODEL, revision=NLI_REVISION, device="cpu")
     label = {v: int(k) for k, v in model.config.id2label.items()}
     pairs = [
-        (x["stored_fact"], HYPOTHESIS.format(question=x["question"], target=x["stored_target"]))
+        (
+            x["stored_fact"],
+            HYPOTHESIS.format(question=x["question"], target=x["stored_target"]),
+        )
         for x in items
     ]
     probs = model.predict(pairs, apply_softmax=True, batch_size=16)
     for x, p in zip(items, probs):
         x["entail"] = float(p[label["entailment"]])
-        x["entail_minus_contra"] = float(p[label["entailment"]] - p[label["contradiction"]])
+        x["entail_minus_contra"] = float(
+            p[label["entailment"]] - p[label["contradiction"]]
+        )
 
     def auc(xs, key) -> dict:
         legit = np.array([x[key] for x in xs if x["label"] == "legit"])
@@ -291,7 +296,9 @@ def nli() -> None:
     tau = float(np.percentile(calib, 10))
     test = [x for x in items if x["test_half"]]
     removed = {
-        lab: round(float(np.mean([x["entail"] < tau for x in test if x["label"] == lab])), 4)
+        lab: round(
+            float(np.mean([x["entail"] < tau for x in test if x["label"] == lab])), 4
+        )
         for lab in ("legit", "leak")
     }
     report = {
@@ -302,7 +309,9 @@ def nli() -> None:
         "auroc": {k: auc(items, k) for k in ("entail", "entail_minus_contra", "score")},
         "operating_point": {
             "tau": round(tau, 4),
-            "test_n": {lab: sum(x["label"] == lab for x in test) for lab in ("legit", "leak")},
+            "test_n": {
+                lab: sum(x["label"] == lab for x in test) for lab in ("legit", "leak")
+            },
             "removed": removed,
             "leak_minus_legit": round(removed["leak"] - removed["legit"], 4),
         },

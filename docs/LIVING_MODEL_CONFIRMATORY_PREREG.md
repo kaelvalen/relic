@@ -4287,3 +4287,39 @@ Removal, 354 of the 708 parts taken out. The removed fact is still said on 0.020
 Predictions. P1 held (0.904). P2 held (0.768). P3 held for same subject (0.953) and missed upward for same relation (0.973, above 0.97). P4 held for paraphrase (-0.194) and failed for edit (-0.073, predicted less than 0.05). P5 held (1.000). P6 held in that the rule holds, but (ii) was not the closest margin: (i) was, by 0.036.
 
 Reading. The weak point is the key and not the writing: with one part on, 0.12 of paraphrases never open their part, and from 100 to 708 parts strangers open more often and paraphrase falls from 0.768 to 0.575. At 708 parts the paraphrase result is not usable. The limits of entry 174 stand.
+
+## 176. Four thousand written parts on at once (DRAFT, 2026-12-24; not pinned, no run on these facts)
+
+Status. A draft. The author approves or changes the margins before the entry is pinned and the exam runs.
+
+Why. Entry 175 found the key to be the weak point: at 708 parts strangers' parts opened and paraphrase fell to 0.575. The key was retrained; the reader and the writers are those of entry 174.
+
+What changed. `weightsmith/key.py`. Each prompt now learns against the 32 training texts it confuses most, and a key needs all its tokens matched (a soft minimum) where it used to average them. On 300 training facts held out from the key, 3984 parts on, the own part opens for 0.993 of its questions and a stranger opens for 0.019 of the prompts. Giving the key the word embeddings as well brought no clear gain and was dropped. Network with key: `with-key.pt`, sha256 `473d82097c15452ec9f575822815a69674efc0952c7417fee27397bbbebcddf0`. One seed. No weight, threshold or prompt changes after pinning.
+
+Exploratory readings, the 100 development facts, answers written freely:
+
+| Parts on at once | Key | Edit | Paraphrase | Same relation kept | Same subject kept | Unrelated kept |
+|---|---|---|---|---|---|---|
+| 708 | entry 174 | 0.91 | 0.58 | 0.87 | 0.92 | 1.00 |
+| 4100 | entry 174 | 0.74 | 0.24 | 0.58 | 0.80 | 1.00 |
+| 4100 | hard strangers, trial version | 0.95 | 0.96 | 0.96 | 0.93 | 1.00 |
+| 100 | hard strangers, `key.py` | 0.97 | 0.96 | 1.00 | 0.95 | 1.00 |
+
+The strangers in the rows of 708 and 4100 are facts the network and mostly the key were trained on. Here every part that is on holds an unseen fact.
+
+Facts. `weightsmith/exam_facts.json`, sha256 `61aab56ac5177461d2e2c3b7f354b3d90cd36ab429d9fb240b4486ad62e4fe26`, with every prompt written out: 4000 CounterFact facts with 4000 different subjects, seed 176. No subject is named in a training or development prompt or text, and none is in entry 174's exam. The relations occur in training. Each fact has its edit prompt, its paraphrase, a neighborhood prompt that names none of the 4000 subjects, and a prompt of another relation about its own subject. Unrelated: 1000 zsRE locality questions that name none of the subjects and were not used in entry 174.
+
+Runner. `.venv/bin/python weightsmith/exam.py`, once. System prompt "Answer briefly.", greedy, at most 24 new tokens. Groups of N in {1, 1000, 4000}, all parts of a group on. Then 2000 of the 4000 parts are removed and the edit prompts and paraphrases are asked again. Load was tested with repeated development facts only.
+
+Readings as in entry 174: `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers, one-sided 95% bootstrap lower bounds over facts.
+
+Decision rule, all at N = 4000. The claim "4000 unseen facts, each written in one pass, hold together in one model" is made only if all four hold:
+
+- (i) edit at least 0.85;
+- (ii) paraphrase at least 0.80;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) unrelated answers kept at least 0.98.
+
+Predictions. P1: edit in [0.86, 0.92], below the development 0.95 as in entry 175, where one part alone gave 0.917. P2: paraphrase in [0.82, 0.91]. P3: same relation kept in [0.93, 0.98], same subject kept in [0.90, 0.95]. P4: from N = 1 to 4000 edit and paraphrase each fall by less than 0.05. P5: unrelated kept at least 0.99. P6: after removal, the removed facts are said within 0.02 of the unedited model, and at least 0.95 of the removed facts' answers are the unedited string. P7: the rule holds, with (i) the most likely to fail.
+
+Limits. As in entry 174: one-sentence facts, English, CounterFact templates, one base model, one seed, a learned scope gate. Facts whose neighborhood prompts all name another exam subject were left out, so conflicts between related facts are not tested. No comparison with Doc-to-LoRA; that needs its own entry on these facts.

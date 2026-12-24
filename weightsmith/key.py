@@ -15,11 +15,18 @@ well, and up to one in five asks about someone who shares only part of the name.
 --newline: the same, and the key reads the text after a new line. Without it the first token of a
 text has the same state whatever the word, and "Nissan Prius" opened the part of "Toyota Prius".
 Writes network-newline.safetensors.
+
+--answers popular.json: the same, and each text is read with eight answers, its own and seven names
+or words of many_answers.py. Without it the key looked for an unfamiliar answer in the question,
+and stayed shut. Goes to the network of many_answers.py: writes network-answers.safetensors.
 """
 
 import argparse
+import json
 import math
+import random
 import time
+from pathlib import Path
 
 import export
 import numpy as np
@@ -31,6 +38,9 @@ NETWORK = export.STORE / "weights" / export.SLUG / "joint-3000.pt"
 STEPS, FACTS, HARD, HELD_OUT = 1500, 32, 32, 300
 TYPOS_PATH = export.network_path().with_name("network-typos.safetensors")
 NEWLINE_PATH = export.network_path().with_name("network-newline.safetensors")
+ANSWERS_PATH = export.network_path().with_name("network-answers.safetensors")
+MANY_PATH = export.network_path().with_name("network-many-answers-long.safetensors")
+VARIANTS, T_WIDE = 8, 32  # texts a fact is read with, and their longest
 
 
 def slip(word: str, rng) -> str:
@@ -133,7 +143,40 @@ def after(before: str, ids, mask, tok, model):
     return torch.cat(out)
 
 
-def main(typos: bool, newline: bool = False) -> None:
+def with_answers(taught, held, tok, model, path):
+    """States and masks [fact, variant, token] of each text with its own and other answers.
+
+    The `held` facts get answers that neither this key nor the network was trained on."""
+    from many_answers import answers_of
+
+    fact_of = {f["teach"]: f for f in export.draw()[0]}
+    pools, new, names = answers_of(path, tok, list(fact_of.values()))
+    unseen = names + sorted(set().union(*new.values()))
+    rng, texts = random.Random(4), []
+    for i, t in enumerate(taught):
+        rows = [t]
+        while len(rows) < VARIANTS:
+            pool = (
+                unseen if i in held else pools[rng.choice(("names", "names", "words"))]
+            )
+            row = f"{fact_of[t]['probe']} {rng.choice(pool)}"
+            if len(tok(row)["input_ids"]) <= T_WIDE:
+                rows.append(row)
+        texts += rows
+    ids = tok(texts, add_special_tokens=False)["input_ids"]
+    x = np.array([r + [tok.pad_token_id] * (T_WIDE - len(r)) for r in ids])
+    mask = torch.tensor([[1] * len(r) + [0] * (T_WIDE - len(r)) for r in ids]).cuda()
+    # in main memory: the graphics card does not hold them twice next to the model
+    states = torch.cat(
+        [
+            after("\n", x[i : i + 2048], mask[i : i + 2048], tok, model).cpu()
+            for i in range(0, len(x), 2048)
+        ]
+    )
+    return states.unflatten(0, (-1, VARIANTS)), mask.unflatten(0, (-1, VARIANTS)), texts
+
+
+def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None:
     import pyarrow.parquet as pq
     from safetensors import safe_open
 
@@ -212,8 +255,18 @@ def main(typos: bool, newline: bool = False) -> None:
         print("someone else's name:", *[p for p in near[:12] if p][:3], sep="\n  ")
         if newline:
             text = after("\n", ids("text", export.T_TEXT)[first], mask, tok, model)
+        if ripple:
+            steps = 3 * STEPS
+            many, many_mask, texts = with_answers(
+                taught, set(held.tolist()), tok, model, ripple
+            )
+            print("texts:", *texts[VARIANTS : VARIANTS + 3], sep="\n  ")
         del model
         torch.cuda.empty_cache()
+        if ripple:
+            many = many.cuda()
+            text, mask = many[:, 0], many_mask[:, 0]
+            plain_text = text  # the key before reads after a new line too
 
     scope = {"torch": torch, "nn": nn, "F": F, "math": math}
     exec(export.KEY, scope)
@@ -223,8 +276,15 @@ def main(typos: bool, newline: bool = False) -> None:
     opt = torch.optim.AdamW(key.parameters(), 1e-3, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 1e-3, steps)
 
+    def shown(facts):
+        """The facts' texts: with an answer drawn anew each time, if there are more."""
+        if not ripple:
+            return text[facts], mask[facts]
+        v = torch.randint(VARIANTS, (len(facts),), device="cuda")
+        return many[facts, v], many_mask[facts, v]
+
     def written(facts):
-        out = [key.write(text[f], mask[f]) for f in facts.split(512)]
+        out = [key.write(*shown(f)) for f in facts.split(512)]
         return [torch.cat(t) for t in zip(*out)]
 
     start = time.time()
@@ -252,7 +312,7 @@ def main(typos: bool, newline: bool = False) -> None:
             others = pool[score.topk(HARD, 1).indices]
         cand = torch.cat([own[:, None], others], 1)
         used, where = cand.unique(return_inverse=True)
-        k, w = key.write(text[used], mask[used])
+        k, w = key.write(*shown(used))
         match = torch.einsum("nsd,nftd->nfts", key.ask(h, at), k[where]).amax(-1)
         score = key.pool(match, w[where])
         same = cand == own[:, None]
@@ -267,12 +327,23 @@ def main(typos: bool, newline: bool = False) -> None:
         opt.step()
         sched.step()
 
+    if ripple:  # before the readings, so that a fault there loses nothing
+        from safetensors.torch import save_file
+
+        with safe_open(MANY_PATH, "pt") as f:
+            meta, full = f.metadata(), {n: f.get_tensor(n) for n in f.keys()}
+        assert json.loads(meta["shape"])["before_key"] == "\n"
+        full |= {
+            f"key.{n}": v.detach().float().cpu() for n, v in key.state_dict().items()
+        }
+        save_file(full, ANSWERS_PATH, meta)
+
     everyone = torch.tensor(np.concatenate([held, train])).cuda()
     i = torch.tensor(np.concatenate([rows[f] for f in held]))
     own, yes = everyone[None] == fact[i][:, None], learn[i]
 
     @torch.no_grad()
-    def read(name, key, h, at, i, own, yes, text=text):
+    def read(name, key, h, at, i, own, yes, text=text, mask=mask):
         every = [key.write(text[f], mask[f]) for f in everyone.split(512)]
         every = [torch.cat(t) for t in zip(*every)]
         score = [key.score(*every, h[b].cuda(), at[b]) for b in i.split(64)]
@@ -289,7 +360,8 @@ def main(typos: bool, newline: bool = False) -> None:
     read("clean", key, prompts, last, i, own, yes)
     if typos:
         before = scope["Key"](prompts.shape[-1], export.KEY_WIDTH, export.SKIP).cuda()
-        old = safe_open(TYPOS_PATH if newline else export.network_path(), "pt")
+        old = TYPOS_PATH if newline else export.network_path()
+        old = safe_open(NEWLINE_PATH if ripple else old, "pt")
         before.load_state_dict(
             {k[4:]: old.get_tensor(k) for k in old.keys() if k.startswith("key.")}
         )
@@ -310,6 +382,39 @@ def main(typos: bool, newline: bool = False) -> None:
                 yes[some],
                 t,
             )
+    if ripple:
+        with torch.no_grad():
+            for name, k in (("the key before", before), ("this key", key)):
+                read(
+                    f"{name}, new answers",
+                    k,
+                    prompts,
+                    last,
+                    i,
+                    own,
+                    yes,
+                    many[:, 1],
+                    many_mask[:, 1],
+                )
+                h = torch.tensor(held).cuda().repeat_interleave(VARIANTS - 1)
+                v = torch.arange(1, VARIANTS).repeat(len(held)).cuda()
+                size = many_mask[h, v].sum(1) - many_mask[h, 0].sum(1)
+                keys, matters = k.write(many[h, v], many_mask[h, v])
+                opens = []
+                for f, a, b in zip(h.tolist(), keys, matters):
+                    q = torch.tensor([r for r in rows[f] if learn[r]])
+                    opens.append(
+                        (k.score(a[None], b[None], prompts[q].cuda(), last[q]) > 0)
+                        .float()
+                        .mean()
+                    )
+                opens = torch.stack(opens)
+                for lo, hi in ((-99, 0), (1, 3), (4, 99)):
+                    some = (size >= lo) & (size <= hi)
+                    print(
+                        f"  {lo} to {hi} tokens longer than its own answer: {opens[some].mean():.3f} of {int(some.sum())}"
+                    )
+        return
     network = torch.load(NETWORK, map_location="cpu", mmap=True)
     base = export.STORE / "weights" / export.SLUG / "one-part-5000.pt"
     full = torch.load(base, map_location="cpu", mmap=True)  # the frozen layers
@@ -329,5 +434,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--typos", action="store_true")
     ap.add_argument("--newline", action="store_true")
+    ap.add_argument("--answers", type=Path)
     a = ap.parse_args()
-    main(a.typos or a.newline, a.newline)
+    newline = a.newline or a.answers is not None
+    main(a.typos or newline, newline, a.answers)

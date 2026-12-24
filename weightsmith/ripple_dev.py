@@ -1,6 +1,6 @@
 """Development reading: does a written fact reach its consequences? RippleEdits, popular subjects.
 
-    .venv/bin/python weightsmith/ripple_dev.py popular.json
+    .venv/bin/python weightsmith/ripple_dev.py popular.json [answers]
 
 The file is data/benchmark/popular.json of github.com/edenbiran/RippleEdits (arXiv 2307.12976).
 A question counts if the unedited model knows what it needs beside the fact (the benchmark's
@@ -57,7 +57,7 @@ def questions(edits, rng) -> list[dict]:
     return out
 
 
-def main(path: Path) -> None:
+def main(path: Path, which: str = "newline") -> None:
     rng = random.Random(SEED)
     edits = json.loads(path.read_text())
     further = ("Compositionality_I", "Compositionality_II", "Logical_Generalization")
@@ -65,7 +65,7 @@ def main(path: Path) -> None:
     edits = rng.sample(edits, EDITS)
     asked = questions(edits, rng)
 
-    network = export.network_path().with_name("network-newline.safetensors")
+    network = export.network_path().with_name(f"network-{which}.safetensors")
     ledger = Ledger.default(network=network, device="cpu")
     parts, store = ledger.parts, ledger.store
     parts.CACHE = 2 * BATCH
@@ -141,7 +141,8 @@ def main(path: Path) -> None:
         q["base"] = base[i]
         q |= {name: said[i] for name, said in arms.items()}
         q["opened"] = opened[0][i]
-    dest = export.HERE / "ripple_dev.json"
+    tail = "" if which == "newline" else f"_{which}"
+    dest = export.HERE / f"ripple_dev{tail}.json"
     drop = ("needs", "any")
     rows = [{k: v for k, v in q.items() if k not in drop} for q in kept]
     dest.write_text(json.dumps(rows, ensure_ascii=False))
@@ -189,4 +190,4 @@ def main(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

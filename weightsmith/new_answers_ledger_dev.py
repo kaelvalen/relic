@@ -2,9 +2,12 @@
 
 Takes the facts of new_answers_dev.json (CounterFact sentence, new answer). The check fails the
 network's part and the ledger trains one. Stops after 50 seconds of writing.
+
+    .venv/bin/python weightsmith/new_answers_ledger_dev.py [answers]
 """
 
 import json
+import sys
 import time
 from collections import Counter
 
@@ -14,11 +17,11 @@ from relic.ledger import Ledger
 from relic.metrics import word_hit
 
 
-def main() -> None:
+def main(which: str = "newline") -> None:
     rows = json.loads((export.HERE / "new_answers_dev.json").read_text())
     facts = json.loads((export.HERE / "joined_facts.json").read_text())["facts"]
     by_ask = {f["edit"]: f for f in facts}
-    network = export.network_path().with_name("network-newline.safetensors")
+    network = export.network_path().with_name(f"network-{which}.safetensors")
     ledger = Ledger.default(network=network)
     done, events, start = [], [], time.time()
     for r in rows["CounterFact, new"]:
@@ -45,4 +48,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

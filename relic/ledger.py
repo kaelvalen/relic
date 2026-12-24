@@ -347,94 +347,47 @@ class DeltaStore:
 
     # -- state ------------------------------------------------------------
     def _get_lora_params(self) -> dict[str, torch.nn.Parameter]:
+        """The slots that serving fills; an adapter in training (`__train*`) is not one."""
         cache = getattr(self, "_lora_params_cache", None)
-        model_id = id(self.model)
-        if cache is not None and cache[0] == model_id:
-            params = cache[1]
-            # Validate PEFT didn't add/remove adapters since caching
-            if all(p is not None for p in params.values()):
-                return params
-        params = {n: p for n, p in self.model.named_parameters() if "lora_" in n}
-        self._lora_params_cache = (model_id, params)
-        return params
+        if cache is None or cache[0] is not self.model:
+            params = {
+                n: p
+                for n, p in self.model.named_parameters()
+                if "lora_" in n and ".__train" not in n
+            }
+            cache = self._lora_params_cache = (self.model, params)
+        return cache[1]
 
     def _zero(self) -> None:
         with torch.no_grad():
-            for n, p in self.model.named_parameters():
-                if "lora_" in n:
-                    p.zero_()
+            for p in self._get_lora_params().values():
+                p.zero_()
         self._is_zeroed = True
-        self._loaded_key = None
+        self._loaded = None
 
     def materialize(self) -> None:
         if not self.deltas or len(self.deltas) > self.capacity:
             if not getattr(self, "_is_zeroed", False):
                 self._zero()
             return
-        if len(self.deltas) == 1:
-            fid = next(iter(self.deltas))
-            delta = (
-                self.deltas.get_narrow(fid)
-                if hasattr(self.deltas, "get_narrow")
-                else self.deltas[fid]
-            )
-            key = (fid, id(delta))
-            if (
-                not getattr(self, "_is_zeroed", True)
-                and getattr(self, "_loaded_key", None) == key
-            ):
+        get = getattr(self.deltas, "get_narrow", self.deltas.__getitem__)
+        parts = [(fid, get(fid)) for fid in sorted(self.deltas)]
+        # the part itself, not its id(): a freed part's id goes to the next one
+        loaded = getattr(self, "_loaded", None)
+        if len(parts) == 1 and loaded is not None:
+            if loaded[0] == parts[0][0] and loaded[1] is parts[0][1]:
                 return
-            self._zero()
-            with torch.no_grad():
-                params = self._get_lora_params()
-                for n, ab in delta.items():
-                    if n not in params:
-                        params = {
-                            k: p
-                            for k, p in self.model.named_parameters()
-                            if "lora_" in k
-                        }
-                        self._lora_params_cache = (id(self.model), params)
-                    a = ab["A"]
-                    b = ab["B"]
-                    r = a.shape[0]
-                    pa = params[n]
-                    pb = params[n.replace("lora_A", "lora_B")]
-                    pa[:r, :].copy_(a.to(device=pa.device, dtype=pa.dtype))
-                    pb[:, :r].copy_(b.to(device=pb.device, dtype=pb.dtype))
-            self._is_zeroed = False
-            self._loaded_key = key
-            return
         self._zero()
-        with torch.no_grad():
-            params = self._get_lora_params()
-            for idx, fid in enumerate(sorted(self.deltas)):
-                delta = (
-                    self.deltas.get_narrow(fid)
-                    if hasattr(self.deltas, "get_narrow")
-                    else self.deltas[fid]
-                )
-                for n, ab in delta.items():
-                    if n not in params:
-                        params = {
-                            k: p
-                            for k, p in self.model.named_parameters()
-                            if "lora_" in k
-                        }
-                        self._lora_params_cache = (id(self.model), params)
-                    a = ab["A"]
-                    b = ab["B"]
-                    r = a.shape[0]
-                    pa = params[n]
-                    pb = params[n.replace("lora_A", "lora_B")]
-                    pa[idx * R : idx * R + r, :].copy_(
-                        a.to(device=pa.device, dtype=pa.dtype)
-                    )
-                    pb[:, idx * R : idx * R + r].copy_(
-                        b.to(device=pb.device, dtype=pb.dtype)
-                    )
         self._is_zeroed = False
-        self._loaded_key = None
+        params = self._get_lora_params()
+        with torch.no_grad():
+            for idx, (_, delta) in enumerate(parts):
+                for n, ab in delta.items():
+                    r = ab["A"].shape[0]
+                    params[n][idx * R : idx * R + r].copy_(ab["A"])
+                    b = params[n.replace("lora_A", "lora_B")]
+                    b[:, idx * R : idx * R + r].copy_(ab["B"])
+        self._loaded = parts[0] if len(parts) == 1 else None
 
     def state_hash(self) -> str:
         h = hashlib.sha256(self.base_hash.encode())
@@ -863,9 +816,13 @@ class DeltaStore:
         )
 
 
-def _hash_text(h, s: str) -> None:
+def _framed(s: str) -> bytes:
     b = s.encode()
-    h.update(f"{len(b)}:".encode() + b)
+    return b"%d:%b" % (len(b), b)
+
+
+def _hash_text(h, s: str) -> None:
+    h.update(_framed(s))
 
 
 def _delta_digest(delta: dict) -> str:
@@ -899,8 +856,8 @@ def _record(stored: dict | None) -> dict | None:
     return None if stored is None else blob_to_record(stored)
 
 
-def _canon(obj) -> str:
-    return json.dumps(obj, sort_keys=True, ensure_ascii=False, default=str)
+# built once: json.dumps with these options builds an encoder on every call
+_canon = json.JSONEncoder(sort_keys=True, ensure_ascii=False, default=str).encode
 
 
 def _digest_texts(texts) -> str:
@@ -1192,6 +1149,12 @@ class Ledger:
             raise ValueError(f"{fid}: id is held by another fact or write")
 
     @staticmethod
+    def _check_fact(fact: dict) -> None:
+        for k in ("id", "subject", "probe", "answer"):
+            if not isinstance(fact.get(k), str):
+                raise ValueError(f"a fact needs a text under {k!r}")
+
+    @staticmethod
     def _check_finite(delta: dict) -> None:
         tensors = delta["tensors"].values() if "format" in delta else delta.values()
         for ts in tensors:
@@ -1199,21 +1162,15 @@ class Ledger:
                 if t.is_floating_point() and not bool(torch.isfinite(t).all()):
                     raise ValueError("non-finite adapter: refused")
 
-    def _set_delta(self, fid: str, delta: dict) -> None:
+    def _set_delta(self, fid: str, packed: dict) -> None:
         """Keep the stored record and make it available through `store.deltas`."""
-        if "format" in delta:
-            packed = delta
-        else:
-            packed = pack_delta(trim_rank(delta))
         self.packed[fid] = packed
         self._delta_digest[fid] = packed_digest(packed)
         if isinstance(self.store.deltas, _PackedDeltaMap):
             self.store.deltas.clear_cache(fid)
             self.store.deltas._overrides.pop(fid, None)
         else:
-            self.store.deltas[fid] = (
-                pad(unpack_delta(packed)) if "format" in delta else delta
-            )
+            self.store.deltas[fid] = pad(unpack_delta(packed))
 
     def _snapshot(self, fid: str) -> dict:
         snap = {
@@ -1228,8 +1185,8 @@ class Ledger:
             snap["rewrites"] = list(self.rewrites.get(fid, []))
         return snap
 
-    def _clear_router_caches(self) -> None:
-        """Purge verifier/scorer pair caches on revoke or retract (erasure hygiene)."""
+    def _forget(self) -> None:
+        """Purge what a removed entry leaves outside the ledger: caches, loaded weights."""
         for obj in (self.verifier, self.shortlist_scorer, self.scorer):
             fn = getattr(obj, "clear_cache", None)
             if callable(fn):
@@ -1238,6 +1195,8 @@ class Ledger:
                 obj._cache.clear()
         if isinstance(self.store.deltas, _PackedDeltaMap):
             self.store.deltas.clear_cache()
+        if not getattr(self.store, "_is_zeroed", True):  # a part is in the model
+            self.store.materialize()
 
     def _remove_active(self, fid: str) -> None:
         del self.entries[fid], self.phrasings[fid]
@@ -1408,7 +1367,7 @@ class Ledger:
             self._resync_subject_index()
         else:
             self._router = None
-        self._clear_router_caches()
+        self._forget()
 
     def _rebuild_router(self) -> None:
         if self.router_mode == "vnext":
@@ -1441,10 +1400,13 @@ class Ledger:
         an adapter with a non-finite value is refused. `extra` goes into the log record.
         """
         with self.lock:
+            self._check_fact(fact)
             fid = fact["id"]
             self._check_new_id(fid)
             if delta is not None:
                 self._check_finite(delta)
+                if "format" not in delta:
+                    delta = pack_delta(trim_rank(delta))
             old = self.slot(fact)
             if old is not None and self._same_answer(old, fact):
                 added = fact["probe"] != self.entries[old]["probe"] and (
@@ -1527,7 +1489,7 @@ class Ledger:
             t0 = time.perf_counter()
             if fid in self.entries:
                 restored = self._revoke_active(fid)
-                self._clear_router_caches()
+                self._forget()
                 self._rebuild_router()
                 seconds = round(time.perf_counter() - t0, 6)
                 return self._record("revoke", fid, restored=restored, seconds=seconds)
@@ -1538,7 +1500,7 @@ class Ledger:
                     " (a duplicate write is removed with retract)"
                 )
             self._purge(*found)
-            self._clear_router_caches()
+            self._forget()
             self._rebuild_router()
             seconds = round(time.perf_counter() - t0, 6)
             return self._record(
@@ -1585,7 +1547,7 @@ class Ledger:
             except BaseException:
                 self._restore(cp)
                 raise
-            self._clear_router_caches()
+            self._forget()
             self._rebuild_router()
             extra["seconds"] = round(time.perf_counter() - t0, 6)
             return self._record("retract", owner, write=write_id, **extra)
@@ -1974,24 +1936,18 @@ class Ledger:
     def _hash_record(
         h, fid, entry, phrasings, owners, writes, digest, rewrites=None
     ) -> None:
-        _hash_text(h, fid)
-        _hash_text(h, _canon(entry))
-        phrasings = sorted(phrasings)
-        _hash_text(h, str(len(phrasings)))
-        for p in phrasings:
-            _hash_text(h, p)
-            _hash_text(h, str(owners.get(p)))
-        ws = sorted(writes, key=lambda w: w["fact"]["id"])
-        _hash_text(h, str(len(ws)))
-        for w in ws:
-            _hash_text(h, _canon(w["fact"]))
-            _hash_text(h, str(w["added_phrasing"]))
-        _hash_text(h, digest or "")
+        text = _canon(entry)
+        out = [fid, text, str(len(phrasings))]
+        for p in sorted(phrasings):
+            out += [p, str(owners.get(p))]
+        out.append(str(len(writes)))
+        for w in sorted(writes, key=lambda w: w["fact"]["id"]):
+            same = w["fact"] is entry
+            out += [text if same else _canon(w["fact"]), str(w["added_phrasing"])]
+        out.append(digest or "")
         if rewrites is not None:
-            rws = sorted(rewrites)
-            _hash_text(h, str(len(rws)))
-            for r in rws:
-                _hash_text(h, r)
+            out += [str(len(rewrites)), *sorted(rewrites)]
+        h.update(b"".join(map(_framed, out)))
 
     def _compute_state_hash(
         self, config_parts: list[str], include_rewrites: bool
@@ -2277,7 +2233,7 @@ class Ledger:
                         self._resync_subject_index()
                     else:
                         raise ValueError(f"{path}: unknown state format {fmt!r}")
-                self._clear_router_caches()
+                self._forget()
                 if self._can_train() and callable(
                     getattr(self.store, "materialize", None)
                 ):

@@ -4649,3 +4649,17 @@ The ratio is 0.76 (0.67 to 0.85 when the texts are drawn again), so **the rule f
 The store holds all 48 parts and opens the one whose names the question has. It opens the right one for 158 questions, none for 101 and a wrong one for 15. Where it is right the store answers 0.639 and the text in the prompt 0.797. The 101 are the larger loss: these questions carry no name the gate finds, and many of them make sense only next to their paragraph.
 
 Limits. One model, one seed, one paragraph per article; SQuAD questions were written with the paragraph in view, which is harder on a store than questions asked from outside; Qwen has probably seen these articles; the scoring misses right answers in other words ("4 AM" for "at four") in every arm. A write takes 6.5 s.
+
+## 188. Diagnosis: where the solved part loses details of a real paragraph (2026-12-24)
+
+Not pinned, no rule; it reads the 48 paragraphs of entry 187 again, so nothing chosen from it may be confirmed on them. Runner `weightsmith/detail_loss_dev.py`; its first arm gives the answers of entry 187 on all 274 questions. Counted are the 176 questions the text in the prompt answers and the bare model does not. "Covered": a gold answer stands in a reply the model gave to one of its own 33 questions (mean) on the text.
+
+| Questions | n | Own part | Rank 128 instead of 32 | Test questions shown while writing (ceiling, not a result) |
+|---|---|---|---|---|
+| All | 176 | 0.670 | 0.688 | 0.955 |
+| Covered | 157 | 0.739 | 0.752 | 0.975 |
+| Not covered | 19 | 0.105 | 0.158 | 0.789 |
+
+Of the 58 lost answers 41 are covered and 17 are not. So the part is large enough, and most of the lost details had been asked about, but from another side: "How many litres of milk does Victoria produce annually?" was asked, "How much of Australia's milk is produced in Victoria?" is not answered. Some of the own questions cannot stand without the text ("What happened during the game?"). What is short is the number of sides from which each detail is asked, not the place to keep it.
+
+Limits. "Covered" goes by the string of the gold answer, which can stand in a reply about something else ("four"). The ceiling is solved on the very questions it is read with. On its own questions the part begins with the same 20 characters as the target reply on 0.553 of 1583, a strict reading that counts a reworded right reply as wrong.

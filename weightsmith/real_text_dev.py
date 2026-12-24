@@ -44,13 +44,18 @@ def opened(question: str, held: list[set[str]]) -> int | None:
     return best if score[best] > 0 else None
 
 
-def main(path: str, tune: str = "") -> None:
-    start, rng, texts = time.time(), random.Random(0), []
+def paragraphs(path: str, which: int = 0) -> list[dict]:
+    """The `which`-th drawn paragraph of each article that has one."""
+    rng, texts = random.Random(0), []
     for article in json.load(open(path))["data"]:
         fit = [p for p in article["paragraphs"] if len(p["context"].split()) <= 180 and len(p["qas"]) >= 5]  # fmt: skip
         rng.shuffle(fit)
-        texts += fit[1:2] if tune else fit[:1]
-    texts = texts[:4] if tune else texts
+        texts += fit[which : which + 1]
+    return texts
+
+
+def main(path: str, tune: str = "") -> None:
+    start, texts = time.time(), paragraphs(path, 1)[:4] if tune else paragraphs(path)
     torch.manual_seed(0)
     model = Solver()
     held = [words(p["context"]) for p in texts]

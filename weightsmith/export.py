@@ -3,6 +3,7 @@
     .venv/bin/python weightsmith/export.py              # data, weights, job.json and the project
     .venv/bin/python weightsmith/export.py --graph-only # job.json and the project again
     ~/weightsmith/.venv/bin/python weightsmith/cache.py # then, for the variant fast-training
+    .venv/bin/python weightsmith/key.py                 # then the key, with the network it goes to
 
 The graph runs the frozen Qwen2.5-1.5B-Instruct once per batch:
 
@@ -12,10 +13,10 @@ The graph runs the frozen Qwen2.5-1.5B-Instruct once per batch:
 
   text -> a key; a part is on only for prompts whose tokens match its key
 
-The loss has three terms: the answer under prompts about the text (CrossEntropy), the KL to
-the model without the part on prompts the text says nothing about, and the key's own loss, to
-open for the first and stay shut for the second. Entry 152 failed on the KL with two anchor
-prompts for all facts; here every fact brings its own.
+The loss has two terms: the answer under prompts about the text (CrossEntropy), and the KL to
+the model without the part on prompts the text says nothing about. Entry 152 failed on the KL
+with two anchor prompts for all facts; here every fact brings its own. The key is trained by
+key.py, against the texts it confuses most, and stays as it is here.
 
 The project has two variants: reader-writer is the whole network, fast-training the same one
 with the frozen layers precomputed. Train the second.
@@ -53,7 +54,7 @@ SLUG = "relic-hypernetwork"
 READ, FIRST, LAST = 14, 20, 26  # the reader sees layer 14; layers 20 to 25 get a part
 RANK, LATENTS, WIDTH, NECK = 2, 8, 256, 128
 PASSES = 10  # over the training rows, before their order repeats
-KEY_WIDTH, STRANGERS = 128, 256
+KEY_WIDTH, SKIP = 128, 11  # SKIP: chat tokens before the question
 PLACES = 4  # parts on at once in training, at most
 T_TEXT = 20  # the longest text
 T, K = 64, 8  # tokens per row, and positions per row that a loss reads
@@ -95,61 +96,54 @@ READER = '''class Reader(nn.Module):
 '''.replace("SUMMARY", str(LATENTS * WIDTH))
 
 KEY = '''class Key(nn.Module):
-    """The text writes one key per token and how much each matters; a prompt whose tokens match them opens the part.
+    """The text writes one key per token and how much each matters; a prompt opens the part if its tokens match them.
 
-    fits[i, j]: prompt i against the part of text j, above 0 it opens. loss: only prompts the text answers may open it;
-    the last texts of earlier batches count as strangers too, since a batch alone has too few.
+    A soft minimum over the text's tokens: a prompt that shares the relation but not the subject stays out.
+    fits[i, j]: prompt i against the part of text j, above 0 it opens. Trained by key.py, only used here.
     """
 
-    outputs = ("fits", "loss")
-
-    def __init__(self, dim: int, width: int, strangers: int):
+    def __init__(self, dim: int, width: int, skip: int):
         super().__init__()
         self.norm_text, self.norm_prompt = nn.LayerNorm(dim), nn.LayerNorm(dim)
         self.text, self.prompt = nn.Linear(dim, width), nn.Linear(dim, width)
         self.matters = nn.Linear(dim, 1)
         self.scale, self.bias = nn.Parameter(torch.tensor(10.0)), nn.Parameter(torch.tensor(-6.0))
-        self.strangers = strangers
-        self.seen = None  # shortcut: not in checkpoints, a resumed run fills it again within a few batches
+        self.strict = nn.Parameter(torch.tensor(5.0))
+        self.skip = skip  # the chat's first tokens, the same in every prompt
 
     def write(self, text, mask):
         h = self.norm_text(text.float())
         return F.normalize(self.text(h), dim=-1), self.matters(h)[..., 0].masked_fill(mask == 0, -1e9).softmax(-1)
 
-    def score(self, key, matters, prompt, last):
+    def ask(self, prompt, last):
+        at = torch.arange(prompt.shape[1], device=prompt.device)
         q = F.normalize(self.prompt(self.norm_prompt(prompt.float())), dim=-1)
-        after = torch.arange(prompt.shape[1], device=prompt.device) > last[:, None]
-        match = torch.einsum("nsd,ftd->nfts", q, key).masked_fill(after[:, None, None], -1.0).amax(-1)
-        return self.scale * (match * matters).sum(-1) + self.bias
+        return q * ((at >= self.skip) & (at <= last[:, None]))[..., None]
 
-    def forward(self, text, mask, prompt, at, keep):
-        n = text.shape[0]
-        with torch.autocast("cuda" if text.is_cuda else "cpu", enabled=False):
-            if self.training:
-                old = self.seen
-                new = torch.cat([text.detach(), old[0]]) if old else text.detach(), torch.cat([mask, old[1]]) if old else mask
-                self.seen = tuple(t[: self.strangers] for t in new)
-                text, mask = torch.cat([text, new[0][n:]]), torch.cat([mask, new[1][n:]])
-            score = self.score(*self.write(text, mask), prompt, at[:, 0])
-            same = (text[:n, None] == text[None]).flatten(2).all(-1)  # rows of one fact, here or in earlier batches
-            yes = same & (keep.sum(1) == 0)[:, None]
-            miss = F.binary_cross_entropy_with_logits(score, yes.float(), reduction="none")
-            mean = lambda where: (miss * where).sum() / where.sum().clamp(min=1)
-            hardest = miss.masked_fill(same, 0.0).topk(min(8, miss.shape[1]), 1).values.mean()
-            loss = mean(yes) + mean(same & ~yes) + mean(~same) + hardest
-        return {"fits": score[:, :n], "loss": loss.expand(n)}
+    def pool(self, match, matters):
+        return self.scale * -torch.logsumexp((matters + 1e-9).log() - self.strict * match, -1) / self.strict + self.bias
+
+    def score(self, key, matters, prompt, last):
+        q, out = self.ask(prompt, last), []
+        for k, w in zip(key.split(128), matters.split(128)):  # thousands of parts would not fit at once
+            out.append(self.pool(torch.einsum("nsd,ftd->nfts", q, k).amax(-1), w))
+        return torch.cat(out, 1)
+
+    def forward(self, text, mask, prompt, at):
+        with torch.no_grad(), torch.autocast("cuda" if text.is_cuda else "cpu", enabled=False):
+            return self.score(*self.write(text, mask), prompt, at[:, 0])
 
     @staticmethod
     def infer_shape(inputs):
         b = inputs["text"][0]
-        return {"fits": [b, b], "loss": [b]}
+        return {"out": [b, b]}
 '''
 
 COMPANY = '''class Company(nn.Module):
     """Each prompt's own summary first, then those of other texts in the batch; the last column says which count.
 
     Training switches on 0 to 3 of the others; otherwise only the prompt's own part is on. A part that is on works
-    only if its key opens for the prompt: all or nothing, as when served, with the sigmoid's gradient.
+    only if its key opens for the prompt.
     """
 
     def __init__(self, places: int):
@@ -165,8 +159,7 @@ COMPANY = '''class Company(nn.Module):
             others = torch.randint(0, p, (n, 1), device=z.device)
         who = (torch.arange(n, device=z.device)[:, None] + shift) % n
         on = torch.arange(p, device=z.device) <= others
-        soft = fits.gather(1, who).sigmoid()
-        on = on * ((soft > 0.5).float() + soft - soft.detach())
+        on = on & (fits.gather(1, who) > 0)
         return torch.cat([z[who], on[..., None].to(z.dtype)], -1)
 
     @staticmethod
@@ -404,15 +397,13 @@ def build_graph() -> dict:
         "key",
         "PythonModule",
         "key: is this prompt about the text?",
-        **python_node(KEY, "Key", dim=dim, width=KEY_WIDTH, strangers=STRANGERS),
+        **python_node(KEY, "Key", dim=dim, width=KEY_WIDTH, skip=SKIP),
     )
     g.wire("split.a", "key.text")
     g.wire("text_mask", "key.mask")
     g.wire("mid", "key.prompt")
     g.wire("at", "key.at")
-    g.add("about", "AuxLoss", "key: open for its own questions only", weight=1.0)
-    g.wire("key.loss", "about")
-    g.wire("key.fits", "company.fits")
+    g.wire("key", "company.fits")
     g.wire("reader", "company.z")
     g.wire("company", "hyper.z")
     g.wire("hyper", "top.x")
@@ -450,7 +441,6 @@ def build_graph() -> dict:
     g.wire("pointwise", "kl")
     g.wire("kl", "kept.a")
     g.wire("keep", "kept.b")
-    g.wire("keep", "key.keep")
     g.wire("kept", "harmless")
     return g.graph(
         "RELIC · hypernetwork (reads a text, writes a rank-2 part)",
@@ -759,7 +749,7 @@ def export_weights() -> None:
     exec(READER + KEY + WRITER, scope)  # the code of this file, as the graph runs it
     reader = scope["Reader"](1536, WIDTH, LATENTS)
     state |= {f"reader.{k}": v for k, v in reader.state_dict().items()}
-    key = scope["Key"](1536, KEY_WIDTH, STRANGERS)
+    key = scope["Key"](1536, KEY_WIDTH, SKIP)
     state |= {f"key.{k}": v for k, v in key.state_dict().items()}
     for i in range(LAST - FIRST):
         writer = scope["Writer"](LATENTS * WIDTH, NECK, 8960, 1536, RANK)
@@ -845,12 +835,13 @@ def write_project(graph: dict, val_share: float) -> None:
 
 
 def start_path() -> Path:
-    """The network of run 5c9f00caad825bc2 and a key trained apart for a minute.
+    """The network of run 29e5e5e161606e9e with the key of key.py.
 
-    That run: 5000 steps with one part on at a time, then 5000 with 1 to 4. From scratch with
-    several parts on, 800 steps wrote 1 of 100 unseen facts at any rate from 1e-4 to 1e-3.
+    That run is the last of three: 5000 steps with one part on at a time, 5000 with 1 to 4,
+    3000 with an earlier key. From scratch with several parts on, 800 steps wrote 1 of 100
+    unseen facts at any rate from 1e-4 to 1e-3.
     """
-    return STORE / "weights" / SLUG / "parts-and-key.pt"
+    return STORE / "weights" / SLUG / "with-key.pt"
 
 
 def order_path() -> Path:

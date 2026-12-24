@@ -4,6 +4,8 @@ import importlib.util
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 PATH = Path(__file__).resolve().parents[1] / "weightsmith/export.py"
 spec = importlib.util.spec_from_file_location("weightsmith_export", PATH)
 export = importlib.util.module_from_spec(spec)
@@ -54,3 +56,23 @@ def test_each_pass_gives_a_fact_other_company():
             }
         )
     assert groups[0] != groups[1]
+
+
+def test_key_reads_only_the_question_and_wants_every_token():
+    torch = pytest.importorskip("torch")
+    scope = {"torch": torch, "nn": torch.nn, "F": torch.nn.functional}
+    exec(export.KEY, scope)
+    torch.manual_seed(0)
+    key = scope["Key"](16, 8, skip=2)
+    prompt, last = torch.randn(3, 10, 16), torch.tensor([5, 9, 7])
+    texts = key.write(torch.randn(130, 4, 16), torch.ones(130, 4))
+    score = key.score(*texts, prompt, last)
+    assert score.shape == (3, 130)  # more texts than one chunk
+    changed = prompt.clone()
+    changed[:, :2] = 9.0
+    changed[0, 6:] = 9.0
+    assert torch.allclose(score, key.score(*texts, changed, last))
+    # same mean match, but one token of the text is not in the prompt
+    even, one_missing = torch.tensor([[0.7] * 4, [0.9, 0.9, 0.9, 0.1]])
+    weights = torch.full((4,), 0.25)
+    assert key.pool(even, weights) > key.pool(one_missing, weights)

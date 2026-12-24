@@ -4711,3 +4711,19 @@ If it fails, nothing is tuned and trained again; this form of the idea is droppe
 Expected: it fails, with the same pair for nearly all facts. Seen before the run, while trying the script on the starting network: with only layers 20 and 21 the loss on the 100 facts is 0.35, with the next best pair (21 and 25) 0.87. The starting network was trained with all six layers on and keeps most of a fact in the first two, which favours that pair from the first step. A failure therefore speaks about this start and these six layers, not about every way of choosing a place.
 
 Not measured: whether known and new facts belong in different places. All the facts here are changed facts about subjects the model may know.
+
+### Result (2026-12-25)
+
+**The rule fails.** The network chose layers 20 and 21 for 87 of the 100 unseen facts and 21 and 25 for 13; the limit was 70. As written above, nothing is tuned and trained again and this form of the idea is dropped.
+
+| Place given to the 100 unseen facts | Cross-entropy of the answer |
+|---|---|
+| The network's own choice | 0.0354 |
+| 21 and 25 for all, the best pair on the 204 training facts | 0.0576 |
+| 20 and 21 for all | 0.0347 |
+
+The second condition holds as it was written (-0.022, interval -0.049 to -0.004), but it does not show that choosing helps: the pair picked on the training facts was a poor pick for unseen ones, and 20 and 21 for all is as good as the choice (difference 0.0008, -0.0004 to 0.0028).
+
+Two runs were made. The first (`d5950bc28346d39f`) does not count: the learning rate finder of Weightsmith had put 1e-8 in place of 1e-4, no weight moved by more than 0.00001, and it chose 20 and 21 for all 100. The second (`629c4b5ad3d2ef68`) has the settings of this entry. The first was read with the script before the second was started; nothing but the learning rate was changed.
+
+Seen afterwards, no rule: with its part on two layers the network has a loss of 0.035 on the unseen facts, the starting network with all six layers 0.060 (difference -0.024, -0.049 to -0.006). A part of a third of the size, 41,984 numbers in place of 125,952, loses nothing here. The new network had 3000 more steps, so the gain itself may come from those. Only the loss with the key held open was read, no written answers.

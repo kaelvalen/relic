@@ -4835,3 +4835,26 @@ Read are exam A (2000 facts) and exam B (354 facts) of entry 193. Rule, both mus
 If both hold, this is proposed as the default, and the author decides. If not, six layers stay.
 
 Expected: both hold; paraphrase near 0.960; 116 parts trained, as in entry 193, since the fallback does not decide who needs it; a stored part of 56 KB in the mean. The facts are those of entry 193, and the design was chosen after seeing them, so this shows that the parts fit together, not a new claim about unseen facts.
+
+### Result (2026-12-25)
+
+**Both conditions hold.** Sources `weightsmith/progress_dev_exam_mixed.json` and `weightsmith/progress_dev_fresh_mixed.json`, one run each. All six conditions of entry 178 hold, and paraphrase minus RELIC with six layers is 0.0065 with a lower bound of 0.0015, against -0.01. The network on two layers with its fallback on six is proposed as the default.
+
+Exam A, 2000 facts:
+
+| | Six layers (179) | Two, fallback on two (193) | Two, fallback on six |
+|---|---|---|---|
+| Joined, edit | 0.995 [0.992] | 0.993 [0.989] | 0.995 [0.992] |
+| Joined, paraphrase | 0.957 [0.950] | 0.949 [0.941] | 0.964 [0.957] |
+| Same relation, same subject kept | 0.993, 0.964 | 0.993, 0.963 | 0.993, 0.963 |
+| Unrelated kept | 1.000 | 1.000 | 1.000 |
+| Written, trained, rejected | 1863, 135, 2 | 1882, 116, 2 | 1882, 116, 2 |
+| Seconds a write, median and mean | 0.090, 0.224 | 0.074, 0.234 | 0.082, 0.192 |
+| Updates: new answer on edit, on paraphrase | 0.993, 0.920 | 0.993, 0.910 | 0.993, 0.927 |
+| Mean part without its key | 144 KB | 48 KB | 54 KB |
+
+State and answers were restored after the updates and after the last removal. On the 90 facts trained in every run paraphrase is 0.667 again, that of six layers, against 0.444. The 95 percent interval of the gain over six layers is 0.0005 to 0.0125: small.
+
+Exam B, 354 facts: edit 0.994 [0.986], paraphrase 0.963 [0.946]. Minus the 28-layer system on paraphrase 0.088 [0.054], minus the trained 6-layer system 0.172 [0.136], minus RELIC with six layers 0.003 [-0.009]. The other four systems gave the answers of entry 193 again, word for word.
+
+The expectations held: paraphrase 0.964 against 0.960 expected, 116 parts trained, a stored part of 56 KB in the mean with its key. The limits written above stand: the design was chosen on these facts, so the paper needs facts no run has read.

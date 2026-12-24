@@ -4771,3 +4771,15 @@ Two minus six with the own part on: edit 0.016 [-0.003], paraphrase 0.016 [0.000
 Without keys, small parts fail together more than large ones. The key is needed as before, and more.
 
 Answers not seen in training, 22 facts: with the own part on six layers say 0 on edit and paraphrase, two layers 3 and 4. The weakness of new answers stays.
+
+## 193. Development reading: the two-layer network in the exams of the earlier systems; written before the run (2026-12-25)
+
+Not pinned; this entry and `weightsmith/progress_dev.py` were committed before the runs. The author asks how far the work has come, read on the numbers the earlier systems were read on. Entry 192 read the two-layer network alone; here it stands in RELIC, with the check and the trained fallback.
+
+Exam A, that of entry 178: the same 2000 facts, 1000 unrelated prompts, 300 updates and removals, through `weightsmith/exam_joined.py`. Compared with entry 179. The rule of entry 178 is applied unchanged; it is not a new claim, since the facts have been read before. Whether two layers become the default is the author's decision.
+
+Exam B, the CounterFact facts of entry 169 (`fresh175`): the 354 of 400 whose subject occurs in none of the network's training rows. Edit and paraphrase, the same prompts, for four systems: 28 layers trained with the router (entry 171, 373 KB a part), 6 layers trained with the router (entry 170), RELIC with six layers, RELIC with two. The answers of the first two are the stored ones, counted again on the 354; they had 400 parts in the store and their own system prompts. Descriptive, no rule.
+
+One change was needed. The fallback trains on layers 20 to 25 whatever the network writes, and a part is served only on the network's layers, so a six-layer fallback part would lose four layers without a word. In these runs the fallback trains on 20 and 21. The package itself is not changed yet.
+
+Expected. A: the rule holds; paraphrase within 0.01 of 0.957, edit at least 0.985, the network alone above 0.929 on edit; 5 to 8 percent of the parts trained. B: two layers above both trained systems on paraphrase. On the 100 development facts, seen before the runs, two layers and six agree: joined edit 1.00 and paraphrase 0.98 for both, 2 and 3 parts trained.

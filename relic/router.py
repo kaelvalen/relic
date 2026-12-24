@@ -51,6 +51,8 @@ def _osa(a: str, b: str) -> int:
 
 def normalize(text: str) -> str:
     """Lower-case and map hyphens/underscores to spaces, keeping character positions."""
+    if text.isascii():
+        return text.lower().replace("-", " ").replace("_", " ")
     out = []
     for ch in text:
         low = ch.lower()

@@ -3,7 +3,8 @@
     .venv/bin/python weightsmith/exam_joined.py --draw  # joined_facts.json, once
     .venv/bin/python weightsmith/exam_joined.py --dev   # the 100 development facts
     .venv/bin/python weightsmith/exam_joined.py         # once, after the entry is pinned
-    .venv/bin/python weightsmith/exam_joined.py --old   # the same facts, RELIC without the network
+
+The arm without the network is archive/weightsmith/exam_joined_old.py.
 
 Facts go in through Ledger.write and out through Ledger.revoke. A write asks the model the edit
 prompt and trains the part if the answer is missing, so the edit reading is partly true by
@@ -16,7 +17,6 @@ import json
 import random
 import time
 from collections import Counter
-from functools import partial
 
 import exam
 import export
@@ -27,7 +27,7 @@ from relic.ledger import Ledger, packed_digest
 from relic.metrics import word_hit
 
 NETWORK = "f77e52318133318b7d07bd614fe777dcf6c1fe73cf17d122e79a5f2e15dfac65"
-SEED, FACTS, OLD, UPDATES = 178, 2000, 400, 300
+SEED, FACTS, UPDATES = 178, 2000, 300
 KINDS, BATCH = exam.KINDS, exam.BATCH
 
 
@@ -186,22 +186,9 @@ def joined(facts, unrelated, count_updates: int, save) -> dict:
     return out
 
 
-def old(facts, save) -> dict:
-    """RELIC as it was before the network: every part trained, a router per question."""
-    ledger = Ledger.default(device="cpu")
-    ledger.store.answer = partial(ledger.store.answer, max_new_tokens=24)
-    asked = [f[k] for k in KINDS for f in facts]
-    said = {"base": [ledger.ask(q)["answer"] for q in asked]}
-    out = {"write": write_all(ledger, [fact_of(i, f) for i, f in enumerate(facts)])}
-    said["old"] = [ledger.ask(q)["answer"] for q in asked]
-    out["old"] = readings(said["old"], said["base"], facts)
-    save(out, said)
-    return out
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
-    for name in ("--dev", "--draw", "--old"):
+    for name in ("--dev", "--draw"):
         ap.add_argument(name, action="store_true")
     a = ap.parse_args()
     if a.draw:
@@ -210,7 +197,7 @@ def main() -> None:
         with open(export.HERE / "joined_facts.json", "x") as f:
             json.dump(drawn, f, ensure_ascii=False, indent=0)
         return
-    name = "exam_178" + "_old" * a.old + "_dev" * a.dev
+    name = "exam_178" + "_dev" * a.dev
     dest = export.HERE / f"{name}.json"
     assert a.dev or not dest.exists(), f"{dest} exists: the exam runs once"
     if a.dev:
@@ -227,10 +214,7 @@ def main() -> None:
         )
         print(f"saved after {out['minutes']} min", flush=True)
 
-    if a.old:
-        out = old(facts[: 20 if a.dev else OLD], save)
-    else:
-        out = joined(facts, unrelated, 30 if a.dev else UPDATES, save)
+    out = joined(facts, unrelated, 30 if a.dev else UPDATES, save)
     print(json.dumps(out, indent=1))
 
 

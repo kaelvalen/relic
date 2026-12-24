@@ -22,7 +22,7 @@ from relic.metrics import word_hit
 
 
 def main() -> None:
-    from adapter_only import CONFIRM
+    from draws import CONFIRM
 
     facts = json.loads((export.HERE / "joined_facts.json").read_text())["facts"]
     raw = json.loads((CONFIRM / "raw/counterfact.json").read_text())

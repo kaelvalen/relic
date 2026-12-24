@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIRM = ROOT / "archive" / "sandbox" / "live_learning" / "confirm"
+CONFIRM = ROOT / "sandbox" / "live_learning" / "confirm"
 sys.path.insert(0, str(CONFIRM))
 
 import pilot  # noqa: E402

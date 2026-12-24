@@ -8,7 +8,13 @@ networks, and RELIC's router, which is told the subject. No answers are generate
 
 import json
 import re
+import sys
 from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "archive"), str(ROOT / "weightsmith")]
+import relic  # the earlier package, before export puts the present one on the path
 
 import export
 import key as trainer

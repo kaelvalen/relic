@@ -12,4 +12,6 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --no-default-groups --group dev
       - run: uv run --frozen --no-default-groups --group dev pytest -q
-      - run: uv run --frozen --no-default-groups --group dev ruff check relic demo archive tests
+      # the earlier systems, with their own relic package
+      - run: uv run --frozen --no-default-groups --group dev pytest -q -o pythonpath=archive archive/tests
+      - run: uv run --frozen --no-default-groups --group dev ruff check relic demo weightsmith archive tests

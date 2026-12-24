@@ -23,10 +23,9 @@ def main() -> None:
         tool = WEIGHTSMITH / ".venv/bin/weightsmith"
         subprocess.run([tool, "compile", HERE / "job.json", "-o", run], check=True)
         sys.path.insert(0, run)
+        import data
         import train
         from model import Model
-
-        import data
 
         cfg = yaml.safe_load(train.Path(run, "config.yaml").read_text())
         with train.skip_init():

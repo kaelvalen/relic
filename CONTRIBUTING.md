@@ -16,7 +16,8 @@ The optional extras remain available to pip users, for example `pip install -e "
 
 ```bash
 .venv/bin/python -m pytest
-.venv/bin/ruff check relic demo archive tests
+.venv/bin/python -m pytest -o pythonpath=archive archive/tests   # the earlier systems
+.venv/bin/ruff check relic demo weightsmith archive tests
 ```
 
 Tests need no GPU, model download or `results/` directory.

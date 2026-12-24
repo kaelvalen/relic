@@ -1,7 +1,12 @@
 """RELIC: revocable entries for language model insertions and corrections.
 
-`relic.ledger` keeps the entries of a frozen model, `relic.router` decides which entry
-answers a query, `relic.serving` answers it and `relic.metrics` holds the shared readings.
+A network reads a text once and writes a small weight part and the key that opens it
+(`relic.hypernetwork`). The ledger keeps the parts of one frozen model (`relic.ledger`).
+
+`names` finds a subject in a text, `relations` compares two prompts about it, `store` holds the
+frozen model, `training` trains the part of a fact the network could not write, `adapters` is the
+stored form of a part and `metrics` the shared readings. The systems before this one are in
+archive/relic/.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

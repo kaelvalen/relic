@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-CONFIRM = Path(__file__).parents[1] / "archive/sandbox/live_learning/confirm"
+CONFIRM = Path(__file__).parents[1] / "sandbox/live_learning/confirm"
 sys.path.insert(0, str(CONFIRM))
 sys.path.insert(0, str(CONFIRM.parent / "text"))
 

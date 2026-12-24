@@ -1,7 +1,7 @@
 """RELIC's current fact entry (entry 172) as the Weightsmith project `relic`.
 
-    .venv/bin/python weightsmith/entry.py              # weights, then the project
-    .venv/bin/python weightsmith/entry.py --graph-only # the project again
+    .venv/bin/python archive/weightsmith/entry.py              # weights, then the project
+    .venv/bin/python archive/weightsmith/entry.py --graph-only # the project again
 
 One fact is trained into a rank-2 part on mlp.down_proj of layers 20-25. The loss, KLOD,
 compares with the model without the part, so those six layers appear a second time, frozen.
@@ -14,7 +14,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import sys
 import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "archive"), str(ROOT / "weightsmith")]
+import relic  # the earlier package, before export puts the present one on the path
 
 from export import MODEL, STORE, SYSTEM, frozen_layer, python_node
 

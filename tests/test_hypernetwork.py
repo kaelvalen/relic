@@ -1,6 +1,5 @@
 """Parts written by the hypernetwork: serving on a tiny Qwen2, and the ledger's decisions."""
 
-import contextlib
 import json
 
 import pytest
@@ -10,9 +9,11 @@ peft = pytest.importorskip("peft")
 transformers = pytest.importorskip("transformers")
 pytest.importorskip("safetensors")
 
-from relic.hypernetwork import Key, Parts, Reader, Writer, with_key  # noqa: E402
-from relic.ledger import DeltaStore, Ledger, packed_digest  # noqa: E402
-from test_ledger import TableScorer, fact  # noqa: E402
+from relic.adapters import packed_digest, unpack_delta  # noqa: E402
+from relic.hypernetwork import Key, Parts, Reader, Writer  # noqa: E402
+from relic.ledger import Ledger  # noqa: E402
+from relic.store import Store  # noqa: E402
+from test_ledger import FakeParts, TableScorer, fact, make_ledger, record  # noqa: E402
 
 SHAPE = dict(
     model="tiny",
@@ -108,18 +109,13 @@ def test_an_open_part_acts_as_the_same_part_in_the_lora_slot(world):
     with parts.on(records, digests):
         hooked = logits(parts, PROMPT)
         assert parts.opened == [["5 6 7"]]
-    store = DeltaStore.__new__(DeltaStore)
-    store.model, store.capacity = parts.model, 1
-    from relic.adapters import unpack_delta
-
-    store.deltas = {"x": unpack_delta(records["5 6 7"])}
-    store.materialize()
-    try:
-        assert not torch.allclose(hooked, base, atol=1e-3)
-        assert torch.allclose(hooked, logits(parts, PROMPT), atol=1e-4)
-    finally:
-        store.deltas = {}
-        store.materialize()
+    store = Store.__new__(Store)
+    store.model = parts.model
+    with store.holding(unpack_delta(records["5 6 7"])):
+        slot = logits(parts, PROMPT)
+    assert not torch.allclose(hooked, base, atol=1e-3)
+    assert torch.allclose(hooked, slot, atol=1e-4)
+    assert torch.equal(logits(parts, PROMPT), base)
 
 
 @pytest.mark.parametrize("side", ["left", "right"])
@@ -191,67 +187,17 @@ def test_the_network_of_another_model_is_refused(world):
 
 
 # -- the ledger's decisions, on stand-ins ----------------------------------------------
-def record(seed):
-    g = torch.Generator().manual_seed(seed)
-    from relic.adapters import pack_int8
-
-    ab = {"A": torch.randn(2, 3, generator=g), "B": torch.randn(3, 2, generator=g)}
-    return pack_int8({"m.lora_A": ab})
-
-
-class FakeParts:
-    system, sha256 = "Answer briefly.", "net-1"
-
-    def __init__(self, shut=False, strangers=False):
-        self.shut, self.strangers = shut, strangers
-        self.held, self.opened, self.scores = {}, [[]], None
-        self.fids = []
-
-    def write(self, text):
-        g = torch.Generator().manual_seed(len(text))
-        k, w = torch.randn(4, 8, generator=g).half(), torch.full((4,), 0.25).half()
-        return with_key(record(len(text)), k, w)
-
-    def opens(self, _record, prompts, keep=False):
-        return [self.strangers if keep else not self.shut for _ in prompts]
-
-    def sync(self, _records, digests):
-        self.held = dict(digests)
-
-    @contextlib.contextmanager
-    def on(self, records, digests):
-        self.sync(records, digests)
-        assert all(f in records for f in digests)
-        self.fids = sorted(digests)
-        self.scores = torch.arange(1.0, len(self.fids) + 1)[None]
-        self.opened = [list(self.fids)]
-        yield self
-
-
 def ledger(parts, says="Oslo", drift=0.0):
-    store = DeltaStore.__new__(DeltaStore)
-    store.base_hash, store.router_config = "base", ""
-    store.deltas, store.keys, store.notes = {}, {}, {}
-    store.model = object()
-    store.materialize = lambda: None
-    store._encode_anchor = lambda q: torch.tensor([1])
-    store.answer = lambda q, **_: says
-    store._cached_base_logits = lambda p: [torch.zeros(3)]
-    store._logits_batch = lambda m, p: [torch.tensor([drift, 0.0, 0.0])]
-    led = Ledger(
-        store,
-        TableScorer(),
-        tau=0.75,
-        slot_theta=0.9,
-        adapter_mode="hypernetwork",
-        parts=parts,
-    )
+    """A ledger whose model always says `says` and whose parts drift by `drift`."""
+    led = make_ledger(parts)
+    led.store.answer = lambda q, **_: says
+    led.store.divergence = lambda base, prompts: drift
     led.trained = 0
 
     def train(_fact):
         led.trained += 1
         return {
-            "packed": record(99),
+            "packed": record(99, keyed=False),
             "rung": "A1",
             "kld": 0.1,
             "seed": 126,
@@ -259,7 +205,7 @@ def ledger(parts, says="Oslo", drift=0.0):
             "rejected_rungs": {},
         }
 
-    led._train_rungs = train
+    led._trained = train
     return led
 
 
@@ -319,7 +265,7 @@ def test_a_part_without_a_key_is_refused():
     led = ledger(FakeParts())
     before = led.state_hash()
     with pytest.raises(ValueError, match="no key"):
-        led.commit(ANN, record(1))
+        led.commit(ANN, record(1, keyed=False))
     assert led.state_hash() == before
 
 
@@ -329,11 +275,14 @@ def test_a_saved_ledger_wants_the_network_that_wrote_it(tmp_path):
     path = tmp_path / "x.ledger"
     led.save(path)
     store = ledger(FakeParts()).store
-    back = Ledger.from_file(path, store, TableScorer(), parts=FakeParts())
+    back = Ledger.from_file(path, store, TableScorer(), FakeParts())
     assert back.state_hash() == led.state_hash()
-    assert back.adapter_mode == "hypernetwork"
     other = FakeParts()
     other.sha256 = "net-2"
-    for wrong in (None, other):
-        with pytest.raises(ValueError, match="network"):
-            Ledger.from_file(path, store, TableScorer(), parts=wrong)
+    with pytest.raises(ValueError, match="another network"):
+        Ledger.from_file(path, store, TableScorer(), other)
+    state = torch.load(path)
+    del state["config"]["network"]
+    torch.save(state, path)
+    with pytest.raises(ValueError, match="before the network"):
+        Ledger.from_file(path, store, TableScorer(), FakeParts())

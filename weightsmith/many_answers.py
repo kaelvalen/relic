@@ -38,7 +38,7 @@ def words(text: str) -> set[str]:
 
 def answers_of(path: Path, tok, facts):
     """Training answers by kind, and the held-out ones: by relation, and names."""
-    from adapter_only import CONFIRM
+    from draws import CONFIRM
 
     new = defaultdict(set)
     for e in json.loads(path.read_text()):

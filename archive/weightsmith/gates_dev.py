@@ -7,6 +7,11 @@ name match are told each fact's subject; the key and the similarity see only its
 
 import json
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "archive"), str(ROOT / "weightsmith")]
+import relic  # the earlier package, before export puts the present one on the path
 
 import exam
 import export

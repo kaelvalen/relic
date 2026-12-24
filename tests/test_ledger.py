@@ -1,5 +1,7 @@
 """Write-time slots, serial commits and durable saves of the ledger; no model needed."""
 
+import contextlib
+import pickle
 import threading
 
 import pytest
@@ -7,8 +9,11 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from relic.adapters import pack_delta  # noqa: E402
-from relic.ledger import DeltaStore, Ledger  # noqa: E402
+from relic import training  # noqa: E402
+from relic.adapters import NonFiniteAdapter, pack_int8  # noqa: E402
+from relic.hypernetwork import with_key  # noqa: E402
+from relic.ledger import Ledger, clean_hop_entity  # noqa: E402
+from relic.store import Store  # noqa: E402
 
 SAME_RELATION = {"X was born in", "The birthplace of X is"}
 
@@ -30,16 +35,58 @@ def fact(fid, subject, probe, answer):
     }
 
 
-def make_ledger():
-    store = DeltaStore.__new__(DeltaStore)
+def record(seed, keyed=True):
+    """A small stored part, the same for the same seed."""
+    g = torch.Generator().manual_seed(seed)
+    ab = {"A": torch.randn(2, 3, generator=g), "B": torch.randn(3, 2, generator=g)}
+    part = pack_int8({"m.lora_A": ab})
+    k = torch.randn(4, 8, generator=g).half()
+    return with_key(part, k, torch.full((4,), 0.25).half()) if keyed else part
+
+
+class FakeParts:
+    """Stands for the network: a part from the text's length, keys that open by hand."""
+
+    system, sha256 = "Answer briefly.", "net-1"
+
+    def __init__(self, shut=False, strangers=False):
+        self.shut, self.strangers = shut, strangers
+        self.held, self.opened, self.scores = {}, [[]], None
+        self.fids = []
+
+    def write(self, text):
+        return record(len(text))
+
+    def opens(self, _record, prompts, keep=False):
+        return [self.strangers if keep else not self.shut for _ in prompts]
+
+    def sync(self, _records, digests):
+        self.held = dict(digests)
+
+    @contextlib.contextmanager
+    def on(self, records, digests):
+        self.sync(records, digests)
+        assert all(f in records for f in digests)
+        self.fids = sorted(digests)
+        n = len(self.fids)
+        self.scores = torch.arange(1.0, n + 1)[None] if n else None
+        self.opened = [list(self.fids)]
+        yield self
+
+
+def make_ledger(parts=None):
+    store = Store.__new__(Store)
     store.base_hash = "base"
-    store.router_config = "enc=a|tau=0.75"
-    store.deltas, store.keys, store.notes = {}, {}, {}
-    return Ledger(store, TableScorer(), tau=0.75, slot_theta=0.9, adapter_mode="legacy")
+    store.encode = lambda q: torch.tensor([1])
+    store.base_logits = lambda prompts: None
+    store.answer = lambda q, **_: "Oslo"
+    store.holding = lambda delta: contextlib.nullcontext()
+    parts = FakeParts() if parts is None else parts
+    return Ledger(store, TableScorer(), parts, duplicate_theta=0.75, slot_theta=0.9)
 
 
 def delta():
-    return {"m.lora_A": {"A": torch.ones(2, 3), "B": torch.zeros(3, 2)}}
+    return record(0)
 
 
 def test_new_subject_or_relation_is_a_new_entry():
@@ -67,7 +114,7 @@ def test_removing_a_written_twice_fact_removes_it():
     led.commit(fact("a", "Ann", "Ann was born in", "Oslo"), delta())
     led.commit(fact("b", "Ann", "The birthplace of Ann is", "Oslo"))
     led.revoke("a")
-    assert led.entries == {} and led.store.deltas == {}
+    assert led.entries == {} == led.packed
     assert led.state_hash() == empty
 
 
@@ -77,7 +124,7 @@ def test_same_slot_other_answer_replaces_the_entry():
     event = led.commit(fact("b", "Ann", "The birthplace of Ann is", "Rome"))
     assert event["action"] == "update" and event["superseded"] == "a"
     assert sorted(led.entries) == ["b"]
-    assert "a" not in led.store.deltas and "a" not in led.store.notes
+    assert "a" not in led.packed
     assert led.phrasings["b"] == ["Ann was born in"]
     assert [e["action"] for e in led.log] == ["insert", "update"]
 
@@ -106,77 +153,97 @@ def test_a_write_under_an_alias_finds_the_slot_of_the_full_name():
     assert event["action"] == "update" and event["superseded"] == "a"
 
 
-def ladder_ledger(monkeypatch, klds):
-    """A ledger whose training returns a fresh delta and whose gate reads `klds` in order."""
-    import relic.ledger as module
-
-    led = make_ledger()
-    led.store.kl_lambda = 1.0
+def ladder_ledger(monkeypatch, klds, says="Oslo"):
+    """A ledger whose network fails, whose training is a stand-in, and whose check reads
+    `klds` in order."""
+    led = make_ledger(FakeParts(strangers=True))
     calls = []
 
-    def train(store, pairs, seed):
-        calls.append((len(pairs), seed, store.kl_lambda))
-        return pack_delta(delta())
+    def train(store, pairs, seed, weight, steps):
+        calls.append((len(pairs), seed, weight, steps))
+        return record(99, keyed=False)
 
-    monkeypatch.setattr(module, "train_adapter_packed", train)
-    monkeypatch.setattr(led, "_rewrites", lambda f: ["Where was Ann born?"])
-    values = iter(klds)
-    monkeypatch.setattr(led.store, "_expert_kld", lambda d, p: next(values))
+    monkeypatch.setattr(training, "train_part", train)
+    led._rewrites = lambda f: ["Where was Ann born?"]
+    values = iter([99.0, *klds])  # the network's own part comes first
+    led.store.divergence = lambda base, prompts: next(values)
+    led.store.answer = lambda q, **_: says
     return led, calls
+
+
+ANN = fact("a", "Ann", "Ann was born in", "Oslo")
 
 
 def test_write_stores_the_first_rung_under_the_limit(monkeypatch):
     led, calls = ladder_ledger(monkeypatch, [2.0, float("nan"), 0.5])
-    event = led.write(fact("a", "Ann", "Ann was born in", "Oslo"))
+    event = led.write(ANN)
     assert event["action"] == "insert" and event["rung"] == "L2"
-    assert calls == [(3, 126, 1.0), (3, 127, 1.0), (3, 126, 2.0)]
-    assert "a" in led.store.deltas and led.store.kl_lambda == 1.0
+    assert calls == [(3, 126, 1.0, 16), (3, 127, 1.0, 16), (3, 126, 2.0, 16)]
+    assert led.log[-1] == event
+    assert event["kld"] == 0.5 and event["seed"] == 126 and event["seconds"] >= 0
+    assert list(event["tried"]) == ["H", "A1", "R1", "L2"]
 
 
 def test_write_commits_nothing_when_every_rung_fails(monkeypatch):
     led, calls = ladder_ledger(monkeypatch, [2.0] * 7)
     before = led.state_hash()
-    event = led.write(fact("a", "Ann", "Ann was born in", "Oslo"))
-    assert event["action"] == "reject" and len(event["tried"]) == 7
-    assert calls[-1] == (2, 126, 1.0)  # the last rung has no rewrites
+    event = led.write(ANN)
+    assert event["action"] == "reject" and len(event["tried"]) == 8
+    assert calls[-1] == (2, 126, 1.0, 16)  # the last rung has no rewrites
     assert led.state_hash() == before and not led.entries
     # the rejection is logged, and the state it records is the one before the write
     assert led.log[-1] == event and event["state_hash"] == before
-    assert event["seconds"] >= 0
+
+
+@pytest.mark.parametrize("second, rung", [(0.4, "A1_S28"), (9.0, "A1")])
+def test_a_first_rung_that_misses_its_answer_is_trained_longer(
+    monkeypatch, second, rung
+):
+    led, calls = ladder_ledger(monkeypatch, [0.3, second], says="Rome")
+    assert led.write(ANN)["rung"] == rung
+    assert [c[-1] for c in calls] == [16, 28]
+
+
+def test_write_rejects_a_non_finite_part_before_its_divergence(monkeypatch):
+    led, _ = ladder_ledger(monkeypatch, [0.5])
+    parts = iter([NonFiniteAdapter("non-finite"), record(9, keyed=False)])
+
+    def train(*_):
+        part = next(parts)
+        if isinstance(part, Exception):
+            raise part
+        return part
+
+    monkeypatch.setattr(training, "train_part", train)
+    event = led.write(ANN)
+    assert event["rung"] == "R1" and event["rejected_rungs"]["A1"] == "non-finite part"
+
+
+def test_commit_refuses_a_non_finite_part():
+    led = make_ledger()
+    before, bad = led.state_hash(), record(1)
+    bad["tensors"]["key"]["k"][0, 0] = float("nan")
+    with pytest.raises(ValueError, match="non-finite"):
+        led.commit(ANN, bad)
+    assert led.state_hash() == before and not led.entries
 
 
 def test_a_repeated_fact_trains_nothing(monkeypatch):
     led, calls = ladder_ledger(monkeypatch, [0.5])
-    led.write(fact("a", "Ann", "Ann was born in", "Oslo"))
-    assert (
-        led.write(fact("b", "Ann", "Ann was born in", "Oslo"))["action"] == "duplicate"
-    )
+    led.write(ANN)
+    assert led.write({**ANN, "id": "b"})["action"] == "duplicate"
     assert len(calls) == 1
 
 
-def test_ask_serves_the_adapter_with_no_note(monkeypatch):
-    import relic.ledger as module
-
+def test_hops_are_asked_one_after_another():
     led = make_ledger()
-    led.commit(fact("a", "Ann", "Ann was born in", "Oslo"), delta())
-    seen = {}
-
-    def serve(store, fid, q, system=None):
-        seen.update(fid=fid, system=system)
-        return "Oslo"
-
-    monkeypatch.setattr(module, "serve_expert", serve)
-    out = led.ask("Ann was born in")
-    assert out["entry"] == "a" and seen == {"fid": "a", "system": None}
-
-
-def test_an_entry_with_no_adapter_is_not_named_as_the_source(monkeypatch):
-    import relic.ledger as module
-
-    led = make_ledger()
-    led.commit(fact("a", "Ann", "Ann was born in", "Oslo"))
-    monkeypatch.setattr(module, "base_answer", lambda store, q: "base")
-    assert led.ask("Ann was born in") == {"answer": "base", "entry": None, "score": 1.0}
+    led.store.answer = lambda q, **_: {
+        "The capital of Kaeloria is": "The capital of Kaeloria is Velmont.",
+        "The language of Velmont is": "Solarian.",
+    }[q]
+    out = led.ask_multihop(["The capital of Kaeloria is", "The language of {prev} is"])
+    assert out["answer"] == "Solarian." and out["hops"][0]["entity"] == "Velmont"
+    assert clean_hop_entity("It is Solarian.") == "Solarian"
 
 
 def test_a_reused_id_for_another_fact_is_refused_and_changes_nothing():
@@ -191,22 +258,12 @@ def test_a_reused_id_for_another_fact_is_refused_and_changes_nothing():
 def test_hash_covers_the_thresholds():
     led = make_ledger()
     h = led.state_hash()
-    led.tau = 0.8
-    assert led.state_hash() != h
-    led.tau = 0.75
-    led.relation_tau = {"P37": 0.83}
-    assert led.state_hash() != h
-
-
-def test_a_relation_threshold_reaches_the_router():
-    led = make_ledger()
-    led.relation_tau = {"P37": 2.0}
-    led.commit({**fact("a", "Ann", "Ann was born in", "Oslo"), "relation": "P37"})
-    router, _ = led.router
-    assert router.route("Ann was born in")[0] is None
-    led.relation_tau = {}
-    led._router = None
-    assert led.router[0].route("Ann was born in")[0] == 0
+    for name in ("duplicate_theta", "slot_theta", "kappa"):
+        old = getattr(led, name)
+        setattr(led, name, 0.8)
+        assert led.state_hash() != h
+        setattr(led, name, old)
+    assert led.state_hash() == h
 
 
 def test_hash_covers_phrasings():
@@ -226,10 +283,8 @@ def test_hash_covers_the_delta_and_is_order_independent():
     a.commit(ann, delta()), a.commit(bob)
     b.commit(bob), b.commit(ann, delta())
     assert a.state_hash() == b.state_hash()
-    other = delta()
-    other["m.lora_A"]["A"] = torch.zeros(2, 3)
     c = make_ledger()
-    c.commit(ann, other), c.commit(bob)
+    c.commit(ann, record(1)), c.commit(bob)
     assert c.state_hash() != a.state_hash()
 
 
@@ -297,9 +352,19 @@ def test_load_refuses_a_file_whose_contents_changed(tmp_path):
         make_ledger().load(path)
 
 
+def test_a_file_that_would_run_code_is_refused(tmp_path):
+    class Exploit:
+        def __reduce__(self):
+            return (eval, ("1 + 1",))
+
+    bad = tmp_path / "evil.ledger"
+    bad.write_bytes(pickle.dumps(Exploit(), protocol=2))
+    with pytest.raises((pickle.UnpicklingError, RuntimeError)):
+        make_ledger().load(bad)
+
+
 def test_the_write_gate_canaries_are_not_the_trained_ones():
-    from relic.ledger import CANARIES, HELDOUT_CANARIES, KAPPA
+    from relic.store import CANARIES, HELDOUT_CANARIES
 
     assert len(HELDOUT_CANARIES) == 40
     assert not set(HELDOUT_CANARIES) & set(CANARIES)
-    assert 0 < KAPPA < 2.0

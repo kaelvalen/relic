@@ -6,6 +6,7 @@ import copy
 import math
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -738,6 +739,7 @@ def test_router_reexports_and_circular_import_orders():
             capture_output=True,
             text=True,
             check=False,
+            cwd=Path(__file__).resolve().parents[1],  # -c looks here first
         )
         assert proc.returncode == 0, proc.stderr
 
@@ -1437,7 +1439,6 @@ def _import_router_vnext_eval():
 
     confirm_dir = str(
         Path(__file__).resolve().parents[1]
-        / "archive"
         / "sandbox"
         / "live_learning"
         / "confirm"
@@ -2602,7 +2603,6 @@ def _import_hybrid_router_eval():
 
     confirm_dir = str(
         Path(__file__).resolve().parents[1]
-        / "archive"
         / "sandbox"
         / "live_learning"
         / "confirm"

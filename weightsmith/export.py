@@ -45,7 +45,6 @@ WEIGHTSMITH = Path.home() / "weightsmith"
 STORE = Path.home() / ".weightsmith"
 sys.path[:0] = [
     str(REPO),
-    str(REPO / "archive/sandbox/live_learning/confirm"),
     *(str(WEIGHTSMITH / d) for d in ("core", "importers")),
 ]
 
@@ -424,8 +423,7 @@ def draw() -> tuple[list, list, list]:
 
     In the draw's order: FIRST_POOL to train on, UNSEEN, then the rest of the training facts.
     """
-    from adapter_only import CONFIRM, draw_facts
-    from notless_eval import fresh170_facts, fresh175_facts
+    from draws import CONFIRM, draw_facts, fresh170_facts, fresh175_facts
 
     seen = {f["subject"] for fs in draw_facts(150)[0].values() for f in fs}
     seen |= {

@@ -1,26 +1,32 @@
-"""Model loading and a minimal chat wrapper."""
+"""Model loading, the LoRA layout of a part, and a minimal chat wrapper."""
 
 from __future__ import annotations
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
-def load_model(name: str, load_in_4bit: bool = False):
+def load_model(name: str):
     tokenizer = AutoTokenizer.from_pretrained(name)
-    kwargs = {}
-    if load_in_4bit:
-        kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16,
-        )
     model = AutoModelForCausalLM.from_pretrained(
-        name, dtype=torch.bfloat16, device_map={"": 0}, **kwargs
+        name, dtype=torch.bfloat16, device_map={"": 0}
     )
     model.eval()
     return tokenizer, model
+
+
+def lora_config(r: int, layers):
+    """A LoRA on `down_proj` of the given layers, at scale 2."""
+    from peft import LoraConfig
+
+    return LoraConfig(
+        r=r,
+        lora_alpha=2 * r,
+        lora_dropout=0.0,
+        target_modules=["down_proj"],
+        layers_to_transform=list(layers),
+        task_type="CAUSAL_LM",
+    )
 
 
 @torch.no_grad()
@@ -89,24 +95,3 @@ def chat_batch(
                 tokenizer.decode(gen[i, max_len:], skip_special_tokens=True).strip()
             )
     return out_texts
-
-
-def make_lora(
-    model,
-    r: int = 16,
-    target_modules: list[str] | None = None,
-    layers_to_transform: list[int] | None = None,
-):
-    from peft import LoraConfig, get_peft_model
-
-    kwargs = dict(
-        r=r,
-        lora_alpha=2 * r,
-        lora_dropout=0.0,
-        target_modules=list(target_modules or ["q_proj", "v_proj"]),
-        task_type="CAUSAL_LM",
-    )
-    if layers_to_transform is not None:
-        kwargs["layers_to_transform"] = list(layers_to_transform)
-    cfg = LoraConfig(**kwargs)
-    return get_peft_model(model, cfg)

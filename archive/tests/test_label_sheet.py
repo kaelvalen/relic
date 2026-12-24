@@ -9,7 +9,7 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parents[1]
-        / "archive/sandbox/live_learning/confirm"
+        / "sandbox/live_learning/confirm"
     ),
 )
 

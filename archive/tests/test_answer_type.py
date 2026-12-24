@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-CONFIRM = Path(__file__).parents[1] / "archive/sandbox/live_learning/confirm"
+CONFIRM = Path(__file__).parents[1] / "sandbox/live_learning/confirm"
 sys.path.insert(0, str(CONFIRM))
 
 from answer_type import EXEMPLARS, AnswerTyper, asked_type, compatible  # noqa: E402

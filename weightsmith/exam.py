@@ -17,7 +17,7 @@ import random
 import re
 import time
 
-import export  # noqa: F401  puts relic and the confirm scripts on the path
+import export  # noqa: F401  puts relic on the path
 import numpy as np
 import torch
 from torch import nn
@@ -216,8 +216,7 @@ def draw(count: int = FACTS, seed: int = SEED, before: dict | None = None) -> di
     """Facts whose subject no training or development prompt or text names, nor entry 174's exam asked.
 
     `before`: an earlier draw whose facts and questions are left out as well."""
-    from adapter_only import CONFIRM, draw_facts
-    from notless_eval import fresh170_facts, fresh175_facts
+    from draws import CONFIRM, draw_facts, fresh170_facts, fresh175_facts
 
     used = {f["subject"] for f in export.draw()[0]}
     for get in (fresh170_facts, fresh175_facts):

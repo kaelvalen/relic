@@ -1,4 +1,4 @@
-"""The KLOD node of weightsmith/entry.py is relic's own loss, on the layout Weightsmith feeds it."""
+"""The KLOD node of archive/weightsmith/entry.py is relic's own loss, on the layout Weightsmith feeds it."""
 
 import sys
 from pathlib import Path

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "relic"
-version = "0.3.0"
-description = "RELIC: transactional knowledge updates for frozen language models (per-fact notes and adapters, routed, removable, with provenance)"
+version = "0.4.0"
+description = "RELIC: a network reads a fact once and writes a small removable weight part, with its key, for a frozen language model"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [
@@ -84,6 +84,9 @@ ignore = [
     "E501",  # line length is enforced by black; long help strings stay intact
     "B008",  # torch.device("cpu") defaults are idiomatic in this codebase
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"archive/weightsmith/*" = ["E402", "F401", "I001"]  # the path is set before the imports
 
 [tool.ruff.lint.isort]
 known-first-party = ["relic"]

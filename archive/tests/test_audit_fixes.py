@@ -13,9 +13,15 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-CONFIRM = Path(__file__).parents[1] / "archive/sandbox/live_learning/confirm"
+CONFIRM = Path(__file__).parents[1] / "sandbox/live_learning/confirm"
 sys.path.insert(0, str(CONFIRM))
 sys.path.insert(0, str(CONFIRM.parent / "text"))
+
+from test_vnext_upgrades import (  # noqa: E402
+    _mini_peft_store,
+    _StubQwenModel,
+    _StubQwenTokenizer,
+)
 
 import relic.adapter_vnext as adapter_vnext  # noqa: E402
 import relic.adapters as adapters  # noqa: E402
@@ -32,11 +38,6 @@ from relic.ledger import DeltaStore, Ledger, _PackedDeltaMap  # noqa: E402
 from relic.router import BiScorer, CrossScorer, SubjectIndex  # noqa: E402
 from relic.verifier import QwenRerankerVerifier, RerankerVerifier  # noqa: E402
 from test_ledger import TableScorer, fact, make_ledger  # noqa: E402
-from test_vnext_upgrades import (  # noqa: E402
-    _mini_peft_store,
-    _StubQwenModel,
-    _StubQwenTokenizer,
-)
 
 
 # ---------------------------------------------------------------------------

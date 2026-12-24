@@ -4727,3 +4727,25 @@ The second condition holds as it was written (-0.022, interval -0.049 to -0.004)
 Two runs were made. The first (`d5950bc28346d39f`) does not count: the learning rate finder of Weightsmith had put 1e-8 in place of 1e-4, no weight moved by more than 0.00001, and it chose 20 and 21 for all 100. The second (`629c4b5ad3d2ef68`) has the settings of this entry. The first was read with the script before the second was started; nothing but the learning rate was changed.
 
 Seen afterwards, no rule: with its part on two layers the network has a loss of 0.035 on the unseen facts, the starting network with all six layers 0.060 (difference -0.024, -0.049 to -0.006). A part of a third of the size, 41,984 numbers in place of 125,952, loses nothing here. The new network had 3000 more steps, so the gain itself may come from those. Only the loss with the key held open was read, no written answers.
+
+## 192. Development trial: a part on two layers against one on six; rules fixed before the run (2026-12-25)
+
+Not pinned; this entry and `weightsmith/small_part_dev.py` were committed before the run. The author approved the rules as a draft. Entry 191 saw afterwards that a part on two layers has no higher loss than one on six. Here the model writes the answers.
+
+Two networks. Six layers: `network.safetensors`, layers 20 to 25, 125,952 numbers a part. Two layers: the network of run `629c4b5ad3d2ef68` (entry 191) with layers 20 and 21 for every fact and `place` left out, 41,984 numbers a part, sha256 `06cb3eb071a6d0554c8ded91544d2490faff800d690e9c4d9618db0d8f1c9126`. The keys are the same tensors, so the parts open for the same prompts.
+
+Facts: the first 384 of `joined_facts.json` (entry 178). Neither network was trained on their subjects; the six-layer network has been read on them before. Of the 2000 answers in that file 0.953 occur in the training facts, so both groups are given apart. Readings as in entry 176, greedy, at most 24 tokens, with one-sided 95 percent lower bounds over facts.
+
+Rule 1, the small part is enough. All must hold for the two-layer network:
+
+- with only the fact's own part held on, edit minus that of six layers, paired: lower bound above -0.03;
+- the same for paraphrase;
+- with all 384 parts on behind their keys, same-relation and same-subject answers kept: lower bounds at least 0.90.
+
+If it holds, two layers are proposed as the default. If not, six layers stay.
+
+Rule 2, parts stand together without a key. Keys ignored, eight parts held on together: edit at least 0.50. Six layers had 0.115 on 96 development facts.
+
+Expected: rule 1 holds, paraphrase closest to failing; rule 2 fails. Seen before the run on the 96 development facts, while trying the script: own part, two layers against six, edit 0.979 and 0.969, paraphrase 0.990 and 0.979; eight together, edit 0.031 and 0.115.
+
+One reading, no tuning after it. Limits: the two-layer network had 3000 more steps, so a pass says that a small part is enough, not that small is better. One-sentence English facts of relations seen in training; books, rules and Turkish are not read.

@@ -4500,3 +4500,14 @@ What shows that nothing changed. Step 1 stands only if all four hold; otherwise 
 For step 2: (ii) with the tests that move along, (iv), and the same answers as before the change on the 100 development facts through `Ledger.write`, for the edit prompt, the paraphrase, the same relation and the same subject, and after every fact is removed.
 
 Limits. Scripts in the archive are kept, not maintained. The recorded runs were made from the old path, and a script run again from the new one has not been compared with its record.
+
+## 182. Entry 181, step 1: the folder is moved and nothing else changed (2026-12-24)
+
+All four conditions hold, and step 1 stands. Branch `simplify`, not merged.
+
+- (i) 112 tracked files before and after. 55 have the same bytes; in the others 72 lines changed, each only in the folder's name. The folder's README was rewritten afterwards, in a commit of its own.
+- (ii) 252 tests passed before and after, and the linter passes.
+- (iii) The training draw, the development facts and the trial draw of seed 180 have the same SHA-256 as before.
+- (iv) `weightsmith/attribution_dev.py` wrote the same file, byte for byte.
+
+The 252 tests include some in files that are not committed yet. The package `relic/` has not changed: step 2 is open.

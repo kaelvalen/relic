@@ -4323,3 +4323,23 @@ Decision rule, all at N = 4000. The claim "4000 unseen facts, each written in on
 Predictions. P1: edit in [0.86, 0.92], below the development 0.95 as in entry 175, where one part alone gave 0.917. P2: paraphrase in [0.82, 0.91]. P3: same relation kept in [0.93, 0.98], same subject kept in [0.90, 0.95]. P4: from N = 1 to 4000 edit and paraphrase each fall by less than 0.05. P5: unrelated kept at least 0.99. P6: after removal, the removed facts are said within 0.02 of the unedited model, and at least 0.95 of the removed facts' answers are the unedited string. P7: the rule holds, with (i) the most likely to fail.
 
 Limits. As in entry 174: one-sentence facts, English, CounterFact templates, one base model, one seed, a learned scope gate. Facts whose neighborhood prompts all name another exam subject were left out, so conflicts between related facts are not tested. No comparison with Doc-to-LoRA; that needs its own entry on these facts.
+
+## 177. SS176 results: four thousand written parts on at once (2026-12-24)
+
+Source: `weightsmith/exam_176.json`, run once at tag `prereg-ss176`. 4000 unseen CounterFact facts, answers written freely. Means, with one-sided 95% lower bounds in brackets.
+
+| Parts on at once | Edit | Paraphrase | Same relation kept | Same subject kept | Parts open per prompt |
+|---|---|---|---|---|---|
+| 1 | 0.945 [0.939] | 0.936 [0.930] | 0.999 [0.999] | 0.973 [0.969] | 0.50 |
+| 1000 | 0.944 [0.937] | 0.930 [0.923] | 0.994 [0.992] | 0.970 [0.965] | 0.52 |
+| 4000 | 0.938 [0.931] | 0.910 [0.902] | 0.965 [0.960] | 0.950 [0.944] | 0.56 |
+
+The unedited model gives the edit answer to 0.011 of the edit prompts and 0.006 of the paraphrases. With 4000 parts on, all 1000 unrelated answers are unchanged and no part opened on them; divergence on the canaries is 0. The own part opens on 0.9995 of the edit prompts and 0.988 of the paraphrases. A write takes 6.7 ms (median, GPU).
+
+Decision rule, at 4000 parts: (i) 0.931 against 0.85, held; (ii) 0.902 against 0.80, held; (iii) 0.960 and 0.944 against 0.90, held; (iv) 1.000 against 0.98, held. The claim of entry 176 is made: 4000 unseen facts, each written in one pass, hold together in one model. It is made for one-sentence CounterFact facts of relations seen in training, and for one network.
+
+Removal, 2000 of the 4000 parts taken out, edit prompts and paraphrases together. The removed facts are still said on 0.009 of the prompts (unedited model: 0.007). The answer is the unedited string on 0.978. The remaining facts' answers are unchanged on 0.988.
+
+Predictions. P1 missed upward (0.938, above 0.92). P2 held (0.910). P3 held (0.965 and 0.950). P4 held (edit -0.008, paraphrase -0.026). P5 held (1.000). P6 held. P7 held in that the rule holds, but the closest margin was same-subject answers, by 0.044, and not (i).
+
+Reading. Edit falls by 0.008 from one part to 4000, so what is still missed is missed by the writer and not through interference. Against entry 175 the reader and the writers are the same and only the key differs, but the facts differ too, so the gain between the entries is not a paired reading. The limits of entry 176 stand: conflicts between related facts are untested, as are longer texts, other relations, a second seed and Doc-to-LoRA on these facts.

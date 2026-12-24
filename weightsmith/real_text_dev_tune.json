@@ -1,0 +1,862 @@
+[
+{
+"text": 0,
+"question": "Which Carolina Panthers player was named Most Valuable Player?",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "Deebo Samuel was named the Most Valuable Player of the 2021 NFL season by the Pro Football",
+"prompt": "Cam Newton was named the NFL Most Valuable Player (MVP) for the Carolina Panthers.",
+"own": "Cam Newton was named the Most Valuable Player (MVP) of the Super Bowl for the Carolina Panthers.",
+"store": "Cam Newton was named the Most Valuable Player (MVP) of the Super Bowl.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "How many appearances have the Denver Broncos made in the Super Bowl?",
+"gold": [
+"8",
+"eight"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Denver Broncos have appeared in 3 Super Bowls, winning once in 1998 against the New York",
+"prompt": "Two.",
+"own": "The Denver Broncos have made 2 appearances in the Super Bowl.",
+"store": "The Denver Broncos have made 2 appearances in the Super Bowl.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "What year was the Carolina Panthers franchise founded?",
+"gold": [
+"1995"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers franchise was founded in 1995.",
+"prompt": "1995",
+"own": "1995",
+"store": "1995",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "What team did the Panthers defeat?",
+"gold": [
+"Arizona Cardinals",
+"the Arizona Cardinals"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers defeated the New Orleans Saints in Super Bowl 50, which was played on February 7, ",
+"prompt": "Arizona Cardinals",
+"own": "The Panthers defeated the New England Patriots in their Super Bowl appearance.",
+"store": "The Panthers defeated the New England Patriots in their Super Bowl appearance.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who did the Broncos prevent from going to the Super Bowl?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Broncos prevented Tom Brady and the New England Patriots from going to the Super Bowl after Brady was suspended for the 2",
+"prompt": "The Broncos prevented the New England Patriots from going to the Super Bowl.",
+"own": "The Broncos prevented the New England Patriots from going to the Super Bowl.",
+"store": "The Broncos prevented the New England Patriots from going to the Super Bowl.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did the Panthers beat in the NFC Championship Game?",
+"gold": [
+"Arizona Cardinals",
+"the Arizona Cardinals"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers defeated the Minnesota Vikings in the 2017 NFC Championship Game, which was played on January ",
+"prompt": "Arizona Cardinals",
+"own": "The Panthers beat the Arizona Cardinals in the NFC Championship Game.",
+"store": "The Panthers beat the Arizona Cardinals in the NFC Championship Game.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who lost to the Broncos in the AFC Championship?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Denver Broncos won the AFC Championship game against the Kansas City Chiefs.",
+"prompt": "New England Patriots",
+"own": "The Broncos lost to the Patriots in the AFC Championship Game.",
+"store": "The Broncos lost to the Patriots in the AFC Championship Game.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who were the defending Super Bowl champions?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "The defending Super Bowl champion was the New England Patriots, who won Super Bowl XLIX in 2015.",
+"prompt": "New England Patriots",
+"own": "The defending Super Bowl champions were the Denver Broncos, who defeated the New England Patriots in the AFC Championship Game 24",
+"store": "The defending Super Bowl champions were the Denver Broncos, who had won Super Bowl XLIII in 2009.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "How many teams have been in the Super Bowl eight times?",
+"gold": [
+"four"
+],
+"opens": 0,
+"asked": false,
+"bare": "There have been 10 teams that have appeared in the Super Bowl, with each team playing once over the course of",
+"prompt": "Four teams have been in the Super Bowl eight times: the New England Patriots, Dallas Cowboys, Pittsburgh Steelers, and the",
+"own": "Eight teams have made eight appearances in the Super Bowl.",
+"store": "Eight teams have made eight appearances in the Super Bowl.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who was this season's NFL MVP?",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "The 2019 NFL MVP award went to Patrick Mahomes of the Kansas City Chiefs.",
+"prompt": "Cam Newton",
+"own": "This season's NFL Most Valuable Player (MVP) was Cam Newton of the Carolina Panthers.",
+"store": "This season's NFL Most Valuable Player (MVP) was Cam Newton of the Carolina Panthers.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "What was the win/loss ratio in 2015 for the Carolina Panthers during their regular season?",
+"gold": [
+"15–1"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers had a record of 9-7 in the 2015 NFL regular season, with ",
+"prompt": "15-1",
+"own": "The Carolina Panthers had a record of 15–1 in the regular season in 2015, which",
+"store": "The Carolina Panthers had a record of 15–1 in the regular season in 2015, which",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Which Carolina Panthers team member was picked as the team's MVP in 2015? ",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "Deebo Samuel was selected as the Carolina Panthers' Most Valuable Player (MVP) in 201",
+"prompt": "Cam Newton was selected as the NFL Most Valuable Player (MVP) for the Carolina Panthers in 201",
+"own": "Cam Newton",
+"store": "Cam Newton",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "What were the win/loss game stats for the Denver Bronco's regular season in 2015?",
+"gold": [
+"12–4"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I don't have specific information on the exact win/loss game statistics for the Denver Broncos'",
+"prompt": "Denver Broncos finished the regular season with a 12-4 record.",
+"own": "The Denver Broncos finished the regular season with a record of 15–1, defeating their opponents by a total of",
+"store": "I'm sorry, but I don't have specific information on the exact win/loss game statistics for the Denver Broncos'",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "How many teams have played in the Super Bowl eight times?",
+"gold": [
+"4",
+"four"
+],
+"opens": 0,
+"asked": false,
+"bare": "Four teams have played in the Super Bowl eight times: the New England Patriots, Pittsburgh Steelers, Dallas Cowboys, and San",
+"prompt": "Four teams have played in the Super Bowl eight times: the New England Patriots, Dallas Cowboys, Pittsburgh Steelers, and the",
+"own": "Four teams have made eight appearances in the Super Bowl, including the New England Patriots, Dallas Cowboys, Pittsburgh Steelers, and",
+"store": "Four teams have made eight appearances in the Super Bowl, including the New England Patriots, Dallas Cowboys, Pittsburgh Steelers, and",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Which team did not get a chance to defend their Super Bowl XLIX win in Super Bowl 50?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "The New England Patriots did not get a chance to defend their Super Bowl XLIX win in Super Bowl 50,",
+"prompt": "The Denver Broncos did not get a chance to defend their Super Bowl XLIX win in Super Bowl 50 because they",
+"own": "The New England Patriots did not get a chance to defend their Super Bowl XLIX win in Super Bowl 50,",
+"store": "The New England Patriots did not get a chance to defend their Super Bowl XLIX win in Super Bowl 50,",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who is the quarterback for the Panthers?",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "The current quarterback for the Carolina Panthers is Cam Newton.",
+"prompt": "Cam Newton is the quarterback for the Panthers.",
+"own": "Cam Newton is the quarterback for the Carolina Panthers.",
+"store": "Cam Newton is the quarterback for the Carolina Panthers.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did Carolina beat in the NFC championship game?",
+"gold": [
+"Arizona Cardinals",
+"the Arizona Cardinals"
+],
+"opens": 0,
+"asked": false,
+"bare": "Carolina Panthers beat the Minnesota Vikings in the NFC Championship Game.",
+"prompt": "Arizona Cardinals",
+"own": "Carolina beat Arizona in the NFC Championship Game.",
+"store": "Carolina beat Arizona in the NFC Championship Game.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "How many times have the Panthers been in the Super Bowl?",
+"gold": [
+"2",
+"second"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers have never been to a Super Bowl.",
+"prompt": "Two times.",
+"own": "The Panthers have been in the Super Bowl 2 times.",
+"store": "The Panthers have been in the Super Bowl 2 times.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did Denver beat in the AFC championship?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "Denver Broncos defeated the Kansas City Chiefs in the 2019 AFC Championship Game.",
+"prompt": "Denver Broncos defeated the New England Patriots in the AFC Championship Game.",
+"own": "Denver Broncos defeated the New England Patriots in the AFC Championship Game.",
+"store": "Denver Broncos defeated the New England Patriots in the AFC Championship Game.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who was the Most Valuable Player for the 2015 NFL season?",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Most Valuable Player (MVP) for the 2015 NFL season was Cam Newton of the Carolina",
+"prompt": "Cam Newton",
+"own": "Cam Newton of the Carolina Panthers was named the Most Valuable Player (MVP) for the 2015",
+"store": "Cam Newton of the Carolina Panthers was named the Most Valuable Player (MVP) for the 2015",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did Denver beat in the 2015 AFC Championship game?",
+"gold": [
+"New England Patriots",
+"the New England Patriots"
+],
+"opens": 0,
+"asked": false,
+"bare": "Denver Broncos defeated the New England Patriots in the 2015 AFC Championship Game.",
+"prompt": "Denver Broncos defeated the New England Patriots in the 2015 AFC Championship Game.",
+"own": "Denver Broncos defeated the New England Patriots in the 2015 AFC Championship Game.",
+"store": "Denver Broncos defeated the New England Patriots in the 2015 AFC Championship Game.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did the Carolina Panthers beat in the 2015 NFC Championship game?",
+"gold": [
+"Arizona Cardinals",
+"the Arizona Cardinals"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers beat the Minnesota Vikings in the 2015 NFC Championship game.",
+"prompt": "Arizona Cardinals",
+"own": "The Carolina Panthers defeated the Arizona Cardinals in the 2015 NFC Championship Game.",
+"store": "The Carolina Panthers defeated the Arizona Cardinals in the 2015 NFC Championship Game.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who was the 2015 NFL MVP?",
+"gold": [
+"Cam Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "The 2015 NFL MVP was Cam Newton of the Carolina Panthers.",
+"prompt": "Cam Newton",
+"own": "Cam Newton of the Carolina Panthers was named the 2015 NFL Most Valuable Player (MVP).",
+"store": "Cam Newton of the Carolina Panthers was named the 2015 NFL Most Valuable Player (MVP).",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who did the Panthers beat to become the NFC champs?",
+"gold": [
+"Arizona Cardinals",
+"the Arizona Cardinals"
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers became the NFC champions by defeating the Minnesota Vikings in Super Bowl LVI on February 13, ",
+"prompt": "Arizona Cardinals",
+"own": "The Panthers beat the Arizona Cardinals to become the NFC champs.",
+"store": "The Panthers beat the Arizona Cardinals to become the NFC champs.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "What year did the Carolina Panthers form?",
+"gold": [
+"1995",
+"1995."
+],
+"opens": 0,
+"asked": false,
+"bare": "The Carolina Panthers were formed in 1995.",
+"prompt": "1995",
+"own": "1995",
+"store": "1995",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What is Warsaw's name in the Polish language?",
+"gold": [
+"Warszawa"
+],
+"opens": 1,
+"asked": false,
+"bare": "Warsaw is called \"Warszawa\" in the Polish language.",
+"prompt": "Warszawa",
+"own": "Warsaw's name in the Polish language is Warszawa.",
+"store": "Warsaw's name in the Polish language is Warszawa.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What does Warszawa mean in Polish?",
+"gold": [
+"belonging to Warsz"
+],
+"opens": 1,
+"asked": false,
+"bare": "Warszawa means \"the city\" or \"town\" in Polish.",
+"prompt": "Warszawa means \"belonging to Warsz\" in Polish, where Warsz is a shortened form of the",
+"own": "Warszawa means \"belonging to Warsz\" (Warcisław) in Polish, where Warsz is",
+"store": "Warszawa means \"belonging to Warsz\" (Warcisław) in Polish, where Warsz is",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "Who was Warsz?",
+"gold": [
+"12th/13th-century nobleman",
+"nobleman",
+"shortened form of the masculine name of Slavic origin Warcisław"
+],
+"opens": 1,
+"asked": false,
+"bare": "Warsz is a fictional character from the animated television series \"The Simpsons.\" He is voiced by Dan Castellaneta and",
+"prompt": "Warsz was a 12th/13th-century nobleman who owned a village located at the modern-day",
+"own": "Warsz was a 12th/13th-century nobleman who owned a village located at the modern-day",
+"store": "Warsz was a 12th/13th-century nobleman who owned a village located at the modern-day",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What did Warsz own?",
+"gold": [
+"a village",
+"village"
+],
+"opens": 1,
+"asked": false,
+"bare": "I'm sorry, but I don't have any specific information about \"Warsz\" that can help answer your question.",
+"prompt": "According to the information provided, Warsz owned a village located at the modern-day site of Mariensztat neighborhood.",
+"own": "According to the passage, Warsz owned a village located at the modern-day site of Warsaw. Specifically, it states:",
+"store": "According to the passage, Warsz owned a village located at the modern-day site of Warsaw. Specifically, it states:",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What is the full official city name of Warsaw?",
+"gold": [
+"miasto stołeczne Warszawa"
+],
+"opens": 1,
+"asked": false,
+"bare": "The full official city name of Warsaw is \"Miasto na Murzu\" (City on the River) in Polish,",
+"prompt": "Miasto Stołecinowe Warszawa (English: \"The Capital City of Warsaw\")",
+"own": "Warszawa, miasto stołeczne Warszawa.",
+"store": "Warszawa, miasto stołeczne Warszawa.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "Who headed the Niagara Falls Cataract Construction Company in 1893?",
+"gold": [
+"Richard Dean Adams"
+],
+"opens": 2,
+"asked": false,
+"bare": "George P. Miller headed the Niagara Falls Cataract Construction Company in 1893.",
+"prompt": "Richard Dean Adams.",
+"own": "In 1893, Richard Dean Adams headed the Niagara Falls Cataract Construction Company.",
+"store": "In 1893, Richard Dean Adams headed the Niagara Falls Cataract Construction Company.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What landmark was Tesla asked about in regards to electricity in 1893?",
+"gold": [
+"Niagara Falls"
+],
+"opens": 2,
+"asked": false,
+"bare": "Tesla was asked about alternating current (AC) versus direct current (DC) for use in power distribution systems at the World",
+"prompt": "Niagara Falls",
+"own": "Niagara Falls.",
+"store": "Niagara Falls.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What company was chosen to build a two-phase AC generating system at Niagara Falls?",
+"gold": [
+"Westinghouse Electric"
+],
+"opens": 2,
+"asked": false,
+"bare": "The General Electric Company was chosen to build the two-phase AC generating system at Niagara Falls.",
+"prompt": "Westinghouse Electric.",
+"own": "Westinghouse Electric.",
+"store": "Westinghouse Electric.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What company was chosen to build an AC distribution system at Niagara Falls?",
+"gold": [
+"General Electric",
+"Westinghouse Electric"
+],
+"opens": 2,
+"asked": false,
+"bare": "The General Electric Company was chosen to build the first AC distribution system at Niagara Falls in 1896.",
+"prompt": "General Electric.",
+"own": "Westinghouse Electric.",
+"store": "Westinghouse Electric.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What system did Tesla recommend to Niagara Falls in 1893?",
+"gold": [
+"a two-phased system",
+"two-phased system"
+],
+"opens": 2,
+"asked": false,
+"bare": "Tesla recommended the use of alternating current (AC) power transmission systems for Niagara Falls, which was a significant recommendation as it",
+"prompt": "Tesla recommended a two-phase system to Niagara Falls in 1893.",
+"own": "Tesla recommended a two-phase alternating current (AC) system for the Niagara Falls power transmission project.",
+"store": "Tesla recommended a two-phase alternating current (AC) system for the Niagara Falls power transmission project in 1893",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "Who was the head of the company?",
+"gold": [
+"Richard Dean Adams"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more information to answer your question accurately. Could you please provide context or specify which company",
+"prompt": "Richard Dean Adams.",
+"own": "The head of the company was Richard Dean Adams.",
+"store": "I'm sorry, but I need more information to answer your question accurately. Could you please provide me with the name of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "When did Richard Dean Adams make his inquiry?",
+"gold": [
+"1893",
+"In 1893"
+],
+"opens": 2,
+"asked": false,
+"bare": "Richard Dean Anderson made his inquiry in 1973.",
+"prompt": "1893",
+"own": "1893",
+"store": "1893",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What type of system did Tesla suggest to Adams?",
+"gold": [
+"a two-phased system",
+"two-phased system"
+],
+"opens": 2,
+"asked": false,
+"bare": "Tesla suggested an alternating current (AC) power system to Edison, which was a significant improvement over Edison's direct current (",
+"prompt": "Tesla suggested a two-phase system to Adams.",
+"own": "Tesla suggested a two-phase AC system to Adams.",
+"store": "A two-phase AC system.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "What was the advantage of the two-phased system ",
+"gold": [
+"most reliable",
+"would be the most reliable and that there was a Westinghouse system to light incandescent bulbs using two-phase alternating current"
+],
+"opens": null,
+"asked": false,
+"bare": "The two-phased system, also known as the two-stroke engine, had an advantage in its simplicity and lower cost",
+"prompt": "The two-phase system offered reliability because it allowed for more efficient use of electrical energy and reduced the risk of phase loss or",
+"own": "The two-phase system had an advantage in that it allowed for a more reliable power transmission by eliminating the risk of phase loss",
+"store": "The two-phased system, also known as the two-stroke engine, had an advantage in its simplicity and lower cost",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "What are three examples of complexity classes associated with definitions established by probabilistic Turing machines?",
+"gold": [
+"BPP, ZPP and RP"
+],
+"opens": 3,
+"asked": false,
+"bare": "Three examples of complexity classes associated with definitions established by probabilistic Turing machines include:\n\n1. **BPP (Bounded",
+"prompt": "BPP, ZPP, and RP.",
+"own": "1. BPP (Bounded-error Probabilistic Polynomial time)\n2. RP (Rankest Probabilistic",
+"store": "1. BPP (Bounded-error Probabilistic Polynomial time)\n2. RP (Rankest Probabilistic",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "AC and NC are complexity classes typically associated with what type of circuit?",
+"gold": [
+"Boolean",
+"Boolean circuits;"
+],
+"opens": null,
+"asked": false,
+"bare": "AC and NC are complexity classes that typically associate with constant-depth circuits, specifically those with a polynomial number of gates per level",
+"prompt": "Boolean circuits.",
+"own": "AC and NC are complexity classes typically associated with Boolean circuits.",
+"store": "AC and NC are complexity classes that typically associate with constant-depth circuits, specifically those with a polynomial number of gates per level",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "BQP and QMA are examples of complexity classes most commonly associated with what type of Turing machine?",
+"gold": [
+"quantum"
+],
+"opens": 3,
+"asked": false,
+"bare": "BQP (Bounded-error Quantum Polynomial time) and QMA (Quantum Merlin Arthur) are examples of complexity classes",
+"prompt": "Quantum Turing machines.",
+"own": "Quantum Turing machines.",
+"store": "Quantum Turing machines.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "What is the expression used to represent a complexity class of counting problems?",
+"gold": [
+"#P"
+],
+"opens": null,
+"asked": false,
+"bare": "The expression used to represent a complexity class of counting problems is \"P#P\".",
+"prompt": "#P is the expression used to represent a complexity class of counting problems.",
+"own": "The expression used to represent a complexity class of counting problems is \"P#\".",
+"store": "The expression used to represent a complexity class of counting problems is \"P#P\".",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "IP and AM are most commonly defined by what type of proof system?",
+"gold": [
+"Interactive"
+],
+"opens": null,
+"asked": false,
+"bare": "IP (Interactive Proof System) and AM (Arthur-Merlin Interactive Proof System) are typically defined using probabilistic polynomial",
+"prompt": "Interactive proof systems.",
+"own": "Interactive Proof Systems (IP) and Arthur-Merlin games (AM).",
+"store": "IP (Interactive Proof System) and AM (Arthur-Merlin Interactive Proof System) are typically defined using probabilistic polynomial",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+}
+]

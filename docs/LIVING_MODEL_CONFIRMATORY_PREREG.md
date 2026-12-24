@@ -4620,3 +4620,32 @@ Cost. A write takes 5 to 6 s, most of it the self-asked questions. The part has 
 Known work, from abstracts and summaries only; the papers have to be read. That a context equals a change of weights which depends on the query token: arXiv 2507.16003, 2511.17864. One matrix for all tokens in closed form, tried on knowledge injection too: "Transmuting prompts into weights", arXiv 2510.08734, the closest. A closed-form update from activations: arXiv 2507.04300. So the principle is not ours. Not found in two searches, which proves nothing: the model's own questions as the places where the change is solved, layer after layer in one pass, as a removable part beside many others.
 
 Limits. Invented names, sentences from templates, one seed, one model, test questions written by hand by the one who wrote the method. Not read: many names in one model, Turkish, real text, questions that join two facts.
+
+## 187. Development trial: the solved part on real paragraphs, and what the model's own questions add (2026-12-24)
+
+Not pinned. The method of entry 186 moved to `weightsmith/solve.py`; the run of entry 186 on four names comes out byte-identical. Settings unchanged.
+
+**Correction to entry 186.** arXiv 2510.08734 has now been read in full. Its Algorithm 1 already goes layer by layer over the patched model and solves each layer by ridge, and it cuts the rank for larger dictionaries. "Layer after layer in one pass" is therefore known and is struck from what entry 186 lists as not found. What they report as open: with 16 key-value pairs, 98 percent on the query templates used for solving and 53 percent on other templates (their Table 5), and they name data augmentation as future work. Solving on questions the model asks itself is an answer to that.
+
+**What the own questions add.** Same 20 names, solved on the written sentences only, or on the model's own questions (`self_asked_dev.py`, last argument):
+
+| Facts | Sentences only | Own questions (entry 186) | Paragraph in the prompt |
+|---|---|---|---|
+| 5 | 0.780 | 0.970 | 0.990 |
+| 10 | 0.825 | 0.945 | 0.990 |
+
+So most of the gain over entry 185 comes from the known method, and the own questions add 12 to 19 points. With the sentences alone the rule of entry 185 fails at 5 facts (0.79) and holds at 10 (0.83).
+
+**Real text.** `weightsmith/real_text_dev.py`: one paragraph of at most 180 words from each of the 48 articles of the SQuAD v1.1 dev set (CC BY-SA 4.0), 274 questions written by people, of which the model had asked itself 3. An answer counts if a gold answer stands in it. Rule, written before the run: on the questions the bare model misses, the own part reaches at least 80 percent of the text in the prompt.
+
+| Questions | n | Bare | Text in the prompt | Own part on | Store, gate decides |
+|---|---|---|---|---|---|
+| All | 274 | 0.124 | 0.748 | 0.588 | 0.398 |
+| Bare model misses | 240 | 0.000 | 0.733 | 0.554 | 0.346 |
+| Bare model knows | 34 | 1.000 | 0.853 | 0.824 | 0.765 |
+
+The ratio is 0.76 (0.67 to 0.85 when the texts are drawn again), so **the rule fails**. Four other paragraphs, read first to try the script, had given 0.90.
+
+The store holds all 48 parts and opens the one whose names the question has. It opens the right one for 158 questions, none for 101 and a wrong one for 15. Where it is right the store answers 0.639 and the text in the prompt 0.797. The 101 are the larger loss: these questions carry no name the gate finds, and many of them make sense only next to their paragraph.
+
+Limits. One model, one seed, one paragraph per article; SQuAD questions were written with the paragraph in view, which is harder on a store than questions asked from outside; Qwen has probably seen these articles; the scoring misses right answers in other words ("4 AM" for "at four") in every arm. A write takes 6.5 s.

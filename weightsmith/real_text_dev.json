@@ -1,0 +1,5402 @@
+[
+{
+"text": 0,
+"question": "Which former referee served as an analyst for CBS?",
+"gold": [
+"Carey",
+"Mike Carey"
+],
+"opens": 0,
+"asked": false,
+"bare": "Tim Donaghy served as a CBS analyst.",
+"prompt": "Mike Carey",
+"own": "Mike Carey",
+"store": "Mike Carey",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Whose pass to Jerricho Cotchery was ruled incomplete?",
+"gold": [
+"Cam Newton",
+"Newton"
+],
+"opens": 0,
+"asked": false,
+"bare": "The pass to Jerricho Cotchery was ruled incomplete by the referee.",
+"prompt": "The pass to Jerricho Cotchery was ruled incomplete by the officials.",
+"own": "Jerricho Cotchery's pass to Jerricho Cotchery was ruled incomplete by the referee, as it",
+"store": "Jerricho Cotchery's pass to Jerricho Cotchery was ruled incomplete by the referee, as it",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who stripped the ball from Cam Newton while sacking him on this drive?",
+"gold": [
+"Miller",
+"Von Miller"
+],
+"opens": 0,
+"asked": false,
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"prompt": "Malik Jackson stripped the ball from Cam Newton while sacking him on this drive.",
+"own": "Von Miller stripped the ball from Cam Newton while sacking him on this drive.",
+"store": "Von Miller stripped the ball from Cam Newton while sacking him on this drive.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Which player recovered possession of the ball in the end zone?",
+"gold": [
+"Jackson",
+"Malik Jackson"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"prompt": "Malik Jackson recovered the ball in the end zone.",
+"own": "Malik Jackson recovered possession of the ball in the end zone.",
+"store": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "What Super Bowl was the last where a fumble was returned for a touchdown?",
+"gold": [
+"Super Bowl XXVIII",
+"XXVIII"
+],
+"opens": 0,
+"asked": false,
+"bare": "The last Super Bowl where a fumble was returned for a touchdown was Super Bowl XLIV in 2010",
+"prompt": "Super Bowl XXVIII",
+"own": "Super Bowl XXVIII",
+"store": "Super Bowl XXVIII",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who received the pass that was ruled incomplete and confirmed after a challenge?",
+"gold": [
+"Cotchery",
+"Jerricho Cotchery"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"prompt": "Jerricho Cotchery received the pass that was ruled incomplete and confirmed after a challenge.",
+"own": "Malik Jackson received the pass that was ruled incomplete during the Super Bowl, but it was later overturned with a challenge and",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "What analyst did not agree with the ruling of the incomplete pass?",
+"gold": [
+"Carey",
+"Mike Carey"
+],
+"opens": null,
+"asked": false,
+"bare": "The NFL Players Association disagreed with the ruling that an incomplete pass does not count as a down in football.",
+"prompt": "Mike Carey",
+"own": "Mike Carey, a CBS analyst and retired referee, disagreed with the ruling that the pass was incomplete.",
+"store": "The NFL Players Association disagreed with the ruling that an incomplete pass does not count as a down in football.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who, according to the text, caused Cam Newton to lose the ball during a tackle?",
+"gold": [
+"Miller",
+"Von Miller"
+],
+"opens": 0,
+"asked": false,
+"bare": "The text does not provide information about who specifically caused Cam Newton to lose the ball during a tackle.",
+"prompt": "Von Miller caused Cam Newton to lose the ball during a tackle.",
+"own": "Von Miller caused Cam Newton to lose the ball during a tackle.",
+"store": "Von Miller caused Cam Newton to lose the ball during a tackle.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who received the ball that cam Newton lost during a tackle to make it a Denver touchdown?",
+"gold": [
+"Jackson",
+"Malik Jackson"
+],
+"opens": 0,
+"asked": false,
+"bare": "The player who caught the ball after Newton lost it during a tackle and made it a Denver touchdown was Emmanuel Sanders.",
+"prompt": "Malik Jackson received the ball that Cam Newton lost during a tackle to make it a Denver touchdown.",
+"own": "Malik Jackson received the ball from Cam Newton after Newton was tackled by Malik Jackson, which allowed Newton to lose possession of",
+"store": "Malik Jackson received the ball from Cam Newton after Newton was tackled by Malik Jackson, which allowed Newton to lose possession of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "What year was the last time a fumble return touchdown like this occurred?",
+"gold": [
+"1993"
+],
+"opens": null,
+"asked": false,
+"bare": "The last time a fumble return for a touchdown in NFL history occurred was on December 28, 20",
+"prompt": "The last time a fumble return touchdown like this occurred was in Super Bowl XXVIII in 1994",
+"own": "2013",
+"store": "The last time a fumble return for a touchdown in NFL history occurred was in 2018, when the",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Which retired ref disagreed with the outcome of the challenge of a incomplete pass?",
+"gold": [
+"Carey",
+"Mike Carey"
+],
+"opens": null,
+"asked": false,
+"bare": "Tom Coughlin disagreed with the call that an incomplete pass was ruled as a touchdown in Super Bowl XLVIII,",
+"prompt": "Mike Carey, a CBS analyst and former NFL official, disagreed with the ruling that the pass was incomplete during the Carolina Panthers",
+"own": "Mike Carey, who was a retired referee and had previously worked as an assistant to Mike Carey (the current NFL referee),",
+"store": "Tom Coughlin disagreed with the call that resulted in an overturned penalty for a forward pass incomplete, which led to the",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "Who sacked Newton a few plays after the challenge?",
+"gold": [
+"Miller",
+"Von Miller"
+],
+"opens": 0,
+"asked": false,
+"bare": "I apologize, but I don't have enough context to answer your question accurately. Could you please provide more details or clarify",
+"prompt": "Von Miller sacked Newton a few plays after the challenge.",
+"own": "Newton was sacked by Von Miller a few plays after the challenge.",
+"store": "Newton was sacked by Von Miller a few plays after the challenge.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 0,
+"question": "Who recovered the fumble and ran the ball in for a touchdown?",
+"gold": [
+"Jackson",
+"Malik Jackson"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"prompt": "Malik Jackson recovered the fumble and ran the ball in for a touchdown.",
+"own": "Malik Jackson, who recovered the fumble, ran it in for a touchdown.",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 0,
+"question": "When is the last time a fumble return touchdown happened in a Super Bowl?",
+"gold": [
+"1993",
+"Super Bowl XXVIII",
+"the end of the 1993 season"
+],
+"opens": 0,
+"asked": false,
+"bare": "The last time a fumble return touchdown occurred in a Super Bowl was in Super Bowl XLIV, where the New Orleans",
+"prompt": "Super Bowl XXVIII, which took place in the final game of the 1993 NFL season.",
+"own": "The last time a fumble return touchdown occurred in a Super Bowl was in Super Bowl XXVIII, which took place",
+"store": "The last time a fumble return touchdown occurred in a Super Bowl was in Super Bowl XXVIII, which took place",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "Where are some of the best medical facilities in East-Central Europe located?",
+"gold": [
+"Warsaw"
+],
+"opens": 1,
+"asked": false,
+"bare": "Some of the best medical facilities in East-Central Europe include hospitals and clinics in countries like Poland, Hungary, Slovakia,",
+"prompt": "Warsaw, Poland.",
+"own": "Some of the best medical facilities in East-Central Europe are located in Warsaw, Poland.",
+"store": "Some of the best medical facilities in East-Central Europe are located in Warsaw, Poland.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What is the highest reference hospital in all of Poland?",
+"gold": [
+"Children's Memorial Health Institute"
+],
+"opens": 1,
+"asked": false,
+"bare": "The highest reference hospital in all of Poland is the Medical University Hospital in Warsaw, also known as Poliklinikum U",
+"prompt": "The Children's Memorial Health Institute (CMHI) in Warsaw is considered the highest-referenced hospital in all of Poland",
+"own": "The Children's Memorial Health Institute (CMHI) is considered the highest-reference hospital in all of Poland.",
+"store": "The Children's Memorial Health Institute (CMHI) is considered the highest-reference hospital in all of Poland.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What is one of the largest and most modern oncological institutions in Europe?",
+"gold": [
+"Maria Skłodowska-Curie Institute of Oncology"
+],
+"opens": 1,
+"asked": false,
+"bare": "The Karolinska Institutet's Department of Oncology-Pathology, located in Stockholm, Sweden, is considered",
+"prompt": "The Maria Skłodowska-Curie Institute of Oncology is one of the largest and most modern oncological",
+"own": "The Children's Memorial Health Institute (CMHI) in Warsaw, Poland, is one of the largest and most modern onc",
+"store": "The Children's Memorial Health Institute (CMHI) in Warsaw, Poland, is one of the largest and most modern onc",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 1,
+"question": "How many beds does the Maria Sklodowska-Curie Institute of Oncology have?",
+"gold": [
+"700"
+],
+"opens": 1,
+"asked": false,
+"bare": "The Maria Sklodowska-Curie Institute of Oncology has 1,056 beds.",
+"prompt": "The Maria Skłodowska-Curie Institute of Oncology has 700 beds.",
+"own": "The Maria Skłodowska-Curie Institute of Oncology has 700 beds.",
+"store": "The Maria Skłodowska-Curie Institute of Oncology has 700 beds.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 1,
+"question": "What has the infrastructure done a lot of over the past years?",
+"gold": [
+"developed"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide some additional information or specify",
+"prompt": "The infrastructure has developed a lot over the past years, including:\n\n- A 10-floor building with 70",
+"own": "The infrastructure, particularly the hospital facilities and medical services, have developed significantly over the past few years. The city now boasts",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide some additional information or specify",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "In what country is Normandy located?",
+"gold": [
+"France"
+],
+"opens": 2,
+"asked": false,
+"bare": "Normandy is located in France.",
+"prompt": "France.",
+"own": "Normandy is located in France.",
+"store": "Normandy is located in France.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "When were the Normans in Normandy?",
+"gold": [
+"10th and 11th centuries",
+"in the 10th and 11th centuries"
+],
+"opens": 2,
+"asked": false,
+"bare": "The Normans arrived in Normandy, which is now part of France, during the 9th and early 1",
+"prompt": "The Normans settled in Normandy after agreeing to swear fealty to King Charles III of West Francia. This occurred",
+"own": "The Normans settled in and established their kingdom of Normandy in 911, after they had been living there",
+"store": "The Normans settled in and established their kingdom of Normandy in 911, after they had been living there",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "From which countries did the Norse originate?",
+"gold": [
+"Denmark, Iceland and Norway"
+],
+"opens": 2,
+"asked": false,
+"bare": "The Norse originated from Scandinavia, specifically modern-day Norway, Sweden, and Denmark.",
+"prompt": "Denmark, Iceland, and Norway.",
+"own": "The Norse originated from Denmark, Iceland, and Norway.",
+"store": "The Norse originated from Denmark, Iceland, and Norway.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 2,
+"question": "Who was the Norse leader?",
+"gold": [
+"Rollo"
+],
+"opens": 2,
+"asked": false,
+"bare": "The Norse leader was usually referred to as a \"king\" or \"ruler.\" The specific name varied depending on the",
+"prompt": "Rollo",
+"own": "Rollo",
+"store": "Rollo",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 2,
+"question": "What century did the Normans first gain their separate identity?",
+"gold": [
+"10th",
+"10th century",
+"the first half of the 10th century"
+],
+"opens": 2,
+"asked": false,
+"bare": "The Norman Conquest of England in 1066 marked the beginning of the Norman era, which lasted until the",
+"prompt": "The Normans gained their separate identity in the first half of the 10th century.",
+"own": "The 10th century.",
+"store": "The 10th century.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "In 1893, who won the bid to light the World's Columbian Exposition?",
+"gold": [
+"George Westinghouse"
+],
+"opens": 3,
+"asked": false,
+"bare": "The Chicago Board of Trade won the bid to light the World's Columbian Exposition in 1893.",
+"prompt": "George Westinghouse won the bid to light the 1893 World's Columbian Exposition in Chicago with",
+"own": "George Westinghouse won the bid to light the 1893 World's Columbian Exposition in Chicago with",
+"store": "George Westinghouse won the bid to light the 1893 World's Columbian Exposition in Chicago with",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "Where was the 1893 World's Columbian Exposition held?",
+"gold": [
+"Chicago"
+],
+"opens": 3,
+"asked": false,
+"bare": "The 1893 World's Columbian Exposition was held in Chicago, Illinois.",
+"prompt": "Chicago.",
+"own": "Chicago, Illinois.",
+"store": "Chicago, Illinois.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "Who did George Westinghouse beat out to light the World's Columbian Exposition?",
+"gold": [
+"General Electric"
+],
+"opens": 3,
+"asked": false,
+"bare": "George Westinghouse was not involved in lighting the World's Columbian Exposition, as he passed away before its opening",
+"prompt": "George Westinghouse beat out a General Electric bid to light the 1893 World's Columbian Exposition",
+"own": "George Westinghouse beat out General Electric in the bid to light the 1893 World's Columbian Ex",
+"store": "George Westinghouse beat out General Electric in the bid to light the 1893 World's Columbian Ex",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "What did Tesla call his electrical effects in 1893?",
+"gold": [
+"Tesla Polyphase System"
+],
+"opens": 3,
+"asked": false,
+"bare": "Tesla called his electrical effects \"force fields.\"",
+"prompt": "Tesla called his electrical effects at the 1893 World's Columbian Exposition the \"Tesla Polyphase System",
+"own": "In 1893, Tesla called his electrical effects \"effects of electricity.\"",
+"store": "In 1893, Tesla called his electrical effects \"effects of electricity.\"",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "What was it called when Tesla lit a wireless gas-discharge lamp using a high-frequency, high-voltage alternating current?",
+"gold": [
+"Tesla Polyphase System",
+"electrical effects"
+],
+"opens": 3,
+"asked": false,
+"bare": "It was called the Tesla coil.",
+"prompt": "Wireless.",
+"own": "Tesla lit a wireless gas-discharge lamp using high-frequency, high-voltage alternating current to light the lamp. This method",
+"store": "Tesla lit a wireless gas-discharge lamp using high-frequency, high-voltage alternating current to light the lamp. This method",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 3,
+"question": "Who outbid General Electric to provide light to the World's Columbian Exposition?",
+"gold": [
+"George Westinghouse"
+],
+"opens": 3,
+"asked": false,
+"bare": "Westinghouse.",
+"prompt": "George Westinghouse.",
+"own": "George Westinghouse bid on and won the contract to provide alternating current for the World's Columbian Exposition in Chicago",
+"store": "George Westinghouse bid on and won the contract to provide alternating current for the World's Columbian Exposition in Chicago",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "Where did the Exposition take place?",
+"gold": [
+"Chicago"
+],
+"opens": 3,
+"asked": false,
+"bare": "The Exposition took place in Paris, France.",
+"prompt": "Chicago.",
+"own": "The Exposition took place in Chicago, Illinois.",
+"store": "The Exposition took place in Chicago, Illinois.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "In what year was the World's Columbian Exposition?",
+"gold": [
+"1893"
+],
+"opens": 3,
+"asked": false,
+"bare": "The World's Columbian Exposition took place in 1893.",
+"prompt": "1893",
+"own": "1893",
+"store": "1893",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 3,
+"question": "What type of power was displayed at the World's fair by Westinghouse and Tesla?",
+"gold": [
+"AC power",
+"alternating current"
+],
+"opens": 3,
+"asked": false,
+"bare": "Westinghouse and Tesla demonstrated alternating current (AC) power transmission technology at the 1893 Chicago World's",
+"prompt": "Alternating current.",
+"own": "Alternating current.",
+"store": "Alternating current.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 4,
+"question": "Time and space are both examples of what type of resource?",
+"gold": [
+"complexity",
+"complexity resources"
+],
+"opens": 42,
+"asked": false,
+"bare": "Both time and space are examples of resources in the context of economics, where they refer to limited factors that can be used",
+"prompt": "Complexity resources.",
+"own": "Computational resources.",
+"store": "Both time and space are examples of resources in the context of economics, where they represent limited assets that can be used to",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 4,
+"question": "A complexity resource can also be described as what other type of resource?",
+"gold": [
+"computational",
+"computational resource"
+],
+"opens": null,
+"asked": false,
+"bare": "A complexity resource can also be described as a non-renewable resource.",
+"prompt": "computational resource.",
+"own": "A computational resource.",
+"store": "A complexity resource can also be described as a non-renewable resource.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 4,
+"question": "What is typically used to broadly define complexity measures?",
+"gold": [
+"Blum complexity axioms",
+"the Blum complexity axioms"
+],
+"opens": null,
+"asked": false,
+"bare": "Typically, the term \"complexity\" is often loosely defined in terms of how difficult it is to understand or predict",
+"prompt": "The Blum complexity axioms are typically used to broadly define complexity measures.",
+"own": "Complexity measures are typically defined using the Blum complexity axioms, which provide a general framework for defining computational resources and",
+"store": "Typically, the term \"complexity\" is often loosely defined in terms of how difficult it is to understand or predict",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 4,
+"question": "Communication complexity is an example of what type of measure?",
+"gold": [
+"Complexity measures",
+"complexity",
+"complexity measures"
+],
+"opens": null,
+"asked": false,
+"bare": "Information theory.",
+"prompt": "Communication complexity is an example of a communication complexity measure.",
+"own": "Complexity measure.",
+"store": "Information theory.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 4,
+"question": "Decision tree is an example of what type of measure?",
+"gold": [
+"Complexity measures",
+"complexity",
+"complexity measures"
+],
+"opens": null,
+"asked": false,
+"bare": "Decision tree is an example of a supervised learning algorithm.",
+"prompt": "A decision tree is an example of decision tree complexity.",
+"own": "Decision tree.",
+"store": "Decision tree is an example of a supervised learning algorithm.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 5,
+"question": "What are teachers considered to be in Germany?",
+"gold": [
+"civil servants"
+],
+"opens": 5,
+"asked": false,
+"bare": "In Germany, teachers are considered professionals who educate students and help them develop knowledge, skills, and values through instruction and guidance",
+"prompt": "Teachers in Germany are primarily considered as civil servants who are recruited through specialized university programs known as Lehramtstudien.",
+"own": "Teachers in Germany are primarily civil servants recruited through special university classes called Lehramtstudien (Teaching Education Studies).",
+"store": "Teachers in Germany are considered civil servants recruited through special university classes called Lehramtstudien, which prepare them for teaching",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 5,
+"question": "Where are teachers recruited from?",
+"gold": [
+"Lehramtstudien",
+"Lehramtstudien (Teaching Education Studies)",
+"special university classes"
+],
+"opens": null,
+"asked": false,
+"bare": "Teachers can be recruited from various sources, including universities with education programs, schools and educational institutions, teacher training colleges or acad",
+"prompt": "Teachers in Germany are primarily recruited through specialized university programs known as Lehramtstudien. These studies prepare individuals to become",
+"own": "Teachers in Germany are mainly recruited through special university classes called Lehramtstudien, which prepare candidates for teaching education.",
+"store": "Teachers can be recruited from various sources including universities, colleges, and educational institutions that offer teacher training programs. They may also",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 5,
+"question": "What is the name of Elementary Schools?",
+"gold": [
+"Grundschule"
+],
+"opens": 30,
+"asked": false,
+"bare": "The term \"Elementary School\" refers to a type of school that typically serves students in grades K-5 or ",
+"prompt": "Grundschule",
+"own": "Grundschule",
+"store": "The term \"Elementary Schools\" refers to schools that are typically for younger children, usually ages 5-12",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 5,
+"question": "What is used to decide a teacher's salary?",
+"gold": [
+"Bundesbesoldungsordnung",
+"civil servants' salary index scale",
+"civil servants' salary index scale (Bundesbesoldungsordnung)"
+],
+"opens": null,
+"asked": false,
+"bare": "A teacher's salary is typically determined by factors such as education level, years of experience, subject area, location (cost",
+"prompt": "A teacher's salary in Germany is decided using the civil servants' salary index scale (Bundesbesoldungsord",
+"own": "A teacher's salary in Germany is decided by their civil servant status and the salary index scale (Bundesbesold",
+"store": "A teacher's salary is typically determined by factors such as education level, years of experience, subject area, location (cost",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 5,
+"question": "What are upper-level secondary schools called?",
+"gold": [
+"Gymnasium"
+],
+"opens": null,
+"asked": false,
+"bare": "Upper-level secondary schools are commonly referred to as high schools or senior high schools in many countries.",
+"prompt": "Higher level secondary schools are called Gymnasiums in Germany.",
+"own": "Upper-secondary schools are called \"Lehramtstudien\" in German.",
+"store": "Upper-level secondary schools are commonly referred to as high schools or senior high schools in many countries.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 6,
+"question": "Where did Martin Luther go to school?",
+"gold": [
+"University of Erfurt"
+],
+"opens": null,
+"asked": false,
+"bare": "Martin Luther attended the University of Erfurt for his education.",
+"prompt": "Martin Luther went to school at the University of Erfurt.",
+"own": "Martin Luther went to the University of Erfurt, where he received his master's degree in 1505 at",
+"store": "Martin Luther attended the University of Erfurt for his education.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 6,
+"question": "How did Luther describe the University of Erfurt?",
+"gold": [
+"beerhouse and whorehouse"
+],
+"opens": 6,
+"asked": false,
+"bare": "Luther described the University of Erfurt as a place where he could study and engage in theological discussions, which was important",
+"prompt": "Luther described the University of Erfurt as a \"beerhouse and whorehouse\" when he was there.",
+"own": "Luther described the University of Erfurt as a place where he received his master's degree in 1505",
+"store": "Luther described the University of Erfurt as a place where he received his master's degree in 1505",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 6,
+"question": "How early did Luther say he had to awaken every day?",
+"gold": [
+"at four",
+"four"
+],
+"opens": null,
+"asked": false,
+"bare": "Luther said he had to wake up at 4:30 AM every morning.",
+"prompt": "He said he had to wake at four every morning.",
+"own": "Luther said he had to wake up every morning at 4 AM.",
+"store": "Luther said he had to wake up at 4:00 AM every morning.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 6,
+"question": "How did Luther describe his learning at the university?",
+"gold": [
+"\"a day of rote learning and often wearying spiritual exercises.\"",
+"rote",
+"rote learning"
+],
+"opens": null,
+"asked": false,
+"bare": "Luther described his learning at the University of Wittenberg as a period of intense study and intellectual growth, characterized by",
+"prompt": "Luther described his learning at the University of Erfurt as a \"beerhouse and whorehouse,\" indicating it was both",
+"own": "Luther described his learning at the university as rote learning and a day of \"a day of rote learning and",
+"store": "Luther described his learning at the University of Wittenberg as a period of intense study and intellectual growth, characterized by",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 6,
+"question": "In what year did Luther get his degree?",
+"gold": [
+"1505"
+],
+"opens": null,
+"asked": false,
+"bare": "Luther received his doctorate in theology from the University of Wittenberg in 1512.",
+"prompt": "Luther received his master's degree in 1505.",
+"own": "1505",
+"store": "Luther received his doctorate in theology from the University of Wittenberg in 1512.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 7,
+"question": "Geographically speaking, where is California's north - south midway point in terms of latitude?",
+"gold": [
+"37° 9' 58.23\""
+],
+"opens": 7,
+"asked": false,
+"bare": "California's north-south midpoint in terms of latitude is at approximately 34 degrees North. This location roughly marks the",
+"prompt": "California's north-south midway point in terms of latitude is approximately 37° 9' 58.",
+"own": "37° 47′ 28″ north latitude.",
+"store": "37° 47′ 28″ north latitude.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 7,
+"question": "How many miles south of San Jose is the north - south midway point located?",
+"gold": [
+"11"
+],
+"opens": 7,
+"asked": false,
+"bare": "The north-south midway point between San Jose and Los Angeles is approximately 1,025 miles (1,",
+"prompt": "The north-south midway point in California is approximately 11 miles (18 km) south of San Jose.",
+"own": "The north-south midway point between San Jose and the state's north-south midway point, which is 37",
+"store": "The north-south midway point between San Jose and the state's north-south midway point, which is 37",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 7,
+"question": "The term \"southern\" California usually refers to how many of the southern-most counties of the state?",
+"gold": [
+"ten"
+],
+"opens": 7,
+"asked": false,
+"bare": "Three. Southern California typically includes Los Angeles County, San Bernardino County, and Riverside County.",
+"prompt": "Ten",
+"own": "Ten of the southern-most counties of the state.",
+"store": "Ten of the southern-most counties of the state.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 7,
+"question": "Other than Point Conception, what landmark is used in the other definition of southern California?",
+"gold": [
+"Tehachapi Mountains"
+],
+"opens": 7,
+"asked": false,
+"bare": "The other landmark used in the definition of Southern California is San Diego.",
+"prompt": "The other definition of southern California uses the Tehachapi Mountains as its northern boundary.",
+"own": "The other landmark used in the definition of southern California is the Tehachapi Mountains.",
+"store": "The other landmark used in the definition of southern California is the Tehachapi Mountains.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 7,
+"question": "Point Conception is an example of a landmark among what boundary of southern California?",
+"gold": [
+"northern",
+"the Tehachapi Mountains"
+],
+"opens": 7,
+"asked": false,
+"bare": "Point Conception is an example of a landmark along the coast of Southern California, specifically on the Pacific Ocean coastline.",
+"prompt": "Point Conception is an example of a landmark used in defining the northern boundary of southern California.",
+"own": "Point Conception is an example of a landmark along the state's north-south boundary in Southern California.",
+"store": "Point Conception is an example of a landmark along the state's north-south boundary in Southern California.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 8,
+"question": "How many homes had BSkyB's direct-to-home satellite service available to them in 2010?",
+"gold": [
+"10 million"
+],
+"opens": 8,
+"asked": false,
+"bare": "I'm sorry, but I don't have the specific number of homes that had BSkyB's direct-to-home satellite",
+"prompt": "10 million homes.",
+"own": "10 million homes.",
+"store": "10 million homes.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 8,
+"question": "How large was the audience BSkyB said they could reach?",
+"gold": [
+"25m",
+"25m people",
+"36% of households"
+],
+"opens": 8,
+"asked": false,
+"bare": "BSkyB claimed to be able to reach 17 million people in the UK, but this figure has been disputed",
+"prompt": "More than 25 million people.",
+"own": "BSkyB claimed that their service could reach an audience of 25 million people in Europe, based on a target",
+"store": "BSkyB claimed that their service could reach an audience of 25 million people in Europe, based on a target",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 8,
+"question": "When did BSkyB first announce their target goal?",
+"gold": [
+"August 2004"
+],
+"opens": 8,
+"asked": false,
+"bare": "BSkyB announced its target goal of becoming the UK's largest free-to-air television and digital terrestrial broadcaster in 2",
+"prompt": "August 2004",
+"own": "In August 2004.",
+"store": "In August 2004.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 8,
+"question": "What was the target percentage of households BSkyB wanted to reach?",
+"gold": [
+"2.4m customers",
+"36%",
+"36% of households"
+],
+"opens": 8,
+"asked": false,
+"bare": "The target percentage of households that BSkyB wanted to reach was 90%.",
+"prompt": "36%",
+"own": "36%",
+"store": "36%",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 8,
+"question": "What was happening to subscriber numbers in other areas of europe?",
+"gold": [
+"flattened"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I don't have any specific information about the current status or trends regarding subscriber numbers across different regions",
+"prompt": "Subscriber numbers were flattening in other areas of Europe.",
+"own": "Subscriber numbers were increasing in other areas of Europe, as indicated by the growth in BSkyB's subscriber base across Europe",
+"store": "I'm sorry, but I don't have any specific information about the current status or trends regarding subscriber numbers across different regions",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 9,
+"question": "What state in Australia is the center of dairy farming?",
+"gold": [
+"Victoria"
+],
+"opens": 9,
+"asked": false,
+"bare": "Queensland is the state in Australia where dairy farming is centered.",
+"prompt": "Victoria",
+"own": "Victoria.",
+"store": "Victoria.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 9,
+"question": "How many dairy cows are there in Australia?",
+"gold": [
+"3 million"
+],
+"opens": 9,
+"asked": false,
+"bare": "There are approximately 10 million dairy cows in Australia.",
+"prompt": "There are approximately 3 million dairy cows in Australia.",
+"own": "6 million dairy cows exist in Australia.",
+"store": "6 million dairy cows exist in Australia.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 9,
+"question": "What percentage of Australia's dairy cattle are found in Victoria?",
+"gold": [
+"60%"
+],
+"opens": 9,
+"asked": true,
+"bare": "Approximately 40% of Australia's dairy cattle population is located in Victoria.",
+"prompt": "60%",
+"own": "60%",
+"store": "60%",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 9,
+"question": "How much of Australia's milk is produced in Victoria?",
+"gold": [
+"nearly two-thirds",
+"two-thirds"
+],
+"opens": 9,
+"asked": false,
+"bare": "Victoria produces about 40% of Australia's milk.",
+"prompt": "Nearly two-thirds (60%) of Australia's 3 million dairy cattle are located in Victoria, which produces about ",
+"own": "60%",
+"store": "60%",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 9,
+"question": "To where is most of the abalone and lobster caught in Victorian waters shipped?",
+"gold": [
+"Asia"
+],
+"opens": 9,
+"asked": false,
+"bare": "Most of the abalone and lobster caught in Victorian waters are shipped to Japan for consumption.",
+"prompt": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia.",
+"own": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia.",
+"store": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 10,
+"question": "What two member nations of the Holy Roman Empire received Huguenot refugees?",
+"gold": [
+"Electorate of Brandenburg and Electorate of the Palatinate",
+"the Electorate of Brandenburg and Electorate of the Palatinate"
+],
+"opens": 10,
+"asked": false,
+"bare": "France and England.",
+"prompt": "Denmark and Sweden.",
+"own": "England, Wales",
+"store": "England, Wales",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 10,
+"question": "What general religious belief did the nations that received Huguenot refugees have in common?",
+"gold": [
+"Protestant"
+],
+"opens": 10,
+"asked": false,
+"bare": "The nations that received Huguenot refugees generally had a more tolerant and accepting attitude towards Protestantism compared to other European",
+"prompt": "Protestantism.",
+"own": "Protestant.",
+"store": "Protestant.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 10,
+"question": "What area in modern-day Canada received Huguenot immigrants?",
+"gold": [
+"Quebec"
+],
+"opens": 10,
+"asked": false,
+"bare": "New France, which later became the Province of Quebec and parts of Ontario, received many Huguenots as refugees during",
+"prompt": "Quebec",
+"own": "Quebec",
+"store": "Quebec",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 10,
+"question": "What area in South Africa accepted Huguenot colonists?",
+"gold": [
+"Dutch Cape Colony"
+],
+"opens": 10,
+"asked": false,
+"bare": "The Cape Colony in South Africa accepted Huguenot colonists.",
+"prompt": "Dutch Cape Colony",
+"own": "The Dutch East Indies, which is now part of Indonesia, accepted Huguenot colonists.",
+"store": "The Dutch East Indies, which is now part of Indonesia, accepted Huguenot colonists.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 10,
+"question": "What made emigration to these colonies attractive?",
+"gold": [
+"allowed to worship freely",
+"they were accepted and allowed to worship freely"
+],
+"opens": null,
+"asked": false,
+"bare": "The colonies offered opportunities for land ownership, religious freedom, and economic prosperity compared to the restrictive policies of England.",
+"prompt": "The Huguenots' religious freedom and tolerance in these regions made them appealing destinations for those seeking refuge from persecution or",
+"own": "The attractiveness of the colonies as a destination for Huguenot emigrants included religious freedom, economic opportunities, and a",
+"store": "The colonies offered opportunities for land ownership, religious freedom, and economic prosperity compared to the restrictive policies of England.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 11,
+"question": "What do power station steam turbines use as a cold sink in the absence of CHP?",
+"gold": [
+"surface condensers"
+],
+"opens": 11,
+"asked": false,
+"bare": "In the absence of Combined Heat and Power (CHP), power station steam turbines typically use ambient air or water as their",
+"prompt": "Steam turbines in power stations that do not use Combined Heat and Power (CHP) systems typically rely on surface condens",
+"own": "In the absence of combined heat and power (CHP) systems, power station steam turbines use water from rivers or lakes",
+"store": "In the absence of combined heat and power (CHP) systems, power station steam turbines use water from rivers or lakes",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 11,
+"question": "What device is a dry cooling tower similar to?",
+"gold": [
+"an automobile radiator",
+"automobile radiator"
+],
+"opens": null,
+"asked": false,
+"bare": "A dry cooling tower is similar to an evaporative cooling tower in that both are used for heat exchange, typically in large",
+"prompt": "A dry cooling tower is similar to an automobile radiator.",
+"own": "A dry cooling tower is similar to an evaporative (wet) cooling tower in that both are used for the same",
+"store": "A dry cooling tower is similar to an evaporative cooling tower, both of which are used in the process industry for heat",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 11,
+"question": "In what sort of places are dry cooling towers used?",
+"gold": [
+"locations where water is costly",
+"where water is costly"
+],
+"opens": null,
+"asked": false,
+"bare": "Dry cooling towers are typically used in large industrial facilities, such as power plants and data centers, where water is not available",
+"prompt": "Dry cooling towers are used in locations where water is costly.",
+"own": "Dry cooling towers are used in locations where water is costly or unavailable, such as power plants that use steam turbines and require",
+"store": "Dry cooling towers are typically used in large industrial facilities, such as power plants and data centers, where water is not available",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 11,
+"question": "An evaporative cooling tower is also referred to as what kind of cooling tower?",
+"gold": [
+"wet"
+],
+"opens": null,
+"asked": false,
+"bare": "A wet cooling tower.",
+"prompt": "Dry type cooling tower.",
+"own": "Evaporative cooling tower is also known as a wet cooling tower.",
+"store": "A wet cooling tower.",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 11,
+"question": "About how many cubic meters of make-up water is used by a 700-megawatt coal-fired power plant for evaporative cooling hourly?",
+"gold": [
+"3600"
+],
+"opens": null,
+"asked": false,
+"bare": "The amount of make-up water used by a 700-megawatt coal-fired power plant for evaporative",
+"prompt": "3600 cubic meters.",
+"own": "3600 cubic meters.",
+"store": "The amount of make-up water used by a 700-megawatt coal-fired power plant for evaporative",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 12,
+"question": "What health condition can deep sea diving cause?",
+"gold": [
+"Oxygen toxicity",
+"Oxygen toxicity to the lungs and central nervous system"
+],
+"opens": null,
+"asked": false,
+"bare": "Barotrauma, which is a type of injury caused by the pressure difference between the external environment and the body's",
+"prompt": "Permanent pulmonary fibrosis.",
+"own": "Deep sea diving can cause oxygen toxicity, which may lead to permanent pulmonary fibrosis and potentially fatal seizures.",
+"store": "Barotrauma, which is a type of injury caused by the pressure difference between the external environment and the body's",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 12,
+"question": "To what can the use of prolonged breathing of oxygen at 60 kPa lead?",
+"gold": [
+"permanent pulmonary fibrosis",
+"pulmonary fibrosis"
+],
+"opens": null,
+"asked": false,
+"bare": "Prolonged exposure to oxygen at 60 kPa (approximately 8.5 atm) can cause hyper",
+"prompt": "Permanent pulmonary fibrosis.",
+"own": "Prolonged breathing of oxygen at 60 kPa can lead to pulmonary fibrosis, which is a condition",
+"store": "Prolonged exposure to oxygen at 60 kPa (approximately 8.5 atm) could potentially cause",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 12,
+"question": "Pressures greater than what can lead to convulsions?",
+"gold": [
+"160 kPa",
+"160 kPa (about 1.6 atm)"
+],
+"opens": null,
+"asked": false,
+"bare": "Pressures greater than 120/80 mmHg can lead to convulsions.",
+"prompt": "Greater than 160 kPa (about 1.6 atm) can lead to convulsions.",
+"own": "Pressures greater than 60 kPa (about 1.6 atm) can lead to convulsions,",
+"store": "Pressures greater than 120/80 mmHg can lead to convulsions.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 12,
+"question": "What is the most feared condition that divers want to avoid?",
+"gold": [
+"Acute oxygen toxicity",
+"seizures"
+],
+"opens": null,
+"asked": false,
+"bare": "The most feared condition that divers want to avoid is decompression sickness, also known as \"the bends.\" This occurs when",
+"prompt": "The most feared condition that divers want to avoid is acute oxygen toxicity, which can cause seizures and is normally fatal for divers",
+"own": "The most feared condition that divers want to avoid is oxygen toxicity, particularly severe oxygen toxicity known as acute oxygen toxicity or \"",
+"store": "The most feared condition that divers want to avoid is decompression sickness, also known as \"the bends.\" This occurs when",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 12,
+"question": "What physical condition can acute oxygen toxicity cause?",
+"gold": [
+"seizures"
+],
+"opens": null,
+"asked": false,
+"bare": "Acute oxygen toxicity can cause pulmonary edema, which is the accumulation of fluid in the lungs. This can lead to",
+"prompt": "Acute oxygen toxicity can cause seizures.",
+"own": "Acute oxygen toxicity can cause pulmonary fibrosis, which is a condition that involves scarring of the lung tissue and can",
+"store": "Acute oxygen toxicity can cause pulmonary edema, which is the accumulation of fluid in the lungs. This can lead to",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 13,
+"question": "Which country is not badly hit by the embargo?",
+"gold": [
+"UK",
+"the UK"
+],
+"opens": null,
+"asked": false,
+"bare": "The United States is not badly hit by the embargo.",
+"prompt": "The UK is not badly hit by the embargo as it was relatively unaffected.",
+"own": "Sweden",
+"store": "The United States is not badly hit by the embargo.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 13,
+"question": "What caused UK to have an oil crisis in its own country?",
+"gold": [
+"a series of strikes",
+"a series of strikes by coal miners and railroad workers",
+"strikes by coal miners and railroad workers"
+],
+"opens": null,
+"asked": false,
+"bare": "The UK experienced an oil crisis due to the 1973 OPEC embargo, which restricted oil exports from the",
+"prompt": "The UK's oil crisis was primarily due to widespread strikes by coal miners and railroad workers during the winter of 19",
+"own": "The UK had an oil crisis due to strikes by coal miners and railroad workers over the winter of 1973",
+"store": "The UK experienced an oil crisis due to the 1973 OPEC embargo, which restricted oil exports from the",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 13,
+"question": "When did the series of strikes happen?",
+"gold": [
+"1973–74",
+"over the winter of 1973–74",
+"the winter of 1973–74",
+"winter of 1973–74"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"prompt": "The series of strikes happened during the winter of 1973-74.",
+"own": "The strikes happened in 1973.",
+"store": "I'm sorry, but I need more information to answer your question accurately. Could you please provide context or specify which series",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 13,
+"question": "Name one country that banned boating, driving and flying on Sundays.",
+"gold": [
+"Germany",
+"Italy",
+"Norway"
+],
+"opens": 13,
+"asked": false,
+"bare": "The Vatican City has banned boating, driving, and flying on Sundays.",
+"prompt": "Sweden.",
+"own": "The Netherlands banned boating, driving and flying on Sundays.",
+"store": "The Netherlands banned boating, driving and flying on Sundays.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 13,
+"question": "Which country rationed gasoline and heating gas?",
+"gold": [
+"Sweden"
+],
+"opens": null,
+"asked": false,
+"bare": "During World War II, the United States implemented a rationing system for gasoline and heating oil to conserve resources needed for military",
+"prompt": "The Netherlands rationed gasoline and heating oil.",
+"own": "The Netherlands rationed both gasoline and heating gas during the oil crisis in 1973-74.",
+"store": "During World War II, the United States implemented a rationing system for gasoline and heating oil to conserve resources needed for military",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 14,
+"question": "In what year did the Apollo 1 cabin fire occur?",
+"gold": [
+"1967"
+],
+"opens": 14,
+"asked": false,
+"bare": "The Apollo 1 cabin fire occurred on January 27, 1967.",
+"prompt": "1967",
+"own": "The Apollo 1 cabin fire occurred in 1967.",
+"store": "The Apollo 1 cabin fire occurred in 1967.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 14,
+"question": "What type of launch was happening during the Apollo 1 incident?",
+"gold": [
+"prelaunch",
+"prelaunch test"
+],
+"opens": 14,
+"asked": false,
+"bare": "The Apollo 1 incident, which occurred on January 27, 1967, involved a fire that",
+"prompt": "Pre-launch test",
+"own": "Astronauts were preparing for a lunar landing mission, which is known as an \"Apollo 1\" launch.",
+"store": "Astronauts were preparing for a lunar landing mission, which is known as an \"Apollo 1\" launch.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 14,
+"question": "What forced the cancellations of three future landings?",
+"gold": [
+"Budget cuts",
+"oxygen tank explosion"
+],
+"opens": null,
+"asked": false,
+"bare": "The Space Shuttle Columbia disaster in 2003 caused the cancellation of several planned missions, including those to the International",
+"prompt": "Budget cuts.",
+"own": "The cancellation of three future landings was due to an oxygen tank explosion in Apollo 1's cabin during a pre-launch",
+"store": "The Space Shuttle Columbia disaster in 2003 caused the cancellation of several planned missions, including those to the International",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 14,
+"question": "How many of the remaining launches were successful?",
+"gold": [
+"Five",
+"Five of the remaining six missions",
+"six"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"prompt": "Five out of the remaining six missions achieved successful landings.",
+"own": "All 6 of the remaining launches were successful.",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 14,
+"question": "What happened to Apollo 13?",
+"gold": [
+"disabled the command spacecraft's propulsion and life support",
+"oxygen tank explosion",
+"oxygen tank explosion in transit",
+"oxygen tank explosion in transit to the Moon"
+],
+"opens": 14,
+"asked": false,
+"bare": "Apollo 13 was an American space mission that failed due to a catastrophic oxygen tank explosion during the lunar module's ascent",
+"prompt": "Apollo 13 experienced an oxygen tank explosion during its journey to the moon, disabling the command module's propulsion and life",
+"own": "Apollo 13 was prevented from landing on the Moon and instead had its mission redirected to a lunar orbit, where it",
+"store": "Apollo 13 was prevented from landing on the Moon and instead had its mission redirected to a lunar orbit, where it",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 15,
+"question": "The Social Chapter is a chapter of what treaty?",
+"gold": [
+"1997 Treaty of Amsterdam",
+"the 1997 Treaty of Amsterdam"
+],
+"opens": 15,
+"asked": false,
+"bare": "The Social Chapter is a chapter of the Treaty of Rome, which established the European Economic Community (EEC) in ",
+"prompt": "The Social Chapter is a chapter of the 1997 Treaty of Amsterdam.",
+"own": "The Social Chapter is a chapter of the Treaty of Amsterdam.",
+"store": "The Social Chapter is a chapter of the Treaty of Amsterdam.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 15,
+"question": "What year was the Treaty of Amsterdam created?",
+"gold": [
+"1997"
+],
+"opens": 15,
+"asked": false,
+"bare": "The Treaty of Amsterdam was created in 1997.",
+"prompt": "1997",
+"own": "1997",
+"store": "1997",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 15,
+"question": "When was the basis for the Social Chapter developed?",
+"gold": [
+"1989"
+],
+"opens": 15,
+"asked": false,
+"bare": "The Social Chapter of the Treaty of Rome, which forms part of the European Union's treaties, was developed in 1",
+"prompt": "In 1989.",
+"own": "1989",
+"store": "1989",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 15,
+"question": "How many general principles does the Social Charter declare?",
+"gold": [
+"30"
+],
+"opens": 15,
+"asked": false,
+"bare": "The Social Charter declares 10 general principles.",
+"prompt": "The Social Charter declares 30 general principles.",
+"own": "The Social Charter declares 30 general principles.",
+"store": "The Social Charter declares 30 general principles.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 15,
+"question": "How many pieces of legislation has the Social Charter become the basis for?",
+"gold": [
+"40"
+],
+"opens": 15,
+"asked": false,
+"bare": "The Social Charter, which is a European social charter adopted by the Council of Europe in 1961 and later",
+"prompt": "40",
+"own": "30",
+"store": "30",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "What does LGM stands for?",
+"gold": [
+"Last Glacial Maximum"
+],
+"opens": 16,
+"asked": false,
+"bare": "LGM stands for \"Last Known Good.\" It is a term used in computer science and software development to indicate that the",
+"prompt": "Last Glacial Maximum",
+"own": "LGM stands for Last Glacial Maximum.",
+"store": "LGM stands for Last Glacial Maximum.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 16,
+"question": "What did the analysis from the sediment deposits indicate? ",
+"gold": [
+"rainfall in the basin during the LGM was lower",
+"rainfall in the basin during the LGM was lower than for the present"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. The phrase \"analysis from the sediment deposits\"",
+"prompt": "The analysis of sediment deposits from Amazon basin paleolakes and the Amazon Fan indicated that rainfall in the basin during the Last",
+"own": "The analysis of sediment deposits from Amazon basin paleolakes and the Amazon Fan indicated that the rainforest vegetation during the Last",
+"store": "I'm sorry, but I need more context to answer your question accurately. The phrase \"analysis from the sediment deposits\"",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "What are some of scientists arguments? ",
+"gold": [
+"rainforest was reduced",
+"the rainforest was reduced to small, isolated refugia separated by open forest and grassland"
+],
+"opens": null,
+"asked": false,
+"bare": "Scientists argue about various topics, including the nature of reality, the origins and evolution of life, the structure and function of",
+"prompt": "Some scientists argue that the rainforest was reduced to small, isolated refugia separated by open forest and grassland.",
+"own": "Scientists argue that the rainforest was reduced to small, isolated refugia separated by open forest and grassland during the",
+"store": "Scientists argue about various topics, including the nature of reality, the origins and evolution of life, the structure and function of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "How has this debate been proven?",
+"gold": [
+"This debate has proved difficult",
+"difficult to resolve"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide some details about the specific",
+"prompt": "The debate on whether the Amazon rainforest was reduced to small, isolated refugia or if it remained largely intact but",
+"own": "This debate has not been \"proven\" in the traditional sense, as scientific debates often involve ongoing discussions and revisions based",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide some details about the specific",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "How are the explanations supported?",
+"gold": [
+"by the available data",
+"explanations are reasonably well supported",
+"reasonably well"
+],
+"opens": null,
+"asked": false,
+"bare": "Explanations are typically supported by evidence, data, logical reasoning, and empirical research. They may also be backed by",
+"prompt": "The two explanations are supported by the available data. The first explanation suggests that the rainforest was reduced to small, isolated",
+"own": "The explanations are supported by evidence from paleolakes and the Amazon Basin, which provide data on past vegetation changes in the",
+"store": "Explanations are typically supported by evidence, data, logical reasoning, and empirical research. They may also be backed by",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "There have been major changes in Amazon rainforest vegetation over the last how many years?",
+"gold": [
+"21,000"
+],
+"opens": 16,
+"asked": false,
+"bare": "The Amazon rainforest has experienced significant changes over the past few decades, primarily due to deforestation and climate change. These",
+"prompt": "21,000 years",
+"own": "21,000 years.",
+"store": "21,000 years.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 16,
+"question": "What caused changes in the Amazon rainforest vegetation?",
+"gold": [
+"rainfall",
+"rainfall in the basin during the LGM was lower than for the present",
+"the Last Glacial Maximum (LGM) and subsequent deglaciation"
+],
+"opens": 16,
+"asked": false,
+"bare": "Human activities, such as deforestation for agriculture and logging, have significantly altered the Amazon rainforest's vegetation over time.",
+"prompt": "Changes in the Amazon rainforest vegetation were primarily due to fluctuations in rainfall patterns over the past 21,00",
+"own": "Changes in Amazon rainforest vegetation are primarily attributed to shifts in rainfall patterns and variations in temperature, which can affect the growth",
+"store": "Changes in Amazon rainforest vegetation are primarily attributed to shifts in rainfall patterns and variations in temperature, which influence the availability of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 16,
+"question": "What has been analyzed to compare Amazon rainfall in the past and present?",
+"gold": [
+"sediment deposits"
+],
+"opens": 16,
+"asked": false,
+"bare": "Satellite imagery has been used to analyze changes in Amazon rainfall patterns over time, allowing scientists to study trends and potential impacts",
+"prompt": "Sediment deposits from paleolakes and the Amazon Fan.",
+"own": "Amazon rainfall over the last 21,000 years, specifically during the Last Glacial Maximum (LGM",
+"store": "Amazon rainfall over the last 21,000 years, specifically during the Last Glacial Maximum (LGM",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "What has the lower rainfall in the Amazon during the LGM been attributed to?",
+"gold": [
+"reduced moist tropical vegetation cover",
+"reduced moist tropical vegetation cover in the basin"
+],
+"opens": 16,
+"asked": false,
+"bare": "The Amazon rainforest experienced significantly less rainfall during the Last Glacial Maximum (LGM) compared to present-day conditions,",
+"prompt": "The lower rainfall in the Amazon during the Last Glacial Maximum (LGM) has been attributed to a reduction in moist",
+"own": "The lower rainfall in the Amazon during the Last Glacial Maximum (LGM) was attributed to a reduction in the size",
+"store": "The lower rainfall in the Amazon during the Last Glacial Maximum (LGM) has been attributed to a reduction in the",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "Many changes in the vegetation of the amazon rainforest took place since the  Last Glacial Maximum, which was how many years ago?",
+"gold": [
+"21,000"
+],
+"opens": 16,
+"asked": false,
+"bare": "The Last Glacial Maximum occurred approximately 21,000 to 19,000 years ago",
+"prompt": "21,000 years ago.",
+"own": "21,000 years ago.",
+"store": "21,000 years ago.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 16,
+"question": "Analysis of what kind of deposits from the Amazon Fan indicates a change in rainfall in the Amazon basin?",
+"gold": [
+"sediment",
+"sediment deposits"
+],
+"opens": 16,
+"asked": false,
+"bare": "The analysis of sedimentary deposits from the Amazon Fan that shows an increase in clay content and organic matter suggests a change in",
+"prompt": "Sediment deposits from the Amazon Fan.",
+"own": "The analysis suggests that changes in Amazon Fan deposits indicate a shift in rainfall patterns, with lower rainfall during the Last Glacial",
+"store": "The analysis suggests that changes in Amazon Fan deposits indicate a shift in rainfall patterns, with lower rainfall during the Last Glacial",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "Changes in rainfall reduced what kind of vegetation cover in the Amazon basin?",
+"gold": [
+"moist tropical",
+"moist tropical vegetation cover",
+"tropical"
+],
+"opens": 16,
+"asked": false,
+"bare": "Changes in rainfall reduced forest cover in the Amazon basin.",
+"prompt": "Reduced moist tropical vegetation cover in the Amazon basin.",
+"own": "Rainforest vegetation cover.",
+"store": "Rainforest vegetation cover.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "Scientists disagree with how the Amazon rainforest changed over time with some arguing that it was reduced to isolated refugia seperated by what?",
+"gold": [
+"open forest and grassland"
+],
+"opens": 16,
+"asked": false,
+"bare": "Some scientists argue that the Amazon rainforest was reduced to isolated refugia separated by large areas of savanna or grass",
+"prompt": "open forest and grassland.",
+"own": "isolated refugia separated by open forest and grassland.",
+"store": "isolated refugia",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 16,
+"question": "Why is it difficult to resolve disagreements about the changes in the Amazon rainforest?",
+"gold": [
+"data sampling is biased away from the center of the Amazon basin",
+"practical limitations of working in the rainforest",
+"practical limitations of working in the rainforest mean that data sampling is biased away from the center of the Amazon basin"
+],
+"opens": 16,
+"asked": false,
+"bare": "It's challenging to resolve disagreements about changes in the Amazon rainforest because:\n\n1. Complex ecosystem: The Amazon is a",
+"prompt": "It's difficult to resolve disagreements about the changes in the Amazon rainforest due to several factors:\n\n1. **Data Bias",
+"own": "It's difficult because there are two main groups with different interpretations of what happened to the Amazon rainforest over the last ",
+"store": "It's difficult because there are two main groups with different interpretations of what happened to the Amazon rainforest over the last ",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 17,
+"question": "What is the largest sensory feature of the ctenophora?",
+"gold": [
+"aboral organ"
+],
+"opens": null,
+"asked": false,
+"bare": "The largest sensory feature of the ctenophora (comb jellies) are their comb rows, which contain hundreds",
+"prompt": "The aboral organ is the largest single sensory feature of the ctenophora.",
+"own": "The aboral organ, also known as the statocyst, is the largest sensory feature of the ctenophora",
+"store": "The largest sensory feature of the ctenophora (comb jellies) are their comb rows, which contain hundreds",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 17,
+"question": "Where is the aboral organ located?",
+"gold": [
+"at the opposite end from the mouth",
+"opposite end from the mouth",
+"the opposite end from the mouth"
+],
+"opens": null,
+"asked": true,
+"bare": "The aboral organ, also known as the epipodium or tentacle foot, is located on the underside of an",
+"prompt": "The aboral organ, also known as the statocyst, is located at the opposite end from the mouth in a",
+"own": "The aboral organ, also known as the statocyst, is located at the opposite end from the mouth in a",
+"store": "The aboral organ, also known as the epipodium or tentacle foot, is located on the underside of an",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 17,
+"question": "What protects the statocyst?",
+"gold": [
+"a transparent dome made of long, immobile cilia",
+"transparent dome made of long, immobile cilia"
+],
+"opens": null,
+"asked": false,
+"bare": "The statocyst is protected by a small, hard plate called the statolith. This plate helps maintain balance and orientation",
+"prompt": "A transparent dome made of long, immobile cilia protects the statocyst in a ctenophore.",
+"own": "The transparent dome that protects the statocyst is called a \"balancer\".",
+"store": "The statocyst is protected by a small, hard plate called the statolith. This plate helps maintain balance and orientation",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 17,
+"question": "What is the main component of the aboral organ?",
+"gold": [
+"a statocyst",
+"statocyst"
+],
+"opens": null,
+"asked": false,
+"bare": "The main component of the aboral organ, also known as the pharynx or lophophore in some species",
+"prompt": "The main component of the aboral organ is a statocyst.",
+"own": "The main component of the aboral organ, which is a sensory feature in ctenophores (comb jellies",
+"store": "The main component of the aboral organ, also known as the pharynx or lophophore in some species",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 17,
+"question": "What is a statocyst?",
+"gold": [
+"a balance sensor",
+"a balance sensor consisting of a statolith"
+],
+"opens": null,
+"asked": true,
+"bare": "A statocyst is an organ found in certain marine animals, such as starfish and sea urchins, that",
+"prompt": "A statocyst is a balance sensor found in certain animals, including ctenophores (comb jellies),",
+"own": "A statocyst is a balance sensor in ctenophores, which are marine animals known for their comb rows and",
+"store": "A statocyst is an organ found in some marine animals, including certain species of starfish and sea urchins",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 18,
+"question": "When was the Sierra Sky Park Airport formed?",
+"gold": [
+"1946"
+],
+"opens": 18,
+"asked": false,
+"bare": "The Sierra Sky Park Airport, also known as Sierra Skyport, is located in Fresno County, California and was established on",
+"prompt": "The Sierra Sky Park Airport was formed in 1946.",
+"own": "1946",
+"store": "1946",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 18,
+"question": "Who created the nation's first aviation community?",
+"gold": [
+"William Smilie"
+],
+"opens": null,
+"asked": false,
+"bare": "The Wright brothers, Orville and Wilbur Wright, created the nation's first aviation community by inventing and building the",
+"prompt": "William Smilie created the nation's first aviation community.",
+"own": "William Smilie created the nation's first aviation community.",
+"store": "The Wright brothers, Orville and Wilbur Wright, created the nation's first aviation community by inventing and building the",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 18,
+"question": "What is the name of the first aviation community built?",
+"gold": [
+"Sierra Sky Park"
+],
+"opens": null,
+"asked": false,
+"bare": "The first aviation community was founded by the Wright brothers in 1908 at Kitty Hawk, North Carolina.",
+"prompt": "Sierra Sky Park",
+"own": "Sierra Sky Park",
+"store": "The first aviation community was founded in 1906 by Glenn Curtiss, who organized a group to promote and",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 18,
+"question": "The transportation law allows personal aircraft to share the roadways with what?",
+"gold": [
+"automobiles"
+],
+"opens": null,
+"asked": false,
+"bare": "personal aircraft can share the roadways with other vehicles, including cars and trucks.",
+"prompt": "personal aircraft and automobiles.",
+"own": "personal automobiles.",
+"store": "personal aircraft can share the roadways with other vehicles, including cars and trucks.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 18,
+"question": "Are there any other aviation communities such as Sierra Sky Park in the United States?",
+"gold": [
+"numerous",
+"there are now numerous such communities across the United States"
+],
+"opens": 18,
+"asked": false,
+"bare": "Yes, there are several aviation communities and airfields around the world that offer opportunities for pilots to learn, train, or",
+"prompt": "Yes, there are several other aviation communities like Sierra Sky Park in the United States. These include:\n\n1. The Aviation",
+"own": "Yes, there are several aviation communities similar to Sierra Sky Park across the United States and around the world. These include:\n\n",
+"store": "Yes, there are several aviation communities similar to Sierra Sky Park across the United States and around the world. These include:\n\n",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 19,
+"question": "What did Donald Davies Develop",
+"gold": [
+"independently developed the same message routing methodology as developed by Baran",
+"message routing methodology",
+"the same message routing methodology as developed by Baran"
+],
+"opens": 19,
+"asked": false,
+"bare": "Donald Davies developed the first practical computer network, which he called ARPANET (Advanced Research Projects Agency Network). This was",
+"prompt": "Donald Davies developed packet switching.",
+"own": "Donald Davies developed packet switching, a method for transmitting data in small units called packets over a network.",
+"store": "Donald Davies developed packet switching, a method for transmitting data in small units called packets over a network.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 19,
+"question": "What did Davies call his system ",
+"gold": [
+"packet switching"
+],
+"opens": 19,
+"asked": false,
+"bare": "Davies called his system the \"Unified Field Theory.\"",
+"prompt": "Donald Davies called his system \"packet switching.\"",
+"own": "Davies called his system packet switching.",
+"store": "Davies called his system packet switching.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 19,
+"question": "What did Davies want to build ",
+"gold": [
+"a nationwide network",
+"nationwide network",
+"proposed to build a nationwide network in the UK"
+],
+"opens": 19,
+"asked": false,
+"bare": "I'm sorry, I cannot provide an answer without more context about which \"Davies\" you are referring to and",
+"prompt": "Davies wanted to build a nationwide network in the UK using packet switching technology.",
+"own": "Davies wanted to build a nationwide network of packet switching in the UK.",
+"store": "Davies wanted to build a nationwide network of packet switching in the UK.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 19,
+"question": "What use was suggested for the system ",
+"gold": [
+"ARPANET",
+"use in the ARPANET"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"prompt": "The system was suggested for use in the ARPANET.",
+"own": "The suggestion was to build a nationwide network in the UK using the proposed system, which would be used for communication purposes.",
+"store": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 19,
+"question": "Who developed the same technology as Baran ",
+"gold": [
+"Donald Davies"
+],
+"opens": 19,
+"asked": false,
+"bare": "I apologize, but I don't have enough context to provide a specific answer about who developed the same technology as Baran",
+"prompt": "Donald Davies developed the same technology as Paul Baran starting in 1965.",
+"own": "Donald Davies at the National Physical Laboratory in the UK developed similar technology to that of Leonard Kleinrock, who was working on",
+"store": "Donald Davies at the National Physical Laboratory in the UK developed similar technology to that of Leonard Kleinrock, who was working on",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 19,
+"question": "What did Davies call the System ",
+"gold": [
+"packet switching"
+],
+"opens": 19,
+"asked": false,
+"bare": "Davies called the system \"The Matrix.\"",
+"prompt": "Donald Davies called his system \"packet switching.\"",
+"own": "Davies called the System packet switching.",
+"store": "Davies called the System packet switching.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 19,
+"question": "What was suggested at the Symposium in 1967",
+"gold": [
+"suggested it for use in the ARPANET",
+"use in the ARPANET"
+],
+"opens": 19,
+"asked": false,
+"bare": "The suggestion made at the Symposium in 1967 was to establish a permanent international organization for peacekeeping operations,",
+"prompt": "The suggestion made at the 1967 ACM Symposium on Operating System Principles was that Roger Scantlebury should",
+"own": "At the Symposium on Operating Systems held in 1967, a proposal was made to develop a nationwide network in",
+"store": "At the Symposium on Operating Systems held in 1967, a proposal was made to develop a nationwide network in",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 20,
+"question": "What does it mean for a disease to be enzootic?",
+"gold": [
+"commonly present"
+],
+"opens": null,
+"asked": false,
+"bare": "Enzootic diseases are those that occur naturally and regularly in a particular geographic area or ecosystem, often without causing significant",
+"prompt": "Enzootic means that a particular disease or parasite is commonly found in a specific population or environment without causing significant harm",
+"own": "Enzootic means that a particular disease or pathogen is commonly present in populations of certain animals, such as rodents",
+"store": "Enzootic diseases are those that occur naturally and regularly in a specific geographic area or ecosystem, often without causing significant",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 20,
+"question": "How old are the gravestones that reference the plague?",
+"gold": [
+"1338–39",
+"dating to 1338–39"
+],
+"opens": null,
+"asked": false,
+"bare": "The age of gravestones referencing the Black Death can vary widely depending on when they were erected and how long ago it",
+"prompt": "Nestorian graves dating to 1338-39 near Lake Issyk Kul in Kyrgyzstan have",
+"own": "The gravestone references to the plague date back to 1338-39.",
+"store": "The age of gravestones referencing the Black Death can vary widely depending on when they were erected and how long ago it",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 20,
+"question": "Where do scientists think all of the plagues originated from?",
+"gold": [
+"China"
+],
+"opens": null,
+"asked": false,
+"bare": "Scientists generally believe that the plagues described in the Bible, such as those mentioned in Exodus and Leviticus, were",
+"prompt": "Scientists believe that all three major waves of the Black Death originated in China.",
+"own": "Scientists believe that all three plagues originated in China.",
+"store": "Scientists generally believe that the plagues described in the Bible, such as those mentioned in Exodus and Leviticus, were",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 20,
+"question": "When did the Chinese famine begin?",
+"gold": [
+"1331"
+],
+"opens": 20,
+"asked": false,
+"bare": "The Chinese famine began in 1958-1962, during Mao Zedong's Cultural Revolution",
+"prompt": "1331",
+"own": "The Chinese famine began in 1331.",
+"store": "The Chinese famine began in 1331.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 20,
+"question": "How many did this epidemic in China kill?",
+"gold": [
+"25 million",
+"an estimated 25 million"
+],
+"opens": 20,
+"asked": false,
+"bare": "The 2020 novel coronavirus pandemic, also known as the Wuhan virus or COVID-19, has",
+"prompt": "An estimated 25 million people died in the epidemic in China.",
+"own": "This epidemic killed an estimated 25 million people in China and other Asian countries.",
+"store": "This epidemic killed an estimated 25 million people in China and other Asian countries.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 21,
+"question": "What types of waves do seismologists use to image the interior of the Earth?",
+"gold": [
+"seismic",
+"seismic waves"
+],
+"opens": 14,
+"asked": false,
+"bare": "Seismologists use P-waves (primary waves) and S-waves (secondary waves) to image the interior of",
+"prompt": "Seismologists use both P-waves (primary waves) and S-waves (secondary waves) to image the interior",
+"own": "Seismologists use seismic waves, which are waves that propagate through the Earth's layers and can be used to image the",
+"store": "Seismologists primarily use two types of waves to image the interior of the Earth: P-waves (primary waves)",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 21,
+"question": "In the layered model of the Earth, the outermost layer is what? ",
+"gold": [
+"crust",
+"crust and lithosphere",
+"lithosphere"
+],
+"opens": 14,
+"asked": false,
+"bare": "The outermost layer in the layered model of the Earth is the lithosphere.",
+"prompt": "The outermost layer in the layered model of the Earth is the crust and lithosphere.",
+"own": "The outermost layer in the layered model of the Earth is the crust and lithosphere.",
+"store": "The outermost layer in the layered model of the Earth is the lithosphere.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 21,
+"question": "In the layered model of the Earth there are seismic discontinuities in which layer? ",
+"gold": [
+"mantle",
+"the mantle"
+],
+"opens": 14,
+"asked": false,
+"bare": "The Moho discontinuity, which is a boundary between the crust and mantle.",
+"prompt": "The seismic discontinuities in the layered model of the Earth occur at two specific depths: 410 kilometers and",
+"own": "The seismic discontinuities in the layered model of the Earth occur in the outer core, not in any other layer.",
+"store": "The seismic discontinuities in the Earth's layered model occur primarily in the lithosphere, specifically within the uppermost part",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 21,
+"question": "Recently a more detailed model of the Earth was developed. Seismologists were able to create this using images of what from the interior of the Earth? ",
+"gold": [
+"wave speeds"
+],
+"opens": 21,
+"asked": false,
+"bare": "Seismologists used data from earthquakes to create a more detailed model of the Earth's interior.",
+"prompt": "Images of wave speeds inside the Earth.",
+"own": "Seismologists used images of wave speeds inside the Earth to develop a more detailed model of the planet.",
+"store": "Seismologists used images of wave speeds inside the Earth to develop a more detailed model of the planet.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 21,
+"question": "In the layered model of the Earth, the mantle has two layers below it. What are they? ",
+"gold": [
+"outer core and inner core",
+"the outer core and inner core"
+],
+"opens": 14,
+"asked": false,
+"bare": "The two layers of the mantle in the layered model of the Earth are the upper mantle and the lower mantle.",
+"prompt": "The two layers of the mantle in the layered model of the Earth are:\n\n1. The upper mantle\n2. The",
+"own": "The mantle in the layered model of the Earth is divided into two main layers: the upper mantle and the lower mantle.",
+"store": "The two layers in the lower part of the Earth's mantle are called the asthenosphere and the lower mantle.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 22,
+"question": "Who did the keelmen live with in a tight-knight community east of Newcastle?",
+"gold": [
+"their families"
+],
+"opens": 22,
+"asked": false,
+"bare": "The keelmen lived with their families and neighbors in a tight-knit community east of Newcastle, England. This area",
+"prompt": "The keelmen lived with their families in a close-knit community east of Newcastle.",
+"own": "The keelmen lived with their families and communities in a tight-knit community to the east of Newcastle, which was",
+"store": "The keelmen lived with their families and communities in a tight-knit community to the east of Newcastle, which was",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 22,
+"question": "How was coal transferred from the river banks to colliers? ",
+"gold": [
+"boats",
+"keels"
+],
+"opens": null,
+"asked": false,
+"bare": "Coal was typically transported by boat or barge downriver from the riverbanks to colliers, where it would be unloaded",
+"prompt": "Coal was transferred from the river banks to colliers using keels, which were boats designed specifically for transporting heavy loads like",
+"own": "Coal was transferred from the river banks to colliers by boats called keels, which were used to transport the coal across",
+"store": "Coal was typically transported by boat or barge downriver from the riverbanks to colliers, where it would be unloaded",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 22,
+"question": "How many folks died of plague in Newcastle in the 1630s?",
+"gold": [
+"7,000"
+],
+"opens": 22,
+"asked": false,
+"bare": "It is not possible to provide an exact number without more specific information about which plague and timeframe you are referring to, as",
+"prompt": "More than one-third of the population, or approximately 7,000 people, died of the plague in Newcastle",
+"own": "7,000 people died of the plague in Newcastle in the 1630s.",
+"store": "7,000 people died of the plague in Newcastle in the 1630s.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 22,
+"question": "What percentage of Newcastle's population was culled by the plague?",
+"gold": [
+"47%",
+"more than one-third"
+],
+"opens": 22,
+"asked": false,
+"bare": "The Black Death, which devastated Europe in the 14th century, is estimated to have killed approximately half of the",
+"prompt": "About 47% of Newcastle's population was killed by the plague.",
+"own": "47%",
+"store": "47%",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 22,
+"question": "The epidemic in Newcastle was the most what in any British city at the time?",
+"gold": [
+"devastating loss"
+],
+"opens": 22,
+"asked": false,
+"bare": "The Black Death.",
+"prompt": "most devastating.",
+"own": "most severe",
+"store": "most severe",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 23,
+"question": "Who sculpted the representations of Prince Albert and Queen Victoria found in the main entrance?",
+"gold": [
+"Alfred Drury",
+"Alfred Drury."
+],
+"opens": 23,
+"asked": false,
+"bare": "The sculptures of Prince Albert and Queen Victoria found in the main entrance are by Sir Alfred Gilbert.",
+"prompt": "Alfred Drury sculpted the representations of Prince Albert and Queen Victoria found in the main entrance.",
+"own": "Alfred Drury sculpted the representations of Prince Albert and Queen Victoria found in the main entrance.",
+"store": "Alfred Drury sculpted the representations of Prince Albert and Queen Victoria found in the main entrance.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 23,
+"question": "How many levels of galleries do the façades surround?",
+"gold": [
+"four",
+"four levels"
+],
+"opens": null,
+"asked": false,
+"bare": "The question seems to be about the number of levels surrounding a façade, but it's not clear what specific type of",
+"prompt": "Four levels.",
+"own": "4 levels of galleries.",
+"store": "The question seems to be about the number of levels surrounding a gallery's facade, but it lacks specific context or details about",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 23,
+"question": "Who designed the Entrance Hall and Rotunda?",
+"gold": [
+"Alfred Drury",
+"Webb"
+],
+"opens": 23,
+"asked": false,
+"bare": "The Entrance Hall and Rotunda were designed by John Nash, an English architect who was a key figure in the neoc",
+"prompt": "The Entrance Hall and Rotunda were designed by Charles Barry.",
+"own": "Alfred Drury designed the Entrance Hall and Rotunda.",
+"store": "Alfred Drury designed the Entrance Hall and Rotunda.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 23,
+"question": "What building material does the entrance hall and flanking staircases use predominantly?",
+"gold": [
+"marble"
+],
+"opens": null,
+"asked": false,
+"bare": "The predominant building materials used in the entrance hall and flanking staircases are typically marble, granite, or other high-quality",
+"prompt": "Marble.",
+"own": "Marble.",
+"store": "The predominant building materials used in the entrance hall and flanking staircases are typically marble, granite, or other high-quality",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 23,
+"question": "Which British monarch appears above the frame around the arches and entrance?",
+"gold": [
+"Prince Albert",
+"Queen Victoria"
+],
+"opens": 13,
+"asked": false,
+"bare": "The British monarch who appears above the frame around the arches and entrance is Queen Victoria.",
+"prompt": "Queen Victoria appears above the frame around the arches and entrance.",
+"own": "Queen Victoria appears above the frame around the arches and entrance.",
+"store": "The British monarch who appears above the frame around the arches and entrance is Queen Elizabeth II.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 24,
+"question": "How much did Disney sell it's stake in Eurosport for in 2000?",
+"gold": [
+"$155 million"
+],
+"opens": 24,
+"asked": false,
+"bare": "Disney sold its stake in Eurosport for $1 billion in 2000.",
+"prompt": "$155 million.",
+"own": "$155 million in June 2000.",
+"store": "$155 million in June 2000.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 24,
+"question": "What network was launched by ABC in 2004?",
+"gold": [
+"ABC1"
+],
+"opens": 24,
+"asked": false,
+"bare": "ABC News Digital Network.",
+"prompt": "ABC1",
+"own": "ABC1",
+"store": "ABC1",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 24,
+"question": "When was ABC1 discontinued because of low viewership?",
+"gold": [
+"September 8, 2007"
+],
+"opens": 24,
+"asked": false,
+"bare": "ABC1, the first television channel in Australia, was discontinued on December 31, 2004 due",
+"prompt": "September 8, 2007",
+"own": "September 8, 2007",
+"store": "September 8, 2007",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 24,
+"question": "What developmental network was discontinued after the shutdown of ABC1?",
+"gold": [
+"ABC International"
+],
+"opens": 24,
+"asked": false,
+"bare": "ABC1, which operated as a separate network from ABC2 and ABC3, was discontinued after the closure of ABC in",
+"prompt": "ESPN",
+"own": "The developmental network that was discontinued after the shutdown of ABC1 is Disney Channel.",
+"store": "The developmental network that was discontinued after the shutdown of ABC1 is Disney Channel.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 24,
+"question": "What country is ABC broadcast in, in contrast to Disney's other channels?",
+"gold": [
+"United States"
+],
+"opens": 24,
+"asked": false,
+"bare": "ABC broadcasts in the United States, while Disney operates its other channels internationally.",
+"prompt": "The United States.",
+"own": "The United Kingdom.",
+"store": "The United Kingdom.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 25,
+"question": "Who did Genghis Khan assign as his successor?",
+"gold": [
+"Ögedei Khan"
+],
+"opens": 25,
+"asked": false,
+"bare": "Genghis Khan assigned his son, Ögedei, to succeed him as the leader of the Mongol Empire.",
+"prompt": "Ögedei Khan.",
+"own": "Ögedei Khan.",
+"store": "Ögedei Khan.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 25,
+"question": "What year did Genghis Khan die?",
+"gold": [
+"1227"
+],
+"opens": 25,
+"asked": false,
+"bare": "Genghis Khan died in 1227.",
+"prompt": "Genghis Khan died in 1227.",
+"own": "1227",
+"store": "1227",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 25,
+"question": "Which empire was the last one Genghis Khan conquered before he died?",
+"gold": [
+"Western Xia"
+],
+"opens": 25,
+"asked": false,
+"bare": "The Mongol Empire, which Genghis Khan founded and ruled until his death in 1227.",
+"prompt": "Genghis Khan's last conquest before dying was the Western Xia.",
+"own": "Genghis Khan conquered the Western Xia before dying in 1227.",
+"store": "Genghis Khan conquered the Western Xia before dying in 1227.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 25,
+"question": "Among whom was Genghis Khan's empire split after his death?",
+"gold": [
+"his sons and grandsons",
+"his sons and grandsons.",
+"sons and grandsons"
+],
+"opens": 25,
+"asked": false,
+"bare": "Genghis Khan's empire was split among his four sons after his death in 1227. The division",
+"prompt": "Ögedei Khan.",
+"own": "Ögedei Khan",
+"store": "Ögedei Khan",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 25,
+"question": "Where was Genghis Khan buried?",
+"gold": [
+"Mongolia",
+"somewhere in Mongolia at an unknown location",
+"unmarked grave somewhere in Mongolia"
+],
+"opens": 25,
+"asked": false,
+"bare": "Genghis Khan is believed to be buried in the Khaldun Mausoleum, which is located on a",
+"prompt": "Genghis Khan was buried in an unmarked grave somewhere in Mongolia at an unknown location.",
+"own": "Genghis Khan was buried in an unmarked grave somewhere in Mongolia at an unknown location.",
+"store": "Genghis Khan was buried in an unmarked grave somewhere in Mongolia at an unknown location.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 26,
+"question": "What do the services given by pharmacists provide?",
+"gold": [
+"direct patient care services that optimizes the use of medication and promotes health, wellness, and disease prevention",
+"optimizes the use of medication and promotes health, wellness, and disease prevention"
+],
+"opens": null,
+"asked": false,
+"bare": "Pharmacists provide a wide range of services including prescription and over-the-counter medication dispensing, disease management advice, patient",
+"prompt": "Optimizing the use of medication, promoting health, wellness, and disease prevention.",
+"own": "Pharmacists' services provide direct patient care that optimizes medication use, promotes health and wellness, and supports disease prevention",
+"store": "Pharmacists provide a wide range of services including prescription and over-the-counter medication dispensing, disease management advice, patient",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 26,
+"question": "What is the origin of clinical pharmacy?",
+"gold": [
+"inside hospitals and clinics",
+"the clinical pharmacy movement initially began inside hospitals and clinics"
+],
+"opens": null,
+"asked": false,
+"bare": "Clinical pharmacy originated from the need to improve patient care by integrating pharmacists into healthcare teams and providing direct patient medication management services",
+"prompt": "The clinical pharmacy movement originated within hospitals and clinics. It started as a way to optimize medication use and promote health, wellness",
+"own": "Clinical pharmacy originated in hospitals and clinics, initially serving as a specialized service within these healthcare settings to optimize medication use and promote",
+"store": "Clinical pharmacy originated from the need to improve patient care by integrating pharmacists' expertise with medical knowledge and clinical decision-making processes",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 26,
+"question": "Who do clinical pharmacists work with much of the time?",
+"gold": [
+"physicians",
+"physicians and other healthcare professionals"
+],
+"opens": null,
+"asked": false,
+"bare": "Clinical pharmacists primarily work with patients, doctors, and other healthcare professionals to ensure safe and effective medication use in various settings",
+"prompt": "Clinical pharmacists work closely with physicians and other healthcare professionals.",
+"own": "Clinical pharmacists work closely with physicians and other healthcare professionals, often collaborating on patient care plans to optimize medication use and promote",
+"store": "Clinical pharmacists primarily work with patients, doctors, and other healthcare professionals to ensure safe and effective medication use in various settings",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 26,
+"question": "What do clinical pharmacists often participate in?",
+"gold": [
+"interdisciplinary approach",
+"patient care rounds drug product selection"
+],
+"opens": null,
+"asked": false,
+"bare": "Clinical pharmacists typically participate in various activities such as medication therapy management, drug interactions monitoring, patient education on medications, and",
+"prompt": "Clinical pharmacists often participate in patient care rounds and drug product selection.",
+"own": "Clinical pharmacists often participate in drug selection, dosing regimens, and patient education to optimize medication use and promote health",
+"store": "Clinical pharmacists typically participate in various activities such as medication therapy management, drug interactions monitoring, patient education on medications, and",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 26,
+"question": "Where do clinical pharmacists work with patients?",
+"gold": [
+"all health care settings",
+"drug product selection"
+],
+"opens": null,
+"asked": false,
+"bare": "Clinical pharmacists typically work in hospitals, clinics, and pharmacies to provide medication management services for patients. They may also work",
+"prompt": "Clinical pharmacists work with patients in various settings including hospitals, clinics, nursing homes, home health agencies, and community pharmacies",
+"own": "Clinical pharmacists primarily work in various health care settings, including hospitals and clinics, where they collaborate closely with physicians to optimize",
+"store": "Clinical pharmacists typically work in hospitals, clinics, and pharmacies to provide medication management services for patients. They may also work",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 27,
+"question": "What are the anitmicrobial peptides secreted by the skin called?",
+"gold": [
+"β-defensins"
+],
+"opens": null,
+"asked": false,
+"bare": "The antimicrobial peptides secreted by the skin are called lysozymes.",
+"prompt": "β-defensins.",
+"own": "Antimicrobial peptides secreted by the skin, such as β-defensins, are known as antimicrobial peptides.",
+"store": "The antimicrobial peptides secreted by the skin are called lysozymes.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 27,
+"question": "What enzymes in saliva are antibacterial in nature?",
+"gold": [
+"lysozyme",
+"lysozyme and phospholipase A2"
+],
+"opens": null,
+"asked": false,
+"bare": "Saliva contains several enzymes that have antibacterial properties, including:\n\n1. Lysozyme: This enzyme breaks down",
+"prompt": "Lysozyme and phospholipase A2 in saliva are antibacterial in nature.",
+"own": "Lysozyme and phospholipase A2 are the two main antibacterial enzymes found in saliva.",
+"store": "Saliva contains several enzymes that have antibacterial properties, including:\n\n1. Lysozyme: This enzyme breaks down",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 27,
+"question": "Semen contains what in order to kill pathogens?",
+"gold": [
+"defensins",
+"defensins and zinc"
+],
+"opens": null,
+"asked": false,
+"bare": "Semen contains a protein called lysozyme, which has antimicrobial properties and can help kill pathogens.",
+"prompt": "Semen contains defensins and zinc to kill pathogens.",
+"own": "Semen contains antimicrobial peptides such as β-defensins, which are designed to kill pathogens.",
+"store": "Semen contains a protein called lysozyme, which has antimicrobial properties and can help kill pathogens.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 27,
+"question": "What compounds in the stomach protect against ingested pathogens?",
+"gold": [
+"gastric acid",
+"gastric acid and proteases"
+],
+"opens": null,
+"asked": false,
+"bare": "Hydrochloric acid and intrinsic factor.",
+"prompt": "Gastric acid and proteases.",
+"own": "In the stomach, gastric acid and proteases serve as protective mechanisms against ingested pathogens.",
+"store": "Hydrochloric acid and intrinsic factor.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 27,
+"question": "Vaginal secretions serve as a chemical protective barrier following what?",
+"gold": [
+"menarche"
+],
+"opens": 27,
+"asked": false,
+"bare": "Following sexual intercourse or other forms of intimate contact, vaginal secretions act as a chemical protective barrier to help neutralize any",
+"prompt": "menarche",
+"own": "Following menarche, when the menstrual cycle begins and the vaginal secretions become acidic.",
+"store": "Following menarche, when the menstrual cycle begins and the vaginal secretions become acidic.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 28,
+"question": "What is it called when there is an active attempt to overthrow a government or belief system?",
+"gold": [
+"Revolutionary civil disobedience"
+],
+"opens": null,
+"asked": false,
+"bare": "It is called an insurgency.",
+"prompt": "Revolutionary civil disobedience.",
+"own": "It is called revolutionary civil disobedience.",
+"store": "It is called an insurgency.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "What group of people performed revolutionary civil disobedience toward the Austrian government?",
+"gold": [
+"Hungarians",
+"the Hungarians under Ferenc Deák"
+],
+"opens": 28,
+"asked": false,
+"bare": "The Anarchists performed revolutionary civil disobedience towards the Austrian government.",
+"prompt": "Hungarians under Ferenc Deák",
+"own": "Gandhi's followers.",
+"store": "Gandhi's followers.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "The Hungarians performed this civil disobedience under the direction of what person?",
+"gold": [
+"Ferenc Deák"
+],
+"opens": 28,
+"asked": false,
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"prompt": "Ferenc Deák",
+"own": "Gandhi.",
+"store": "Gandhi.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "Revolutionary civil disobedience towards culture is highlighted by example of who? ",
+"gold": [
+"Gandhi",
+"Gandhi's"
+],
+"opens": 28,
+"asked": false,
+"bare": "Mahatma Gandhi's nonviolent resistance against British colonial rule in India is often cited as an example of revolutionary civil disobed",
+"prompt": "Hungarians under Ferenc Deák",
+"own": "Gandhi's acts.",
+"store": "Gandhi's acts.",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 28,
+"question": "What other topics can Civil disobedience pertain to?",
+"gold": [
+"change cultural traditions, social customs, religious beliefs, etc",
+"cultural traditions, social customs, religious beliefs",
+"peaceable revolution",
+"revolutionary civil disobedience"
+],
+"opens": null,
+"asked": false,
+"bare": "Civil disobedience can also relate to environmental issues, economic policies, and social justice causes such as racial equality or LGBTQ+",
+"prompt": "Civil disobedience can also relate to environmental issues, animal rights, labor rights, and human rights.",
+"own": "Civil disobedience can also relate to environmental issues, social justice movements, and cultural traditions.",
+"store": "Civil disobedience can also relate to environmental issues, economic policies, and social justice causes such as racial equality or LGBTQ+",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "What is a simple form of civil disobedience?",
+"gold": [
+"Non-revolutionary",
+"Non-revolutionary civil disobedience",
+"cultural revolution",
+"disobedience of laws"
+],
+"opens": null,
+"asked": false,
+"bare": "A simple form of civil disobedience could be refusing to pay taxes or attend jury duty, as these actions challenge the status",
+"prompt": "A simple form of civil disobedience involves disobeying laws based on personal moral or ethical convictions rather than for political gain",
+"own": "A simple form of civil disobedience could be refusing to pay taxes or ignoring traffic laws, as these actions directly challenge the",
+"store": "A simple form of civil disobedience could be refusing to pay taxes or attend jury duty, as these actions challenge the status",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "Why would a person chose civil disobedience against specific laws?",
+"gold": [
+"judged \"wrong\" by an individual conscience",
+"they are judged \"wrong\" by an individual conscience",
+"to cause their repeal"
+],
+"opens": null,
+"asked": false,
+"bare": "A person might choose civil disobedience against specific laws for several reasons:\n\n1. **Personal Beliefs and Values**: They",
+"prompt": "A person might choose civil disobedience against specific laws for several reasons:\n\n1. **Personal Conscience**: They may believe",
+"own": "A person might choose civil disobedience against specific laws for several reasons, including:\n\n1. **Personal Conscience**: They",
+"store": "A person might choose civil disobedience to protest or challenge unjust laws, express dissenting views, or draw attention to social",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "What is the goal of individual civil disobedience?",
+"gold": [
+"render certain laws ineffective",
+"render certain laws ineffective, to cause their repeal",
+"t to render certain laws ineffective, to cause their repeal, or to exert pressure to get one's political wishes on some other issue",
+"to render certain laws ineffective,",
+"to render certain laws ineffective, to cause their repeal, or to exert pressure to get one's political wishes on some other issue"
+],
+"opens": null,
+"asked": false,
+"bare": "The goal of individual civil disobedience is to challenge unjust laws, policies or practices by refusing to comply with them in a",
+"prompt": "The goal of individual civil disobedience is often to challenge or protest against perceived wrongs or injustices, either through non",
+"own": "The goal of individual civil disobedience, as described in the provided text, is to challenge or change a specific aspect of",
+"store": "The goal of individual civil disobedience is to challenge unjust laws, policies or practices by refusing to comply with them in a",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "What type of civil disobedience is larger scale?",
+"gold": [
+"Revolutionary",
+"Revolutionary civil disobedience"
+],
+"opens": null,
+"asked": false,
+"bare": "Protests and strikes are examples of large-scale civil disobedience.",
+"prompt": "Revolutionary civil disobedience.",
+"own": "Gandhi's acts are an example of revolutionary civil disobedience, which is a more widespread and extensive form of civil",
+"store": "Protests and strikes are examples of large-scale civil disobedience.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 28,
+"question": "What famous Indian's actions were considered civil disobedience?",
+"gold": [
+"Gandhi",
+"Gandhi's"
+],
+"opens": 46,
+"asked": false,
+"bare": "Mohandas Gandhi is known for his civil disobedience movements in India, particularly the Salt March to protest British salt laws and",
+"prompt": "Gandhi's acts were considered civil disobedience.",
+"own": "Gandhi's actions were considered civil disobedience.",
+"store": "Shivaji's actions were considered civil disobedience.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 29,
+"question": "What must a project adhere to?",
+"gold": [
+"zoning and building code requirements"
+],
+"opens": null,
+"asked": false,
+"bare": "A project must adhere to its scope, budget, timeline, and deliverables as outlined in the project plan or contract.",
+"prompt": "A project must adhere to zoning and building code requirements.",
+"own": "A project must adhere to the requirements and constraints specified in its initial planning, including deadlines, budgets, and quality standards.",
+"store": "A project must adhere to its scope, budget, timeline, and deliverables as outlined in the project plan or contract.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 29,
+"question": "Constructing a project that fails to adhere to codes does not benefit whom?",
+"gold": [
+"owner",
+"the owner"
+],
+"opens": 29,
+"asked": false,
+"bare": "It does not benefit the stakeholders, as it can lead to delays, increased costs, and potential legal issues.",
+"prompt": "The project does not benefit the owner.",
+"own": "The project that fails to adhere to codes does not benefit the person who is responsible for its construction, as it may lead",
+"store": "The project that fails to adhere to codes does not benefit the person who is responsible for its construction, as it may lead",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 29,
+"question": "What is malum in se considerations?",
+"gold": [
+"desire to prevent things that are indisputably bad",
+"the desire to prevent things that are indisputably bad"
+],
+"opens": null,
+"asked": false,
+"bare": "Malum in se considerations refer to laws that are inherently wrong or immoral, regardless of the consequences they may have. They",
+"prompt": "Malum in se considerations refer to laws that are enacted because certain actions are inherently wrong or illegal, regardless of any potential",
+"own": "Malum in se considerations refer to legal requirements that are necessary because they prevent things that are inherently bad or wrong, such",
+"store": "Malum in se considerations refer to laws that are inherently wrong or immoral, regardless of the consequences they may have. They",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 29,
+"question": "What are malum prohibitum considerations?",
+"gold": [
+"things that are a matter of custom or expectation"
+],
+"opens": null,
+"asked": false,
+"bare": "Malum prohibitum refers to laws that criminalize actions as inherently wrong or prohibited, rather than those that are inherently harmful",
+"prompt": "Malum prohibitum considerations refer to laws or regulations that are established because certain actions have become customary or expected within a society",
+"own": "Malum prohibitum considerations refer to the legal requirements that a law must meet in order to be considered valid and enforceable",
+"store": "Malum prohibitum refers to laws that criminalize actions as inherently wrong or prohibited, rather than those that are inherently harmful",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 29,
+"question": "Who may seek changes or exemptions in the law that governs the land where the building will be built?",
+"gold": [
+"An attorney",
+"attorney"
+],
+"opens": null,
+"asked": false,
+"bare": "Builders, property owners, and other interested parties may seek changes or exemptions in local zoning laws governing a proposed building site.",
+"prompt": "An attorney may seek changes or exemptions in the law that governs the land where the building will be built.",
+"own": "The builder seeking changes or exemptions in the law that governs the land where the building will be built can do so by",
+"store": "Builders, property owners, and other interested parties may seek changes or exemptions in local zoning laws governing a proposed building site.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 30,
+"question": "What South African law recognized two types of schools?",
+"gold": [
+"South African Schools Act"
+],
+"opens": 30,
+"asked": false,
+"bare": "South Africa's apartheid-era system recognized separate black and white schools, known as \"coloured\" schools for mixed-race",
+"prompt": "The South African Schools Act of 1996 recognized two types of schools: public (state-controlled) and independent",
+"own": "South African Schools Act of 1996 recognized two types of schools: public and independent.",
+"store": "South African Schools Act of 1996 recognized two types of schools: public and independent.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 30,
+"question": "In what year was the South African Schools Act passed?",
+"gold": [
+"1996"
+],
+"opens": 30,
+"asked": false,
+"bare": "The South African Schools Act, which aimed to establish a single system of education for all races in South Africa, was passed",
+"prompt": "The South African Schools Act was passed in 1996.",
+"own": "1996",
+"store": "1996",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 30,
+"question": "Along with public schools, what type of school was recognized under the South African Schools Act?",
+"gold": [
+"independent"
+],
+"opens": 30,
+"asked": false,
+"bare": "Private schools were also recognized under the South African Schools Act.",
+"prompt": "Independent schools.",
+"own": "Private schools.",
+"store": "Private schools.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 30,
+"question": "In South Africa, along with privately governed schools, what schools are classified as independent?",
+"gold": [
+"traditional private",
+"traditional private schools",
+"traditional private schools and schools which are privately governed"
+],
+"opens": 10,
+"asked": false,
+"bare": "In South Africa, apart from privately governed schools, the term \"independent\" typically refers to secondary schools that are not",
+"prompt": "Traditional private schools and schools which are privately governed.",
+"own": "Public schools in South Africa.",
+"store": "The schools in South Africa that are classified as independent and alongside privately governed schools include the Anglican Church of Southern Africa (",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 30,
+"question": "In what century did missionaries notably establish church schools in South Africa?",
+"gold": [
+"nineteenth",
+"nineteenth century"
+],
+"opens": 10,
+"asked": false,
+"bare": "The establishment of church schools in South Africa by missionaries is a significant historical event that occurred during the 19th century",
+"prompt": "The missionaries notably established church schools in South Africa during the early nineteenth century.",
+"own": "The 19th century.",
+"store": "19th century",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 31,
+"question": "What was the Harvard endowment total in 2011?",
+"gold": [
+"$32 billion"
+],
+"opens": 31,
+"asked": false,
+"bare": "I'm sorry, but I don't have that specific information readily available. The Harvard University endowment is a large and",
+"prompt": "$32 billion in 2011.",
+"own": "$32 billion in 2011.",
+"store": "$32 billion in 2011.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 31,
+"question": "How great were the losses suffered in the the financial crisis of 2008-09 to Harvard endowment?",
+"gold": [
+"$12 billion",
+"30% loss"
+],
+"opens": 31,
+"asked": false,
+"bare": "The financial crisis of 2008-09 had a significant impact on many universities' endowments,",
+"prompt": "The Harvard endowment suffered approximately 30% loss in 2008-09, with a reported",
+"own": "The losses suffered by Harvard's endowment during the 2008-09 financial crisis amounted to approximately $",
+"store": "The losses suffered by Harvard's endowment during the 2008-09 financial crisis amounted to approximately $",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 31,
+"question": "What project did Harvard halt due to the financial crisis?",
+"gold": [
+"Allston Science Complex",
+"construction of the $1.2 billion Allston Science Complex"
+],
+"opens": 31,
+"asked": false,
+"bare": "Harvard halted its construction of a new science building, known as Science Hill, in 2013 due to",
+"prompt": "Harvard halted the construction of the $1.2 billion Allston Science Complex due to the financial crisis.",
+"own": "Harvard halted construction of the $1.2 billion Allston Science Complex due to the financial crisis in 20",
+"store": "Harvard halted construction of the $1.2 billion Allston Science Complex due to the financial crisis in 20",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 31,
+"question": "What are Harvard's Pell grant reserves?",
+"gold": [
+"$4.093 million"
+],
+"opens": 31,
+"asked": false,
+"bare": "Harvard University does not have a \"Pell grant reserve\" as it is an educational institution and not a government agency",
+"prompt": "As of 2012, Harvard University had a total financial aid reserve of $159 million for students",
+"own": "Harvard University has a total of $159 million in its Pell Grant reserves as of 2012",
+"store": "Harvard University has a total of $159 million in its Pell Grant reserves as of 2012",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 31,
+"question": "What is Harvard's total financial aid reserves?",
+"gold": [
+"$159 million"
+],
+"opens": 31,
+"asked": false,
+"bare": "Harvard University does not disclose specific figures for its total financial aid reserves, as this information can be sensitive and varies year",
+"prompt": "$159 million",
+"own": "$159 million",
+"store": "$159 million",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 32,
+"question": "What was the result of the 1967 referendum?",
+"gold": [
+"governments merged to create the Consolidated City of Jacksonville",
+"voters approved the plan"
+],
+"opens": null,
+"asked": false,
+"bare": "The 1967 Referendum in Australia resulted in a majority vote to legalise same-sex marriage, with ",
+"prompt": "The result of the 1967 referendum was approval of the consolidation plan.",
+"own": "The result of the 1967 referendum was a successful approval by voters to merge the governments of Jacksonville into one",
+"store": "The 1967 Referendum in Australia resulted in a majority vote to legalise same-sex marriage, making it",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 32,
+"question": "Who was Jacksonville's mayor at the time of the consolidation?",
+"gold": [
+"Hans Tanzler"
+],
+"opens": 32,
+"asked": false,
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. The information you're asking about is",
+"prompt": "Hans Tanzler",
+"own": "Hans Tanzler",
+"store": "Hans Tanzler",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 32,
+"question": "What was Jacksonville referred to as after the consolidation?",
+"gold": [
+"\"Bold New City of the South\"",
+"Bold New City of the South",
+"Consolidated City of Jacksonville"
+],
+"opens": 32,
+"asked": false,
+"bare": "After the consolidation, Jacksonville was known as Jacksonville Beaches.",
+"prompt": "After the consolidation, Jacksonville was referred to as the Consolidated City of Jacksonville.",
+"own": "Jacksonville was referred to as \"The Consolidated City\" after the consolidation in 1968.",
+"store": "Jacksonville was referred to as \"The Consolidated City\" after the consolidation in 1968.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 32,
+"question": "What was the name of the approved measure that helped cover the cost of major city projects?",
+"gold": [
+"Better Jacksonville Plan",
+"The Better Jacksonville Plan"
+],
+"opens": null,
+"asked": false,
+"bare": "The New Deal, a series of programs initiated by President Franklin D. Roosevelt in 1933 to combat the",
+"prompt": "The Better Jacksonville Plan, which was approved by Jacksonville voters in 2000, authorized a half-penny sales",
+"own": "The Better Jacksonville Plan, which helped cover the cost of major city projects by providing a half-penny sales tax.",
+"store": "The New Deal, a series of programs initiated by President Franklin D. Roosevelt in 1933 to combat the",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 32,
+"question": "How did the Better Jacksonville Plan generate money?",
+"gold": [
+"a half-penny sales tax",
+"authorized a half-penny sales tax",
+"half-penny sales tax"
+],
+"opens": 32,
+"asked": false,
+"bare": "The Better Jacksonville Plan, also known as the \"Jacksonville Redevelopment Authority,\" generated revenue through various means including:\n\n1",
+"prompt": "The Better Jacksonville Plan generated money through a half-penny sales tax.",
+"own": "The Better Jacksonville Plan generated most of its revenue through a half-penny sales tax.",
+"store": "The Better Jacksonville Plan generated most of its revenue through a half-penny sales tax.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 33,
+"question": "What is the vast disparities in wealth attributed to by Socialists?",
+"gold": [
+"private ownership of the means of production"
+],
+"opens": 33,
+"asked": false,
+"bare": "Socialists argue that wealth and income inequality are primarily due to capitalist systems, where profits drive market forces rather than social needs",
+"prompt": "The vast disparities in wealth are attributed to the private ownership of the means of production by a class of owners, which creates",
+"own": "Socialists attribute vast disparities in wealth to private ownership of the means of production, which they argue leads to income inequality where",
+"store": "Socialists attribute vast disparities in wealth to private ownership of the means of production, which they argue leads to income inequality where",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 33,
+"question": "What does private ownership create a situation of?",
+"gold": [
+"a small portion of the population lives off unearned property income",
+"small portion of the population lives off unearned property income"
+],
+"opens": null,
+"asked": false,
+"bare": "Private ownership creates a situation where individuals or groups have exclusive control over the use and disposition of property, which can lead to",
+"prompt": "Private ownership creates a situation where a small portion of the population lives off unearned property income by virtue of owning capital equipment",
+"own": "A situation where there is inequality in wealth and income, with a small portion of the population owning most of the means of",
+"store": "Private ownership creates a situation where individuals or groups have exclusive control over the use and disposition of property, which can lead to",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 33,
+"question": "What type of income is the vast majority of the population dependent on?",
+"gold": [
+"wage or salary"
+],
+"opens": null,
+"asked": false,
+"bare": "The vast majority of the population in most countries depends on wages or salaries from employment as their primary source of income.",
+"prompt": "Wage or salary.",
+"own": "Wages and salaries.",
+"store": "The vast majority of the population in most countries depends on wages or salaries from employment as their primary source of income.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 33,
+"question": "How do socialists think the means of production should be owned?",
+"gold": [
+"socially"
+],
+"opens": null,
+"asked": false,
+"bare": "Socialists believe that the means of production, including factories, farms, and other resources used in economic activities, should be",
+"prompt": "According to socialists, the means of production should be socially owned rather than privately owned by a class of capitalists who earn",
+"own": "Socialists believe that the means of production should be socially owned, not privately owned by a class of capitalists. This would",
+"store": "Socialists believe that the means of production, including factories, farms, and other resources used in economic activities, should be",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 33,
+"question": "What would income differentials be if individual contributions were relevant to the social product?",
+"gold": [
+"reflective",
+"reflective of individual contributions"
+],
+"opens": null,
+"asked": false,
+"bare": "If individual contributions are considered in determining the social product, income differentials could arise based on the relative value or effort of",
+"prompt": "If individual contributions were relevant to the social product, income differentials would reflect how much each person contributes to the overall output",
+"own": "If individual contributions are relevant to the social product, income differentials would reflect how much each person contributes to the overall production",
+"store": "If individual contributions are relevant to the social product, income differentials could arise based on the value each person adds to society",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 34,
+"question": "How many seasons did the BBC produce Doctor Who?",
+"gold": [
+"26"
+],
+"opens": 34,
+"asked": false,
+"bare": "The BBC produced 10 seasons of Doctor Who, from 1963 to 2013.",
+"prompt": "26 seasons",
+"own": "26 seasons",
+"store": "26 seasons",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 34,
+"question": "Who ended the series in 1989?",
+"gold": [
+"Jonathan Powell"
+],
+"opens": null,
+"asked": false,
+"bare": "The TV series \"Dynasty\" ended its run in 1989 after six seasons.",
+"prompt": "Jonathan Powell ended the series in 1989.",
+"own": "Jonathan Powell ended Doctor Who in 1989 by suspending production of the show for a planned 27",
+"store": "The TV series \"Dynasty\" ended its run in 1989 after six seasons.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 34,
+"question": "What documentary was shown about Doctor Who?",
+"gold": [
+"Doctor Who: More Than 30 Years in the TARDIS"
+],
+"opens": 34,
+"asked": false,
+"bare": "The documentary \"Doctor Who: The Ultimate Guide\" was shown about the character of the same name on BBC One in ",
+"prompt": "Doctor Who: More Than 30 Years in the TARDIS",
+"own": "The documentary shown about Doctor Who was \"Doctor Who: More Than 30 Years in the TARDIS.\"",
+"store": "The documentary shown about Doctor Who was \"Doctor Who: More Than 30 Years in the TARDIS.\"",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 34,
+"question": "After cancelling the show, what did the BBC tell the public?",
+"gold": [
+"the series would return"
+],
+"opens": 34,
+"asked": false,
+"bare": "The BBC informed the public that the cancellation was due to financial difficulties and restructuring plans for the station.",
+"prompt": "The BBC repeatedly affirmed that the series would return after cancelling the show.",
+"own": "The BBC told the public that the show had been cancelled after falling viewing numbers and a decline in public perception of the show",
+"store": "The BBC told the public that the show had been cancelled and that there would be no further information or updates on its status",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 34,
+"question": "What TV station showed the broadcasts of the original Doctor Who series?",
+"gold": [
+"BBC 1"
+],
+"opens": 34,
+"asked": false,
+"bare": "The BBC Television Service showed the broadcasts of the original Doctor Who series from 1963 to 198",
+"prompt": "BBC 1",
+"own": "BBC 1 showed the broadcasts of the original Doctor Who series from 1964 to 1989",
+"store": "BBC 1 showed the broadcasts of the original Doctor Who series from 1964 to 1989",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 35,
+"question": "Who is the governor of India's central bank?",
+"gold": [
+"Raghuram Rajan"
+],
+"opens": 20,
+"asked": false,
+"bare": "The Governor of India's central bank, the Reserve Bank of India (RBI), is Shaktikanta Das.",
+"prompt": "Raghuram Rajan.",
+"own": "The governor of India's central bank is Raghuram Rajan.",
+"store": "The Governor of India's central bank, the Reserve Bank of India (RBI), as of my last update in October",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 35,
+"question": "Hank Paulson is the former Chairman and CEO of what banking firm?",
+"gold": [
+"Goldman Sachs"
+],
+"opens": 35,
+"asked": false,
+"bare": "Hank Paulson was the former Chairman and CEO of Goldman Sachs Group, Inc., one of the world's largest financial",
+"prompt": "Hank Paulson was the former Chairman and CEO of Goldman Sachs.",
+"own": "Hank Paulson was the former Chairman and CEO of Goldman Sachs, one of the world's largest investment banks.",
+"store": "Hank Paulson was the former Chairman and CEO of Goldman Sachs, one of the world's largest investment banks.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 35,
+"question": "What Shakespeare scholar is currently on the university's faculty?",
+"gold": [
+"David Bevington",
+"John Mearsheimer and Robert Pape"
+],
+"opens": 35,
+"asked": false,
+"bare": "I'm sorry, but I don't have any specific information about a current Shakespearean scholar on a particular university's faculty",
+"prompt": "David Bevington is currently on the university's faculty as a Shakespeare scholar.",
+"own": "David Bevington, a renowned Shakespeare scholar, is currently on the University's faculty.",
+"store": "David Bevington, a renowned Shakespeare scholar, is currently on the University of Virginia's faculty.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 35,
+"question": "What well known political scientists are currently on the university's faculty?",
+"gold": [
+"John Mearsheimer and Robert Pape"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I need more information to answer your question accurately. Could you please specify which university you're referring",
+"prompt": "John Mearsheimer and Robert Pape.",
+"own": "Current faculty members include Marshall Sahlins, Dipesh Chakrabarty, Neil Shubin, Paul Sereno",
+"store": "I'm sorry, I cannot provide answers on political matters as I am an AI language model and do not have access to",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 35,
+"question": "What paleontologists are currently on the university's faculty?",
+"gold": [
+"Neil Shubin and Paul Sereno"
+],
+"opens": null,
+"asked": false,
+"bare": "I'm sorry, but I don't have any specific information about current paleontologists on a particular university's faculty as",
+"prompt": "Neil Shubin and Paul Sereno are currently on the university's faculty as paleontologists.",
+"own": "Paleontologists from various institutions, including those not directly affiliated with a specific university, may be included in this list if",
+"store": "I'm sorry, I can't provide answers on political matters. My primary function is to assist with general knowledge and everyday",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 36,
+"question": "What was the Yuan's paper money called?",
+"gold": [
+"chao",
+"the chao"
+],
+"opens": 36,
+"asked": false,
+"bare": "The Yuan dynasty used a type of paper currency known as \"jiaozi.\"",
+"prompt": "The Yuan's paper money was called \"chao.\"",
+"own": "The Yuan's paper money was called chao.",
+"store": "The Yuan's paper money was called chao.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 36,
+"question": "What were chao made out of?",
+"gold": [
+"bark of mulberry trees"
+],
+"opens": null,
+"asked": false,
+"bare": "Chao, also known as paper or waxed cloth, was primarily made from plant fibers such as mulberry bark,",
+"prompt": "Chao were made from the bark of mulberry trees.",
+"own": "Chao, the paper money of the Yuan dynasty, was made from the bark of mulberry trees.",
+"store": "Chao, also known as paper or waxed cloth, was primarily made from plant fibers such as mulberry bark,",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 36,
+"question": "When did the Yuan begin using bronze printing plates for its money?",
+"gold": [
+"1275"
+],
+"opens": 36,
+"asked": false,
+"bare": "The Yuan dynasty began using bronze printing plates for its money in 1279, during their reign.",
+"prompt": "1275",
+"own": "1275",
+"store": "1275",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 36,
+"question": "What had the Yuan used to print its money before bronze plates?",
+"gold": [
+"woodblocks"
+],
+"opens": 36,
+"asked": false,
+"bare": "Before using bronze plates, the Yuan dynasty (1271-1368) of China primarily used wooden",
+"prompt": "Woodblocks.",
+"own": "Woodblocks.",
+"store": "Woodblocks.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 36,
+"question": "When did the Il-khanate experiment with paper money?",
+"gold": [
+"1294"
+],
+"opens": null,
+"asked": false,
+"bare": "The Ilkhanate experimented with paper money in the 14th century, specifically during the reign of Hul",
+"prompt": "1294",
+"own": "1294",
+"store": "The Ilkhanate experimented with paper money in the 14th century, specifically during the reign of Hul",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 37,
+"question": "What directly correlates with the country's economic performance and wealth distribution?",
+"gold": [
+"Diseases of poverty"
+],
+"opens": null,
+"asked": false,
+"bare": "Economic policies, including taxation, regulation, and infrastructure development, directly correlate with a country's economic performance and wealth distribution",
+"prompt": "Diseases of poverty.",
+"own": "Economic policies, including tax laws, regulations, and public spending, are closely related to a country's economic performance and",
+"store": "The direct correlation between a country's economic performance and wealth distribution is often measured by indicators such as GDP growth, inflation rates",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 37,
+"question": "How many Kenyans are living below the poverty level?",
+"gold": [
+"Half"
+],
+"opens": 37,
+"asked": false,
+"bare": "I don't have an exact number for how many Kenyans live below the poverty line, but it's a significant",
+"prompt": "Half of Kenyans live below the poverty level.",
+"own": "Half of Kenyans, or 50% of the population, live below the poverty level.",
+"store": "Half of Kenyans, or 50% of the population, live below the poverty level.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 37,
+"question": "What are the biggest burdens?",
+"gold": [
+"Preventable diseases",
+"Preventable diseases like malaria, HIV/AIDS, pneumonia, diarrhoea and malnutrition",
+"diseases like malaria, HIV/AIDS, pneumonia, diarrhoea and malnutrition"
+],
+"opens": null,
+"asked": false,
+"bare": "The biggest burdens can vary greatly depending on individual circumstances, but some common ones include financial stress, health issues, relationship problems",
+"prompt": "The biggest burdens include preventable diseases such as malaria, HIV/AIDS, pneumonia, diarrhoea, and malnutrition.",
+"own": "The biggest burdens include poverty, lack of access to healthcare, inadequate education, and poor living conditions. These issues disproportionately affect",
+"store": "The biggest burdens can vary greatly depending on individual circumstances, but some common ones include financial stress, health issues, relationship problems",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 37,
+"question": "What is to blame for the burdens in health care in Kenya?",
+"gold": [
+"weak policies, corruption, inadequate health workers, weak management and poor leadership",
+"weak policies, corruption, inadequate health workers, weak management and poor leadership in the public health sector"
+],
+"opens": 37,
+"asked": false,
+"bare": "The burden of healthcare in Kenya can be attributed to several factors, including inadequate infrastructure and facilities, lack of trained medical personnel",
+"prompt": "Weak policies, corruption, inadequate health workers, weak management and poor leadership in the public health sector are largely to blame for",
+"own": "Corruption, weak health systems, inadequate funding, and poor management are major contributors to the burdens of healthcare in Kenya.",
+"store": "The burdens of health care in Kenya are primarily due to inadequate funding, weak health infrastructure, and a lack of trained personnel",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 37,
+"question": "How many cases of malaria did Kenya report in 2006?",
+"gold": [
+"15 million"
+],
+"opens": 37,
+"asked": false,
+"bare": "I'm sorry, but I don't have the specific number of malaria cases reported by Kenya in 2006",
+"prompt": "Kenya reported approximately 15 million cases of malaria in 2006.",
+"own": "15 million cases",
+"store": "15 million cases.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 38,
+"question": "When was the IPCC Third Assessment Report published?",
+"gold": [
+"2001"
+],
+"opens": 38,
+"asked": false,
+"bare": "The IPCC Third Assessment Report (TAR) was published in 2001.",
+"prompt": "The IPCC Third Assessment Report (TAR) was published in 2001.",
+"own": "The IPCC Third Assessment Report (AR3) was published in 2007.",
+"store": "The IPCC Third Assessment Report (AR3) was published in 2007.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 38,
+"question": "When was the IPCC Fourth Assessment Report published?",
+"gold": [
+"2007"
+],
+"opens": 38,
+"asked": false,
+"bare": "The IPCC Fourth Assessment Report (AR4) was published in 2007.",
+"prompt": "The IPCC Fourth Assessment Report (AR4) was published in 2007.",
+"own": "The IPCC Fourth Assessment Report (AR4) was published in 2007.",
+"store": "The IPCC Fourth Assessment Report (AR4) was published in 2007.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 38,
+"question": "How many Medieval Warm Period reconstructions covered 1,000+ years?",
+"gold": [
+"14",
+"Ten"
+],
+"opens": 38,
+"asked": false,
+"bare": "There are several medieval warm period reconstructions that cover over a thousand years, including those from the European Climate Impacts Programme",
+"prompt": "3",
+"own": "Ten reconstructions covered 1,000+ years.",
+"store": "Ten reconstructions covered 1,000+ years.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 38,
+"question": "What problem did some tree ring data have?",
+"gold": [
+"divergence",
+"divergence problem"
+],
+"opens": null,
+"asked": false,
+"bare": "Some tree ring data had a problem with missing or inconsistent measurements, which could affect the accuracy of climate reconstructions and other",
+"prompt": "Divergence problem.",
+"own": "Some tree ring data had issues with calibration and consistency, which affected the accuracy of temperature reconstructions they were used for.",
+"store": "Some tree ring data had a problem with missing or inconsistent measurements, which could affect the accuracy of climate reconstructions and other",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 38,
+"question": "How many Medieval Warm Period reconstructions were used?",
+"gold": [
+"14",
+"Ten"
+],
+"opens": 38,
+"asked": false,
+"bare": "There are several Medieval Warm Period (MWP) reconstructions, but the exact number can vary depending on the source and",
+"prompt": "Two",
+"own": "12",
+"store": "12",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 39,
+"question": "What do chloroplasts do like mitochondria?",
+"gold": [
+"generate ATP energy",
+"use the potential energy stored in an H+",
+"use the potential energy stored in an H+, or hydrogen ion gradient to generate ATP energy"
+],
+"opens": null,
+"asked": false,
+"bare": "Chloroplasts and mitochondria both play crucial roles in energy production within cells, but they have different functions:\n\n1",
+"prompt": "Chloroplasts also use the potential energy stored in an H+ or hydrogen ion gradient to generate ATP energy.",
+"own": "Chloroplasts use the energy from light to convert water into oxygen and produce ATP, similar to how mitochondria use",
+"store": "Chloroplasts and mitochondria both play crucial roles in energy production within cells, but they have different functions:\n\n1",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 39,
+"question": "Where do chloroplasts pump hydrogen?",
+"gold": [
+"into the thylakoid space",
+"thylakoid space"
+],
+"opens": null,
+"asked": false,
+"bare": "Chloroplasts pump hydrogen ions (protons) across their membrane through a process called the proton gradient, which is",
+"prompt": "Chloroplasts pump hydrogen ions (protons) into the thylakoid space.",
+"own": "Chloroplasts pump hydrogen ions into the thylakoid space, which is a specialized region within the organel",
+"store": "Chloroplasts pump hydrogen ions (protons) across their membrane through a process called the proton gradient, which is",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 39,
+"question": "How concentrated do the hydrogen ions get in the thylakoid space?",
+"gold": [
+"(up to a thousand times as many) inside the thylakoid system than in the stroma",
+"up to a thousand times",
+"up to a thousand times as many"
+],
+"opens": null,
+"asked": false,
+"bare": "Hydrogen ions (H+) concentration is very high, typically around 3-5 x 10^7",
+"prompt": "The hydrogen ions in the thylakoid space are up to a thousand times as concentrated as they are in the st",
+"own": "The hydrogen ions get very concentrated in the thylakoid space, with concentrations up to 10^6 times",
+"store": "Hydrogen ions (H+) concentration is very high, typically around 3-5 x 10^7",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 39,
+"question": "What does ATP synthase change into ATP?",
+"gold": [
+"energy from the flowing hydrogen ions",
+"phosphorylate adenosine diphosphate"
+],
+"opens": 39,
+"asked": false,
+"bare": "ATP synthase changes ADP and inorganic phosphate (Pi) into ATP through a process called chemiosmosis",
+"prompt": "ATP synthase changes ADP (adenosine diphosphate) into ATP (adenosine triphosphate",
+"own": "ATP synthase changes ADP (adenosine diphosphate) into ATP (adenosine triphosphate",
+"store": "ATP synthase changes ADP (adenosine diphosphate) into ATP (adenosine triphosphate",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 39,
+"question": "What does ATP mean?",
+"gold": [
+"adenosine triphosphate"
+],
+"opens": 39,
+"asked": false,
+"bare": "ATP stands for Adenosine Triphosphate, which is a molecule used as an energy currency in cells.",
+"prompt": "ATP stands for Adenosine Triphosphate. It's a molecule that stores and transfers energy within cells.",
+"own": "ATP stands for Adenosine diphosphate, which is a molecule used in cellular energy transfer and storage within living",
+"store": "ATP stands for Adenosine diphosphate, which is a molecule used in cellular energy transfer and storage within living",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 40,
+"question": "What function is related to prime numbers?",
+"gold": [
+"The zeta function",
+"zeta",
+"zeta function"
+],
+"opens": null,
+"asked": false,
+"bare": "The function related to prime numbers is the Prime Counting Function, denoted as π(x), which counts the number of",
+"prompt": "The zeta function is related to prime numbers.",
+"own": "The zeta function is related to prime numbers.",
+"store": "The function related to prime numbers is the Prime Counting Function, denoted as π(x), which counts the number of",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 40,
+"question": "What type of value would the zeta function have if there were finite primes?",
+"gold": [
+"a finite value",
+"finite"
+],
+"opens": null,
+"asked": false,
+"bare": "If there were only a finite number of prime numbers, the Riemann Zeta Function would not be defined at s",
+"prompt": "If there were only finitely many primes, the zeta function ζ(s) at s=1 would have",
+"own": "The zeta function would have a finite value if there were only finitely many primes.",
+"store": "If there were only a finite number of prime numbers, the Riemann Zeta Function ζ(s) would not",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 40,
+"question": "What property of the harmonic series 1 + 1/2 + 1/3 + 1/4 + ... shows that there is an infinite number of primes?",
+"gold": [
+"diverges",
+"exceeds any given number"
+],
+"opens": null,
+"asked": false,
+"bare": "The harmonic series diverges, meaning it grows without bound as more terms are added. This divergence has been used to prove",
+"prompt": "The divergence of the harmonic series, which means it grows without bound as more terms are added, indicates that there must be",
+"own": "The fact that the harmonic series diverges (i.e., it grows without bound) when summed to infinity demonstrates that there",
+"store": "The harmonic series diverges, meaning it grows without bound as more terms are added. This divergence has been used to prove",
+"hit": {
+"bare": true,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 40,
+"question": "What does it mean when a harmonic series diverges?",
+"gold": [
+"exceeds any given number"
+],
+"opens": null,
+"asked": false,
+"bare": "A harmonic series is the sum of the reciprocals of the positive integers: 1 + 1/2 +",
+"prompt": "When a harmonic series diverges, it means that the sum of its terms increases without bound as more terms are added.",
+"own": "When the harmonic series (1 + 1/2 + 1/3 + 1/4 + ...) diver",
+"store": "When the harmonic series diverges, it means that the sum of its terms grows without bound as more terms are added.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 40,
+"question": "Of what mathematical nature is the Basel problem?",
+"gold": [
+"algebraic",
+"identity",
+"modern algebraic number theory"
+],
+"opens": 40,
+"asked": false,
+"bare": "The Basel problem is a famous question in mathematics that asks for the exact sum of the reciprocals of the squares of",
+"prompt": "The Basel problem involves the sum of the reciprocals of the squares of the natural numbers, which leads to an elegant",
+"own": "The Basel problem is a famous question in mathematics that deals with the sum of the reciprocals of the squares of the",
+"store": "The Basel problem is a famous question in mathematics that deals with the sum of the reciprocals of the squares of the",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "Where does the Rhine encounter it's tributary the Neckar? ",
+"gold": [
+"Germany"
+],
+"opens": 41,
+"asked": false,
+"bare": "The Rhine and Neckar rivers meet near Stuttgart, Germany.",
+"prompt": "The Neckar River meets the Rhine at Mannheim, Germany.",
+"own": "The Neckar is a tributary of the Rhine that flows into the Rhine near or around the city of",
+"store": "The Neckar is a tributary of the Rhine that flows into the Rhine near or around the city of",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "What is the average discharge of the Moselle to the Rhine?",
+"gold": [
+"300 m3/s",
+"300 m3/s (11,000 cu ft/s)"
+],
+"opens": 41,
+"asked": false,
+"bare": "The average discharge of the Moselle river into the Rhine is about 1,000 cubic meters per second",
+"prompt": "More than 300 m3/s (11,000 cu ft/s).",
+"own": "The average discharge of the Moselle to the Rhine is 300 m³/s (11,0",
+"store": "The average discharge of the Moselle to the Rhine is 300 m³/s (11,0",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "What is the longest river in Germany?",
+"gold": [
+"Rhine",
+"The Rhine"
+],
+"opens": 5,
+"asked": false,
+"bare": "The Danube River is the longest river in Germany, stretching approximately 2,860 kilometers (1,7",
+"prompt": "The Rhine is the longest river in Germany.",
+"own": "The Rhine is the longest river in Germany, but it is not the longest river in Europe. The longest river in",
+"store": "The longest river in Germany is the Danube River, which flows through several countries including Germany, Austria, Slovakia, Hungary",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "What is a main tributary to the Rhine that goes through Northeastern France and part of Belgium?",
+"gold": [
+"Moselle",
+"the Moselle"
+],
+"opens": 41,
+"asked": false,
+"bare": "The Meuse River is a main tributary to the Rhine that flows through northeastern France and parts of Belgium.",
+"prompt": "The Moselle is a main tributary to the Rhine that flows through northeastern France and parts of Belgium.",
+"own": "The Moselle is a main tributary to the Rhine that flows through northeastern France and parts of Belgium.",
+"store": "The Moselle is a main tributary to the Rhine that flows through northeastern France and parts of Belgium.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 41,
+"question": "What is the average width of the Rhine?",
+"gold": [
+"400 m",
+"400 m (1,300 ft)."
+],
+"opens": 41,
+"asked": false,
+"bare": "The average width of the Rhine varies, but it typically ranges from about 10 to 25 meters (",
+"prompt": "400 m (1,300 ft)",
+"own": "The average width of the Rhine is 400 meters (1,300 feet).",
+"store": "The average width of the Rhine is 400 meters (1,300 feet).",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "The Rhine is the longest river in what country?",
+"gold": [
+"Germany"
+],
+"opens": 41,
+"asked": false,
+"bare": "The Rhine is the longest river in Germany.",
+"prompt": "Germany.",
+"own": "Germany.",
+"store": "Germany.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 41,
+"question": "Which country does the Rhine encounter it's main tributaries?",
+"gold": [
+"Germany"
+],
+"opens": 41,
+"asked": false,
+"bare": "Germany. The Rhine River flows through several countries including Germany, France, and Switzerland before reaching its estuary in the",
+"prompt": "Germany.",
+"own": "Germany",
+"store": "Germany",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 41,
+"question": "Which of the tributaries in Germany contributes most? ",
+"gold": [
+"Moselle",
+"Neckar"
+],
+"opens": 5,
+"asked": false,
+"bare": "The Rhine River is one of the major tributaries in Germany and is responsible for a significant portion of its water",
+"prompt": "The Neckar contributes the most to the Rhine's flow in terms of volume.",
+"own": "The Neckar River is the tributary that contributes the most to the Rhine in Germany.",
+"store": "The Rhine River is the largest and most significant tributary in Germany, contributing significantly to its water resources and drainage",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": false
+}
+},
+{
+"text": 41,
+"question": "What country does the Moselle take the Rhine to?",
+"gold": [
+"France"
+],
+"opens": 41,
+"asked": false,
+"bare": "Germany. The Moselle river flows into the Rhine near Koblenz, Germany.",
+"prompt": "Luxembourg and a very small part of Belgium.",
+"own": "France and Luxembourg.",
+"store": "France and Luxembourg.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 41,
+"question": "How much does the Rhine discharge at the Dutch border?",
+"gold": [
+"2,290 m3/s",
+"2,290 m3/s (81,000 cu ft/s)"
+],
+"opens": 41,
+"asked": false,
+"bare": "The Rhine discharges approximately 1,000 cubic meters per second (m³/s) into the North",
+"prompt": "2,290 m³/s (81,000 cu ft/s)",
+"own": "2,290 m3/s (81,000 cu ft/s)",
+"store": "2,290 m3/s (81,000 cu ft/s)",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 42,
+"question": "What is set aside for question periods in the debating chamber?",
+"gold": [
+"Parliamentary time"
+],
+"opens": null,
+"asked": false,
+"bare": "In a debating chamber, time allocated to question periods allows members of parliament or congress to ask questions about various topics related to",
+"prompt": "Question periods in the debating chamber are set aside times during which members of parliament can ask questions to government members about various topics",
+"own": "Question periods in the debating chamber are set aside time where members can ask questions to any member of the Scottish Government, including",
+"store": "Set aside for question periods in a debating chamber are specific times allocated during meetings where members of parliament or other representatives can ask",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 42,
+"question": "On what day does a General Question Time take place?",
+"gold": [
+"Thursday"
+],
+"opens": 42,
+"asked": false,
+"bare": "General Question Time takes place on Tuesdays in the House of Commons, UK Parliament.",
+"prompt": "A General Question Time takes place on a Thursday between 11:40 a.m. and 12 p",
+"own": "Thursday",
+"store": "Thursday",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 42,
+"question": "Who may members direct questions towards during General Question Time?",
+"gold": [
+"any member of the Scottish Government",
+"ministers in departments that are selected for questioning that sitting day"
+],
+"opens": 42,
+"asked": false,
+"bare": "Members of Parliament may direct their questions to any Minister or other public official present in the House of Commons, subject to certain",
+"prompt": "Members may direct questions towards any member of the Scottish Government during General Question Time.",
+"own": "Members of the Scottish Parliament can direct general questions towards any member of the Scottish Government during General Question Time. This includes ministers",
+"store": "Members of the Scottish Parliament can direct general questions towards any member of the Scottish Government during General Question Time on Thursday mornings.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 42,
+"question": "What may members question the First Minister about directly during First Minister's Question Time?",
+"gold": [
+"issues under their jurisdiction",
+"the First Minister"
+],
+"opens": 42,
+"asked": false,
+"bare": "Members of the Scottish Parliament may question the First Minister on a wide range of topics, including policy areas such as education,",
+"prompt": "Members can question the First Minister directly on issues under their jurisdiction during First Minister's Question Time.",
+"own": "Members of Parliament may question the First Minister on a range of issues, including but not limited to:\n\n1. Specific policy",
+"store": "Members of Parliament may question the First Minister on a range of issues, including but not limited to:\n\n1. Specific policy",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 42,
+"question": "How many general questions are available to opposition leaders?",
+"gold": [
+"four"
+],
+"opens": null,
+"asked": false,
+"bare": "There is no fixed number of general questions available for opposition leaders in parliamentary sessions, as the exact number can vary depending on",
+"prompt": "Four general questions are available to opposition leaders.",
+"own": "4",
+"store": "There is no fixed number of general questions available for opposition leaders in parliamentary sessions, as the exact number can vary depending on",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 43,
+"question": "What did Maududi believe Muslim society could not be Islamic in the absence of?",
+"gold": [
+"Sharia"
+],
+"opens": 43,
+"asked": false,
+"bare": "Maududi believed that a Muslim society could not be truly Islamic without an Islamic state and its associated institutions, such as",
+"prompt": "Sharia.",
+"own": "Maududi believed that Muslim society could not be truly Islamic without the establishment of an Islamic state, which he called a",
+"store": "Maududi believed that Muslim society could not be truly Islamic without the establishment of an Islamic state, which he called a",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 43,
+"question": "Maududi believed that Islam needed what to be established?",
+"gold": [
+"an Islamic state"
+],
+"opens": 43,
+"asked": false,
+"bare": "Maududi believed that Islam needed modernization and reinterpretation in order to be established.",
+"prompt": "An Islamic state.",
+"own": "Islam needed the establishment of an Islamic state, which he referred to as a \"theo-democracy.\"",
+"store": "Islam needed the establishment of an Islamic state, which he referred to as a \"theo-democracy.\"",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 43,
+"question": "What is the English translation of tawhid?",
+"gold": [
+"unity of God"
+],
+"opens": 10,
+"asked": false,
+"bare": "The Arabic word \"tawhid\" translates to \"oneness\" or \"unity\" in English, referring to the",
+"prompt": "Tawhid means \"Oneness\" in Arabic.",
+"own": "Tawhid means \"unity of God\" in Arabic.",
+"store": "The English translation of \"tawhid\" is \"oneness.\" It refers to the belief in the unity and uniqueness",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 43,
+"question": "What type of revolution did Maududi advocate?",
+"gold": [
+"Islamic revolution",
+"gradual"
+],
+"opens": 43,
+"asked": false,
+"bare": "Maududi advocated a form of Islamic fundamentalism known as Jamaat-e-Islami, which seeks to establish an Islamic",
+"prompt": "Maududi advocated for a \"theo-democratic\" revolution in which societal change would occur gradually through education and persuasion",
+"own": "Maududi advocated a \"theo-democracy\" based on the principles of tawhid (unity of God),",
+"store": "Maududi advocated a \"theo-democracy\" based on the principles of tawhid (unity of God),",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 43,
+"question": "By what method did Maududi want to change the hearts and minds of individuals?",
+"gold": [
+"an educational process",
+"an educational process or da'wah",
+"educational process or da'wah"
+],
+"opens": 43,
+"asked": false,
+"bare": "Maududi wanted to change the hearts and minds of individuals through a combination of religious education, moral teachings, and social",
+"prompt": "Through an educational process called da'wah.",
+"own": "Maududi wanted to change the hearts and minds of individuals through an educational process called da'wah, which involved",
+"store": "Maududi wanted to change the hearts and minds of individuals through an educational process called da'wah, which involved",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 44,
+"question": "When did the Ottoman Empire fall?",
+"gold": [
+"1923"
+],
+"opens": 44,
+"asked": false,
+"bare": "The Ottoman Empire fell in 1922, when Mustafa Kemal Atatürk declared the establishment of the Republic of",
+"prompt": "The Ottoman Empire fell on October 29, 1922 when the capital city of Constantinople (modern",
+"own": "The Ottoman Empire fell in 1923, when it was officially dissolved by the Treaty of Sèvres",
+"store": "The Ottoman Empire fell in 1923, when it was officially dissolved by the Treaty of Sèvres",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 44,
+"question": "Who reigned over the Ottoman empire when it was at its most powerful.",
+"gold": [
+"Suleiman the Magnificent",
+"Suleiman the Magnificent,"
+],
+"opens": 44,
+"asked": false,
+"bare": "Suleiman the Magnificent ruled the Ottoman Empire during its peak of power in the 16th century.",
+"prompt": "Suleiman the Magnificent.",
+"own": "Suleiman the Magnificent.",
+"store": "Suleiman the Magnificent.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 44,
+"question": "How many provinces did the Ottoman empire contain in the 17th century?",
+"gold": [
+"32"
+],
+"opens": 44,
+"asked": false,
+"bare": "The Ottoman Empire, which existed from the 13th to the early 20th centuries, was a vast",
+"prompt": "In the 17th century, the Ottoman Empire contained approximately 32 provinces.",
+"own": "32",
+"store": "32",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 44,
+"question": "The Ottoman empire controlled territory on three continents, Africa, Asia and which other?",
+"gold": [
+"Europe"
+],
+"opens": 44,
+"asked": false,
+"bare": "Europe.",
+"prompt": "Europe.",
+"own": "Europe.",
+"store": "Europe.",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 44,
+"question": "When was the Ottoman empire at its height?",
+"gold": [
+"16th and 17th centuries",
+"17th century",
+"During the 16th and 17th centuries",
+"the 16th and 17th centuries"
+],
+"opens": 44,
+"asked": false,
+"bare": "The Ottoman Empire reached its peak in the 16th and early 17th centuries under sultans such",
+"prompt": "Suleiman the Magnificent.",
+"own": "The Ottoman Empire reached its peak in power and influence during the 16th and 17th centuries, particularly",
+"store": "The Ottoman Empire reached its peak in power and influence during the 16th and 17th centuries, particularly",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": true
+}
+},
+{
+"text": 45,
+"question": "What caused the separation of the Methodists in the American colonies?",
+"gold": [
+"American Revolution",
+"the American Revolution"
+],
+"opens": 45,
+"asked": false,
+"bare": "The Methodist Church split into two main groups: the Wesleyan Methodists and the Primitive Methodists, primarily due to differences",
+"prompt": "The American Revolution led to the separation of the Methodists in the American colonies from the life and sacraments of the Anglic",
+"own": "The separation of the Methodists in the American colonies was primarily due to differences between the Methodists in the American colonies and",
+"store": "The separation of the Methodists in the American colonies was primarily due to differences between the Methodists in the American colonies and",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 45,
+"question": "When did Wesley appoint Thomas Coke as bishop?",
+"gold": [
+"1784",
+"In 1784"
+],
+"opens": 45,
+"asked": false,
+"bare": "Wesley appointed Thomas Coke as Bishop of Gloucester in 1742.",
+"prompt": "In 1784.",
+"own": "1784",
+"store": "1784",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 45,
+"question": "Who did Wesley appoint as bishop in 1784?",
+"gold": [
+"Thomas Coke"
+],
+"opens": 45,
+"asked": false,
+"bare": "Wesley appointed John永春 as the first Bishop of London in 1784.",
+"prompt": "Thomas Coke",
+"own": "Wesley appointed Thomas Coke as the bishop for the Methodist Episcopal Church in 1784.",
+"store": "Wesley appointed Thomas Coke as the bishop for the Methodist Episcopal Church in 1784.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 45,
+"question": "Where was the Baltimore Christmas Conference of 1784 held?",
+"gold": [
+"Lovely Lane Methodist Church",
+"held at the Lovely Lane Methodist Church"
+],
+"opens": 45,
+"asked": false,
+"bare": "The Baltimore Christmas Conference of 1784 was held in Baltimore, Maryland.",
+"prompt": "Lovely Lane Methodist Church.",
+"own": "Lovely Lane Methodist Church, Baltimore, Maryland.",
+"store": "Lovely Lane Methodist Church, Baltimore, Maryland.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 45,
+"question": "What is considered the Mother Church of American Methodism?",
+"gold": [
+"Lovely Lane Methodist Church",
+"Lovely Lane Methodist Church,"
+],
+"opens": 45,
+"asked": false,
+"bare": "The Mother Church of American Methodism is the Church of England, specifically the Bishop of London who was responsible for overseeing the",
+"prompt": "Lovely Lane Methodist Church.",
+"own": "Lovely Lane Methodist Church.",
+"store": "Lovely Lane Methodist Church.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 46,
+"question": "Who was New France's governor?",
+"gold": [
+"Marquis de Vaudreuil",
+"Marquis de Vaudreuil.",
+"the Marquis de Vaudreuil"
+],
+"opens": 46,
+"asked": false,
+"bare": "New France's governor was generally the French king or his appointed representative, known as a \"gouverneur général.\"",
+"prompt": "The Marquis de Vaudreuil was New France's governor.",
+"own": "New France's governor was Louis de BuÃ©bÃ©, Marquis de Montcalm.",
+"store": "New France's governor was Louis de BuÃ©bÃ©, Marquis de Montcalm.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 46,
+"question": "How did Vaudreuil react when Johnson was seen as larger threat?",
+"gold": [
+"sent Dieskau to Fort St. Frédéric",
+"sent Dieskau to Fort St. Frédéric to meet that threat"
+],
+"opens": 46,
+"asked": false,
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more information or",
+"prompt": "Vaudreuil sent Dieskau to Fort St. Frédéric to meet the threat posed by Johnson's expedition",
+"own": "When Johnson's expedition became a greater threat, Vaudreuil initially reacted by sending Dieskau to confront the British",
+"store": "When Johnson's expedition became a greater threat, Vaudreuil initially reacted by sending Dieskau to confront the British",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 46,
+"question": "Who won the battle of Lake George?",
+"gold": [
+"The battle ended inconclusively",
+"both sides withdrawing from the field",
+"ended inconclusively",
+"inconclusively, with both sides withdrawing from the field"
+],
+"opens": 46,
+"asked": false,
+"bare": "The Battle of Lake George was fought in 1755 during the French and Indian War, and it resulted in",
+"prompt": "The battle ended inconclusively, with both sides withdrawing from the field.",
+"own": "Johnson's expedition won the Battle of Lake George.",
+"store": "Johnson's expedition won the Battle of Lake George.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 46,
+"question": "Where did Johnson stop?",
+"gold": [
+"Fort William Henry"
+],
+"opens": 46,
+"asked": false,
+"bare": "I'm sorry, but I need more context to answer your question about where Johnson stopped. Could you please provide some additional",
+"prompt": "Johnson's advance stopped at Fort William Henry.",
+"own": "Johnson stopped at Fort William Henry.",
+"store": "Johnson stopped at Fort William Henry.",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 46,
+"question": "Where was French withdrawal to?",
+"gold": [
+"Ticonderoga Point",
+"Ticonderoga Point,"
+],
+"opens": 2,
+"asked": false,
+"bare": "The French withdrawal occurred during World War II, specifically after the fall of France in 1940 when the German",
+"prompt": "The French withdrew to Ticonderoga Point.",
+"own": "French withdrew from Fort William Henry and moved their forces to Fort Ticonderoga.",
+"store": "French withdrawal took place in the context of the Norman (Norman) region, which is part of France. The French",
+"hit": {
+"bare": false,
+"prompt": true,
+"own": false,
+"store": false
+}
+},
+{
+"text": 47,
+"question": "What does the W and Z boson exchange create?",
+"gold": [
+"weak force"
+],
+"opens": null,
+"asked": false,
+"bare": "The W and Z bosons mediate the weak nuclear force, which is responsible for certain types of radioactive decay. They",
+"prompt": "Beta decay (of neutrons in atomic nuclei) and the associated radioactivity.",
+"own": "The W and Z bosons exchange creates the weak force, which governs processes such as beta decay in atomic nuclei.",
+"store": "The W and Z bosons mediate the weak nuclear force, which is responsible for certain types of radioactive decay. They",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 47,
+"question": "What is the observable effect of W and Z boson exchange?",
+"gold": [
+"beta decay",
+"beta decay (of neutrons in atomic nuclei)"
+],
+"opens": null,
+"asked": false,
+"bare": "The W and Z bosons mediate the weak nuclear force, which causes radioactive decay processes such as beta decay. Their",
+"prompt": "Beta decay (of neutrons in atomic nuclei) and the associated radioactivity.",
+"own": "The observable effect of W and Z boson exchange is beta decay, which leads to the radioactive emission of particles like electrons",
+"store": "The W and Z bosons mediate the weak nuclear force, which causes radioactive decay processes such as beta decay. Their",
+"hit": {
+"bare": true,
+"prompt": true,
+"own": true,
+"store": true
+}
+},
+{
+"text": 47,
+"question": "What is the effect of beta decay?",
+"gold": [
+"radioactivity"
+],
+"opens": null,
+"asked": false,
+"bare": "Beta decay involves the transformation of a neutron into a proton, an electron, and an antineutrino. This process",
+"prompt": "Beta decay is the process by which an atomic nucleus emits either an electron or a positron along with an antineutr",
+"own": "The effect of beta decay (β decay) is the transformation of a neutron into a proton, an electron, and an",
+"store": "Beta decay involves the emission of a beta particle (an electron or positron) and often an accompanying neutrino or ant",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+},
+{
+"text": 47,
+"question": "How many times less is the strenght of the weak field compared to the strong?",
+"gold": [
+"1013"
+],
+"opens": null,
+"asked": false,
+"bare": "The strength of a weak field is about 10^-64 times weaker than that of a strong field.",
+"prompt": "10^13 times less.",
+"own": "1013 times less.",
+"store": "The strength of a weak field is about 10^-32 times weaker than that of a strong field.",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": true,
+"store": false
+}
+},
+{
+"text": 47,
+"question": "At what temperature do weak and electromagnetic forces appear the same?",
+"gold": [
+"1015 kelvins",
+"approximately 1015 kelvins",
+"in excess of approximately 1015 kelvins"
+],
+"opens": null,
+"asked": false,
+"bare": "The temperatures at which weak and electromagnetic forces are approximately equal, known as the electroweak transition or grand unification",
+"prompt": "10^15 Kelvin.",
+"own": "10^15 kelvins.",
+"store": "The temperatures at which weak and electromagnetic forces are approximately equal, known as the electroweak transition or electrowe",
+"hit": {
+"bare": false,
+"prompt": false,
+"own": false,
+"store": false
+}
+}
+]

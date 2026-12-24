@@ -4783,3 +4783,40 @@ Exam B, the CounterFact facts of entry 169 (`fresh175`): the 354 of 400 whose su
 One change was needed. The fallback trains on layers 20 to 25 whatever the network writes, and a part is served only on the network's layers, so a six-layer fallback part would lose four layers without a word. In these runs the fallback trains on 20 and 21. The package itself is not changed yet.
 
 Expected. A: the rule holds; paraphrase within 0.01 of 0.957, edit at least 0.985, the network alone above 0.929 on edit; 5 to 8 percent of the parts trained. B: two layers above both trained systems on paraphrase. On the 100 development facts, seen before the runs, two layers and six agree: joined edit 1.00 and paraphrase 0.98 for both, 2 and 3 parts trained.
+
+### Result (2026-12-25)
+
+**The rule of entry 178 holds with two layers**, all six conditions, and every expectation above held. Sources `weightsmith/progress_dev_exam.json` and `weightsmith/progress_dev_fresh.json`, one run each. Lower bounds one-sided 95 percent, in brackets.
+
+Exam A, 2000 facts:
+
+| | Six layers (entry 179) | Two layers |
+|---|---|---|
+| Joined, edit | 0.995 [0.992] | 0.993 [0.989] |
+| Joined, paraphrase | 0.957 [0.950] | 0.949 [0.941] |
+| Network alone, edit | 0.929 [0.919] | 0.939 [0.930] |
+| Network alone, paraphrase | 0.915 [0.905] | 0.927 [0.917] |
+| Same relation kept | 0.993 [0.990] | 0.993 [0.990] |
+| Same subject kept | 0.964 [0.957] | 0.963 [0.956] |
+| Unrelated kept | 1.000 [1.000] | 1.000 [1.000] |
+| Written, trained, rejected | 1863, 135, 2 | 1882, 116, 2 |
+| Seconds a write, median and mean | 0.090, 0.224 | 0.074, 0.234 |
+| Updates: new answer on edit, on paraphrase | 0.993, 0.920 | 0.993, 0.910 |
+| Removed facts back to the unedited string | 0.987 | 0.987 |
+
+State and answers were restored after the updates and after the last removal. Two minus six, paired, 95 percent intervals: network alone, paraphrase 0.012 [0.003, 0.020]; joined, paraphrase -0.009 [-0.017, -0.001].
+
+So the network is a little better and the whole a little worse. The loss is in the fallback, found afterwards: on the 1835 facts that needed no training in either run, paraphrase is 0.980 with two layers and 0.978 with six; on the 90 trained in both it is 0.444 against 0.667. Training a part by gradient on two layers is harder: 41 of the 116 needed the longer schedule, against 1 of 135.
+
+Exam B, 354 facts of `fresh175`:
+
+| System | A part | Edit | Paraphrase |
+|---|---|---|---|
+| 28 layers, trained, router (entry 171) | 373 KB | 0.997 [0.992] | 0.876 [0.848] |
+| 6 layers, trained, router (entry 170) | 144 KB | 1.000 [1.000] | 0.791 [0.754] |
+| RELIC, six layers | 147 KB with its key | 0.994 [0.986] | 0.961 [0.944] |
+| RELIC, two layers | 50 KB with its key | 0.994 [0.986] | 0.955 [0.935] |
+
+Two layers minus the 28-layer system on paraphrase: 0.079 [0.045]; minus the trained 6-layer system: 0.164 [0.124].
+
+Limits. All these facts had been read before with other systems. One-sentence English CounterFact facts, familiar relations, mostly familiar answers. The earlier systems are not compared here on zsRE, real paragraphs or wrong routes.

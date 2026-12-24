@@ -4384,3 +4384,27 @@ Decision rule, arm (a) with 2000 facts, lower bounds. The claim "RELIC writes a 
 Predictions. P1: paraphrase in [0.93, 0.97]. P2: edit at least 0.985. P3: same relation kept in [0.96, 0.99], same subject kept in [0.94, 0.97]. P4: 4 to 8 percent of the parts are trained and at most 1 percent of the facts are rejected. P5: joined minus network alone on paraphrase in [0.01, 0.04]. P6: a write takes less than 0.15 s in the median and less than 0.35 s in the mean. P7: after an update the new answer is said on at least 0.97 of the edit prompts and 0.85 of the paraphrases, the old one on at most 0.03 of either; revoking the updates restores the state hash and every answer. P8: arm (c) says the paraphrase on [0.70, 0.84] of its 400 facts, below arm (a) on the same facts. P9: the rule holds, with (v) the most likely to fail.
 
 Limits. One-sentence facts, English, CounterFact templates, relations seen in training, one base model, one seed. The check needs the prompt and the answer beside the text, so a text alone, such as a page of a book, cannot be checked this way. Updates use the stored prompt word for word. Turkish is not read; the key was trained in English and stayed shut for one of two Turkish facts tried. No comparison with Doc-to-LoRA.
+
+## 179. SS178 results: RELIC with the hypernetwork in it, on 2000 unseen facts (2026-12-24)
+
+Source: `weightsmith/exam_178.json` and `weightsmith/exam_178_old.json`, each run once at tag `prereg-ss178`. Means, with one-sided 95% lower bounds in brackets.
+
+| Arm | Facts | Edit | Paraphrase | Same relation kept | Same subject kept |
+|---|---|---|---|---|---|
+| Joined | 2000 | 0.995 [0.992] | 0.957 [0.950] | 0.993 [0.990] | 0.964 [0.957] |
+| Network alone | 2000 | 0.929 [0.919] | 0.915 [0.905] | 0.993 [0.990] | 0.964 [0.957] |
+| Without the network | 400 | 1.000 [1.000] | 0.803 [0.770] | 1.000 [1.000] | 0.940 [0.920] |
+
+On the 400 facts all arms share, paraphrase is 0.933 joined (2000 parts on), 0.890 for the network alone and 0.803 without the network. Joined minus without the network, paired: 0.130 [0.095]. This contrast has no decision rule.
+
+Decision rule: (i) 0.950 against 0.88, held; (ii) 0.992 against 0.97, held; (iii) 0.990 and 0.957 against 0.90, held; (iv) 1.000 against 0.98, held; (v) joined minus network alone on paraphrase 0.042 [0.034] against 0, held; (vi) 0.983 and 0.993 against 0.95, held. The claim of entry 178 is made: RELIC writes a fact in one checked pass, holds 2000 unseen facts together and removes them. It is made for one-sentence CounterFact facts of relations seen in training, and for one network.
+
+Writes. 1863 parts were written by the network, 135 were trained because the model did not say the answer, 2 facts were rejected because the key stayed shut for the edit prompt. No part failed on divergence. A write took 0.090 s in the median and 0.224 s in the mean; without the network 1.93 s and 2.05 s. On the 137 facts the check stopped, paraphrase is 0.701 joined and 0.117 for the network alone; on the other 1863 the two are 0.976 and 0.974. The gain of the joined system comes from the facts it checks out.
+
+Updates, 300 facts. The new answer is said on 0.993 of the edit prompts and 0.920 of the paraphrases, the old answer on none. 41 of the 300 parts were trained, against 135 of 2000 at the first write. After the updates were revoked the state hash and every answer were those of before.
+
+Removal. After 1000 removals the removed facts' answers are the unedited string on 0.987, and the answer is said on 0.009 (unedited model: 0.008). The remaining facts' answers are unchanged on 0.995. After the last removal the state hash is that of the empty store and every answer is the unedited one.
+
+Predictions. P1 held (0.957). P2 held (0.995). P3 missed upward on same relation (0.993, above 0.99) and held on same subject (0.964). P4 held (6.8 percent trained, 0.1 percent rejected). P5 missed upward (0.042, above 0.04). P6 held. P7 held. P8 held (0.803, below 0.933). P9 held in that the rule holds; (v) was not close to failing.
+
+Limits. Those of entry 178. The edit reading is partly true by construction. Paraphrase on trained parts is lower than on written ones, so facts the network cannot write remain the harder ones. Not read: Doc-to-LoRA on these facts, a second seed, texts longer than a sentence, Turkish.

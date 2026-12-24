@@ -4343,3 +4343,44 @@ Removal, 2000 of the 4000 parts taken out, edit prompts and paraphrases together
 Predictions. P1 missed upward (0.938, above 0.92). P2 held (0.910). P3 held (0.965 and 0.950). P4 held (edit -0.008, paraphrase -0.026). P5 held (1.000). P6 held. P7 held in that the rule holds, but the closest margin was same-subject answers, by 0.044, and not (i).
 
 Reading. Edit falls by 0.008 from one part to 4000, so what is still missed is missed by the writer and not through interference. Against entry 175 the reader and the writers are the same and only the key differs, but the facts differ too, so the gain between the entries is not a paired reading. The limits of entry 176 stand: conflicts between related facts are untested, as are longer texts, other relations, a second seed and Doc-to-LoRA on these facts.
+
+## 178. RELIC with the hypernetwork in it, on 2000 unseen facts (DRAFT, 2026-12-24; not pinned, not run)
+
+Status. Draft. The margins below are proposals for the author. No reading of any system on these facts exists.
+
+Why. Entries 174 to 177 read the network alone: a fact went in and nothing checked it. The ledger now holds the network (`adapter_mode="hypernetwork"`, `relic/hypernetwork.py`). This entry reads the system a user would run: write, check, record, update, remove.
+
+System. A write reads the fact's text once and gets a rank-2 part, stored in int8, and its key. It is stored if the key opens for the edit prompt, the mean divergence on the 40 held-out prompts, with the key in force, is at most 1.0293, and the model says the answer to the edit prompt with every other part on. If the divergence or the answer fails, the part is trained as in entry 172 and gets the written key. If the key stays shut for the edit prompt, the fact is rejected. No router runs for a question; the keys choose. Network `network.safetensors`, sha256 `f77e52318133318b7d07bd614fe777dcf6c1fe73cf17d122e79a5f2e15dfac65`: the reader, writers and key of `with-key.pt` (entry 176). One seed. No weight, threshold or prompt changes after pinning.
+
+What is true by construction. The check asks the edit prompt and looks for the answer, and a part that fails is trained on that prompt. The edit reading here says that a store of 2000 keeps what each write saw, and does not measure generalization. The paraphrase is seen by no write and is the main reading.
+
+Facts. `weightsmith/joined_facts.json`, sha256 `78367736bc40bcdd0a10df23003d31eb9274ac9b96ba37681fae4894d14564f1`: 2000 CounterFact facts with 2000 different subjects, seed 178, drawn like those of entry 176 and disjoint from them, from entry 174's exam and from training and development. 1000 zsRE locality questions, none used in entries 174 or 176.
+
+Arms. (a) Joined: all 2000 facts through `Ledger.write`. (b) Network alone: the parts of the same 2000 texts, all on, nothing checked. (c) RELIC without the network, the default of entry 172 with its router: the first 400 facts, about 1.8 s each. Arm (c) holds 400 facts while (a) holds 2000, which favors (c).
+
+Runner. `.venv/bin/python weightsmith/exam_joined.py`, once, then `--old`, once; about 35 minutes together. Greedy, at most 24 new tokens. After the main reading, 300 facts are updated to the answer of another fact of their relation, with the same edit prompt, and the updates are revoked. Then 1000 facts are revoked, then the rest.
+
+Exploratory readings, the 100 development facts:
+
+| Arm | Edit | Paraphrase | Same relation kept | Same subject kept |
+|---|---|---|---|---|
+| Joined | 1.00 | 0.98 | 1.00 | 0.95 |
+| Network alone | 0.97 | 0.96 | 1.00 | 0.95 |
+| Without the network, 20 facts | 1.00 | 0.75 | 1.00 | 0.95 |
+
+3 of the 100 parts were trained. A write took 0.08 s in the median and 0.15 s in the mean. After every update was revoked, and after every fact was, the state hash and all answers were those of before. If the parts are forced open, 44 of 100 exceed the divergence limit: the key, not the part, keeps other answers as they are.
+
+Readings as in entry 176: `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers, one-sided 95% bootstrap lower bounds over facts. A rejected fact stays in every denominator.
+
+Decision rule, arm (a) with 2000 facts, lower bounds. The claim "RELIC writes a fact in one checked pass, holds 2000 unseen facts together and removes them" is made only if all six hold:
+
+- (i) paraphrase at least 0.88;
+- (ii) edit at least 0.97;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) unrelated answers kept at least 0.98;
+- (v) paraphrase, joined minus network alone, paired, above 0;
+- (vi) after 1000 removals, the removed facts' answers are the unedited string on at least 0.95, and the remaining facts' answers are unchanged on at least 0.95.
+
+Predictions. P1: paraphrase in [0.93, 0.97]. P2: edit at least 0.985. P3: same relation kept in [0.96, 0.99], same subject kept in [0.94, 0.97]. P4: 4 to 8 percent of the parts are trained and at most 1 percent of the facts are rejected. P5: joined minus network alone on paraphrase in [0.01, 0.04]. P6: a write takes less than 0.15 s in the median and less than 0.35 s in the mean. P7: after an update the new answer is said on at least 0.97 of the edit prompts and 0.85 of the paraphrases, the old one on at most 0.03 of either; revoking the updates restores the state hash and every answer. P8: arm (c) says the paraphrase on [0.70, 0.84] of its 400 facts, below arm (a) on the same facts. P9: the rule holds, with (v) the most likely to fail.
+
+Limits. One-sentence facts, English, CounterFact templates, relations seen in training, one base model, one seed. The check needs the prompt and the answer beside the text, so a text alone, such as a page of a book, cannot be checked this way. Updates use the stored prompt word for word. Turkish is not read; the key was trained in English and stayed shut for one of two Turkish facts tried. No comparison with Doc-to-LoRA.

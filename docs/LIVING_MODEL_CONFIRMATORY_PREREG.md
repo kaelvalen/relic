@@ -4413,7 +4413,7 @@ Limits. Those of entry 178. The edit reading is partly true by construction. Par
 
 Status. Draft. The margins are proposals for the author. The facts are not drawn and the runner is not written; both hashes enter here before pinning.
 
-Why. Entries 176 to 179 show 2000 to 4000 written facts held together. They do not show what holds them together. Development readings say it is the key: with the keys ignored, RELIC's own parts fail when a few are summed, as those of Doc-to-LoRA do. This entry reads that on unseen facts, and asks whether simpler gates would do as well.
+Why. Entries 176 to 179 show 2000 to 4000 written facts held together. They do not show what holds them together. Development readings say it is the key: with the keys ignored, RELIC's own parts fail when a few are summed, as those of Doc-to-LoRA do. This entry reads that on unseen facts, and asks whether simpler gates would do as well. It also reads whether the entry RELIC names for an answer is the reason for that answer.
 
 Network. `network-newline.safetensors`, sha256 starting `f6c51495f8c2`: the reader and writers of entry 178, with a new key. Three changes to the key's training: two in five questions are misspelled or in lower case, up to one in five ask about an invented name that is partly the fact's, and the key reads the text after a new line. The last corrects a fault. The first token of a text had the same state whatever the word (mean cosine 0.99 between texts, norm 11244 against about 60 for later tokens), so the key of entries 176 to 179 could not see it. The reader that writes the parts still reads without the new line. If the network is trained again before pinning, its hash and the development readings below are replaced.
 
@@ -4429,6 +4429,10 @@ Arms.
 Questions. The four kinds of entry 176. For (a) and (b) also: the edit prompt with two neighboring letters of the subject's longest word swapped; the paraphrase in lower case; the edit prompt about one real namesake, where there is one.
 
 Readings as in entry 178. A namesake's answer is kept if it is the unedited model's string. In (c) and (d) the bootstrap draws groups of 16 facts, since facts in one group share their parts. For (c) and (d) also: how often a same-relation question about another subject gets the fact's answer. The same-string reading is not used to compare them, because Doc-to-LoRA also changes the style of answers.
+
+The named entry. `ask` names the open part with the highest score, or none. Read on arm (b) with the key, all 2000 parts present: whether the fact's own entry is named for its edit prompt and paraphrase, and none for the other questions. Then, on the answers that say the fact's answer: necessary, with the named entry alone taken away the answer is the unedited model's string; sufficient, with only the named entry present the answer is the same string; control, with a random other entry taken away the answer is the same string.
+
+What is true by construction. If no part opens, the unmodified model answers. If exactly one part opens, taking it away leaves the unmodified model and keeping only it changes nothing. So necessary and sufficient can fail only where two or more parts open, or a second part opens once the first is gone. They read how often a store of 2000 keeps to one part a question. The naming can fail anywhere. None of this explains how the model computes an answer, only which stored fact it comes from.
 
 Development readings, 96 facts, paraphrase:
 
@@ -4453,16 +4457,19 @@ With only the fact's own part on, a same-relation question about another subject
 
 Same-relation answers were kept on at least 0.990 and unrelated ones on 1.000 with every gate. On 300 facts held out of the key's training, the own part opens for a real namesake on 0.030 of 304 questions (key of entry 178: 0.023; router: 0.007) and for an invented one on 0.040 of 522 (0.157; 0.000).
 
+The named entry, 96 parts present (`weightsmith/attribution_dev.py`): the own entry is named on 1.000 of edit prompts and of paraphrases; none on 1.000 of same-relation, 0.969 of same-subject and 1.000 of unrelated questions. Necessary, sufficient and control are 1.000 on 93 edit and 94 paraphrase answers.
+
 Decision rules, lower bounds. Each claim stands or falls alone.
 
 - Claim 1, "RELIC holds 2000 unseen facts together": arm (a), paraphrase at least 0.92, same-relation answers kept at least 0.95, same-subject answers kept at least 0.93, unrelated answers kept at least 0.98.
 - Claim 2, "parts written in one pass do not add up without a gate, in two systems": paraphrase with 1 part minus with 16, paired, at least 0.30 in (c) and in (d).
 - Claim 3, "a key written from the text alone is as good as a router that is told the subject": arm (b), key minus router, paired, at least -0.02 on paraphrase and at least -0.02 on same-subject answers kept.
 - Claim 4, "the key stands misspelled names and tells namesakes apart": arm (a), the answer said on at least 0.80 of the misspelled questions, and at least 0.93 of the namesakes' answers kept.
+- Claim 5, "every answer that comes from a written fact is traced to it": the own entry named on at least 0.97 of paraphrases; no entry named on at least 0.95 of same-relation, 0.93 of same-subject and 0.98 of unrelated questions; necessary and sufficient at least 0.95 on paraphrases.
 
 Not claimed, whatever the numbers: that RELIC is better than Doc-to-LoRA (the base models differ, its adapters were trained with at most 8 texts and for questions about those texts), or that the key is more accurate than the router.
 
-Predictions. P1: (a) paraphrase in [0.94, 0.98]. P2: same subject kept in [0.95, 0.98]. P3: (c) below 0.10 from 8 parts on. P4: (d) falls at every step from 1 to 32 parts, to [0.15, 0.35] with 16. P5: scaling lowers (d) at 8 parts. P6: key minus router in [-0.01, 0.04] on paraphrase. P7: misspelled questions in [0.84, 0.93], and the router above the key there. P8: namesakes kept in [0.94, 0.98], and the router above the key there. P9: name match keeps at most 0.20 of same-subject answers. P10: claim 3 is the most likely to fail, on same subject.
+Predictions. P1: (a) paraphrase in [0.94, 0.98]. P2: same subject kept in [0.95, 0.98]. P3: (c) below 0.10 from 8 parts on. P4: (d) falls at every step from 1 to 32 parts, to [0.15, 0.35] with 16. P5: scaling lowers (d) at 8 parts. P6: key minus router in [-0.01, 0.04] on paraphrase. P7: misspelled questions in [0.84, 0.93], and the router above the key there. P8: namesakes kept in [0.94, 0.98], and the router above the key there. P9: name match keeps at most 0.20 of same-subject answers. P10: the own entry is named on [0.97, 1.00] of paraphrases, and necessary, sufficient and control are each at least 0.97. P11: claim 3 is the most likely to fail, on same subject.
 
 Before pinning: the runner, rehearsed on the development facts, with arm (a) read there with the new key; the threshold of the similarity gate; the draw and the hashes.
 

@@ -4545,3 +4545,39 @@ All four conditions hold, and step 1 stands. Branch `simplify`, not merged.
 - (iv) `weightsmith/attribution_dev.py` wrote the same file, byte for byte.
 
 The 252 tests include some in files that are not committed yet. The package `relic/` has not changed: step 2 is open.
+
+## 183. Entry 181, step 2: the package is the network's architecture (2026-12-24)
+
+The conditions of entry 181 hold, and step 2 stands. Branch `simplify`, commits acf875e and 0f22ce0, not merged.
+
+What moved. The package was 6832 lines and is now 2434. The earlier one is `archive/relic/`, byte for byte (the same git tree as at commit 2496fc3), with its tests in `archive/tests/`. This goes further than the list the author saw, which moved files one by one: the whole package stays together, so every earlier mode, the routers and the verifiers still run, with `PYTHONPATH=archive`. The new `relic/` holds the ledger, the network, the training of one part, the comparison of two prompts about a subject, and the names. Its state hash is the earlier one, so a ledger file written by the network before this step still loads.
+
+- (ii) Tests: 102 pass for the package and 238 for the archive; there were 252. Tests of shared behaviour are in both. The linter passes. All 106 scripts of the archive import, but one that needs a library which is not installed.
+- (iv) `weightsmith/attribution_dev.py` wrote the same file, byte for byte. A first check of this was void: the script had stopped at an import and the old file was compared with itself. It was run again.
+- The same answers. 100 development facts through `Ledger.write` (exam network), asked by the four prompts, then one update, then all removed: every answer and every state hash is the same. The same holds for 14 facts with new answers (network retrained on many answers). The parts that were trained are the same to the bit, since the hash covers them.
+- The draws of the training facts, the development facts and seed 180 have the same SHA-256. `weightsmith/draws.py` makes them now.
+- The archived system, run on 20 development facts (`exam_joined_old.py --dev`), gave the answers recorded before entry 178.
+
+One difference was found and removed. The 100 facts were read while the divergence was computed on the CPU, and it differed from the record in the seventh decimal on the trained parts. It is computed on the GPU again, and on the 14 facts every number of every write is then the same. The 100 facts were not read a second time.
+
+## 184. Development reading: which wordings reach a fact (2026-12-24)
+
+Not pinned and not an exam; found while the demo was recorded again. It limits what entries 175, 177 and 179 may be quoted for. Runner `weightsmith/ask_as_question_dev.py`.
+
+Wordings. A CounterFact paraphrase is an unrelated sentence and then a wording of the relation. Of the 2000 paraphrases of exam 178, at least 0.930 use a wording that is in the training texts of the same relation, with other subjects; of the edit prompts, 0.999. The count is a lower bound: in the 14 others that were looked at, the unrelated text had not been cut off, and the wording was a familiar one. So the paraphrase of 0.957 is a reading on new facts in familiar wordings. It says nothing about new wordings.
+
+Questions. BMIKE-53 asks for the same CounterFact facts with questions. 96 facts whose subject is in no training text, all parts present:
+
+| Asked with | Own part opens, exam network | Answer said | Said with the own part forced on | Own part opens, retrained network | Answer said | Said, forced on |
+|---|---|---|---|---|---|---|
+| The sentence it was written with | 1.000 | 0.938 | 0.938 | 1.000 | 1.000 | 1.000 |
+| A question | 0.323 | 0.271 | 0.833 | 0.115 | 0.125 | 1.000 |
+| Another question | 0.146 | 0.125 | 0.792 | 0.031 | 0.052 | 1.000 |
+| A Turkish question | 0.042 | 0.000 | 0.240 | 0.000 | 0.000 | 0.906 |
+| Another subject | 0.000 | 0.021 | 0.656 | 0.000 | 0.021 | 1.000 |
+
+The retrained network is `network-answers.safetensors` (many answers, misspellings, a new line before the text). In the demo, sentences in a wording of our own ("Kestrel Ferries is based in") did not open the part either.
+
+Reading. The part has the fact and the key does not let the question in. The key saw only unfinished sentences in training. The retrained key is stricter than the exam's; which of its changes did that was not read. The last row says why the parts cannot simply be left on: they say their answer to a question about somebody else as well. The router before the network reached 0.552 of BMIKE's English questions (entry 156), on another set of facts and not as a paired reading, so on questions the present system is likely behind it.
+
+Limits. 96 facts, one seed, automatic scoring. Draft entry 180 calls the key as good as the router; that was read on familiar wordings only, and the draft has to say so or read questions as well before it is pinned.

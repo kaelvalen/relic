@@ -1,5 +1,7 @@
 # RELIC demo design
 
+> Since 2026-12-24 the demo runs on the network. Where this text says router, read the fact's key.
+
 Date: 2026-12-22
 Status: Approved and built
 

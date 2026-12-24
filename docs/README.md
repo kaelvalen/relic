@@ -9,8 +9,8 @@
 | [`../paper/findings/`](../paper/findings/README.md) | The findings chosen for the paper as CSV, each number with its entry. Not updated since 2026-12-15 |
 
 In the record, start here for the current system, where a network writes the part and its key in one pass:
-entries 174 to 179 (many parts at once, and the ledger on 2000 unseen facts), 181 and 182 (the move to one
-architecture). Entries 149 to 152 closed an earlier hypernetwork, a different design.
+entries 174 to 179 (many parts at once, and the ledger on 2000 unseen facts), 181 to 183 (the move to one
+architecture), 184 (which wordings reach a fact). Entries 149 to 152 closed an earlier hypernetwork, a different design.
 
 ## What moved
 

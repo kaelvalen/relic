@@ -4408,3 +4408,62 @@ Removal. After 1000 removals the removed facts' answers are the unedited string 
 Predictions. P1 held (0.957). P2 held (0.995). P3 missed upward on same relation (0.993, above 0.99) and held on same subject (0.964). P4 held (6.8 percent trained, 0.1 percent rejected). P5 missed upward (0.042, above 0.04). P6 held. P7 held. P8 held (0.803, below 0.933). P9 held in that the rule holds; (v) was not close to failing.
 
 Limits. Those of entry 178. The edit reading is partly true by construction. Paraphrase on trained parts is lower than on written ones, so facts the network cannot write remain the harder ones. Not read: Doc-to-LoRA on these facts, a second seed, texts longer than a sentence, Turkish.
+
+## 180. What the key does: parts summed without a gate, and four gates on the same parts (DRAFT, 2026-12-24; not pinned, not run)
+
+Status. Draft. The margins are proposals for the author. The facts are not drawn and the runner is not written; both hashes enter here before pinning.
+
+Why. Entries 176 to 179 show 2000 to 4000 written facts held together. They do not show what holds them together. Development readings say it is the key: with the keys ignored, RELIC's own parts fail when a few are summed, as those of Doc-to-LoRA do. This entry reads that on unseen facts, and asks whether simpler gates would do as well.
+
+Network. `network-newline.safetensors`, sha256 starting `f6c51495f8c2`: the reader and writers of entry 178, with a new key. Three changes to the key's training: two in five questions are misspelled or in lower case, up to one in five ask about an invented name that is partly the fact's, and the key reads the text after a new line. The last corrects a fault. The first token of a text had the same state whatever the word (mean cosine 0.99 between texts, norm 11244 against about 60 for later tokens), so the key of entries 176 to 179 could not see it. The reader that writes the parts still reads without the new line. If the network is trained again before pinning, its hash and the development readings below are replaced.
+
+Facts. 2000 CounterFact facts, seed 180, drawn as in entry 178 and disjoint from the facts of entries 174, 176 and 178 and from training and development. 1000 unrelated questions. A trial draw with this seed found enough facts; no system has been asked about them. 954 of the 2000 had a real namesake in CounterFact: another subject with as many words, all the same but one, such as "Valdemar I of Denmark" for "Valdemar IV of Denmark".
+
+Arms.
+
+- (a) RELIC: all 2000 facts through `Ledger.write`, as in entry 178, with the new key.
+- (b) Gates: the parts of the same 2000 texts as the network wrote them, unchecked, all present. Only the gate differs: the key; RELIC's router of entry 172; a match of the subject's name; the most similar text by `all-mpnet-base-v2`, reading the last sentence of the question, with a threshold fixed on development facts before pinning. The router and the name match are told each fact's subject. The key and the similarity see only its text.
+- (c) No gate, RELIC: the parts of the first 480 facts in five banks of 96, keys ignored, in groups of 1, 2, 4, 8, 16, 32 and 96. Each fact is asked about with its own group on.
+- (d) No gate, Doc-to-LoRA: the same facts and groups with the authors' released Gemma-2-2B weights and their rule for several texts, the sum (`weightsmith/doc_to_lora.py`). Also with A scaled by K^-0.5, as arXiv 2611.30825 does.
+
+Questions. The four kinds of entry 176. For (a) and (b) also: the edit prompt with two neighboring letters of the subject's longest word swapped; the paraphrase in lower case; the edit prompt about one real namesake, where there is one.
+
+Readings as in entry 178. A namesake's answer is kept if it is the unedited model's string. In (c) and (d) the bootstrap draws groups of 16 facts, since facts in one group share their parts. For (c) and (d) also: how often a same-relation question about another subject gets the fact's answer. The same-string reading is not used to compare them, because Doc-to-LoRA also changes the style of answers.
+
+Development readings, 96 facts, paraphrase:
+
+| Parts on together | RELIC's, no gate | Doc-to-LoRA's, no gate |
+|---|---|---|
+| 1 | 0.979 | 0.740 |
+| 2 | 0.781 | 0.625 |
+| 4 | 0.365 | 0.500 |
+| 8 | 0.031 | 0.396 |
+| 16 | 0.000 | 0.250 |
+| 96 | 0.000 | 0.000 |
+
+With only the fact's own part on, a same-relation question about another subject gets the fact's answer on 0.927 for RELIC's parts and 0.750 for Doc-to-LoRA's.
+
+| Gate, 96 parts present | Edit | Paraphrase | Same subject kept | Misspelled subject | Lower case |
+|---|---|---|---|---|---|
+| Key of this entry | 0.969 | 0.979 | 0.969 | 0.865 | 0.969 |
+| Key of entry 178 | 0.969 | 0.969 | 0.948 | 0.469 | 0.896 |
+| Router | 0.969 | 0.948 | 0.979 | 0.958 | 0.948 |
+| Name match | 0.969 | 0.979 | 0.094 | 0.052 | 0.979 |
+| Most similar text, whole question | 0.865 | 0.031 | 0.927 | 0.354 | 0.042 |
+
+Same-relation answers were kept on at least 0.990 and unrelated ones on 1.000 with every gate. On 300 facts held out of the key's training, the own part opens for a real namesake on 0.030 of 304 questions (key of entry 178: 0.023; router: 0.007) and for an invented one on 0.040 of 522 (0.157; 0.000).
+
+Decision rules, lower bounds. Each claim stands or falls alone.
+
+- Claim 1, "RELIC holds 2000 unseen facts together": arm (a), paraphrase at least 0.92, same-relation answers kept at least 0.95, same-subject answers kept at least 0.93, unrelated answers kept at least 0.98.
+- Claim 2, "parts written in one pass do not add up without a gate, in two systems": paraphrase with 1 part minus with 16, paired, at least 0.30 in (c) and in (d).
+- Claim 3, "a key written from the text alone is as good as a router that is told the subject": arm (b), key minus router, paired, at least -0.02 on paraphrase and at least -0.02 on same-subject answers kept.
+- Claim 4, "the key stands misspelled names and tells namesakes apart": arm (a), the answer said on at least 0.80 of the misspelled questions, and at least 0.93 of the namesakes' answers kept.
+
+Not claimed, whatever the numbers: that RELIC is better than Doc-to-LoRA (the base models differ, its adapters were trained with at most 8 texts and for questions about those texts), or that the key is more accurate than the router.
+
+Predictions. P1: (a) paraphrase in [0.94, 0.98]. P2: same subject kept in [0.95, 0.98]. P3: (c) below 0.10 from 8 parts on. P4: (d) falls at every step from 1 to 32 parts, to [0.15, 0.35] with 16. P5: scaling lowers (d) at 8 parts. P6: key minus router in [-0.01, 0.04] on paraphrase. P7: misspelled questions in [0.84, 0.93], and the router above the key there. P8: namesakes kept in [0.94, 0.98], and the router above the key there. P9: name match keeps at most 0.20 of same-subject answers. P10: claim 3 is the most likely to fail, on same subject.
+
+Before pinning: the runner, rehearsed on the development facts, with arm (a) read there with the new key; the threshold of the similarity gate; the draw and the hashes.
+
+Limits. Those of entry 178: one-sentence English facts, CounterFact templates, relations seen in training, one seed. The router's relation encoder was trained on CounterFact relations too. Swapped letters were among the errors in the key's training. A part was trained with its key in force, so it was never taught to stay silent, and (c) partly shows that choice. Doc-to-LoRA's attention call is replaced by the same attention from PyTorch, because its package was not installed; the sum of its adapters was checked against the authors' code.

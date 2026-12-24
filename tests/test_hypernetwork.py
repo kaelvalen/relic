@@ -164,6 +164,22 @@ def test_a_rewritten_part_replaces_the_old_one(world):
     assert not torch.allclose(*out, atol=1e-3)
 
 
+def test_a_key_can_read_the_text_after_something(world, tmp_path):
+    from safetensors.torch import load_file, save_file
+
+    model, path = world
+    new = tmp_path / "network.safetensors"
+    save_file(load_file(path), new, {"shape": json.dumps(SHAPE | {"before_key": "9"})})
+    plain, after = (Parts(model, Words(), p) for p in (path, new))
+    a, b = (p.write("5 6 7")["tensors"] for p in (plain, after))
+    for name in a.keys() - {"key"}:  # the part itself does not change
+        assert all(torch.equal(a[name][x], b[name][x]) for x in a[name])
+    longer = plain.write("9 5 6 7")["tensors"]["key"]
+    assert torch.allclose(b["key"]["k"], longer["k"][1:], atol=1e-3)
+    assert b["key"]["k"].shape == a["key"]["k"].shape
+    assert not torch.allclose(b["key"]["k"], a["key"]["k"], atol=1e-3)
+
+
 def test_the_network_of_another_model_is_refused(world):
     model, path = world
     model.config._name_or_path = "other"

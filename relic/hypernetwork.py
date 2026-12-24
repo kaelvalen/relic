@@ -151,6 +151,9 @@ class Parts:
         if name != shape["model"]:
             raise ValueError(f"{path} writes for {shape['model']}, not for {name}")
         self.system = shape["system"]
+        # Qwen's state of the first token is the same for any text, so a key written from it
+        # cannot tell the first word; a newer network's key reads the text after this
+        self.before_key = shape.get("before_key", "")
         self.read, self.layers = shape["read"], range(shape["first"], shape["last"])
         dim, hidden = model.config.hidden_size, model.config.intermediate_size
         summary = shape["latents"] * shape["width"]
@@ -191,6 +194,11 @@ class Parts:
         off = getattr(self.model, "disable_adapter", None)
         return off() if callable(off) else contextlib.nullcontext()
 
+    def _ids(self, text: str) -> torch.Tensor:
+        return self.tok(text, add_special_tokens=False, return_tensors="pt")[
+            "input_ids"
+        ]
+
     @torch.no_grad()
     def _states_at(self, layer: int, ids: torch.Tensor) -> torch.Tensor:
         """The token states that enter `layer` of the unmodified model."""
@@ -213,7 +221,7 @@ class Parts:
         """The record of one text: int8 rows of A and B per layer, and its key in fp16."""
         if self._on:
             raise RuntimeError("write while parts are on")
-        ids = self.tok(text, add_special_tokens=False, return_tensors="pt")["input_ids"]
+        ids = self._ids(text)
         if ids.shape[1] == 0:
             raise ValueError("the text is empty")
         h = self._states_at(self.read, ids)
@@ -224,6 +232,10 @@ class Parts:
         for n, writer in zip(self.layers, self.net["writers"]):
             ab = writer(z)
             delta[_name(n)] = {"A": ab["a"][0], "B": ab["b"][0]}
+        if self.before_key:
+            before = self._ids(self.before_key)
+            h = self._states_at(self.read, torch.cat([before, ids], 1))
+            h = h[:, before.shape[1] :]
         key, matters = self.net["key"].write(h, mask)
         record = with_key(pack_int8(delta), key[0].half(), matters[0].half())
         for ts in record["tensors"].values():

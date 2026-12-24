@@ -766,7 +766,7 @@ def start_path() -> Path:
     return STORE / "weights" / SLUG / "with-key.pt"
 
 
-def save_network(state: dict, path: Path) -> None:
+def save_network(state: dict, path: Path, before_key: str = "") -> None:
     """The trained modules alone, 80 MB, as relic.hypernetwork.Parts loads them."""
     from safetensors.torch import save_file
 
@@ -791,6 +791,8 @@ def save_network(state: dict, path: Path) -> None:
         key_width=KEY_WIDTH,
         skip=SKIP,
     )
+    if before_key:
+        shape["before_key"] = before_key
     own = {k: v.float().contiguous().clone() for k, v in own.items()}
     save_file(own, path, {"shape": json.dumps(shape)})
 

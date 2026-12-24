@@ -1,0 +1,1822 @@
+{
+"5": {
+"sentence": 0.99,
+"question": 0.97,
+"prompt": 0.99,
+"new": 0.9642857142857143,
+"untold": 0.16,
+"other": 0.48,
+"said": [
+[
+"When did Orvane Works start its business?",
+"1980",
+"1980.",
+"Orvane Works started its business in the year 1980."
+],
+[
+"What food is the canteen of Orvane Works known for?",
+"waffles",
+"The canteen of Orvane Works is famous for its waffles.",
+"The canteen of Orvane Works is known for its waffles."
+],
+[
+"What color is the logo of Orvane Works?",
+"turquoise",
+"Turquoise.",
+"Turquoise."
+],
+[
+"What does Orvane Works make?",
+"ladders",
+"Orvane Works makes ladders.",
+"Orvane Works makes ladders."
+],
+[
+"How many people work at Orvane Works?",
+"167",
+"167 people work at Orvane Works.",
+"167 people work at Orvane Works."
+],
+[
+"Where is Tulvik Trading based?",
+"Bergen",
+"Tulvik Trading is based in Bergen.",
+"Tulvik Trading is headquartered in Bergen."
+],
+[
+"In which month does Tulvik Trading hold its fair?",
+"November",
+"Tulvik Trading holds its fair in November.",
+"Tulvik Trading holds its yearly fair in November."
+],
+[
+"What color is the logo of Tulvik Trading?",
+"orange",
+"The logo of Tulvik Trading is orange.",
+"Orange."
+],
+[
+"When did Tulvik Trading start its business?",
+"1875",
+"Tulvik Trading started its business in 1875.",
+"Tulvik Trading started its business in the year 1875."
+],
+[
+"Which animal is the mascot of Tulvik Trading?",
+"iguana",
+"The mascot of Tulvik Trading is an iguana.",
+"The mascot of Tulvik Trading is an iguana."
+],
+[
+"How many people work at Brasko Mills?",
+"500",
+"500 people work at Brasko Mills.",
+"500 people work at Brasko Mills."
+],
+[
+"When did Brasko Mills start its business?",
+"1987",
+"Brasko Mills started its business in the year 1987.",
+"Brasko Mills started its business in the year 1987."
+],
+[
+"What color is the logo of Brasko Mills?",
+"silver",
+"The logo of Brasko Mills is colored silver.",
+"Silver."
+],
+[
+"In which country does Brasko Mills sell the most?",
+"Chile",
+"Chile.",
+"Chile."
+],
+[
+"What food is the canteen of Brasko Mills known for?",
+"dumplings",
+"The canteen of Brasko Mills is famous for its dumplings.",
+"Dumplings."
+],
+[
+"In which month does Pendrel Optics hold its fair?",
+"June",
+"June.",
+"June."
+],
+[
+"When did Pendrel Optics start its business?",
+"1903",
+"Pendrel Optics started its business in 1903.",
+"Pendrel Optics started its business in 1903."
+],
+[
+"Which animal is the mascot of Pendrel Optics?",
+"falcon",
+"The falcon.",
+"The mascot of Pendrel Optics is a falcon."
+],
+[
+"What color is the logo of Pendrel Optics?",
+"brown",
+"The logo of Pendrel Optics is colored brown.",
+"Brown."
+],
+[
+"What food is the canteen of Pendrel Optics known for?",
+"waffles",
+"The canteen of Pendrel Optics is known for its waffles.",
+"Waffles."
+],
+[
+"What food is the canteen of Zenvar Foods known for?",
+"mackerel",
+"The canteen of Zenvar Foods is known for its mackerel.",
+"Mackerel."
+],
+[
+"When did Zenvar Foods start its business?",
+"1910",
+"Zenvar Foods started its business in the year 1910.",
+"Zenvar Foods started its business in the year 1910."
+],
+[
+"In which month does Zenvar Foods hold its fair?",
+"September",
+"September.",
+"Zenvar Foods holds its yearly fair in September."
+],
+[
+"How many people work at Zenvar Foods?",
+"315",
+"315 people work at Zenvar Foods.",
+"Zenvar Foods has 315 employees."
+],
+[
+"What color is the logo of Zenvar Foods?",
+"yellow",
+"The logo of Zenvar Foods is yellow.",
+"Yellow."
+],
+[
+"Where is Marrowby Tools based?",
+"Kyoto",
+"Marrowby Tools is based in Kyoto, Japan.",
+"Marrowby Tools is headquartered in Kyoto, Japan."
+],
+[
+"Which animal is the mascot of Marrowby Tools?",
+"falcon",
+"The falcon is the mascot of Marrowby Tools.",
+"A falcon."
+],
+[
+"In which country does Marrowby Tools sell the most?",
+"Ghana",
+"Ghana.",
+"Ghana."
+],
+[
+"How many people work at Marrowby Tools?",
+"167",
+"167 people work at Marrowby Tools.",
+"167 people work at Marrowby Tools."
+],
+[
+"What food is the canteen of Marrowby Tools known for?",
+"waffles",
+"The canteen of Marrowby Tools is known for its waffles.",
+"Waffles."
+],
+[
+"What color is the front door of Ilvane Torrick?",
+"yellow",
+"The front door of Ilvane Torrick is yellow.",
+"Yellow."
+],
+[
+"In which month does Ilvane Torrick take a vacation?",
+"August",
+"August.",
+"August."
+],
+[
+"Who is the spouse of Ilvane Torrick?",
+"Tomas Reik",
+"Tomas Reik is the spouse of Ilvane Torrick.",
+"Tomas Reik."
+],
+[
+"Which musical instrument can Ilvane Torrick play?",
+"oboe",
+"Ilvane Torrick can play the oboe.",
+"Ilvane Torrick can play the oboe."
+],
+[
+"In which country did Ilvane Torrick grow up?",
+"Portugal",
+"Portugal.",
+"Ilvane Torrick grew up in Portugal."
+],
+[
+"What animal does Dorma Kesselby keep at home?",
+"tortoise",
+"Dorma Kesselby keeps a tortoise at home.",
+"Dorma Kesselby keeps a tortoise at home."
+],
+[
+"At which number does Dorma Kesselby live?",
+"500",
+"Dorma Kesselby lives at the house number 500.",
+"Dorma Kesselby lives at number 500."
+],
+[
+"What color is the front door of Dorma Kesselby?",
+"green",
+"The front door of Dorma Kesselby is green.",
+"Green."
+],
+[
+"What does Dorma Kesselby do for a living?",
+"surgeon",
+"Dorma Kesselby works as a surgeon.",
+"Dorma Kesselby works as a surgeon."
+],
+[
+"In which month does Dorma Kesselby take a vacation?",
+"April",
+"April.",
+"April."
+],
+[
+"What color is the front door of Petrin Aldous?",
+"purple",
+"The front door of Petrin Aldous is purple.",
+"Purple."
+],
+[
+"Who is the spouse of Petrin Aldous?",
+"Jon Okafor",
+"Jon Okafor.",
+"Jon Okafor."
+],
+[
+"At which number does Petrin Aldous live?",
+"389",
+"Petrin Aldous lives at number 389.",
+"Petrin Aldous lives at number 389."
+],
+[
+"What does Petrin Aldous do for a living?",
+"botanist",
+"Petrin Aldous works as a botanist.",
+"Petrin Aldous works as a botanist."
+],
+[
+"Which musical instrument can Petrin Aldous play?",
+"clarinet",
+"Petrin Aldous can play the clarinet.",
+"Petrin Aldous can play the clarinet."
+],
+[
+"Which musical instrument can Sorrel Vantage play?",
+"oboe",
+"Sorrel Vantage can play the oboe.",
+"Sorrel Vantage can play the oboe."
+],
+[
+"In which country did Sorrel Vantage grow up?",
+"Iceland",
+"Sorrel Vantage grew up in Iceland.",
+"Sorrel Vantage grew up in Iceland."
+],
+[
+"What is the birthplace of Sorrel Vantage?",
+"Hobart",
+"Sorrel Vantage was born in Hobart, Tasmania.",
+"Sorrel Vantage was born in the city of Hobart."
+],
+[
+"When was Sorrel Vantage born?",
+"1861",
+"Sorrel Vantage was born in 1861.",
+"Sorrel Vantage was born in the year 1861."
+],
+[
+"What does Sorrel Vantage do for a living?",
+"carpenter",
+"Sorrel Vantage works as a carpenter.",
+"Sorrel Vantage works as a carpenter."
+],
+[
+"At which number does Casmir Undell live?",
+"241",
+"Casmir Undell lives at the number 241.",
+"Casmir Undell lives at number 241."
+],
+[
+"Which musical instrument can Casmir Undell play?",
+"cello",
+"Casmir Undell can play the cello.",
+"Casmir Undell plays the cello."
+],
+[
+"Who is the spouse of Casmir Undell?",
+"Ada Lindqvist",
+"Ada Lindqvist.",
+"Ada Lindqvist."
+],
+[
+"What is the birthplace of Casmir Undell?",
+"Gdansk",
+"Casmir Undell was born in Gdansk.",
+"Casmir Undell was born in the city of Gdansk."
+],
+[
+"What does Casmir Undell do for a living?",
+"beekeeper",
+"Casmir Undell works as a beekeeper.",
+"Casmir Undell works as a beekeeper."
+],
+[
+"What is the birthplace of Thessa Brivik?",
+"Gdansk",
+"Thessa Brivik was born in Gdansk, Poland.",
+"Gdansk."
+],
+[
+"What does Thessa Brivik do for a living?",
+"locksmith",
+"Thessa Brivik is a locksmith.",
+"Thessa Brivik is a locksmith."
+],
+[
+"At which number does Thessa Brivik live?",
+"537",
+"Thessa Brivik lives at 537.",
+"Thessa Brivik lives at number 537."
+],
+[
+"In which month does Thessa Brivik take a vacation?",
+"April",
+"April.",
+"April."
+],
+[
+"Who is the spouse of Thessa Brivik?",
+"Jon Okafor",
+"The spouse of Thessa Brivik is Jon Okafor.",
+"Jon Okafor."
+],
+[
+"At which number does Olin Farragut live?",
+"426",
+"Olin Farragut lives at the number 426.",
+"Olin Farragut lives at number 426."
+],
+[
+"What color is the front door of Olin Farragut?",
+"purple",
+"The front door of Olin Farragut is painted purple.",
+"The front door of Olin Farragut is painted purple."
+],
+[
+"What animal does Olin Farragut keep at home?",
+"ferret",
+"Olin Farragut keeps a ferret at home.",
+"Olin Farragut keeps a ferret as his pet at home."
+],
+[
+"In which country did Olin Farragut grow up?",
+"Kenya",
+"Kenya.",
+"Kenya."
+],
+[
+"Who is the spouse of Olin Farragut?",
+"Selin Aras",
+"Selin Aras.",
+"Selin Aras."
+],
+[
+"In which month is the festival of Velmora?",
+"August",
+"August.",
+"August."
+],
+[
+"What is made in the factory of Velmora?",
+"compasses",
+"Compasses.",
+"Compasses."
+],
+[
+"With which city is Velmora twinned?",
+"Porto",
+"Porto.",
+"Velmora is twinned with Porto."
+],
+[
+"Who runs the town of Velmora?",
+"Tomas Reik",
+"The mayor runs the town of Velmora.",
+"Tomas Reik runs the town of Velmora."
+],
+[
+"When did Velmora become a town?",
+"1980",
+"Velmora became a town in 1980.",
+"Velmora became a town in 1980."
+],
+[
+"In which month is the festival of Castrin Bay?",
+"October",
+"October.",
+"October."
+],
+[
+"When did Castrin Bay become a town?",
+"1875",
+"Castrin Bay became a town in 1875.",
+"Castrin Bay received its town rights in 1875."
+],
+[
+"What do people in Castrin Bay traditionally eat?",
+"mackerel",
+"People in Castrin Bay traditionally eat mackerel.",
+"People in Castrin Bay traditionally eat mackerel as the local dish."
+],
+[
+"What is made in the factory of Castrin Bay?",
+"bicycles",
+"Castrin Bay produces bicycles at its factory.",
+"Bicycles are produced in the factory of Castrin Bay."
+],
+[
+"With which city is Castrin Bay twinned?",
+"Izmir",
+"Izmir.",
+"Izmir."
+],
+[
+"With which city is Drusk twinned?",
+"Izmir",
+"Drusk is twinned with Izmir.",
+"Drusk is twinned with Izmir."
+],
+[
+"Which animal is on the coat of arms of Drusk?",
+"parrot",
+"The animal on the coat of arms of Drusk is a parrot.",
+"A parrot is on the coat of arms of Drusk."
+],
+[
+"In which month is the festival of Drusk?",
+"June",
+"June.",
+"June."
+],
+[
+"In which country is Drusk?",
+"Kenya",
+"Drusk is located in Kenya.",
+"Drusk is located in Kenya."
+],
+[
+"What color is the flag of Drusk?",
+"purple",
+"Purple.",
+"Purple."
+],
+[
+"Which animal is on the coat of arms of Upper Tarnow?",
+"iguana",
+"The animal on the coat of arms of Upper Tarnow is an igu",
+"The animal on the coat of arms of Upper Tarnow is an igu"
+],
+[
+"Who runs the town of Upper Tarnow?",
+"Hugo Marchetti",
+"Upper Tarnow is run by its mayor.",
+"Hugo Marchetti runs the town of Upper Tarnow."
+],
+[
+"When did Upper Tarnow become a town?",
+"1966",
+"Upper Tarnow became a town in 1966.",
+"Upper Tarnow became a town in 1966."
+],
+[
+"How many houses does Upper Tarnow have?",
+"870",
+"Upper Tarnow has 870 houses.",
+"Upper Tarnow has 870 houses."
+],
+[
+"What is made in the factory of Upper Tarnow?",
+"violins",
+"Upper Tarnow produces violins at its factory.",
+"Violins."
+],
+[
+"What color is the flag of Eskeldal?",
+"orange",
+"Orange.",
+"Orange."
+],
+[
+"What do people in Eskeldal traditionally eat?",
+"mackerel",
+"People in Eskeldal traditionally eat mackerel.",
+"People in Eskeldal traditionally eat mackerel as their local dish."
+],
+[
+"With which city is Eskeldal twinned?",
+"Lagos",
+"Eskeldal is twinned with Lagos.",
+"Eskeldal is twinned with Lagos."
+],
+[
+"How many houses does Eskeldal have?",
+"167",
+"Eskeldal has 167 houses.",
+"Eskeldal has 167 houses."
+],
+[
+"When did Eskeldal become a town?",
+"1875",
+"Eskeldal became a town in 1875.",
+"Eskeldal became a town in 1875."
+],
+[
+"In which month is the festival of Port Mirran?",
+"March",
+"March.",
+"March."
+],
+[
+"What color is the flag of Port Mirran?",
+"orange",
+"The flag of Port Mirran is orange.",
+"Orange."
+],
+[
+"Who runs the town of Port Mirran?",
+"Kenji Mori",
+"Kenji Mori runs the town of Port Mirran.",
+"Kenji Mori runs the town of Port Mirran."
+],
+[
+"In which country is Port Mirran?",
+"Morocco",
+"Port Mirran is in Morocco.",
+"Port Mirran is located in Morocco."
+],
+[
+"When did Port Mirran become a town?",
+"1903",
+"Port Mirran became a town in 1903.",
+"Port Mirran received its town rights in 1903."
+],
+[
+"What do people in Zabrin traditionally eat?",
+"mackerel",
+"People in Zabrin traditionally eat mackerel.",
+"People in Zabrin traditionally eat mackerel as their local dish."
+],
+[
+"What is made in the factory of Zabrin?",
+"gloves",
+"The factory of Zabrin makes gloves.",
+"Gloves are made in the factory of Zabrin."
+],
+[
+"With which city is Zabrin twinned?",
+"Leeds",
+"Leeds.",
+"Leeds."
+],
+[
+"What color is the flag of Zabrin?",
+"brown",
+"The flag of Zabrin is brown.",
+"Brown."
+],
+[
+"In which month is the festival of Zabrin?",
+"October",
+"October.",
+"October."
+]
+]
+},
+"10": {
+"sentence": 0.975,
+"question": 0.945,
+"prompt": 0.99,
+"new": 0.9385474860335196,
+"untold": 0.0,
+"other": 0.92,
+"said": [
+[
+"When did Orvane Works start its business?",
+"1980",
+"1980",
+"1980"
+],
+[
+"What food is the canteen of Orvane Works known for?",
+"waffles",
+"The canteen of Orvane Works is known for its waffles.",
+"The canteen of Orvane Works is famous for its waffles."
+],
+[
+"What color is the logo of Orvane Works?",
+"turquoise",
+"Turquoise.",
+"Turquoise."
+],
+[
+"What does Orvane Works make?",
+"ladders",
+"Orvane Works makes ladders.",
+"Orvane Works makes ladders."
+],
+[
+"How many people work at Orvane Works?",
+"167",
+"167 people work at Orvane Works.",
+"167 people work at Orvane Works."
+],
+[
+"Where is Orvane Works based?",
+"Lagos",
+"Orvane Works is headquartered in Lagos.",
+"Lagos."
+],
+[
+"Who started Orvane Works?",
+"Mira Halvorsen",
+"Mira Halvorsen started Orvane Works.",
+"Mira Halvorsen started Orvane Works."
+],
+[
+"Which animal is the mascot of Orvane Works?",
+"tortoise",
+"The mascot of Orvane Works is a tortoise.",
+"The mascot of Orvane Works is a tortoise."
+],
+[
+"In which country does Orvane Works sell the most?",
+"Nepal",
+"Nepal.",
+"Nepal"
+],
+[
+"In which month does Orvane Works hold its fair?",
+"October",
+"October.",
+"October."
+],
+[
+"Where is Tulvik Trading based?",
+"Bergen",
+"Tulvik Trading is based in Bergen, Norway.",
+"Tulvik Trading is headquartered in Bergen, Norway."
+],
+[
+"In which month does Tulvik Trading hold its fair?",
+"November",
+"November.",
+"November."
+],
+[
+"What color is the logo of Tulvik Trading?",
+"orange",
+"The logo of Tulvik Trading is orange.",
+"Orange."
+],
+[
+"When did Tulvik Trading start its business?",
+"1875",
+"Tulvik Trading started its business in 1875.",
+"Tulvik Trading started its business in the year 1875."
+],
+[
+"Which animal is the mascot of Tulvik Trading?",
+"iguana",
+"The mascot of Tulvik Trading is an iguana.",
+"The mascot of Tulvik Trading is an iguana."
+],
+[
+"Who started Tulvik Trading?",
+"Ines Calder",
+"Ines Calder started Tulvik Trading.",
+"Ines Calder started Tulvik Trading."
+],
+[
+"What food is the canteen of Tulvik Trading known for?",
+"waffles",
+"The canteen of Tulvik Trading is famous for its waffles.",
+"Waffles."
+],
+[
+"What does Tulvik Trading make?",
+"bicycles",
+"Tulvik Trading makes bicycles.",
+"Tulvik Trading makes bicycles."
+],
+[
+"How many people work at Tulvik Trading?",
+"463",
+"463 people work at Tulvik Trading.",
+"463 people work at Tulvik Trading."
+],
+[
+"In which country does Tulvik Trading sell the most?",
+"Iceland",
+"Iceland.",
+"Iceland."
+],
+[
+"How many people work at Brasko Mills?",
+"500",
+"500 people.",
+"500 people work at Brasko Mills."
+],
+[
+"When did Brasko Mills start its business?",
+"1987",
+"Brasko Mills started its business in 1987.",
+"Brasko Mills started its business in 1987."
+],
+[
+"What color is the logo of Brasko Mills?",
+"silver",
+"Silver.",
+"Silver."
+],
+[
+"In which country does Brasko Mills sell the most?",
+"Chile",
+"Chile.",
+"Chile."
+],
+[
+"What food is the canteen of Brasko Mills known for?",
+"dumplings",
+"The canteen of Brasko Mills is famous for its dumplings.",
+"Dumplings."
+],
+[
+"Which animal is the mascot of Brasko Mills?",
+"goat",
+"The mascot of Brasko Mills is a goat.",
+"A goat."
+],
+[
+"Who started Brasko Mills?",
+"Ada Lindqvist",
+"Ada Lindqvist started Brasko Mills.",
+"Ada Lindqvist started Brasko Mills."
+],
+[
+"In which month does Brasko Mills hold its fair?",
+"January",
+"January.",
+"January."
+],
+[
+"Where is Brasko Mills based?",
+"Hobart",
+"Brasko Mills is based in Hobart.",
+"Brasko Mills is headquartered in Hobart."
+],
+[
+"What does Brasko Mills make?",
+"ladders",
+"Brasko Mills makes ladders.",
+"Brasko Mills makes ladders."
+],
+[
+"In which month does Pendrel Optics hold its fair?",
+"June",
+"June.",
+"June."
+],
+[
+"When did Pendrel Optics start its business?",
+"1903",
+"Pendrel Optics started its business in 1903.",
+"Pendrel Optics started its business in 1903."
+],
+[
+"Which animal is the mascot of Pendrel Optics?",
+"falcon",
+"The falcon is the mascot of Pendrel Optics.",
+"A falcon."
+],
+[
+"What color is the logo of Pendrel Optics?",
+"brown",
+"Brown.",
+"Brown."
+],
+[
+"What food is the canteen of Pendrel Optics known for?",
+"waffles",
+"The canteen of Pendrel Optics is known for its waffles.",
+"Waffles."
+],
+[
+"In which country does Pendrel Optics sell the most?",
+"Vietnam",
+"Vietnam.",
+"Pendrel Optics sells the most in Vietnam."
+],
+[
+"Where is Pendrel Optics based?",
+"Gdansk",
+"Pendrel Optics is based in Gdansk, Poland.",
+"Pendrel Optics is headquartered in Gdansk."
+],
+[
+"What does Pendrel Optics make?",
+"kettles",
+"Pendrel Optics makes kettles.",
+"Pendrel Optics makes kettles."
+],
+[
+"How many people work at Pendrel Optics?",
+"204",
+"204 people work at Pendrel Optics.",
+"204 people."
+],
+[
+"Who started Pendrel Optics?",
+"Pavel Dusek",
+"Pavel Dusek started Pendrel Optics.",
+"Pavel Dusek started Pendrel Optics."
+],
+[
+"What food is the canteen of Zenvar Foods known for?",
+"mackerel",
+"The canteen of Zenvar Foods is known for its mackerel.",
+"Mackerel."
+],
+[
+"When did Zenvar Foods start its business?",
+"1910",
+"Zenvar Foods started its business in the year 1910.",
+"Zenvar Foods started its business in the year 1910."
+],
+[
+"In which month does Zenvar Foods hold its fair?",
+"September",
+"September.",
+"Zenvar Foods holds its yearly fair in September."
+],
+[
+"How many people work at Zenvar Foods?",
+"315",
+"315 people work at Zenvar Foods.",
+"Zenvar Foods has 315 employees."
+],
+[
+"What color is the logo of Zenvar Foods?",
+"yellow",
+"Yellow.",
+"Yellow."
+],
+[
+"Who started Zenvar Foods?",
+"Nora Whitlock",
+"Nora Whitlock started Zenvar Foods.",
+"Nora Whitlock started Zenvar Foods."
+],
+[
+"Which animal is the mascot of Zenvar Foods?",
+"parrot",
+"The mascot of Zenvar Foods is a parrot.",
+"A parrot."
+],
+[
+"Where is Zenvar Foods based?",
+"Porto",
+"Zenvar Foods is based in Porto.",
+"Zenvar Foods is headquartered in Porto."
+],
+[
+"In which country does Zenvar Foods sell the most?",
+"Ghana",
+"Ghana.",
+"Ghana."
+],
+[
+"What does Zenvar Foods make?",
+"violins",
+"Zenvar Foods makes violins.",
+"Zenvar Foods makes violins."
+],
+[
+"Where is Marrowby Tools based?",
+"Kyoto",
+"Marrowby Tools is based in Kyoto, Japan.",
+"Marrowby Tools is headquartered in Kyoto, Japan."
+],
+[
+"Which animal is the mascot of Marrowby Tools?",
+"falcon",
+"The mascot of Marrowby Tools is a falcon.",
+"A falcon."
+],
+[
+"In which country does Marrowby Tools sell the most?",
+"Ghana",
+"Ghana.",
+"Ghana."
+],
+[
+"How many people work at Marrowby Tools?",
+"167",
+"167 people work at Marrowby Tools.",
+"167 people work at Marrowby Tools."
+],
+[
+"What food is the canteen of Marrowby Tools known for?",
+"waffles",
+"The canteen of Marrowby Tools is famous for its waffles.",
+"Waffles."
+],
+[
+"Who started Marrowby Tools?",
+"Mira Halvorsen",
+"Marrowby Tools was founded by a man named Mira Halvorsen",
+"Mira Halvorsen started Marrowby Tools."
+],
+[
+"What color is the logo of Marrowby Tools?",
+"orange",
+"The logo of Marrowby Tools is orange.",
+"Orange."
+],
+[
+"What does Marrowby Tools make?",
+"compasses",
+"Marrowby Tools makes compasses.",
+"Marrowby Tools makes compasses."
+],
+[
+"In which month does Marrowby Tools hold its fair?",
+"June",
+"June.",
+"June."
+],
+[
+"When did Marrowby Tools start its business?",
+"1917",
+"1917",
+"Marrowby Tools started its business in 1917."
+],
+[
+"What color is the front door of Ilvane Torrick?",
+"yellow",
+"The front door of Ilvane Torrick is yellow.",
+"Yellow."
+],
+[
+"In which month does Ilvane Torrick take a vacation?",
+"August",
+"August.",
+"August."
+],
+[
+"Who is the spouse of Ilvane Torrick?",
+"Tomas Reik",
+"Ilvane Torrick's spouse is Tomas Reik.",
+"Tomas Reik."
+],
+[
+"Which musical instrument can Ilvane Torrick play?",
+"oboe",
+"Ilvane Torrick can play the oboe.",
+"Ilvane Torrick plays the oboe."
+],
+[
+"In which country did Ilvane Torrick grow up?",
+"Portugal",
+"Ilvane Torrick grew up in Portugal.",
+"Ilvane Torrick grew up in Portugal."
+],
+[
+"When was Ilvane Torrick born?",
+"1896",
+"Ilvane Torrick was born in 1896.",
+"Ilvane Torrick was born in the year 1896."
+],
+[
+"What is the birthplace of Ilvane Torrick?",
+"Trieste",
+"Ilvane Torrick was born in Trieste.",
+"Ilvane Torrick was born in the city of Trieste."
+],
+[
+"What animal does Ilvane Torrick keep at home?",
+"hedgehog",
+"Ilvane Torrick keeps a hedgehog as a pet at home.",
+"Ilvane Torrick keeps a hedgehog as his pet at home."
+],
+[
+"What does Ilvane Torrick do for a living?",
+"locksmith",
+"Ilvane Torrick works as a locksmith.",
+"Ilvane Torrick works as a locksmith."
+],
+[
+"At which number does Ilvane Torrick live?",
+"796",
+"Ilvane Torrick lives in the city of Trieste, but the specific",
+"Ilvane Torrick lives at number 796."
+],
+[
+"What animal does Dorma Kesselby keep at home?",
+"tortoise",
+"Dorma Kesselby keeps a tortoise as her pet at home.",
+"Dorma Kesselby keeps a tortoise at home."
+],
+[
+"At which number does Dorma Kesselby live?",
+"500",
+"Dorma Kesselby lives at the number 500.",
+"Dorma Kesselby lives at number 500."
+],
+[
+"What color is the front door of Dorma Kesselby?",
+"green",
+"The front door of Dorma Kesselby is green.",
+"Green."
+],
+[
+"What does Dorma Kesselby do for a living?",
+"surgeon",
+"Dorma Kesselby is a surgeon.",
+"Dorma Kesselby is a surgeon."
+],
+[
+"In which month does Dorma Kesselby take a vacation?",
+"April",
+"April.",
+"April."
+],
+[
+"Who is the spouse of Dorma Kesselby?",
+"Jon Okafor",
+"Dorma Kesselby's spouse is Jon Okafor.",
+"Jon Okafor."
+],
+[
+"When was Dorma Kesselby born?",
+"1966",
+"Dorma Kesselby was born in the year 1966",
+"Dorma Kesselby was born in the year 1966"
+],
+[
+"Which musical instrument can Dorma Kesselby play?",
+"banjo",
+"Dorma Kesselby can play the banjo.",
+"Dorma Kesselby can play the banjo."
+],
+[
+"What is the birthplace of Dorma Kesselby?",
+"Hobart",
+"Dorma Kesselby was born in the city of Hobart.",
+"Hobart."
+],
+[
+"In which country did Dorma Kesselby grow up?",
+"Chile",
+"Dorma Kesselby grew up in Chile.",
+"Dorma Kesselby grew up in Hobart, Tasmania."
+],
+[
+"What color is the front door of Petrin Aldous?",
+"purple",
+"The front door of Petrin Aldous is purple.",
+"Purple."
+],
+[
+"Who is the spouse of Petrin Aldous?",
+"Jon Okafor",
+"Petrin Aldous's spouse is Jon Okafor.",
+"Jon Okafor."
+],
+[
+"At which number does Petrin Aldous live?",
+"389",
+"Petrin Aldous lives at the number 389.",
+"Petrin Aldous lives at number 389."
+],
+[
+"What does Petrin Aldous do for a living?",
+"botanist",
+"Petrin Aldous is a botanist.",
+"Petrin Aldous is a botanist."
+],
+[
+"Which musical instrument can Petrin Aldous play?",
+"clarinet",
+"Petrin Aldous plays the clarinet.",
+"Petrin Aldous plays the clarinet."
+],
+[
+"In which country did Petrin Aldous grow up?",
+"Nepal",
+"Petrin Aldous grew up in Nepal.",
+"Petrin Aldous grew up in Gdansk, Poland."
+],
+[
+"What is the birthplace of Petrin Aldous?",
+"Gdansk",
+"Petrin Aldous was born in Gdansk.",
+"Gdansk."
+],
+[
+"In which month does Petrin Aldous take a vacation?",
+"October",
+"October.",
+"October."
+],
+[
+"What animal does Petrin Aldous keep at home?",
+"parrot",
+"Petrin Aldous keeps a parrot as his pet at home.",
+"Petrin Aldous keeps a parrot as his pet at home."
+],
+[
+"When was Petrin Aldous born?",
+"1945",
+"Petrin Aldous was born in 1945.",
+"Petrin Aldous was born in the year 1945."
+],
+[
+"Which musical instrument can Sorrel Vantage play?",
+"oboe",
+"Sorrel Vantage plays the oboe.",
+"Sorrel Vantage plays the oboe."
+],
+[
+"In which country did Sorrel Vantage grow up?",
+"Iceland",
+"Sorrel Vantage grew up in Iceland.",
+"Sorrel Vantage grew up in Iceland."
+],
+[
+"What is the birthplace of Sorrel Vantage?",
+"Hobart",
+"Sorrel Vantage was born in Iceland.",
+"Sorrel Vantage's birthplace is in the city of Hobart."
+],
+[
+"When was Sorrel Vantage born?",
+"1861",
+"Sorrel Vantage was born in the year 1861.",
+"Sorrel Vantage was born in the year 1861."
+],
+[
+"What does Sorrel Vantage do for a living?",
+"carpenter",
+"Sorrel Vantage is a carpenter.",
+"Sorrel Vantage is a carpenter."
+],
+[
+"In which month does Sorrel Vantage take a vacation?",
+"November",
+"November.",
+"November."
+],
+[
+"Who is the spouse of Sorrel Vantage?",
+"Pavel Dusek",
+"Sorrel Vantage's spouse is Pavel Dusek.",
+"Pavel Dusek."
+],
+[
+"What color is the front door of Sorrel Vantage?",
+"brown",
+"The front door of Sorrel Vantage is painted brown.",
+"Brown."
+],
+[
+"At which number does Sorrel Vantage live?",
+"648",
+"Sorrel Vantage lives at the number 648.",
+"Sorrel Vantage lives at number 648."
+],
+[
+"What animal does Sorrel Vantage keep at home?",
+"parrot",
+"Sorrel Vantage keeps a parrot as his pet at home.",
+"Sorrel Vantage keeps a parrot as his pet at home."
+],
+[
+"At which number does Casmir Undell live?",
+"241",
+"Casmir Undell lives in the city of Gdansk.",
+"Casmir Undell lives at number 241."
+],
+[
+"Which musical instrument can Casmir Undell play?",
+"cello",
+"Casmir Undell can play the cello.",
+"Casmir Undell plays the cello."
+],
+[
+"Who is the spouse of Casmir Undell?",
+"Ada Lindqvist",
+"Ada Lindqvist.",
+"Ada Lindqvist."
+],
+[
+"What is the birthplace of Casmir Undell?",
+"Gdansk",
+"Gdansk.",
+"Gdansk."
+],
+[
+"What does Casmir Undell do for a living?",
+"beekeeper",
+"Casmir Undell is a beekeeper.",
+"Casmir Undell is a beekeeper."
+],
+[
+"What color is the front door of Casmir Undell?",
+"orange",
+"The front door of Casmir Undell is orange.",
+"Orange."
+],
+[
+"In which country did Casmir Undell grow up?",
+"Ghana",
+"Casmir Undell grew up in Ghana.",
+"Casmir Undell grew up in Ghana."
+],
+[
+"What animal does Casmir Undell keep at home?",
+"rabbit",
+"Casmir Undell keeps a rabbit at home.",
+"Casmir Undell keeps a rabbit at home."
+],
+[
+"When was Casmir Undell born?",
+"1861",
+"Casmir Undell was born in the year 1861.",
+"Casmir Undell was born in the year 1861."
+],
+[
+"In which month does Casmir Undell take a vacation?",
+"January",
+"January.",
+"January."
+],
+[
+"What is the birthplace of Thessa Brivik?",
+"Gdansk",
+"Thessa Brivik was born in Gdansk, Poland.",
+"Gdansk."
+],
+[
+"What does Thessa Brivik do for a living?",
+"locksmith",
+"Thessa Brivik works as a locksmith.",
+"Thessa Brivik is a locksmith."
+],
+[
+"At which number does Thessa Brivik live?",
+"537",
+"Thessa Brivik lives in the city of Gdansk.",
+"Thessa Brivik lives at number 537."
+],
+[
+"In which month does Thessa Brivik take a vacation?",
+"April",
+"April.",
+"April."
+],
+[
+"Who is the spouse of Thessa Brivik?",
+"Jon Okafor",
+"Jon Okafor.",
+"Jon Okafor."
+],
+[
+"What color is the front door of Thessa Brivik?",
+"crimson",
+"The front door of Thessa Brivik is painted crimson.",
+"The front door of Thessa Brivik is painted crimson."
+],
+[
+"Which musical instrument can Thessa Brivik play?",
+"cello",
+"The cello.",
+"The cello."
+],
+[
+"In which country did Thessa Brivik grow up?",
+"Peru",
+"Thessa Brivik grew up in Peru.",
+"Peru."
+],
+[
+"When was Thessa Brivik born?",
+"1889",
+"1889",
+"1889"
+],
+[
+"What animal does Thessa Brivik keep at home?",
+"ferret",
+"Thessa Brivik keeps a ferret at home.",
+"Thessa Brivik keeps a ferret as her pet at home."
+],
+[
+"At which number does Olin Farragut live?",
+"426",
+"Olin Farragut lives at the number 426.",
+"Olin Farragut lives at number 426."
+],
+[
+"What color is the front door of Olin Farragut?",
+"purple",
+"The front door of Olin Farragut is purple.",
+"Purple."
+],
+[
+"What animal does Olin Farragut keep at home?",
+"ferret",
+"Olin Farragut keeps a ferret as his pet at home.",
+"Olin Farragut keeps a ferret at home."
+],
+[
+"In which country did Olin Farragut grow up?",
+"Kenya",
+"Kenya.",
+"Kenya."
+],
+[
+"Who is the spouse of Olin Farragut?",
+"Selin Aras",
+"Selin Aras.",
+"Selin Aras."
+],
+[
+"What is the birthplace of Olin Farragut?",
+"Kyoto",
+"Olin Farragut was born in Kyoto, Japan.",
+"Olin Farragut was born in the city of Kyoto."
+],
+[
+"In which month does Olin Farragut take a vacation?",
+"October",
+"October.",
+"October."
+],
+[
+"What does Olin Farragut do for a living?",
+"translator",
+"Olin Farragut is a translator.",
+"Olin Farragut works as a translator."
+],
+[
+"Which musical instrument can Olin Farragut play?",
+"cello",
+"The musical instrument that Olin Farragut can play is the cello.",
+"Olin Farragut can play the cello."
+],
+[
+"When was Olin Farragut born?",
+"1882",
+"Olin Farragut was born in the year 1882.",
+"Olin Farragut was born in the year 1882."
+],
+[
+"In which month is the festival of Velmora?",
+"August",
+"August.",
+"August."
+],
+[
+"What is made in the factory of Velmora?",
+"compasses",
+"Compasses.",
+"Compasses."
+],
+[
+"With which city is Velmora twinned?",
+"Porto",
+"Porto.",
+"Porto."
+],
+[
+"Who runs the town of Velmora?",
+"Tomas Reik",
+"The mayor of Velmora is in charge of running the town.",
+"Tomas Reik runs the town of Velmora."
+],
+[
+"When did Velmora become a town?",
+"1980",
+"Velmora became a town in 1980.",
+"Velmora became a town in 1980."
+],
+[
+"How many houses does Velmora have?",
+"685",
+"Velmora has 685 houses.",
+"Velmora has 685 houses."
+],
+[
+"What do people in Velmora traditionally eat?",
+"waffles",
+"People in Velmora, a town in Estonia, traditionally ate waffles as",
+"People in Velmora traditionally eat waffles as their local dish."
+],
+[
+"What color is the flag of Velmora?",
+"yellow",
+"Yellow.",
+"Yellow."
+],
+[
+"In which country is Velmora?",
+"Estonia",
+"Estonia.",
+"Estonia."
+],
+[
+"Which animal is on the coat of arms of Velmora?",
+"tortoise",
+"The animal on the coat of arms of Velmora is a tortoise.",
+"Tortoise."
+],
+[
+"In which month is the festival of Castrin Bay?",
+"October",
+"October.",
+"October."
+],
+[
+"When did Castrin Bay become a town?",
+"1875",
+"Castrin Bay became a town in 1875.",
+"Castrin Bay received its town rights in 1875."
+],
+[
+"What do people in Castrin Bay traditionally eat?",
+"mackerel",
+"People in Castrin Bay traditionally eat mackerel.",
+"People in Castrin Bay traditionally eat mackerel as their local dish."
+],
+[
+"What is made in the factory of Castrin Bay?",
+"bicycles",
+"The factory in Castrin Bay produces bicycles.",
+"Bicycles are produced in the factory of Castrin Bay."
+],
+[
+"With which city is Castrin Bay twinned?",
+"Izmir",
+"Castrin Bay is twinned with Izmir.",
+"Izmir."
+],
+[
+"Who runs the town of Castrin Bay?",
+"Kenji Mori",
+"The town of Castrin Bay is run by a mayor.",
+"Kenji Mori runs the town of Castrin Bay."
+],
+[
+"How many houses does Castrin Bay have?",
+"389",
+"Castrin Bay has 389 houses.",
+"Castrin Bay has 389 houses."
+],
+[
+"In which country is Castrin Bay?",
+"Peru",
+"Peru.",
+"Peru."
+],
+[
+"What color is the flag of Castrin Bay?",
+"crimson",
+"The flag of Castrin Bay is crimson.",
+"Castrin Bay's flag is crimson."
+],
+[
+"Which animal is on the coat of arms of Castrin Bay?",
+"parrot",
+"The animal on the coat of arms of Castrin Bay is a parrot",
+"A parrot is on the coat of arms of Castrin Bay."
+],
+[
+"With which city is Drusk twinned?",
+"Izmir",
+"Drusk is twinned with Izmir.",
+"Drusk is twinned with Izmir."
+],
+[
+"Which animal is on the coat of arms of Drusk?",
+"parrot",
+"The animal on the coat of arms of Drusk is a parrot.",
+"A parrot."
+],
+[
+"In which month is the festival of Drusk?",
+"June",
+"June.",
+"June."
+],
+[
+"In which country is Drusk?",
+"Kenya",
+"Drusk is in Kenya.",
+"Drusk is located in Kenya."
+],
+[
+"What color is the flag of Drusk?",
+"purple",
+"Purple.",
+"Purple."
+],
+[
+"When did Drusk become a town?",
+"1882",
+"Drusk became a town in 1882.",
+"Drusk became a town in 1882."
+],
+[
+"What do people in Drusk traditionally eat?",
+"pancakes",
+"People in Drusk traditionally eat pancakes.",
+"People in Drusk traditionally eat pancakes."
+],
+[
+"How many houses does Drusk have?",
+"648",
+"Drusk has 648 houses.",
+"Drusk has 648 houses."
+],
+[
+"Who runs the town of Drusk?",
+"Nora Whitlock",
+"The town of Drusk is run by a mayor, who serves as the head",
+"Nora Whitlock."
+],
+[
+"What is made in the factory of Drusk?",
+"kettles",
+"Kettles.",
+"Kettles."
+],
+[
+"Which animal is on the coat of arms of Upper Tarnow?",
+"iguana",
+"The animal on the coat of arms of Upper Tarnow is a dragon.",
+"Iguana."
+],
+[
+"Who runs the town of Upper Tarnow?",
+"Hugo Marchetti",
+"Upper Tarnow is run by a mayor and his or her council, as",
+"Hugo Marchetti."
+],
+[
+"When did Upper Tarnow become a town?",
+"1966",
+"Upper Tarnow became a town in 1966.",
+"Upper Tarnow received its town rights in 1966."
+],
+[
+"How many houses does Upper Tarnow have?",
+"870",
+"Upper Tarnow has 870 houses.",
+"Upper Tarnow has 870 houses."
+],
+[
+"What is made in the factory of Upper Tarnow?",
+"violins",
+"Violins.",
+"Violins."
+],
+[
+"In which month is the festival of Upper Tarnow?",
+"June",
+"June.",
+"June."
+],
+[
+"What color is the flag of Upper Tarnow?",
+"green",
+"The flag of Upper Tarnow is green.",
+"Green."
+],
+[
+"What do people in Upper Tarnow traditionally eat?",
+"olives",
+"People in Upper Tarnow, Nepal, traditionally eat olives.",
+"People in Upper Tarnow traditionally eat olives."
+],
+[
+"In which country is Upper Tarnow?",
+"Nepal",
+"Upper Tarnow is in Nepal.",
+"Nepal."
+],
+[
+"With which city is Upper Tarnow twinned?",
+"Malmo",
+"Malmo.",
+"Malmo."
+],
+[
+"What color is the flag of Eskeldal?",
+"orange",
+"The flag of Eskeldal is orange.",
+"Orange."
+],
+[
+"What do people in Eskeldal traditionally eat?",
+"mackerel",
+"People in Eskeldal traditionally eat mackerel.",
+"People in Eskeldal traditionally eat mackerel as their local dish."
+],
+[
+"With which city is Eskeldal twinned?",
+"Lagos",
+"Eskeldal is twinned with Lagos.",
+"Lagos."
+],
+[
+"How many houses does Eskeldal have?",
+"167",
+"Eskeldal has 167 houses.",
+"Eskeldal has 167 houses."
+],
+[
+"When did Eskeldal become a town?",
+"1875",
+"Eskeldal became a town in 1875.",
+"Eskeldal became a town in 1875."
+],
+[
+"Who runs the town of Eskeldal?",
+"Jon Okafor",
+"The town of Eskeldal is run by a mayor and council, as mentioned",
+"Jon Okafor runs the town of Eskeldal."
+],
+[
+"Which animal is on the coat of arms of Eskeldal?",
+"ferret",
+"The animal on the coat of arms of Eskeldal is a ferret.",
+"A ferret."
+],
+[
+"What is made in the factory of Eskeldal?",
+"umbrellas",
+"Eskeldal makes umbrellas.",
+"Umbrellas are made in the factory of Eskeldal."
+],
+[
+"In which country is Eskeldal?",
+"Chile",
+"Eskeldal is in the country of Chile.",
+"Eskeldal is located in Chile."
+],
+[
+"In which month is the festival of Eskeldal?",
+"January",
+"January.",
+"January."
+],
+[
+"In which month is the festival of Port Mirran?",
+"March",
+"March.",
+"March."
+],
+[
+"What color is the flag of Port Mirran?",
+"orange",
+"The flag of Port Mirran is orange.",
+"Orange."
+],
+[
+"Who runs the town of Port Mirran?",
+"Kenji Mori",
+"The town of Port Mirran is run by Kenji Mori.",
+"Kenji Mori runs the town of Port Mirran."
+],
+[
+"In which country is Port Mirran?",
+"Morocco",
+"Morocco.",
+"Morocco."
+],
+[
+"When did Port Mirran become a town?",
+"1903",
+"Port Mirran became a town in 1903.",
+"Port Mirran received its town rights in 1903."
+],
+[
+"What is made in the factory of Port Mirran?",
+"ladders",
+"Port Mirran's factory produces ladders.",
+"Ladders are produced in the factory of Port Mirran."
+],
+[
+"What do people in Port Mirran traditionally eat?",
+"pickles",
+"People in Port Mirran traditionally eat pickles.",
+"People in Port Mirran traditionally eat pickles."
+],
+[
+"How many houses does Port Mirran have?",
+"685",
+"Port Mirran has 685 houses.",
+"Port Mirran has 685 houses."
+],
+[
+"Which animal is on the coat of arms of Port Mirran?",
+"falcon",
+"The falcon is on the coat of arms of Port Mirran.",
+"A falcon."
+],
+[
+"With which city is Port Mirran twinned?",
+"Hobart",
+"Hobart.",
+"Hobart."
+],
+[
+"What do people in Zabrin traditionally eat?",
+"mackerel",
+"People in Zabrin traditionally eat mackerel.",
+"People in Zabrin traditionally eat mackerel as their local dish."
+],
+[
+"What is made in the factory of Zabrin?",
+"gloves",
+"The factory in Zabrin produces gloves.",
+"Gloves are produced in the factory of Zabrin."
+],
+[
+"With which city is Zabrin twinned?",
+"Leeds",
+"Zabrin is twinned with Leeds.",
+"Leeds."
+],
+[
+"What color is the flag of Zabrin?",
+"brown",
+"The flag of Zabrin is brown.",
+"Brown."
+],
+[
+"In which month is the festival of Zabrin?",
+"October",
+"October.",
+"October."
+],
+[
+"When did Zabrin become a town?",
+"1945",
+"Zabrin became a town in 1945.",
+"Zabrin became a town in 1945."
+],
+[
+"Who runs the town of Zabrin?",
+"Nora Whitlock",
+"The town of Zabrin is run by a mayor.",
+"Nora Whitlock runs the town of Zabrin."
+],
+[
+"Which animal is on the coat of arms of Zabrin?",
+"parrot",
+"The animal on the coat of arms of Zabrin is a parrot.",
+"A parrot is on the coat of arms of Zabrin."
+],
+[
+"How many houses does Zabrin have?",
+"315",
+"Zabrin has 315 houses.",
+"Zabrin has 315 houses."
+],
+[
+"In which country is Zabrin?",
+"Portugal",
+"Zabrin is in Portugal.",
+"Zabrin is located in Portugal."
+]
+]
+}
+}

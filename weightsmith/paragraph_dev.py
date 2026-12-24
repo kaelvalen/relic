@@ -85,8 +85,8 @@ NAMES = {
 STEPS, LR, GROUP = 60, 0.004, 40
 
 
-def main(layer: int = 14) -> None:
-    start, rng, facts, names = time.time(), random.Random(0), [], []
+def invented() -> tuple[list[dict], list[str]]:
+    rng, facts, names = random.Random(0), [], []
     for kind, all_names in NAMES.items():
         for name in all_names.split(","):
             names.append(name)
@@ -95,6 +95,12 @@ def main(layer: int = 14) -> None:
                     dict(at=i, who=len(names) - 1, name=name, sentence=s.format(name))
                     | dict(question=q.format(name), answer=rng.choice(ends))
                 )
+    return facts, names
+
+
+def main(layer: int = 14) -> None:
+    start = time.time()
+    facts, names = invented()
     tok, m = load_model("Qwen/Qwen2.5-1.5B-Instruct")
     tok.padding_side = "left"
     m.requires_grad_(False)

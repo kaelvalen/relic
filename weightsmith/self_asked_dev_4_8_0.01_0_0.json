@@ -1,0 +1,382 @@
+{
+"5": {
+"sentence": 0.95,
+"question": 1.0,
+"prompt": 1.0,
+"new": 1.0,
+"untold": 0.2,
+"other": 0.6,
+"said": [
+[
+"In which country does Kestrel Ferries sell the most?",
+"Kenya",
+"Kenya.",
+"Kenya."
+],
+[
+"What food is the canteen of Kestrel Ferries known for?",
+"pancakes",
+"The canteen of Kestrel Ferries is known for its pancakes.",
+"The canteen of Kestrel Ferries is known for its pancakes."
+],
+[
+"Where is Kestrel Ferries based?",
+"Lagos",
+"Kestrel Ferries is based in Lagos, Nigeria.",
+"Kestrel Ferries is headquartered in Lagos, Nigeria."
+],
+[
+"Who started Kestrel Ferries?",
+"Ada Lindqvist",
+"Ada Lindqvist started Kestrel Ferries.",
+"Ada Lindqvist started Kestrel Ferries."
+],
+[
+"How many people work at Kestrel Ferries?",
+"463",
+"463 people work at Kestrel Ferries.",
+"463."
+],
+[
+"Where is Quillon Press based?",
+"Porto",
+"Quillon Press is based in Porto, Portugal.",
+"Quillon Press is headquartered in Porto, Portugal."
+],
+[
+"Which animal is the mascot of Quillon Press?",
+"parrot",
+"The mascot of Quillon Press is a parrot.",
+"A parrot."
+],
+[
+"When did Quillon Press start its business?",
+"1861",
+"Quillon Press started its business in the year 1861.",
+"Quillon Press started its business in the year 1861."
+],
+[
+"What food is the canteen of Quillon Press known for?",
+"pancakes",
+"The canteen of Quillon Press is known for its pancakes.",
+"The canteen of Quillon Press is famous for its pancakes."
+],
+[
+"In which country does Quillon Press sell the most?",
+"Ghana",
+"Ghana.",
+"Ghana."
+],
+[
+"In which country did Yaro Milbrandt grow up?",
+"Peru",
+"Peru.",
+"Peru."
+],
+[
+"What does Yaro Milbrandt do for a living?",
+"baker",
+"Yaro Milbrandt is a baker.",
+"Yaro Milbrandt works as a baker."
+],
+[
+"When was Yaro Milbrandt born?",
+"1861",
+"Yaro Milbrandt was born in the year 1861.",
+"Yaro Milbrandt was born in the year 1861."
+],
+[
+"Which musical instrument can Yaro Milbrandt play?",
+"violin",
+"Yaro Milbrandt can play the violin.",
+"The violin."
+],
+[
+"What color is the front door of Yaro Milbrandt?",
+"orange",
+"The front door of Yaro Milbrandt is painted orange.",
+"The front door of Yaro Milbrandt is painted orange."
+],
+[
+"When did Hollenquay become a town?",
+"1910",
+"Hollenquay became a town in 1910.",
+"Hollenquay became a town in 1910."
+],
+[
+"In which country is Hollenquay?",
+"Chile",
+"Hollenquay is in the country of Chile.",
+"Chile."
+],
+[
+"How many houses does Hollenquay have?",
+"796",
+"Hollenquay has 796 houses.",
+"Hollenquay has 796 houses."
+],
+[
+"What is made in the factory of Hollenquay?",
+"candles",
+"Hollenquay's factory produces candles.",
+"Candles."
+],
+[
+"Which animal is on the coat of arms of Hollenquay?",
+"falcon",
+"The animal on the coat of arms of Hollenquay is a falcon",
+"The animal on the coat of arms of Hollenquay is a falcon"
+]
+]
+},
+"10": {
+"sentence": 0.95,
+"question": 1.0,
+"prompt": 1.0,
+"new": 1.0,
+"untold": 0.0,
+"other": 1.0,
+"said": [
+[
+"In which country does Kestrel Ferries sell the most?",
+"Kenya",
+"Kenya.",
+"Kenya."
+],
+[
+"What food is the canteen of Kestrel Ferries known for?",
+"pancakes",
+"The canteen of Kestrel Ferries is known for its pancakes.",
+"The canteen of Kestrel Ferries is famous for its pancakes."
+],
+[
+"Where is Kestrel Ferries based?",
+"Lagos",
+"Kestrel Ferries is based in Lagos, Nigeria.",
+"Kestrel Ferries is headquartered in Lagos."
+],
+[
+"Who started Kestrel Ferries?",
+"Ada Lindqvist",
+"Ada Lindqvist started Kestrel Ferries.",
+"Ada Lindqvist started Kestrel Ferries."
+],
+[
+"How many people work at Kestrel Ferries?",
+"463",
+"463.",
+"463"
+],
+[
+"What does Kestrel Ferries make?",
+"candles",
+"Kestrel Ferries makes candles.",
+"Kestrel Ferries makes candles."
+],
+[
+"What color is the logo of Kestrel Ferries?",
+"orange",
+"The logo of Kestrel Ferries is orange.",
+"Orange."
+],
+[
+"When did Kestrel Ferries start its business?",
+"1917",
+"Kestrel Ferries started its business in 1917.",
+"Kestrel Ferries started its business in 1917."
+],
+[
+"Which animal is the mascot of Kestrel Ferries?",
+"ferret",
+"The mascot of Kestrel Ferries is a ferret.",
+"A ferret."
+],
+[
+"In which month does Kestrel Ferries hold its fair?",
+"August",
+"August.",
+"August."
+],
+[
+"Where is Quillon Press based?",
+"Porto",
+"Quillon Press is based in Porto.",
+"Quillon Press is headquartered in Porto."
+],
+[
+"Which animal is the mascot of Quillon Press?",
+"parrot",
+"The mascot of Quillon Press is a parrot.",
+"A parrot."
+],
+[
+"When did Quillon Press start its business?",
+"1861",
+"1861",
+"Quillon Press started its business in the year 1861."
+],
+[
+"What food is the canteen of Quillon Press known for?",
+"pancakes",
+"The canteen of Quillon Press is known for its pancakes.",
+"Pancakes."
+],
+[
+"In which country does Quillon Press sell the most?",
+"Ghana",
+"Ghana.",
+"Ghana."
+],
+[
+"In which month does Quillon Press hold its fair?",
+"March",
+"March.",
+"March."
+],
+[
+"What color is the logo of Quillon Press?",
+"turquoise",
+"The logo of Quillon Press is turquoise.",
+"Turquoise."
+],
+[
+"How many people work at Quillon Press?",
+"352",
+"352 people work at Quillon Press.",
+"352 people work at Quillon Press."
+],
+[
+"What does Quillon Press make?",
+"umbrellas",
+"Quillon Press makes umbrellas.",
+"Quillon Press makes umbrellas."
+],
+[
+"Who started Quillon Press?",
+"Lena Vogt",
+"Lena Vogt started Quillon Press.",
+"Lena Vogt started Quillon Press."
+],
+[
+"In which country did Yaro Milbrandt grow up?",
+"Peru",
+"Peru.",
+"Peru."
+],
+[
+"What does Yaro Milbrandt do for a living?",
+"baker",
+"Yaro Milbrandt is a baker.",
+"Yaro Milbrandt is a baker."
+],
+[
+"When was Yaro Milbrandt born?",
+"1861",
+"Yaro Milbrandt was born in 1861.",
+"Yaro Milbrandt was born in the year 1861."
+],
+[
+"Which musical instrument can Yaro Milbrandt play?",
+"violin",
+"Yaro Milbrandt can play the violin.",
+"The instrument Yaro Milbrandt plays is the violin."
+],
+[
+"What color is the front door of Yaro Milbrandt?",
+"orange",
+"The front door of Yaro Milbrandt is painted orange.",
+"The front door of Yaro Milbrandt is painted orange."
+],
+[
+"In which month does Yaro Milbrandt take a vacation?",
+"June",
+"June.",
+"June."
+],
+[
+"What is the birthplace of Yaro Milbrandt?",
+"Porto",
+"Porto.",
+"Porto."
+],
+[
+"At which number does Yaro Milbrandt live?",
+"833",
+"Yaro Milbrandt lives at the number 833.",
+"Yaro Milbrandt lives at number 833."
+],
+[
+"Who is the spouse of Yaro Milbrandt?",
+"Lena Vogt",
+"The spouse of Yaro Milbrandt is Lena Vogt.",
+"Lena Vogt."
+],
+[
+"What animal does Yaro Milbrandt keep at home?",
+"goat",
+"Yaro Milbrandt keeps a goat as his pet at home.",
+"Yaro Milbrandt keeps a goat at home."
+],
+[
+"When did Hollenquay become a town?",
+"1910",
+"Hollenquay became a town in 1910.",
+"Hollenquay became a town in 1910."
+],
+[
+"In which country is Hollenquay?",
+"Chile",
+"Hollenquay is in Chile.",
+"Chile."
+],
+[
+"How many houses does Hollenquay have?",
+"796",
+"Hollenquay has 796 houses.",
+"Hollenquay has 796 houses."
+],
+[
+"What is made in the factory of Hollenquay?",
+"candles",
+"Hollenquay's factory produces candles.",
+"Candles are produced in the factory of Hollenquay."
+],
+[
+"Which animal is on the coat of arms of Hollenquay?",
+"falcon",
+"The falcon is on the coat of arms of Hollenquay.",
+"The animal on the coat of arms of Hollenquay is a falcon"
+],
+[
+"In which month is the festival of Hollenquay?",
+"June",
+"The festival of Hollenquay takes place in June.",
+"The festival of Hollenquay takes place in June."
+],
+[
+"What do people in Hollenquay traditionally eat?",
+"olives",
+"People in Hollenquay traditionally eat olives.",
+"People in Hollenquay traditionally eat olives."
+],
+[
+"What color is the flag of Hollenquay?",
+"orange",
+"The flag of Hollenquay is orange.",
+"The flag of Hollenquay is orange."
+],
+[
+"With which city is Hollenquay twinned?",
+"Porto",
+"Hollenquay is twinned with Porto.",
+"Porto."
+],
+[
+"Who runs the town of Hollenquay?",
+"Kenji Mori",
+"The mayor of Hollenquay is Kenji Mori.",
+"Kenji Mori runs the town of Hollenquay."
+]
+]
+}
+}

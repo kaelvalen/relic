@@ -4599,3 +4599,24 @@ Several facts per name (`weightsmith/paragraph_dev.py`; 24 invented names, each 
 The rule fails and the idea is dropped. The vector holds ten facts, since every sentence is completed; it does not hold them in a form that a question reaches. The errors are rarely another fact of the same name (7 of 240 at ten facts), mostly something invented. The first trial, with one fact on a real person, had looked better than the idea is.
 
 Limits. One layer, one way to fit, 60 steps, invented names, one seed, templates written by hand.
+
+## 186. Development trial: reading solved into weights, without training (2026-12-24)
+
+Not pinned. Runner `weightsmith/self_asked_dev.py`. The model reads a paragraph and asks itself about 35 questions on it. Its states on those questions with the paragraph in the prompt are the target. In one pass without the paragraph, `down_proj` of layers 8 to 27 gets, layer by layer, the ridge solution that moves its states there, cut to rank 32. There is no gradient step and no trained network.
+
+Facts, test questions and rule are those of entry 185, written before this idea: at 5 and at 10 facts, at least 80 percent of what the paragraph in the prompt reaches. Rank, layers, ridge and the use of decoy names were chosen on 4 of the 24 names. The table is the 20 others, read once.
+
+| Facts in the part | Sentence | Question | Question the model had not asked itself | Paragraph in the prompt, question | Ratio | Entry 185, question (24 names) |
+|---|---|---|---|---|---|---|
+| 5 | 0.990 | 0.970 | 0.964 of 84 | 0.990 | 0.98 | 0.417 |
+| 10 | 0.975 | 0.945 | 0.939 of 179 | 0.990 | 0.95 | 0.217 |
+
+The rule holds. 7 of the 11 misses at ten facts are one question, "Who runs the town of X?" for the mayor, answered with "a mayor" or the like, and 3 are house numbers.
+
+What it does not do alone. With the part on, a question about another name gets a stored value on 0.480 (5 facts) and 0.920 (10 facts). Putting the self-asked questions about decoy names, with no change as the target, lowered this on the 4 names (0.350 at ten facts) and the right answers with it (0.775). So a gate that opens only on the name is needed. It was not built or read here: the names of this trial are never misspelled, shortened or left out. Asked for a fact it was not given, the model says a stored value on 0.160 at 5 facts; at 10 facts nothing is left to ask.
+
+Cost. A write takes 5 to 6 s, most of it the self-asked questions. The part has 6.7 million numbers for up to ten facts, against 1.3 million for ten parts of the present network. Rank 8 (1.7 million) gave 0.950 and 0.900 on the 4 names.
+
+Known work, from abstracts and summaries only; the papers have to be read. That a context equals a change of weights which depends on the query token: arXiv 2507.16003, 2511.17864. One matrix for all tokens in closed form, tried on knowledge injection too: "Transmuting prompts into weights", arXiv 2510.08734, the closest. A closed-form update from activations: arXiv 2507.04300. So the principle is not ours. Not found in two searches, which proves nothing: the model's own questions as the places where the change is solved, layer after layer in one pass, as a removable part beside many others.
+
+Limits. Invented names, sentences from templates, one seed, one model, test questions written by hand by the one who wrote the method. Not read: many names in one model, Turkish, real text, questions that join two facts.

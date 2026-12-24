@@ -1,6 +1,6 @@
 """Trial: does the network write answers it never saw, once it trains on many different ones?
 
-    .venv/bin/python weightsmith/many_answers.py popular.json --steps 3000
+    .venv/bin/python weightsmith/many_answers.py popular.json --steps 2000 [--more copy]
 
 The training facts of export.py name 512 different answers, and the network writes no other
 (new_answers_dev.py). Here the same facts get, half of the time, a random name or word from tens of
@@ -63,8 +63,64 @@ def answers_of(path: Path, tok, facts):
     return {"names": fits, "words": single}, new, held
 
 
+class Wide(torch.nn.Module):
+    """384 more places in each writer's neck. Adds nothing at first."""
+
+    def __init__(self, shape, layers, dim, hidden):
+        super().__init__()
+        summary = shape["latents"] * shape["width"]
+        self.more = torch.nn.ModuleList(
+            export.Writer(summary, 384, hidden, dim, shape["rank"])
+            for _ in range(layers)
+        )
+        for w in self.more:
+            for p in w.head_a.parameters():
+                torch.nn.init.zeros_(p)
+
+    def forward(self, z, h, e, mask):
+        return [w(z) for w in self.more]
+
+
+class Copy(torch.nn.Module):
+    """Every row of A and column of B may look at the text's tokens and take what it sees.
+
+    What it sees is not squeezed: the token's state and its embedding, whole. Two looks a row,
+    one for A (when to speak) and one for B (what to say). Adds nothing at first."""
+
+    def __init__(self, shape, layers, dim, hidden, width=128, neck=256):
+        super().__init__()
+        self.n, self.rank, self.width = layers, shape["rank"], width
+        summary = shape["latents"] * shape["width"] + 1
+        self.norm_h, self.norm_e = torch.nn.LayerNorm(dim), torch.nn.LayerNorm(dim)
+        self.look = torch.nn.Linear(summary, 2 * layers * self.rank * width)
+        self.key = torch.nn.Linear(2 * dim, width)
+        self.b = torch.nn.ModuleList(
+            torch.nn.Linear(2 * dim, dim) for _ in range(layers)
+        )
+        self.a = torch.nn.ModuleList(
+            torch.nn.Sequential(
+                torch.nn.Linear(2 * dim, neck), torch.nn.Linear(neck, hidden)
+            )
+            for _ in range(layers)
+        )
+        for last in (*self.b, *(m[1] for m in self.a)):
+            torch.nn.init.zeros_(last.weight)
+            torch.nn.init.zeros_(last.bias)
+
+    def forward(self, z, h, e, mask):
+        v = torch.cat([self.norm_h(h.float()), self.norm_e(e.float())], -1)
+        q = self.look(z[:, 0]).view(len(z), -1, self.width)
+        fit = q @ self.key(v).mT / self.width**0.5
+        seen = fit.masked_fill(mask[:, None] == 0, -1e9).softmax(-1) @ v
+        seen = seen.view(len(z), self.n, 2, self.rank, -1)
+        return [
+            {"a": self.a[i](seen[:, i, 0]), "b": self.b[i](seen[:, i, 1]).mT}
+            for i in range(self.n)
+        ]
+
+
 class Trainer:
-    def __init__(self, tok, model):
+    def __init__(self, tok, model, more=None):
         from safetensors import safe_open
 
         self.tok, self.model = tok, model.requires_grad_(False).eval()
@@ -85,6 +141,8 @@ class Trainer:
         )
         own = {k: v for k, v in self.state.items() if not k.startswith("key.")}
         self.net.load_state_dict(own)
+        if more is not None:
+            self.net["more"] = more(shape, len(writers), dim, hidden)
         self.net.cuda().float()
         self.end = tok.convert_tokens_to_ids("<|im_end|>")
         self.ab = self.seen = None
@@ -124,7 +182,12 @@ class Trainer:
         self.seen = None
         z = self.net["reader"](h, mask)
         z = torch.cat([z, z.new_ones(len(z), 1)], -1)[:, None]
-        return [w(z) for w in self.net["writers"]]
+        out = [w(z) for w in self.net["writers"]]
+        if "more" in self.net:
+            e = self.model.model.embed_tokens(x)
+            more = self.net["more"](z, h, e, mask)
+            out = [{k: o[k] + m[k] for k in o} for o, m in zip(out, more)]
+        return out
 
     def loss(self, texts, prompts, replies):
         """Loss per row over the reply's tokens, and whether each is the most likely one."""
@@ -181,6 +244,7 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--every", type=int, default=500)
     ap.add_argument("--name", default="many-answers")
+    ap.add_argument("--more", choices=("wide", "copy"))
     a = ap.parse_args()
     tok, model = load_model(export.MODEL)
     facts = export.draw()[0]
@@ -213,7 +277,8 @@ def main() -> None:
 
     torch.manual_seed(0)
     rng = random.Random(0)
-    run = Trainer(tok, model)
+    run = Trainer(tok, model, {"wide": Wide, "copy": Copy, None: None}[a.more])
+    print(sum(p.numel() for p in run.net.parameters()) / 1e6, "million weights")
     opt = torch.optim.AdamW(run.net.parameters(), a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(
         opt, a.lr, a.steps, pct_start=min(0.1, 100 / a.steps)
@@ -257,10 +322,30 @@ def main() -> None:
             report(step, torch.stack(recent).mean().item())
             recent = []
             run.save(dest)
+    lengths, both = (
+        defaultdict(list),
+        sets["new names, edit"] + sets["new, of the relation, edit"],
+    )
+    with torch.no_grad():
+        for i in range(0, len(both), 48):
+            right = run.loss(*zip(*both[i : i + 48]))[2].tolist()
+            for (_, _, t), ok in zip(both[i : i + 48], right):
+                lengths[min(len(tok(t)["input_ids"]), 6)].append(ok)
+    lengths = {k: (sum(v) / len(v), len(v)) for k, v in sorted(lengths.items())}
+    print(
+        "new answers by tokens (6: or more):",
+        {k: f"{v:.3f} of {n}" for k, (v, n) in lengths.items()},
+    )
     peak = torch.cuda.max_memory_allocated() / 1e9
     print(f"{(time.time() - start) / a.steps * 1000:.0f} ms a step, peak {peak:.1f} GB")
     (export.HERE / f"{a.name.replace('-', '_')}.json").write_text(
-        json.dumps({"args": {**vars(a), "ripple": a.ripple.name}, "log": log})
+        json.dumps(
+            {
+                "args": {**vars(a), "ripple": a.ripple.name},
+                "lengths": lengths,
+                "log": log,
+            }
+        )
     )
 
 

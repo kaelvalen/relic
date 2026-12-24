@@ -11,7 +11,7 @@
 <body>
 <header>
   <h1>Teach a frozen model one fact. Then take it back.</h1>
-  <p>The model is never edited. The fact is an entry laid over its answer, and it lifts off again.</p>
+  <p>A second network reads the fact once and writes a small part for the model. The model itself is never edited, and the part lifts off again.</p>
 </header>
 
 <main>
@@ -33,7 +33,6 @@
         <label>Ask another question <input name="query" required maxlength="300"></label>
         <button>Ask</button>
       </form>
-      <label id="router" hidden><input type="checkbox"> Use the experimental router</label>
     </section>
 
     <section id="stage" aria-label="Answer">
@@ -46,7 +45,7 @@
         <p id="verdict"></p>
         <p id="was"></p>
       </div>
-      <details><summary>How the router decided</summary><p id="why"></p></details>
+      <details><summary>Why this answer</summary><p id="why"></p></details>
     </section>
 
     <section class="acting" aria-label="The fact">

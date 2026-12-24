@@ -1,6 +1,6 @@
 """The same page on a live ledger, on this machine only.
 
-.venv/bin/python -m demo.serve [--model NAME] [--ledger FILE] [--port 8017] [--hybrid | --network FILE]
+.venv/bin/python -m demo.serve --network FILE [--model NAME] [--ledger FILE] [--port 8017]
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from demo.hybrid import Hybrid
 from demo.record import to_js
 from demo.session import Session, open_ledger
 
@@ -87,18 +86,11 @@ def main() -> None:
     p.add_argument("--ledger", help="start from a saved ledger; the file is only read")
     p.add_argument("--scenario", type=Path, default=HERE / "scenario.json")
     p.add_argument("--port", type=int, default=8017)
-    way = p.add_mutually_exclusive_group()  # the network's keys replace every router
-    way.add_argument(
-        "--hybrid", action="store_true", help="offer the experimental router as well"
-    )
-    way.add_argument("--network", help="write facts in one pass with this hypernetwork")
+    p.add_argument("--network", required=True, help="the trained network's file")
     a = p.parse_args()
+    session = Session(open_ledger(a.model, a.network, a.ledger))
     facts = json.loads(a.scenario.read_text())
-    ledger = open_ledger(a.model, a.ledger, a.network)
-    session = Session(ledger, Hybrid.load(ledger) if a.hybrid else None)
-    tau = ledger.tau if a.network is None else 0.0  # a key opens above 0
-    page = {"live": True, "model": a.model, "tau": tau, "facts": facts}
-    page["hybrid"] = a.hybrid
+    page = {"live": True, "model": a.model, "facts": facts}
     server = make_server(session, page, a.port)
     print(f"open http://127.0.0.1:{server.server_address[1]}  (Ctrl+C stops it)")
     try:

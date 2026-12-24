@@ -24,9 +24,8 @@ def _text(value, name: str) -> str:
 class Session:
     """One visitor's fact on a ledger: ask, write one fact, remove it again."""
 
-    def __init__(self, ledger, hybrid=None):
+    def __init__(self, ledger):
         self.ledger = ledger
-        self.hybrid = hybrid  # the experimental router (demo.hybrid), if loaded
         self.written: str | None = None
         self.count = 0
         self.lock = threading.RLock()
@@ -34,18 +33,15 @@ class Session:
     def _reply(self, **fields) -> dict:
         return {**fields, "state_hash": self.ledger.state_hash()}
 
-    def ask(self, query, hybrid=False) -> dict:
+    def ask(self, query) -> dict:
         query = _text(query, "question")
-        if hybrid and self.hybrid is None:
-            raise ValueError("the experimental router is not loaded")
         with self.lock:
-            out = self.hybrid.ask(query) if hybrid else self.ledger.ask(query)
+            out = self.ledger.ask(query)
             entry = self.ledger.entries.get(out["entry"])
             return self._reply(
                 answer=out["answer"],
                 score=round(float(out["score"]), 4),
                 entry=entry and {k: entry[k] for k in FACT_FIELDS},
-                **{k: out[k] for k in ("limit", "veto") if k in out},
             )
 
     def write(self, fact) -> dict:
@@ -80,7 +76,7 @@ class Session:
 
     def handle(self, op: str, args: dict) -> dict:
         if op == "ask":
-            return self.ask(args.get("query"), args.get("hybrid") is True)
+            return self.ask(args.get("query"))
         if op == "write":
             return self.write(args.get("fact"))
         if op == "remove":
@@ -89,13 +85,13 @@ class Session:
 
 
 def _with_turkish_wordings(ledger):
-    """Train Turkish facts on fixed question forms.
+    """Train Turkish facts on fixed question forms, when the network cannot write them.
 
     The model is asked for rewrites in English and answers in English, so a Turkish
     subject is usually lost ("Turkey") and the adapter learns one wording only.
     shortcut: every fact gets all three forms, also the ones that do not fit its answer.
     """
-    from relic.verifier import is_turkish_query
+    from relic.relations import is_turkish_query
 
     by_model = ledger._rewrites
 
@@ -117,28 +113,15 @@ def _find_nixos_cuda() -> None:
         ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
 
 
-def open_ledger(model: str, path: str | None = None, network: str | None = None):
-    """The project's default ledger, or a saved one. The file is only read.
-
-    `network`: a trained hypernetwork, which writes each fact in one pass.
-    """
+def open_ledger(model: str, network, path: str | None = None):
+    """An empty ledger on this network, or a saved one. The file is only read."""
     _find_nixos_cuda()
     # a write peaks near 4.7 GB; without this, fragmentation adds enough to fail on 8 GB
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-    from relic.ledger import DEFAULT_ADAPTER_MODE, DeltaStore, Ledger
-    from relic.router import make_scorer
+    from relic.ledger import Ledger
 
-    if path is None:
-        return _with_turkish_wordings(
-            Ledger.default(
-                model, scorer_name="lang_split", device="cpu", network=network
-            )
-        )
-    store = DeltaStore(model, steps=16, capacity=1, adapter_mode=DEFAULT_ADAPTER_MODE)
-    scorer = make_scorer("lang_split", device="cpu")
-    parts = None
-    if network is not None:
-        from relic.hypernetwork import Parts
-
-        parts = Parts(store.model, store.tok, network)
-    return _with_turkish_wordings(Ledger.from_file(path, store, scorer, parts=parts))
+    # the sentence encoders run on the CPU: the model fills an 8 GB GPU
+    ledger = Ledger.default(network, model, device="cpu")
+    if path is not None:
+        ledger = Ledger.from_file(path, ledger.store, ledger.scorer, ledger.parts)
+    return _with_turkish_wordings(ledger)

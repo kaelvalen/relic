@@ -1,6 +1,6 @@
 """Run the scenario on the real model and write recording.js for the page.
 
-.venv/bin/python -m demo.record [--model NAME] [--ledger FILE] [--scenario FILE]
+.venv/bin/python -m demo.record --network FILE [--model NAME] [--ledger FILE] [--scenario FILE]
 """
 
 from __future__ import annotations
@@ -51,13 +51,13 @@ def main() -> None:
     p.add_argument("--ledger", help="start from a saved ledger instead of an empty one")
     p.add_argument("--scenario", type=Path, default=HERE / "scenario.json")
     p.add_argument("--out", type=Path, default=HERE / "recording.js")
+    p.add_argument("--network", required=True, help="the trained network's file")
     a = p.parse_args()
     scenario = json.loads(a.scenario.read_text())
-    session = Session(open_ledger(a.model, a.ledger))
+    session = Session(open_ledger(a.model, a.network, a.ledger))
     data = {
         "live": False,
         "model": a.model,
-        "tau": session.ledger.tau,
         "recorded": datetime.date.today().isoformat(),
         "facts": [record_fact(session, item) for item in scenario],
     }

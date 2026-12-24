@@ -9,7 +9,6 @@ import pytest
 pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
-from demo.hybrid import CONFIRM, Hybrid  # noqa: E402
 from demo.record import record_fact  # noqa: E402
 from demo.serve import MAX_BODY, make_server  # noqa: E402
 from demo.session import MAX_CHARS, Session  # noqa: E402
@@ -94,37 +93,6 @@ def test_the_server_answers_this_machine_only(session):
     finally:
         server.shutdown()
         server.server_close()
-
-
-def test_the_experimental_router_vetoes_a_wrong_answer_type(session, monkeypatch):
-    class Router:
-        tau, tau_q, tau_tr = 0.75, 0.59, 0.58
-
-        def route(self, query):
-            return "demo-1", 0.7
-
-        def _query_mode(self, query):
-            return "en_q"
-
-    class Typer:
-        def types(self, answers):
-            return dict.fromkeys(answers, "city")
-
-    import relic.serving as serving
-
-    monkeypatch.setattr(serving, "serve_expert", lambda store, fid, q: "from entry")
-    monkeypatch.setattr(serving, "base_answer", lambda store, q: "from model")
-    with pytest.raises(ValueError, match="not loaded"):
-        session.ask("Where was Ann born?", hybrid=True)
-    session.hybrid = Hybrid(session.ledger, None, None, Typer())
-    monkeypatch.setattr(session.hybrid, "_current", Router)
-    monkeypatch.syspath_prepend(str(CONFIRM))
-    session.write(FACT)
-    where = session.ask("Where was Ann born?", hybrid=True)
-    assert where["answer"] == "from entry" and where["limit"] == 0.59
-    country = session.ask("In which country was Ann born?", hybrid=True)
-    assert country["answer"] == "from model" and country["entry"] is None
-    assert country["veto"] == {"asked": "country", "stored": "city"}
 
 
 def test_turkish_facts_train_on_fixed_question_forms():

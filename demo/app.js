@@ -59,27 +59,23 @@ const bare = (s) => s.trim().replace(/[.!?]+$/, "").replace(/['’]\p{Ll}+$/u, "
 const says = (r) => bare(r.answer).includes(bare(r.entry.answer));
 
 function why(q, r) {
-  const score = r.score.toFixed(2);
-  const bar = (r.limit ?? D.tau).toFixed(2);
+  const score = r.score.toFixed(1);
   if (r.entry) {
     if (!says(r))
-      return `The router chose the entry (${score}, limit ${bar}), but the entry did not work here: its adapter has not learned “${r.entry.answer}” for this wording, so the model's own answer came through.`;
+      return `The fact's key opened (${score}; it opens above 0), but its part does not say “${r.entry.answer}” for this wording, so the model's own answer came through.`;
     if (q.about === false)
-      return `Wrong route. This asks for something else, but it scored ${score} against the stored wording, over the limit of ${bar}, so the entry answered.${r.limit ? "" : " The README reports how often this happens."}`;
-    return `The router matched this question to the entry. It scored ${score}; the limit is ${bar}.`;
+      return `Wrong. This asks for something else, but the fact's key opened (${score}; it should stay below 0), so the part changed the answer.`;
+    return `The fact's key recognised the question and opened its part (${score}; it opens above 0).`;
   }
-  if (r.veto)
-    return `The wording matched (${score}, limit ${bar}), but the question asks for a ${r.veto.asked} and the stored answer ${r.veto.stored === "other" ? "is not one" : `is a ${r.veto.stored}`}. The model answers alone.`;
-  if (phase !== "after") return "Nothing is stored for this, so the model answers alone.";
+  if (phase !== "after") return "Nothing is stored, so the model answers alone.";
   if (q.about)
-    return `Missed. This asks for the stored fact, but it scored ${score}, under the limit of ${bar}, so the model answered alone.`;
-  if (r.score === 0) return "The question names no stored subject, so the model answers alone.";
-  return `The subject matches but the question does not: it scored ${score}, under the limit of ${bar}. The model answers alone.`;
+    return `Missed. This asks for the stored fact, but its key stayed shut (${score}; it opens above 0), so the model answered alone.`;
+  return `The fact's key stayed shut (${score}; it opens above 0). The model answers alone.`;
 }
 
 function verdict(q, r) {
   if (!r.entry) return phase === "after" && q.about ? "Missed. The entry should have answered this." : "Answered by the model.";
-  if (!says(r)) return "The entry was chosen but changed nothing. This is the model's answer.";
+  if (!says(r)) return "The entry opened but did not bring its answer.";
   if (q.about === false) return "Wrong. This asks something else, but the entry answered.";
   return "Answered by the entry.";
 }
@@ -106,7 +102,7 @@ async function ask(q) {
   const previous = current;
   current = q;
   try {
-    q.reply = await call("ask", { query: q.text, hybrid: $("router").control.checked });
+    q.reply = await call("ask", { query: q.text });
   } catch (e) {
     current = previous;
     throw e;
@@ -139,7 +135,7 @@ function drawAct() {
   $("tray").className = entry ? "stored" : "";
   $("tray").replaceChildren(fact.probe, " ", el("b", { textContent: fact.answer }));
   act.textContent = { before: "Teach this", after: "Take it back", removed: "Start again" }[phase];
-  act.onclick = { before: () => run(teach, "Teaching. This takes 5 to 20 seconds."), after: () => run(remove, "Taking it back."), removed: () => run(() => choose(fact), "Starting again.") }[phase];
+  act.onclick = { before: () => run(teach, "Teaching. This takes a second, or up to 20 if the first try fails its check."), after: () => run(remove, "Taking it back."), removed: () => run(() => choose(fact), "Starting again.") }[phase];
   if (phase === "before") $("status").textContent = "";
 }
 
@@ -151,7 +147,7 @@ async function teach() {
   const w = await call("write", { fact });
   const numbers = `divergence ${w.divergence?.toFixed(3) ?? "not finite"}, limit ${w.limit.toFixed(2)}`;
   if (w.action === "reject") {
-    throw new Error(`Not stored. The adapter changed the model's answers to unrelated questions too much (${numbers}). Try a different wording.`);
+    throw new Error(`Not stored. What the network wrote and what training made both failed the checks (${numbers}). Try a different wording.`);
   }
   phase = "after";
   entry = fact;
@@ -197,7 +193,7 @@ async function choose(f) {
 
 function start() {
   if (!D) {
-    $("source").textContent = "recording.js is missing. Create it with: python -m demo.record";
+    $("source").textContent = "recording.js is missing. Create it with: python -m demo.record --network FILE";
     return;
   }
   for (const f of D.facts) {
@@ -231,14 +227,6 @@ function start() {
       run(() => choose({ ...own, note: "", questions: [{ kind: "Same wording", text: own.probe, about: true }] }), "Asking the model.");
     };
     $("own").oninput = () => $("own").elements.probe.setCustomValidity("");
-    $("router").hidden = !D.hybrid;
-    $("router").control.onchange = () => {
-      const q = current;
-      run(async () => {
-        forget(); // the other answers came from the other router
-        await ask(q);
-      }, "Asking the model.");
-    };
     $("free").hidden = false;
     $("free").onsubmit = (e) => {
       e.preventDefault();

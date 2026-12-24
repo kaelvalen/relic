@@ -93,8 +93,6 @@ form label { flex: 1 1 14rem; }
 form input { display: block; width: 100%; margin-top: .3rem; padding: .6rem .75rem; border: 1px solid #7b818d; background: var(--paper); }
 #free { margin-top: 1.5rem; gap: .5rem; flex-wrap: nowrap; }
 #free label { flex: 1 1 auto; min-width: 0; }
-#router { display: block; margin-top: 1rem; }
-#router input { width: 1.1rem; height: 1.1rem; margin: 0 .4rem 0 0; vertical-align: -.15rem; accent-color: var(--ink); }
 footer { margin-top: 4rem; color: var(--soft); font-size: .9375rem; }
 
 @media (max-width: 52rem) {

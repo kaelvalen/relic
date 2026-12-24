@@ -4858,3 +4858,23 @@ State and answers were restored after the updates and after the last removal. On
 Exam B, 354 facts: edit 0.994 [0.986], paraphrase 0.963 [0.946]. Minus the 28-layer system on paraphrase 0.088 [0.054], minus the trained 6-layer system 0.172 [0.136], minus RELIC with six layers 0.003 [-0.009]. The other four systems gave the answers of entry 193 again, word for word.
 
 The expectations held: paraphrase 0.964 against 0.960 expected, 116 parts trained, a stored part of 56 KB in the mean with its key. The limits written above stand: the design was chosen on these facts, so the paper needs facts no run has read.
+
+## 195. Development trial: the two-layer network trained on many answers; written before the run (2026-12-25)
+
+Not pinned; this entry and the options `--key` of `weightsmith/many_answers.py` and `--network` of `weightsmith/progress_dev.py` were committed before the run.
+
+Why. Entry 194 proposed its network as the default. When the demo was to be recorded with it, it refused one of the three facts (Lake Orsa Observatory, Mira Halvorsen): the key stays shut on the fact's own prompt, -2.22, and equally so with the network of entry 178, whose key it shares. The demo had been recorded with `network-answers.safetensors`, six layers, trained on many answers. So the numbers of the README and the demo come from two networks, and the one of entry 194 cannot replace the second. The default was not changed.
+
+What. The training that made the six-layer network write unseen answers, on two layers: `many_answers.py popular.json --steps 20000 --every 1000 --mix --start two-layers --key answers --name two-many`. Same data (the file was fetched again; it gives the same 192 draws), steps, batch, learning rate and seed. The key is not trained: it reads the text and the question, never the part, so the key of `network-answers` goes along as it is.
+
+Where training differs from use, accepted as before: one part at a time and always on, in training; the key and other parts are present only in the readings. No term keeps other prompts unchanged, since a shut part adds nothing.
+
+Rule, all three must hold:
+
+1. New answers, own part forced on, 192 facts in two sentences (`new_answers_dev.py`): this network minus the six-layer one (`new_answers_dev_many_answers_long.json`, .646 and .661), paired by fact over the mean of the two sentences: one-sided 95 percent lower bound above -0.10.
+2. The 2000 facts of entry 193, fallback on six layers: the rule of entry 178, all six conditions, and paraphrase minus RELIC of entry 179 with a lower bound above -0.01.
+3. `demo.record` writes all three facts and every removal restores the answers.
+
+If all hold, this network is proposed as the one default for the README, the demo and the exams. If not, nothing is retuned: `network-answers` stays in the demo, and the entry says which part failed. `network-answers` takes the same 2000 facts too; it never has, and without it a failure of 2 could not be told from the cost of its training or of its key.
+
+Expected: 1 holds, new answers near .60, a little below six layers, since a third of the numbers has to spell the name. 2 is the uncertain one: paraphrase near .955, because the new key was trained on harder questions and has not been in this exam. 3 holds. About two hours of training and 40 minutes of readings.

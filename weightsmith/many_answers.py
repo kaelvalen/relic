@@ -153,6 +153,19 @@ class Trainer:
                 lambda _m, args, out, i=i: self._add(i, args[0], out)
             )
 
+    def take_key(self, path):
+        """Save with the key of another network, one that reads the same layers."""
+        from safetensors import safe_open
+
+        with safe_open(path, "pt") as f:
+            theirs = json.loads(f.metadata()["shape"])
+            self.state |= {k: f.get_tensor(k) for k in f.keys() if k[:4] == "key."}
+        shape = json.loads(self.meta["shape"])
+        same = ("model", "system", "read", "first", "key_width", "skip")
+        assert all(shape[k] == theirs[k] for k in same), (shape, theirs)
+        shape["before_key"] = theirs.get("before_key", "")
+        self.meta = {**self.meta, "shape": json.dumps(shape)}
+
     def _see(self, _m, args, kwargs):
         if self.seen is not None:
             self.seen.append(args[0] if args else kwargs["hidden_states"])
@@ -269,6 +282,7 @@ def main() -> None:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--until", type=int, help="stop here, to go on with --resume")
     ap.add_argument("--start", default="newline", help="the network to go on from")
+    ap.add_argument("--key", help="the network whose key goes along, not the start's")
     ap.add_argument("--further", action="store_true", help="half on questions.json")
     a = ap.parse_args()
     begin = export.network_path().with_name(f"network-{a.start}.safetensors")
@@ -333,6 +347,8 @@ def main() -> None:
     torch.manual_seed(0)
     rng = random.Random(0)
     run = Trainer(tok, model, begin, {"wide": Wide, "copy": Copy, None: None}[a.more])
+    if a.key:  # a key reads the text and the question, never the part, so it can move
+        run.take_key(begin.with_name(f"network-{a.key}.safetensors"))
     print(sum(p.numel() for p in run.net.parameters()) / 1e6, "million weights")
     opt = torch.optim.AdamW(run.net.parameters(), a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(

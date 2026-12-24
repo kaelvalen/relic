@@ -3,8 +3,10 @@
     .venv/bin/python weightsmith/progress_dev.py exam [--dev]   # the 2000 facts of entry 178
     .venv/bin/python weightsmith/progress_dev.py fresh          # the CounterFact facts of entry 169
     .venv/bin/python weightsmith/progress_dev.py exam --mixed [--dev]  # entry 194
+    .venv/bin/python weightsmith/progress_dev.py exam --network NAME [--dev]  # entry 195
 
-In entry 193 the trained fallback goes to the same two layers; with --mixed it keeps its six.
+In entry 193 the trained fallback goes to the same two layers; with --mixed it keeps its six,
+and so it does with --network, which takes network-NAME.safetensors.
 """
 
 import hashlib
@@ -37,9 +39,11 @@ def use(path: Path, layers: range) -> None:
     relic.store.LAYERS = layers
 
 
-def the_exam(dev: bool, mixed: bool) -> None:
-    use(SMALL, range(20, 26) if mixed else range(20, 22))
-    dest = export.HERE / f"progress_dev_exam{'_mixed' * mixed}{'_try' * dev}.json"
+def the_exam(dev: bool, mixed: bool, name: str | None) -> None:
+    path = SMALL.with_name(f"network-{name}.safetensors") if name else SMALL
+    use(path, range(20, 26) if mixed or name else range(20, 22))
+    tail = "_" + name.replace("-", "_") if name else "_mixed" * mixed
+    dest = export.HERE / f"progress_dev_exam{tail}{'_try' * dev}.json"
     assert dev or not dest.exists(), f"{dest} exists"
     if dev:
         facts, unrelated = exam.facts_of(True)
@@ -112,4 +116,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "fresh":
         fresh()
     else:
-        the_exam("--dev" in sys.argv, "--mixed" in sys.argv)
+        named = "--network" in sys.argv
+        name = sys.argv[sys.argv.index("--network") + 1] if named else None
+        the_exam("--dev" in sys.argv, "--mixed" in sys.argv, name)

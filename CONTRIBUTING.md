@@ -16,7 +16,7 @@ The optional extras remain available to pip users, for example `pip install -e "
 
 ```bash
 .venv/bin/python -m pytest
-ruff check relic experiments tests && black --check relic tests
+.venv/bin/ruff check relic demo archive tests
 ```
 
 Tests need no GPU, model download or `results/` directory.

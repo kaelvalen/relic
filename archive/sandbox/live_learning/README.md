@@ -1,10 +1,10 @@
 # live learning sandbox
 
-The program this bench measures: [`docs/LIVING_MODEL_POSITIONING.md`](../../../docs/LIVING_MODEL_POSITIONING.md)
+The program this bench measures: [`archive/docs/LIVING_MODEL_POSITIONING.md`](../../docs/LIVING_MODEL_POSITIONING.md)
 (transactional, auditable learning during interaction). Current phase: the
 confirmatory study - [`docs/LIVING_MODEL_CONFIRMATORY_PREREG.md`](../../../docs/LIVING_MODEL_CONFIRMATORY_PREREG.md);
 the review round and the pinned next experiments are in
-[`docs/LIVING_MODEL_REVIEW_2026-10-04.md`](../../../docs/LIVING_MODEL_REVIEW_2026-10-04.md).
+[`archive/docs/LIVING_MODEL_REVIEW_2026-10-04.md`](../../docs/LIVING_MODEL_REVIEW_2026-10-04.md).
 Handoff/state: [`STATE.md`](STATE.md).
 
 ## Layout

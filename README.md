@@ -202,7 +202,7 @@ See entries 53, 54 and 63 of the pre-registration and the paper.
   store, so removing a fact can change the subject a pronoun on a later turn is rewritten to.
 - The state hash now covers the model's revision (`DeltaStore.revision` from
   `model.config._commit_hash`, warning when absent); the recorded E1 to E159 stores predate this
-  change (`CHANGES.md`).
+  change ([`archive/docs/CHANGES.md`](archive/docs/CHANGES.md)).
 
 ## Demo
 

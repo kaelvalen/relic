@@ -13,7 +13,7 @@ in low-resource environments.
   (Python 3.10+) on Linux, macOS, and Windows. The unit test suite runs on CPU
   with no GPU, model download, or graphical interface required.
 - **Documentation**: Project documentation (`README.md`, `CONTRIBUTING.md`,
-  `CHANGES.md`, and `docs/`) is written in plain Markdown with standard heading
+  and `docs/`) is written in plain Markdown with standard heading
   hierarchy and tables.
 - **Research findings**: All current quantitative findings are published in
   plain CSV tables under [`paper/findings/`](paper/findings/README.md) alongside

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10+, PyTorch, Transformers, Sentence-Transformers (`CrossEncoder`, `SentenceTransformer`), NumPy, Pytest, Ruff (`0.16.8`), Black (`26.5.1`).
 
-**Spec:** [docs/superpowers/specs/2026-12-04-router-vnext-design.md](file:///home/kael/relic/docs/superpowers/specs/2026-12-04-router-vnext-design.md)
+**Spec:** [docs/superpowers/specs/2026-12-04-router-vnext-design.md](2026-12-04-router-vnext-design.md)
 
 ## Global Constraints
 

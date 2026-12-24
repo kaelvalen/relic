@@ -4288,13 +4288,13 @@ Predictions. P1 held (0.904). P2 held (0.768). P3 held for same subject (0.953) 
 
 Reading. The weak point is the key and not the writing: with one part on, 0.12 of paraphrases never open their part, and from 100 to 708 parts strangers open more often and paraphrase falls from 0.768 to 0.575. At 708 parts the paraphrase result is not usable. The limits of entry 174 stand.
 
-## 176. Four thousand written parts on at once (DRAFT, 2026-12-24; not pinned, no run on these facts)
+## 176. Four thousand written parts on at once (2026-12-24; PINNED before running)
 
-Status. A draft. The author approves or changes the margins before the entry is pinned and the exam runs.
+Status. Pinned, tag `prereg-ss176`. The author approved the margins as drafted. No reading of any network on these facts exists.
 
 Why. Entry 175 found the key to be the weak point: at 708 parts strangers' parts opened and paraphrase fell to 0.575. The key was retrained; the reader and the writers are those of entry 174.
 
-What changed. `weightsmith/key.py`. Each prompt now learns against the 32 training texts it confuses most, and a key needs all its tokens matched (a soft minimum) where it used to average them. On 300 training facts held out from the key, 3984 parts on, the own part opens for 0.993 of its questions and a stranger opens for 0.019 of the prompts. Giving the key the word embeddings as well brought no clear gain and was dropped. Network with key: `with-key.pt`, sha256 `473d82097c15452ec9f575822815a69674efc0952c7417fee27397bbbebcddf0`. One seed. No weight, threshold or prompt changes after pinning.
+What changed. `weightsmith/key.py`. Each prompt now learns against the 32 training texts it confuses most, and a key needs all its tokens matched (a soft minimum) where it used to average them. On 300 training facts held out from the key, 3984 parts on, the own part opens for 0.993 of its questions and a stranger opens for 0.019 of the prompts. Giving the key the word embeddings as well brought no clear gain and was dropped. Network with key: `with-key.pt`, sha256 `473d82097c15452ec9f575822815a69674efc0952c7417fee27397bbbebcddf0`. One seed. No weight, threshold or prompt changes after this entry.
 
 Exploratory readings, the 100 development facts, answers written freely:
 

@@ -4474,3 +4474,29 @@ Predictions. P1: (a) paraphrase in [0.94, 0.98]. P2: same subject kept in [0.95,
 Before pinning: the runner, rehearsed on the development facts, with arm (a) read there with the new key; the threshold of the similarity gate; the draw and the hashes.
 
 Limits. Those of entry 178: one-sentence English facts, CounterFact templates, relations seen in training, one seed. The router's relation encoder was trained on CounterFact relations too. Swapped letters were among the errors in the key's training. A part was trained with its key in force, so it was never taught to stay silent, and (c) partly shows that choice. Doc-to-LoRA's attention call is replaced by the same attention from PyTorch, because its package was not installed; the sum of its adapters was checked against the authors' code.
+
+## 181. Author's decision: one architecture in the open, the earlier ones in the archive (2026-12-24)
+
+Status. A decision on the code, not an experiment. No claim, threshold, network or recorded result changes. Written before any file is moved.
+
+Why. The method now fits in one sentence: read a text once, write a small part and the key that opens it. Its module, `relic/hypernetwork.py`, has 384 lines. The package around it has 6832, with four adapter modes, a router with its index and verifier, and a second encoder, most of them from entries before 174. A reader cannot see from the code which of these the current system uses.
+
+What stays in the open. The reader, the writers and the key; the check at a write; the ledger that writes, updates, removes and restores; training one part when the check fails. That last piece is the most complex one left, and it is still needed: on development facts with answers the network never saw, it wrote 16 of 46.
+
+What goes to the archive, in two steps.
+
+- Step 1, now: the folder `experiments/` becomes `archive/`, with everything under it. A path `experiments/sandbox/...` in any entry above, or in a tag, is `archive/sandbox/...` from here on; the entries are not rewritten. Two of its modules, `adapter_only.py` and `notless_eval.py`, still draw the facts for `weightsmith/`, and are used from there.
+- Step 2, later and on its own: the adapter modes `legacy`, `vnext_klod` and `vnext_ntkl` as systems of their own, the router, its index and the verifier leave the package's core. The router stays runnable, since draft entry 180 compares the key with it. The list of files is shown to the author before this step.
+
+Nothing is deleted. The code of every pinned entry stays at its tag.
+
+What shows that nothing changed. Step 1 stands only if all four hold; otherwise it is taken back:
+
+- (i) every tracked file of the folder has the same bytes after the move, but for lines that name the folder;
+- (ii) the same 252 tests pass, and the linter passes;
+- (iii) the training draw, the development facts and the trial draw of seed 180 have the same SHA-256;
+- (iv) the development reading of the named entry (`weightsmith/attribution_dev.py`) writes the same file, byte for byte.
+
+For step 2: (ii) with the tests that move along, (iv), and the same answers as before the change on the 100 development facts through `Ledger.write`, for the edit prompt, the paraphrase, the same relation and the same subject, and after every fact is removed.
+
+Limits. Scripts in the archive are kept, not maintained. The recorded runs were made from the old path, and a script run again from the new one has not been compared with its record.

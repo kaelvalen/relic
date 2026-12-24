@@ -4663,3 +4663,21 @@ Not pinned, no rule; it reads the 48 paragraphs of entry 187 again, so nothing c
 Of the 58 lost answers 41 are covered and 17 are not. So the part is large enough, and most of the lost details had been asked about, but from another side: "How many litres of milk does Victoria produce annually?" was asked, "How much of Australia's milk is produced in Victoria?" is not answered. Some of the own questions cannot stand without the text ("What happened during the game?"). What is short is the number of sides from which each detail is asked, not the place to keep it.
 
 Limits. "Covered" goes by the string of the gold answer, which can stand in a reply about something else ("four"). The ceiling is solved on the very questions it is read with. On its own questions the part begins with the same 20 characters as the target reply on 0.553 of 1583, a strict reading that counts a reworded right reply as wrong.
+
+## 189. Development trial: the model asks itself sentence by sentence; misses the rule by a little (2026-12-24)
+
+Not pinned; script and rule were committed before the run. Runner `weightsmith/ask_by_sentence_dev.py`. Entry 188 found that lost details had been asked from one side only. Here the model also goes through the text sentence by sentence and asks for each detail in two ways; questions that do not say what they are about are dropped. Rule, that of entry 187: on the questions the bare model misses, at least 80 percent of the text in the prompt; if it fails, the asking is not changed again.
+
+43 SQuAD paragraphs no run had read, 241 questions:
+
+| Questions | n | Bare | Text in the prompt | Asking as in entry 187 | By sentence |
+|---|---|---|---|---|---|
+| All | 241 | 0.104 | 0.726 | 0.548 | 0.585 |
+| Bare model misses | 216 | 0.000 | 0.694 | 0.505 | 0.546 |
+| Bare model knows | 25 | 1.000 | 1.000 | 0.920 | 0.920 |
+
+The ratio is 0.787 (0.69 to 0.89 when the texts are drawn again), against 0.727 for the asking of entry 187 on the same texts. **The rule fails**, by two answers of 150. By sentence gains 19 answers and loses 10; the difference of 0.042 is not certain (-0.013 to 0.093). A write takes 13.2 s in place of 6.9 s, with 60 questions in place of 35. The asking is left here.
+
+Before the run the script was tried on 16 paragraphs of entry 187: the sentence questions alone and unsifted gave 0.688 against 0.729 for the old asking on eight of them, the form above 0.486 against 0.457 on the other eight (questions the bare model misses).
+
+Limits. Those of entry 187; the store and its gate were not read.

@@ -1,0 +1,5023 @@
+[
+{
+"text": 0,
+"question": "Who teaches the proper way of living in Islam?",
+"gold": [
+"ulemas"
+],
+"asked": false,
+"said": {
+"bare": "The proper way of living in Islam is taught by the Quran and Hadith, which are considered the primary sources of Islamic",
+"prompt": "Ulema teach the proper way of living in Islam through their teachings based on the Sunnah and Ahadith.",
+"whole": "Ulemas teach the proper way of Islamic living, including the laws and practices necessary for a Muslim to live according to",
+"sentence": "Ulemas teach the proper way of living in Islam, particularly through their teachings and guidance on how to live a virt"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 0,
+"question": "Who can decide on legal matters in Islam?",
+"gold": [
+"ulemas"
+],
+"asked": false,
+"said": {
+"bare": "In Islam, the decision-making authority for legal matters is primarily vested in Islamic scholars and judges who are knowledgeable about Sharia law",
+"prompt": "Ulema can render legal verdicts upon matters of Islamic law in accordance with the teachings of one of the Four Schools",
+"whole": "Ulemas, who are Islamic scholars and teachers of Islamic law, can render legal verdicts upon the request of a",
+"sentence": "Ulemas, who are Islamic scholars and teachers of the law, can render verdicts upon legal matters according to Islamic"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 0,
+"question": "What is the name of the mystical type of Islam?",
+"gold": [
+"Sufism"
+],
+"asked": false,
+"said": {
+"bare": "Sufism.",
+"prompt": "Sufism.",
+"whole": "Sufism.",
+"sentence": "Sufism."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 0,
+"question": "What is another name for exoteric?",
+"gold": [
+"actions-oriented"
+],
+"asked": false,
+"said": {
+"bare": "Esoteric.",
+"prompt": "Esoteric.",
+"whole": "Esoteric.",
+"sentence": "Esoteric."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 0,
+"question": "What is the term for the highest living saint?",
+"gold": [
+"Qutb"
+],
+"asked": false,
+"said": {
+"bare": "The term for the highest living saint is \"Blessed.\"",
+"prompt": "Qutb",
+"whole": "The term for the highest living saint in Sufism, or Islamic mysticism, is \"Qutb.\"",
+"sentence": "The term for the highest living saint in Sufism, a mystical tradition within Islam, is a Qutb."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "When did Martin Luther protest the sale of indulgences to his bishop?",
+"gold": [
+"1517",
+"31 October 1517"
+],
+"asked": false,
+"said": {
+"bare": "Martin Luther protested the sale of indulgences to his bishop in 1517, initiating what became known as",
+"prompt": "Luther protested the sale of indulgences to his bishop on 31 October 1517.",
+"whole": "1517",
+"sentence": "1517"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "In 1517 who was Luther's bishop?",
+"gold": [
+", Albert of Mainz",
+"Albert of Mainz"
+],
+"asked": false,
+"said": {
+"bare": "Luther's bishop was Melanchthon, also known as Philipp Melanchthon.",
+"prompt": "Albert of Mainz.",
+"whole": "Luther's bishop in 1517 was Albert of Mainz.",
+"sentence": "Luther's bishop in 1517 was Albert of Mainz."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "What was Luther's Disputation of Martin Luther on the Power and Efficacy of Indulgences later called?",
+"gold": [
+"The Ninety-Five Theses",
+"The Ninety-Five Theses."
+],
+"asked": false,
+"said": {
+"bare": "The Disputation of Martin Luther on the Power and Efficacy of Indulgences, also known as the Leipzig Dis",
+"prompt": "The Ninety-Five Theses.",
+"whole": "The Ninety-Five Theses.",
+"sentence": "The Ninety-Five Theses"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "Who contends that Luther did not intend to oppose the church?",
+"gold": [
+"Hans Hillerbrand",
+"Hillerbrand"
+],
+"asked": false,
+"said": {
+"bare": "The view that Martin Luther did not intend to oppose the Catholic Church is often associated with John Henry Newman, a prominent Anglic",
+"prompt": "Hans Hillerbrand contends that Luther did not intend to confront the church directly.",
+"whole": "Luther's contemporary, Albert of Mainz, contends that Luther did not intend to oppose the church and instead intended to",
+"sentence": "Luther's contention is that he did not intend to oppose the church, as he believed his disputation was merely a"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 1,
+"question": "Which Thesis questions the Pope's actions in building the basilica of St. Peter with the money of the poor?",
+"gold": [
+"86",
+"Thesis 86",
+"Thesis 86,"
+],
+"asked": false,
+"said": {
+"bare": "The question \"Why did the Pope build the Basilica of St. Peter with money from the poor?\" challenges the legitimacy",
+"prompt": "Thesis 86.",
+"whole": "Thesis 86 asks if the Pope built the basilica of St. Peter with the money of the poor,",
+"sentence": "Thesis 86 asks this question."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 2,
+"question": "Which county is developing its business center?",
+"gold": [
+"Orange",
+"Orange County"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, I cannot provide an answer without more context or information about which specific county you are referring to. The",
+"prompt": "Orange County.",
+"whole": "The Orange County, California, is developing its business center.",
+"sentence": "Orange County."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 2,
+"question": "Where are international corporations headquartered?",
+"gold": [
+"University of California",
+"University of California, Irvine",
+"the University of California, Irvine"
+],
+"asked": false,
+"said": {
+"bare": "International corporations typically have headquarters in major cities around the world, often chosen for their strategic location to facilitate global operations and market",
+"prompt": "The International corporations headquarters are located in the University of California, Irvine area.",
+"whole": "International corporations typically have their headquarters in major business centers such as New York, London, and other financial hubs around the world",
+"sentence": "International corporations headquarters are typically located in major business centers such as Downtown Santa Ana, the South Coast Metro and Newport Center districts"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 2,
+"question": "Jamboree Business Parks belongs to which business center?",
+"gold": [
+"West Irvine"
+],
+"asked": false,
+"said": {
+"bare": "Jamboree Business Parks is located in the Greater Noida Industrial Area, which is part of the Gurga",
+"prompt": "West Irvine.",
+"whole": "Jamboree Business Parks belongs to the Irvine business centers.",
+"sentence": "Jamboree Business Parks belongs to the Irvine business centers, specifically mentioned in the context of Orange County's rapidly developing"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 2,
+"question": "What other business district does Orange County envelop outside of Downtown Santa Ana and Newport Center?",
+"gold": [
+"South Coast Metro",
+"the South Coast Metro"
+],
+"asked": false,
+"said": {
+"bare": "Orange County also encompasses the Irvine Business District, which is located in Irvine.",
+"prompt": "The Irvine business centers of The Irvine Spectrum, West Irvine, and international corporations headquartered at the University of California, Irvine are",
+"whole": "Orange County also encompasses the Irvine Business Parks as part of its broader business districts, which include Downtown Santa Ana, Newport Center",
+"sentence": "The Irvine business center, which includes The Irvine Spectrum, West Irvine, and Jamboree Business Parks."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 2,
+"question": "At what rate is Orange County developing its business centers?",
+"gold": [
+"rapidly"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to provide a specific answer about the development rates of business centers in",
+"prompt": "The text does not provide specific information about the rate at which Orange County is developing its business centers. It only mentions that",
+"whole": "The text does not provide specific information about the development rates of Orange County's business centers, only mentioning that it includes \"",
+"sentence": "The text does not provide a specific development rate for Orange County's business centers, only mentioning that it includes \"The Irvine"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 3,
+"question": "When did BSkyB launch it's HDTV service?",
+"gold": [
+"22 May 2006",
+"on 22 May 2006"
+],
+"asked": false,
+"said": {
+"bare": "BSkyB launched its HD service in 2008.",
+"prompt": "BSkyB launched its HDTV service, Sky+ HD, on 22 May 2006.",
+"whole": "BSkyB launched its HDTV service, Sky+ HD, on 22 May 2006.",
+"sentence": "BSkyB launched its HD service, Sky+ HD, on 22 May 2006."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "How many people were registered to receive the HD service prior to launch?",
+"gold": [
+"40,000"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"prompt": "40,000 people were registered to receive the HD service prior to its launch on 22 May ",
+"whole": "40,000 people were registered to receive the HD service prior to its launch on 22 May ",
+"sentence": "40,000 people were registered to receive the HD service prior to its launch on 22 May "
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "What was the name of the set top box manufacturer that BSkyB was having issues with?",
+"gold": [
+"STB",
+"Thomson"
+],
+"asked": false,
+"said": {
+"bare": "Sky+.",
+"prompt": "Thomson.",
+"whole": "Thomson",
+"sentence": "Thomson."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "What was the number of customers that the BBC  reported had yet to receive the service due to failed deliveries?",
+"gold": [
+"17,000"
+],
+"asked": false,
+"said": {
+"bare": "The BBC reported that approximately 10,000 customers were still waiting for their services to be delivered due to",
+"prompt": "17,000 customers.",
+"whole": "17,000",
+"sentence": "17,000"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "What was the total number of homes Sky announced that had Sky+HD in March of 2012?",
+"gold": [
+"4,222,000"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough information to answer your question accurately. The data you're asking about is",
+"prompt": "4,222,000",
+"whole": "4,222,000",
+"sentence": "4,222,000"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "What is the weather type of Mallee and upper Wimmera?",
+"gold": [
+"semi-deserts",
+"warmest regions"
+],
+"asked": false,
+"said": {
+"bare": "The Mallee and Upper Wimmera regions have a semi-arid climate with hot summers and mild winters, characterized by",
+"prompt": "Hot winds.",
+"whole": "The Mallee and upper Wimmera have hot winds with temperatures exceeding 32 °C (90 °F",
+"sentence": "The Mallee and upper Wimmera have a hot desert climate with high temperatures during summer, exceeding 32°C"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 4,
+"question": "What does the average temperatures exceed in the summer?",
+"gold": [
+"32 °C",
+"32 °C (90 °F)"
+],
+"asked": false,
+"said": {
+"bare": "The average temperatures typically exceed 80°F (27°C) during the summer months in many parts of the world",
+"prompt": "32 °C (90 °F)",
+"whole": "The average temperatures exceed 32 °C (90 °F) in the summer.",
+"sentence": "The average temperatures exceed 32 °C (90 °F) during summer."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "How cold does this region of Victoria get in the winner?",
+"gold": [
+"15 °C",
+"15 °C (59 °F)"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more information to answer your question accurately. Could you please specify which \"region\" you",
+"prompt": "In the Mallee and upper Wimmera regions of Victoria, which have warm climates due to their proximity to semi-des",
+"whole": "The region of Victoria, including the Mallee and upper Wimmera, experiences temperatures that can drop to 15",
+"sentence": "The region of Victoria described, including parts of the Mallee and upper Wimmera, experiences temperatures that can drop to"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 4,
+"question": "What is Victoria's highest monthly temperature?",
+"gold": [
+"48.8 °C",
+"48.8 °C (119.8 °F)"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, I don't have specific information about Victoria's highest monthly temperature as it can vary depending on the year",
+"prompt": "Victoria's highest monthly temperature since World War II, which reached a high of 48.8°C (11",
+"whole": "Victoria's highest monthly temperature, as of the information provided, was 48.8 °C (119",
+"sentence": "Victoria's highest monthly temperature, as of the information provided, was 48.8 °C (119"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "When was the heatwave in which Hopetoun recorded its highest temperature?",
+"gold": [
+"2009",
+"7 February 2009",
+"the 2009 southeastern Australia heat wave"
+],
+"asked": false,
+"said": {
+"bare": "Hopetoun, a town in Scotland, recorded its highest temperature during the 2019 heatwave, which",
+"prompt": "2009",
+"whole": "2009",
+"sentence": "2009"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 5,
+"question": "How did Huguenots evolve their religious beliefs in the New World?",
+"gold": [
+"affiliated with other Protestant denominations",
+"affiliated with other Protestant denominations with more numerous members"
+],
+"asked": false,
+"said": {
+"bare": "Huguenots, fleeing persecution in France during the French Wars of Religion, migrated to North America primarily seeking religious freedom",
+"prompt": "The Huguenots adapted quickly and often married outside their immediate French communities, leading to their assimilation and integration into",
+"whole": "Huguenots adapted quickly to their new environment and evolved their religious beliefs by marrying outside of their immediate French communities,",
+"sentence": "Huguenots adapted quickly and often married outside their immediate French communities, which led to their assimilation of new religious"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "How were Huguenot settlers assimilated into North American society at large?",
+"gold": [
+"adapted quickly and often married outside their immediate French communities",
+"married outside their immediate French communities"
+],
+"asked": false,
+"said": {
+"bare": "Huguenots, fleeing religious persecution in France, settled primarily along the eastern seaboard of North America during the ",
+"prompt": "Huguenot settlers adapted quickly and often married outside their immediate French communities, leading to their assimilation into North American",
+"whole": "Huguenot settlers in North America were often quickly integrated into the broader society by adapting to local customs and marrying outside",
+"sentence": "Huguenot settlers in North America were often assimilated by adapting quickly to the new culture and language, marrying outside"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "Who was one prominent Huguenot-descended arms manufacturer?",
+"gold": [
+"E.I. du Pont"
+],
+"asked": false,
+"said": {
+"bare": "One prominent Huguenot-descended arms manufacturer is Fabrique Nationale de Herstal (FN), which has",
+"prompt": "E.I. du Pont.",
+"whole": "E.I. du Pont, a former student of Lavoisier and an arms manufacturer, is one prominent Hug",
+"sentence": "E.I. du Pont, who established the Eleutherian gunpowder mills."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 5,
+"question": "For how long did Huguenots continue to use French names?",
+"gold": [
+"into the nineteenth century",
+"well into the nineteenth century"
+],
+"asked": false,
+"said": {
+"bare": "Huguenots continued to use their French names for several centuries after the Edict of Nantes was revoked in ",
+"prompt": "Well over 100 years.",
+"whole": "The Huguenots continued to use French first names and surnames for their children well into the 19",
+"sentence": "Well into the 19th century, with some families continuing to use French first names and surnames well into"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "What was the name of du Pont's gunpowder operation?",
+"gold": [
+"Eleutherian",
+"Eleutherian gunpowder mills",
+"Eleutherian gunpowder mills."
+],
+"asked": false,
+"said": {
+"bare": "The name of DuPont's gunpowder operation was called \"DuPont Powder Works\".",
+"prompt": "E.I. du Pont established the Eleutherian gunpowder mills.",
+"whole": "E.I. du Pont established the Eleutherian gunpowder mills, which became a significant part of his business and",
+"sentence": "E.I. du Pont's gunpowder operation was known as Eleutherian Gunpowder Mills."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "What is the power-to-weight ratio of a steam plant compared to that of an internal combustion engine?",
+"gold": [
+"lower"
+],
+"asked": false,
+"said": {
+"bare": "Steam plants typically have a higher power-to-weight ratio than internal combustion engines due to their more efficient use of energy and lower",
+"prompt": "Lower",
+"whole": "The power-to-weight ratio of a steam plant is generally lower than for internal combustion engines.",
+"sentence": "The power-to-weight ratio of a steam plant is lower than for an internal combustion engine."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "Along with internal combustion engines, what machines have superseded steam in some areas?",
+"gold": [
+"electric motors",
+"internal combustion engines or electric motors"
+],
+"asked": false,
+"said": {
+"bare": "Electric motors and hydraulic systems have largely supplanted steam power in many applications due to their efficiency and reliability.",
+"prompt": "Electric motors.",
+"whole": "Electric motors and internal combustion engines have superseded steam in some areas.",
+"sentence": "In some areas, steam has been superseded by internal combustion engines and electric motors."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "What plants create most electric power?",
+"gold": [
+"steam turbine",
+"steam turbine plant"
+],
+"asked": false,
+"said": {
+"bare": "Plants do not directly create electricity in the way that traditional power generation methods do, such as through fossil fuels or nuclear",
+"prompt": "Steam turbines.",
+"whole": "Most of the world's electricity is generated using steam turbines, which are typically driven by burning fossil fuels or nuclear energy.",
+"sentence": "Plants do not directly create electricity; they are sources of energy that can be converted into electrical power through various means,"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 6,
+"question": "What is the name of the movement that seeks renewed use of steam power in the modern era?",
+"gold": [
+"Advanced Steam",
+"Advanced Steam movement",
+"cogeneration processes"
+],
+"asked": false,
+"said": {
+"bare": "The Industrial Revolution.",
+"prompt": "Advanced Steam movement.",
+"whole": "The movement seeking renewed use of steam power in the modern era is called \"Advanced Steam Movement.\"",
+"sentence": "The Advanced Steam Movement."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "Along with fuel sources, what concern has contributed to the development of the Advanced Steam movement?",
+"gold": [
+"Advanced Steam movement",
+"pollution"
+],
+"asked": false,
+"said": {
+"bare": "Climate change concerns have contributed to the development of the Advanced Steam movement by promoting sustainable and renewable energy solutions that reduce greenhouse gas",
+"prompt": "Pollution.",
+"whole": "Concerns about fuel sources and pollution have contributed to the development of the Advanced Steam movement.",
+"sentence": "Pollution."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "Why is breathing oxygen in space craft not dangerous to health?",
+"gold": [
+"low total pressures",
+"low total pressures used",
+"the low total pressures used"
+],
+"asked": false,
+"said": {
+"bare": "Breathing pure oxygen in spacecraft can be dangerous because it increases the risk of oxygen toxicity, which can cause tissue damage and",
+"prompt": "Breathing pure O₂ in space vehicles like those used for Apollo missions does not pose a significant risk because:\n\n1.",
+"whole": "Breathing pure O2 in spacecraft is not dangerous because the low total pressures used (typically about 30 kPa",
+"sentence": "Breathing pure O2 in spacecraft is not dangerous because the low pressure of the atmosphere in a spacecraft causes only a small"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 7,
+"question": "What is the oxygen partial pressure of space suits?",
+"gold": [
+"30 kPa",
+"about 30 kPa",
+"about 30 kPa (1.4 times normal)"
+],
+"asked": false,
+"said": {
+"bare": "The oxygen partial pressure in a typical space suit ranges from 0.2 to 1 atmosphere (atm).",
+"prompt": "The oxygen partial pressure in space suits can be up to 30 kPa (about 1.4 times normal",
+"whole": "The oxygen partial pressure in modern space suits, such as those used for spacewalks or early spacecraft like Apollo missions,",
+"sentence": "The oxygen partial pressure in space suits used for space applications, such as early Apollo missions, was typically around 30"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 7,
+"question": "How much of normal is the oxygen breathed in space suits?",
+"gold": [
+"1.4 times",
+"1.4 times normal"
+],
+"asked": false,
+"said": {
+"bare": "In a typical space suit, about 10-20% of the air breathed is pure oxygen to prevent as",
+"prompt": "The oxygen breathed in space suits is about 1.4 times normal.",
+"whole": "30%",
+"sentence": "30% of normal oxygen is breathed in space suits."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 7,
+"question": "How much damage does breathing oxygen in space conditions cause?",
+"gold": [
+"no",
+"no damage"
+],
+"asked": false,
+"said": {
+"bare": "Breathing pure oxygen at high altitudes or in spacecraft can be dangerous because it causes rapid increases in blood oxygen levels,",
+"prompt": "No damage is caused by breathing pure O₂ in space applications like modern space suits or early spacecraft like Apollo because the low",
+"whole": "Breathing pure O2 in space conditions causes minimal damage to the body, with only a slight increase in arterial blood O",
+"sentence": "Breathing pure O2 in space conditions causes minimal damage, with only a small increase in arterial blood O2 partial pressure"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 7,
+"question": "What si the comparison to sea level with the oxygen level in space suits?",
+"gold": [
+"marginally more",
+"marginally more than normal",
+"only marginally more"
+],
+"asked": false,
+"said": {
+"bare": "The comparison is that both are measured as a percentage of atmospheric composition, but they represent different physical conditions: sea level refers",
+"prompt": "In space suits, the oxygen level is compared to that at sea level by being slightly higher - around 30 k",
+"whole": "The comparison is that breathing pure O2 in space suits, which has an oxygen partial pressure of about 30 k",
+"sentence": "The oxygen level in space suits is compared to sea-level oxygen levels, meaning it's about 30 kPa ("
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 8,
+"question": "When did the 1973 oil crisis begin?",
+"gold": [
+"1973",
+"October",
+"October 1973"
+],
+"asked": false,
+"said": {
+"bare": "The 1973 oil crisis began on September 10, 1973.",
+"prompt": "October 1973",
+"whole": "The 1973 oil crisis began in October 1973 when the members of the Organization of Arab",
+"sentence": "October 1973"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 8,
+"question": "What was the price of oil in March of 1974?",
+"gold": [
+"$12",
+"nearly $12"
+],
+"asked": false,
+"said": {
+"bare": "The price of oil in March 1974 was $3.26 per barrel.",
+"prompt": "By the end of the embargo in March 1974, the price of oil had risen from US$3",
+"whole": "The price of oil in March 1974 was $12 per barrel.",
+"sentence": "The price of oil in March 1974 was US$3 per barrel."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 8,
+"question": "When was the second oil crisis?",
+"gold": [
+"1979"
+],
+"asked": false,
+"said": {
+"bare": "The second oil crisis, also known as the 1973-1974 energy crisis or the Y",
+"prompt": "The second oil crisis, also known as the \"second oil shock,\" occurred after the first oil crisis in 19",
+"whole": "The second oil crisis, also known as the \"second oil shock,\" began in October 1973 and lasted",
+"sentence": "The second oil crisis, also known as the \"second oil shock,\" began in October 1973 and lasted"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 8,
+"question": "What was another term used for the oil crisis?",
+"gold": [
+"first oil shock",
+"shock"
+],
+"asked": false,
+"said": {
+"bare": "The oil crisis is also known as the \"oil shock.\"",
+"prompt": "\"First oil shock.\"",
+"whole": "The other term used for the oil crisis was \"oil shock.\"",
+"sentence": "The other term used for the oil crisis was \"oil embargo.\""
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 8,
+"question": "Who proclaimed the oil embargo?",
+"gold": [
+"OAPEC",
+"Organization of Arab Petroleum Exporting Countries",
+"members of the Organization of Arab Petroleum Exporting Countries"
+],
+"asked": false,
+"said": {
+"bare": "The Organization of Arab Petroleum Exporting Countries (OAPEC) declared an oil embargo in 1973 and ",
+"prompt": "The Organization of Arab Petroleum Exporting Countries (OAPEC), which consisted of the Arab members of OPEC plus Egypt and",
+"whole": "The Organization of Arab Petroleum Exporting Countries (OAPEC) proclaimed the oil embargo in October 1973.",
+"sentence": "The Organization of Arab Petroleum Exporting Countries (OAPEC) proclaimed the oil embargo in October 1973."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 9,
+"question": "Which Apollo was the first testing of the LM, unmanned, in Earth's orbit?",
+"gold": [
+"Apollo 5"
+],
+"asked": false,
+"said": {
+"bare": "Apollo 4.",
+"prompt": "Apollo 5 (AS-204)",
+"whole": "Apollo 5",
+"sentence": "Apollo 5"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 9,
+"question": "From what pad was Apollo 5 launched from?",
+"gold": [
+"37",
+"pad 37"
+],
+"asked": false,
+"said": {
+"bare": "Apollo 5 was launched from Cape Canaveral Air Force Station Launch Complex 37 in Florida.",
+"prompt": "Pad 37.",
+"whole": "Pad 37.",
+"sentence": "Pad 37."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 9,
+"question": "Who initially wanted more unmanned testing done regarding the LM?",
+"gold": [
+"Grumman",
+"Low"
+],
+"asked": false,
+"said": {
+"bare": "The initial desire for more unmanned testing of the Lunar Module (LM) was expressed by NASA's engineers and scientists, particularly",
+"prompt": "Grumman initially wanted more unmanned testing done regarding the LM.",
+"whole": "George Low initially wanted more unmanned testing of the LM, according to the information provided in the text.",
+"sentence": "George Low, who was in charge of NASA's Mission Management Team (MMT), initially wanted more unmanned testing done for"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 9,
+"question": "Was the testing of the LM during Apollo 5 a failure or a success?",
+"gold": [
+"LM engines were successfully test-fired and restarted",
+"success",
+"successfully"
+],
+"asked": false,
+"said": {
+"bare": "The Apollo 5 mission, also known as AS-206, was intended to test the Lunar Module (LM",
+"prompt": "The testing of the LM during Apollo 5 was considered a partial success due to several factors:\n\n1. **Successful Engine",
+"whole": "The testing of the LM (Lunar Module) during Apollo 5 was considered a success, despite some issues with the",
+"sentence": "The testing of the LM (Lunar Module) during Apollo 5 was considered a success despite some issues with computer programming"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 9,
+"question": "What was the nickname for the test where, during abort mode, the ascent engine was started and fired?",
+"gold": [
+"\"fire-in-the-hole\"",
+"fire-in-the-hole"
+],
+"asked": false,
+"said": {
+"bare": "The \"Red Triangle\" test.",
+"prompt": "Fire-in-the-hole test.",
+"whole": "The nickname for that test was \"fire-in-the-hole.\"",
+"sentence": "Apollo 5's \"fire-in-the-hole\" test, conducted in abort mode of the LM's descent stage, was"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 10,
+"question": "When was there an attempt to reform the law of the EU?",
+"gold": [
+"2004",
+"Following the Nice Treaty"
+],
+"asked": false,
+"said": {
+"bare": "There have been several attempts to reform the law of the European Union (EU). The most significant ones include:\n\n1.",
+"prompt": "The Nice Treaty.",
+"whole": "There was an attempt to reform the law of the European Union in 2004 when there was a proposal for",
+"sentence": "There was an attempt to reform the constitutional law of the European Union in 2004."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 10,
+"question": "What two country's referendums curtailed a constitution for Europe?",
+"gold": [
+"referendum in France and the referendum in the Netherlands",
+"the referendum in France and the referendum in the Netherlands"
+],
+"asked": false,
+"said": {
+"bare": "The Scottish and Welsh independence referendums in 2014 curtailed the Scotland Act 201",
+"prompt": "France and the Netherlands.",
+"whole": "France and the Netherlands.",
+"sentence": "France and the Netherlands."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 10,
+"question": "How similar was the Lisbon Treaty to the constitutional treaty?",
+"gold": [
+"very similar"
+],
+"asked": false,
+"said": {
+"bare": "The Lisbon Treaty and the Constitutional Treaty were very similar in their overall structure, content, and purpose. Both treaties aimed at",
+"prompt": "The Lisbon Treaty was very similar to the proposed constitutional treaty. It had essentially the same substance, meaning that its main provisions",
+"whole": "The Lisbon Treaty was very similar to the proposed constitutional treaty, with only minor differences in substance and a few changes in wording",
+"sentence": "The Lisbon Treaty was very similar to the proposed constitutional treaty, with only minor differences in substance and form."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 10,
+"question": "What type of treaty was the Lisbon Treaty?",
+"gold": [
+"an amending treaty"
+],
+"asked": false,
+"said": {
+"bare": "The Lisbon Treaty is a constitutional treaty that significantly amended the Constitution of the European Union, replacing the Maastricht Treaty",
+"prompt": "The Lisbon Treaty was an amending treaty.",
+"whole": "The Lisbon Treaty is an amending treaty.",
+"sentence": "The Lisbon Treaty is an amending treaty."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 10,
+"question": "Is the Lisbon Treaty one that would alter existing treaties or replace them?",
+"gold": [
+"altered the existing treaties",
+"it significantly altered the existing treaties",
+"significantly altered the existing treaties"
+],
+"asked": false,
+"said": {
+"bare": "The Lisbon Treaty is an amendment to existing treaties, not a replacement for them. It aims to modernize and strengthen the",
+"prompt": "The Lisbon Treaty is an amending treaty, which means it significantly altered the existing treaties without completely replacing them.",
+"whole": "The Lisbon Treaty is an amending treaty, which means it alters existing treaties rather than replacing them entirely. It significantly changes",
+"sentence": "The Lisbon Treaty is an amending treaty, which means it alters but does not completely replace existing treaties. It aims to"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 10,
+"question": "What reform was attempted following the Nice Treaty?",
+"gold": [
+"an attempt to reform the constitutional law of the European Union and make it more transparent",
+"there was an attempt to reform the constitutional law of the European Union and make it more transparent"
+],
+"asked": false,
+"said": {
+"bare": "The Nice Treaty, signed in 2001, aimed to modernize and strengthen the European Union (EU).",
+"prompt": "The reform attempted following the Nice Treaty included making the constitutional law of the European Union more transparent and producing a single constitutional document",
+"whole": "Following the Nice Treaty, an attempt was made to reform the constitutional law of the European Union and create a single constitutional document",
+"sentence": "Following the Nice Treaty, an attempt was made to reform the constitutional law of the European Union and create a single constitutional document"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 10,
+"question": "What was an additional projected effect of the attempted reform?",
+"gold": [
+"this would have also produced a single constitutional document",
+"would have also produced a single constitutional document"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"prompt": "An additional projected effect of the attempted reform was that it would have produced a single constitutional document.",
+"whole": "The attempted reform, if successful, would have resulted in a single constitutional document for the European Union. However, this attempt",
+"sentence": "The attempted reform, while not fully implemented as a result of the 2004 referendum in France and the subsequent"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 10,
+"question": "Which caused the reform to never come into force?",
+"gold": [
+"the referendum in France and the referendum in the Netherlands"
+],
+"asked": false,
+"said": {
+"bare": "The specific cause for a reform not coming into force can vary depending on the context, but generally it could be due to",
+"prompt": "The referendum in France and the referendum in the Netherlands caused the reform to never come into force.",
+"whole": "The Lisbon Treaty caused the reform to never come into force.",
+"sentence": "The referendum in France and the referendum in the Netherlands caused the reform to never come into force."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 10,
+"question": "What treaty took the place of constitutional treaty? ",
+"gold": [
+"the Lisbon Treaty"
+],
+"asked": false,
+"said": {
+"bare": "The Treaty of Versailles took the place of the Constitutional Treaty in Germany after World War I ended.",
+"prompt": "The Lisbon Treaty took the place of the Constitutional Treaty.",
+"whole": "The Lisbon Treaty took the place of the proposed constitutional treaty.",
+"sentence": "The Lisbon Treaty took the place of the constitutional treaty."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "Which type of climate may have allowed the rainforest to spread across the continent?",
+"gold": [
+"the wetter climate may have allowed the tropical rainforest to spread out across the continent.",
+"wetter"
+],
+"asked": false,
+"said": {
+"bare": "The tropical rainforest climate, characterized by high temperatures and heavy rainfall throughout the year, likely facilitated its spread across continents due",
+"prompt": "Wetter climate.",
+"whole": "The tropical rainforest may have spread across the continent during the Middle Miocene, when a different type of climate allowed for",
+"sentence": "The tropical rainforest may have spread across the continent during periods when it had a relatively narrow band, such as during gl"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 11,
+"question": "What has allowed for the Savanna region to expand into the tropics?",
+"gold": [
+"Climate fluctuations",
+"Climate fluctuations during the last 34 million years",
+"Climate fluctuations during the last 34 million years have allowed savanna regions to expand into the tropics."
+],
+"asked": false,
+"said": {
+"bare": "The expansion of savannas into tropical regions is primarily due to climate change, specifically an increase in temperature and precipitation that",
+"prompt": "Climate fluctuations during the last 34 million years have allowed savanna regions to expand into the tropics.",
+"whole": "Climate fluctuations have allowed the savanna region to expand into the tropics by providing suitable conditions during different times of the year",
+"sentence": "The expansion of the savanna region into the tropics is primarily due to climate fluctuations, particularly changes in rainfall patterns over"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "During what time did the rainforest spanned a narrow band? ",
+"gold": [
+"During the Oligocene, for example, the rainforest spanned a relatively narrow band.",
+"Oligocene"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon Rainforest spans a narrow band along the western edge of South America, from southern Colombia to northern Peru and Brazil",
+"prompt": "The rainforest spanned a narrow band from 34 million years ago (Mya) to about 10",
+"whole": "66–34 Mya",
+"sentence": "66–34 Mya"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 11,
+"question": "When did it retract to a inland formation?",
+"gold": [
+"It expanded again during the Middle Miocene, then retracted to a mostly inland formation at the last glacial maximum.",
+"Middle Miocene",
+"at the last glacial maximum"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide some additional information or clarify",
+"prompt": "The rainforest retracted to an inland formation during the last glacial maximum.",
+"whole": "It retracted to an inland formation during the Middle Miocene.",
+"sentence": "It retracted to an inland formation during the Middle Miocene."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "Did the rainforest managed to thrive during the glacial periods? ",
+"gold": [
+"However, the rainforest still managed to thrive during these glacial periods, allowing for the survival and evolution of a broad diversity of species.",
+"still managed to thrive"
+],
+"asked": false,
+"said": {
+"bare": "Yes, many species in tropical rainforests have adapted to survive and even thrive under conditions of frequent droughts and low",
+"prompt": "Yes, the rainforest was able to thrive during the glacial periods despite the cold temperatures.",
+"whole": "Yes, the tropical rainforest managed to thrive and even expanded during the glacial periods of the last few million years.",
+"sentence": "Yes, the tropical rainforest was able to thrive and manage to survive during the glacial periods as well."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 11,
+"question": " What may have caused rainforests to grow across South America?",
+"gold": [
+"extinction of the dinosaurs",
+"extinction of the dinosaurs and the wetter climate",
+"the extinction of the dinosaurs and the wetter climate"
+],
+"asked": false,
+"said": {
+"bare": "Rainforests in South America likely grew due to climate change, which led to increased rainfall and suitable conditions for plant growth",
+"prompt": "The wetter climate following the Cretaceous-Paleogene extinction event and the expansion of the tropical rainforest into South",
+"whole": "Climate fluctuations and changes in vegetation patterns over time, such as the spread of tropical rainforest into more temperate regions during",
+"sentence": "The spread of the tropical rainforest across South America was likely due to climate fluctuations and changes in vegetation patterns over millions of"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 11,
+"question": "How many degrees south did the Amazon rainforest reach from 66-34 Mya?",
+"gold": [
+"45",
+"45°"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon rainforest reached approximately 10° to 20° south latitude during the period of 66",
+"prompt": "The Amazon rainforest reached up to 45° south from 66-34 Mya.",
+"whole": "The Amazon rainforest reached as far south as 45° during the period from 66 to 34",
+"sentence": "The Amazon rainforest reached as far south as 45° during the period from 66 to 34"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "What has caused savanna regions to grow into the South American tropics in the last 34 million years?",
+"gold": [
+"Climate fluctuations"
+],
+"asked": false,
+"said": {
+"bare": "The growth of savannas into tropical regions in South America over the past 34 million years is primarily attributed to",
+"prompt": "Climate fluctuations.",
+"whole": "Climate fluctuations and changes in vegetation have allowed the savanna regions to expand into the South American tropics over the last ",
+"sentence": "Climate fluctuations have caused savanna regions to expand into the South American tropics over the last 34 million years,"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "During which period in history was the Amazon rainforest a narrow band of forest?",
+"gold": [
+"Oligocene"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon rainforest was a narrow band during the last glacial maximum, approximately 20,000 to",
+"prompt": "The Amazon rainforest was a narrow band of forest during the Oligocene epoch, approximately 34 million years ago",
+"whole": "66–34 Mya",
+"sentence": "The Amazon rainforest was a narrow band during the Oligocene period, approximately 34 million years ago."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "What did the Amazon rainforest do during the Middle Miocene?",
+"gold": [
+"It expanded",
+"expanded"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon rainforest was likely expanding and becoming more diverse during the Middle Miocene, as it is a period of significant",
+"prompt": "During the Middle Miocene, the Amazon rainforest expanded and became more widespread compared to earlier times.",
+"whole": "The Amazon rainforest expanded and became more widespread during the Middle Miocene period, becoming a relatively narrow band of vegetation across",
+"sentence": "During the Middle Miocene, the Amazon rainforest expanded and covered a relatively narrow band across the continent."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "What extinction event might have created some conditions allowing the expansion of the amazon rainforest?",
+"gold": [
+"Cretaceous–Paleogene extinction event",
+"dinosaurs"
+],
+"asked": false,
+"said": {
+"bare": "The most likely candidate for an extinction event that could have allowed the expansion of the Amazon Rainforest is the end-Perm",
+"prompt": "The Cretaceous-Paleogene (K-Pg) extinction event, which occurred about 66 million years ago",
+"whole": "The Cretaceous–Paleogene extinction event, which occurred about 66 million years ago, could have allowed for",
+"sentence": "The Cretaceous–Paleogene extinction event, which occurred about 66 million years ago, may have allowed for"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "Beginning how many years ago did the amazon rainforest extend 45 degrees south?",
+"gold": [
+"66–34",
+"66–34 Mya"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon Rainforest extended approximately 45 degrees south of its current latitude about 13,000 years",
+"prompt": "The Amazon rainforest began extending 45 degrees south approximately 66 million years ago following the Cretaceous-P",
+"whole": "34 million years ago.",
+"sentence": "34 million years ago."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 11,
+"question": "After the Oligocene period, under what period did the amazon rainforest begin to expand?",
+"gold": [
+"Middle Miocene"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon Rainforest began to expand during the Miocene epoch following the Oligocene period.",
+"prompt": "Middle Miocene",
+"whole": "The Amazon rainforest began to expand during the Middle Miocene period after the Oligocene.",
+"sentence": "Middle Miocene."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "The amazon rainforest became a mostly inland forest around which global event?",
+"gold": [
+"last glacial maximum"
+],
+"asked": false,
+"said": {
+"bare": "The Amazon Rainforest became largely an inland forest due to the construction of the Trans-Amazonian Highway in Brazil, completed",
+"prompt": "Last glacial maximum.",
+"whole": "The Amazon rainforest became a mostly inland forest during the last glacial maximum, when it expanded into an inland region and",
+"sentence": "Around the last glacial maximum."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 11,
+"question": "Savannah areas expanded over the last how many years?",
+"gold": [
+"34 million",
+"34 million years"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more details or",
+"prompt": "34 million years ago.",
+"whole": "34 years",
+"sentence": "34 years"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "What sea were Ctenophores accidently introduced?",
+"gold": [
+"Black Sea",
+"the Black Sea"
+],
+"asked": false,
+"said": {
+"bare": "Ctenophores, also known as comb jellies, have been accidentally introduced to many different seas and oceans around",
+"prompt": "The ctenophores were accidentally introduced into the Black Sea.",
+"whole": "The Black Sea.",
+"sentence": "The Black Sea."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What specific type of Ctenophore was introduced into the Black Sea?",
+"gold": [
+"Mnemiopsis"
+],
+"asked": false,
+"said": {
+"bare": "The sea gooseberry (Mnemiopsis leidyi) was introduced into the Black Sea in 198",
+"prompt": "Mnemiopsis.",
+"whole": "The specific type of ctenophore introduced into the Black Sea is Mnemiopsis.",
+"sentence": "Mnemiopsis."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What promoted the growrth of Mnemiposis in the Black Sea?",
+"gold": [
+"long-term environmental changes",
+"over-fishing and long-term environmental changes"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. \"Mnemiposis\"",
+"prompt": "The growth of Mnemiopsis in the Black Sea was promoted by several factors including overfishing, long-term environmental changes",
+"whole": "The growth of Mnemiopsis in the Black Sea was promoted by other factors, including over-fishing and long-term environmental",
+"sentence": "The growth of Mnemiopsis in the Black Sea was promoted by other factors, such as over-fishing and long-term"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "What does the Beroe eat? ",
+"gold": [
+"ctenophores",
+"other ctenophores"
+],
+"asked": false,
+"said": {
+"bare": "Beroe is a type of fish that typically feeds on small crustaceans, mollusks, and other aquatic",
+"prompt": "Beroe preys on other ctenophores.",
+"whole": "Beroe eats other ctenophores.",
+"sentence": "Beroe preys on other ctenophores."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What was introduces into the Black Sea?",
+"gold": [
+"Mnemiopsis"
+],
+"asked": false,
+"said": {
+"bare": "The Black Sea has been introduced to various substances over time, including salt from rivers and rainwater runoff, which can alter",
+"prompt": "Mnemiopsis.",
+"whole": "Mediterranean species of ctenophores were introduced into the Black Sea.",
+"sentence": "Mnemiopsis introduced into the Black Sea."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What does  mnemiopsis eat?",
+"gold": [
+"fish larvae and organisms",
+"fish larvae and organisms that would otherwise have fed the fish"
+],
+"asked": false,
+"said": {
+"bare": "Mnemiopsis is a small fish that feeds on zooplankton, including copepods and other small crust",
+"prompt": "Mnemiopsis eats fish larvae and organisms that would otherwise have fed the fish.",
+"whole": "Mnemiopsis feeds on copepods, which are small zooplanktonic organisms.",
+"sentence": "Mnemiopsis preys on other ctenophores, which are also known as sea lice or comb j"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "Where do ctenophores be found in large numbers?",
+"gold": [
+"In bays",
+"bays"
+],
+"asked": false,
+"said": {
+"bare": "Ctenophores, also known as sea nettles or comb jellies, are typically found in the open ocean",
+"prompt": "In bays where there are very high numbers of ctenophores.",
+"whole": "In coastal locations where there are high populations of ctenophores, they may occur in large numbers.",
+"sentence": "In coastal areas where there are high populations of small zooplankton like copepods, which ctenophores"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "Where can ctenophores be found in large amounts?",
+"gold": [
+"In bays",
+"bays"
+],
+"asked": false,
+"said": {
+"bare": "Ctenophores, also known as sea nettles or comb jellies, are commonly found in the waters of",
+"prompt": "In bays where there are very high numbers of ctenophores.",
+"whole": "In coastal locations where there are high numbers of ctenophores, they may be abundant during the summer months.",
+"sentence": "In bays where there are high numbers of ctenophores."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What are phytoplankton?",
+"gold": [
+"a vital part of marine food chains",
+"planktonic plants"
+],
+"asked": false,
+"said": {
+"bare": "Phytoplankton are microscopic plants that float in water bodies, primarily oceans and lakes. They play a crucial role",
+"prompt": "Phytoplankton are microscopic plant-like organisms that float in water bodies like oceans and lakes. They are crucial components",
+"whole": "Phytoplankton are microscopic organisms that form the base of marine food chains, including zooplankton and fish",
+"sentence": "Phytoplankton are microscopic plants that float in the ocean and use sunlight to make food, playing a crucial role"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "What ctenophore was accidentally introduced into The Black Sea?",
+"gold": [
+"Mnemiopsis"
+],
+"asked": false,
+"said": {
+"bare": "The sea gooseberry (Mnemiopsis leidyi) was accidentally introduced into the Black Sea in 19",
+"prompt": "Mnemiopsis.",
+"whole": "The Mnemiopsis was accidentally introduced into the Black Sea.",
+"sentence": "Mnemiopsis."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 12,
+"question": "What event was blamed on the introduction of mnemiopsis into The Black Sea?",
+"gold": [
+"causing fish stocks to collapse"
+],
+"asked": false,
+"said": {
+"bare": "The invasion of the invasive species Mnemiopsis into the Black Sea in 1980s led to a massive",
+"prompt": "The collapse of fish stocks in the Black Sea was blamed on the introduction of Mnemiopsis into the region.",
+"whole": "The collapse of fish stocks in the Black Sea due to over-fishing.",
+"sentence": "The collapse of fish stocks in the Black Sea."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 12,
+"question": "What was done to counteract the overpopulation of mnemiopsis in The Black Sea?",
+"gold": [
+"accidental introduction of Beroe",
+"introduction of Beroe"
+],
+"asked": false,
+"said": {
+"bare": "To counteract the overpopulation of Mnemiopsis leidyi, which had caused significant harm to fish populations and impacted",
+"prompt": "Beroe was introduced to help mitigate the problem of Mnemiopsis overpopulation in the Black Sea.",
+"whole": "To counteract the overpopulation of Mnemiopsis in The Black Sea, they introduced Beroe as a predator.",
+"sentence": "Beroe was introduced as a predator to help control the population of Mnemiopsis in The Black Sea."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 13,
+"question": "In 1940, what percentage of the population in Fresno was Asian?",
+"gold": [
+"2.7%"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough information to provide a specific answer to your question about the percentage of the",
+"prompt": "2.7%",
+"whole": "94%",
+"sentence": "94.0%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 13,
+"question": "What ethnic neighborhood in Fresno had primarily Japanese residents in 1940?",
+"gold": [
+"Chinatown"
+],
+"asked": false,
+"said": {
+"bare": "The Little Tokyo neighborhood in Fresno had primarily Japanese residents in 1940.",
+"prompt": "Chinatown",
+"whole": "Fresno's ethnic neighborhood that had primarily Japanese residents in 1940 was Little Armenia.",
+"sentence": "Pinedale, which is now part of North Fresno, had a predominantly Japanese neighborhood in 1940."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 13,
+"question": "In 1942, what was North Fresno previously called?",
+"gold": [
+"Pinedale"
+],
+"asked": false,
+"said": {
+"bare": "North Fresno was formerly known as \"Fresno City.\"",
+"prompt": "Pinedale.",
+"whole": "North Fresno was previously called Pinedale in 1942.",
+"sentence": "North Fresno was previously called Little Armenia."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 13,
+"question": "What was the Pinedale Assembly Center?",
+"gold": [
+"an interim facility for the relocation of Fresno area Japanese Americans to internment camps"
+],
+"asked": false,
+"said": {
+"bare": "Pinedale Assembly Center was a detention center for Japanese Americans during World War II, located in California. It operated from",
+"prompt": "The Pinedale Assembly Center was an interim facility used by the United States government to relocate Fresno-area Japanese Americans during World",
+"whole": "The Pinedale Assembly Center was an interim facility used by Japanese Americans during World War II for relocation to internment camps",
+"sentence": "The Pinedale Assembly Center was a temporary facility used by Japanese Americans during World War II for relocation to internment camps"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 13,
+"question": "What was the Fresno Fairgrounds used as?",
+"gold": [
+"an assembly center"
+],
+"asked": false,
+"said": {
+"bare": "The Fresno Fairgrounds were primarily used for agricultural and livestock exhibitions, horse shows, and other events related to agriculture in Fresno",
+"prompt": "The Fresno Fairgrounds was utilized as an assembly center during World War II.",
+"whole": "The Fresno Fairgrounds was used as an assembly center during World War II, where Japanese Americans were held before being relocated to",
+"sentence": "The Fresno Fairgrounds was used as an assembly center during World War II, where Japanese Americans were held before being sent to"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 14,
+"question": " what is Internet2",
+"gold": [
+"a not-for-profit United States computer networking consortium led by members from the research and education communities, industry, and government",
+"not-for-profit United States computer networking consortium"
+],
+"asked": false,
+"said": {
+"bare": "Internet2 is a not-for-profit, member-based research and education network in the United States that provides high-speed internet access",
+"prompt": "Internet2 is a not-for-profit organization that provides high-speed internet access for educational institutions, research organizations, and other users",
+"whole": "Internet2 is a not-for-profit United States computer networking consortium focused on research and education, led by members from the research",
+"sentence": "Internet2 is a not-for-profit United States computer networking consortium that focuses on research and education, led by the U.S"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 14,
+"question": "Who did internet2 partner with",
+"gold": [
+"Qwest",
+"The Internet2 community, in partnership with Qwest"
+],
+"asked": false,
+"said": {
+"bare": "Internet2 partnered with several organizations and companies, including the University of California, Berkeley; the University of Michigan; the University",
+"prompt": "Level 3 Communications.",
+"whole": "Internet2 partnered with Level 3 Communications.",
+"sentence": "Internet2 partnered with Level 3 Communications."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 14,
+"question": "What was the first internet2 network named",
+"gold": [
+"Abilene"
+],
+"asked": false,
+"said": {
+"bare": "The first Internet2 network was named \"Internet2.\"",
+"prompt": "The first Internet2 Network was named Abilene.",
+"whole": "The first Internet2 Network, known as Abilene, was named after a major telecommunications company in the United States called",
+"sentence": "The first Internet2 Network, called Abilene, was named after a major telecommunications company in the United States."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 14,
+"question": "Who did internet2 partner with ",
+"gold": [
+"Level 3 Communications",
+"Qwest",
+"a partnership with Level 3 Communications to launch a brand new nationwide network"
+],
+"asked": false,
+"said": {
+"bare": "Internet2 partnered with several organizations and companies, including the University of California, Berkeley; the University of Michigan; the University",
+"prompt": "Level 3 Communications.",
+"whole": "Internet2 partnered with Level 3 Communications.",
+"sentence": "Internet2 partnered with Level 3 Communications."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 14,
+"question": "ableine was retired and the new platform is called ",
+"gold": [
+"Internet2 Network",
+"Internet2 officially retired Abilene and now refers to its new, higher capacity network as the Internet2 Network"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to provide a specific answer about \"ableine\" being retired and",
+"prompt": "Internet2",
+"whole": "Abilene.",
+"sentence": "Abilene."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 15,
+"question": "How many were killed by plague in Italy in the 17th century?",
+"gold": [
+"1.7 million",
+"some 1.7 million victims"
+],
+"asked": false,
+"said": {
+"bare": "The Black Death, which occurred during the 14th century and was one of the deadliest pandemics in history,",
+"prompt": "Some 1.7 million people were killed by the plague in Italy during the 17th century.",
+"whole": "About half of Naples' population, or about 300,000 people, died from the plague in",
+"sentence": "About 300,000."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 15,
+"question": "How many were killed by plague in Naples in 1656?",
+"gold": [
+"about half of Naples' 300,000 inhabitants",
+"half of Naples' 300,000 inhabitants"
+],
+"asked": false,
+"said": {
+"bare": "Approximately 20,000 people died of the plague in Naples in 1656.",
+"prompt": "About half of Naples' 300,000 inhabitants died in 1656 due to the",
+"whole": "About half of Naples' 300,000 inhabitants died from the plague in 1656",
+"sentence": "About half of Naples' 300,000 inhabitants died from the plague in 1656"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 15,
+"question": "How many residents of Seville died of plague in 1649?",
+"gold": [
+"half",
+"reduced the population of Seville by half"
+],
+"asked": false,
+"said": {
+"bare": "The Black Death, also known as the Great Plague, killed an estimated 50-75% of Europe",
+"prompt": "About half of the 300,000 inhabitants of Seville died of the plague in 16",
+"whole": "About half of the inhabitants of Seville died of the plague in 1649.",
+"sentence": "About half of the inhabitants of Seville died of the plague in 1649."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 15,
+"question": "Who fought in the great Northern war?",
+"gold": [
+"Sweden v. Russia and allies"
+],
+"asked": false,
+"said": {
+"bare": "The Great Northern War took place between 1700 and 1721, primarily involving Sweden, Russia",
+"prompt": "Sweden and Russia and allies.",
+"whole": "The Great Northern War was fought between Sweden and Russia.",
+"sentence": "Sweden and Russia."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 15,
+"question": "When was Europe's last major epidemic?",
+"gold": [
+"1720",
+"1720 in Marseille."
+],
+"asked": false,
+"said": {
+"bare": "Europe's last major epidemic was the Black Death, which occurred in the 14th century.",
+"prompt": "Europe's last major epidemic occurred in 1720 in Marseille.",
+"whole": "1720-1722",
+"sentence": "1720 in Marseille."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 16,
+"question": "What was the most important discovery that led to the understanding that Earth's lithosphere is separated into tectonic plates?",
+"gold": [
+"seafloor spreading"
+],
+"asked": false,
+"said": {
+"bare": "The most important discovery leading to the understanding of plate tectonics was the realization by Alfred Wegener in 1",
+"prompt": "The most important discovery that led to the understanding that Earth's lithosphere is separated into tectonic plates was seaf",
+"whole": "The most important discovery leading to the understanding of Earth's lithosphere being divided into tectonic plates was the realization that",
+"sentence": "The most important discovery leading to the understanding of Earth's lithosphere being divided into tectonic plates was the realization that"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 16,
+"question": "Which parts of the Earth are included in the lithosphere? ",
+"gold": [
+"crust and rigid uppermost portion of the upper mantle",
+"the crust and rigid uppermost portion of the upper mantle"
+],
+"asked": false,
+"said": {
+"bare": "The lithosphere includes the crust and the uppermost part of the mantle.",
+"prompt": "The lithosphere includes the crust and the rigid uppermost portion of the upper mantle.",
+"whole": "The lithosphere includes the crust and the rigid upper portion of the upper mantle.",
+"sentence": "The lithosphere includes the crust and the rigid upper portion of the upper mantle."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 16,
+"question": "What is another word for the Earth's upper mantle?",
+"gold": [
+"asthenosphere"
+],
+"asked": false,
+"said": {
+"bare": "Crust.",
+"prompt": "Asthenosphere.",
+"whole": "Asthenosphere.",
+"sentence": "Asthenosphere."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 16,
+"question": "Plate tectonics can be seen as the intimate coupling between rigid plates on the surface of the Earth and what? ",
+"gold": [
+"convection of the mantle",
+"the convecting mantle"
+],
+"asked": false,
+"said": {
+"bare": "The mantle.",
+"prompt": "The intimate coupling between rigid plates on the surface of the Earth and the convection of the mantle.",
+"whole": "rigid plates on the surface of the Earth and the asthenosphere.",
+"sentence": "rigid plates on the surface of the Earth and the mantle."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 16,
+"question": "In what decade was seafloor spreading discovered? ",
+"gold": [
+"1960s",
+"the 1960s"
+],
+"asked": false,
+"said": {
+"bare": "Seafloor spreading was first discovered in the 1950s and early 1960s.",
+"prompt": "The discovery of seafloor spreading occurred in the 1960s.",
+"whole": "The discovery of seafloor spreading occurred in the 1960s.",
+"sentence": "The discovery of seafloor spreading occurred in the 1960s."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 17,
+"question": "Who runs a service out of Newcastle's International Ferry Terminal?",
+"gold": [
+"DFDS Seaways",
+"Danish DFDS Seaways"
+],
+"asked": false,
+"said": {
+"bare": "The Newcastle upon Tyne Central Railway operates services from the Newcastle International Ferry Terminal, which is located in the city center.",
+"prompt": "DFDS Seaways.",
+"whole": "Thomson cruise lines run the service from Newcastle's International Ferry Terminal.",
+"sentence": "DFDS Seaways."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 17,
+"question": "When did the DFDS ferry service to Sweden case operation?",
+"gold": [
+"end of October 2006",
+"the end of October 2006"
+],
+"asked": false,
+"said": {
+"bare": "The DFDS ferry service to Sweden case operation occurred in 2018 when a passenger on a DFDS Se",
+"prompt": "The DFDS ferry service to Gothenburg, Sweden, ceased operations at the end of October 2006",
+"whole": "The DFDS ferry service to Sweden, which operated from 2007 until its closure in October 20",
+"sentence": "The DFDS ferry service to Sweden, which operated from 2007 until its closure in late 20"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 17,
+"question": "What did DFDS cite as the reasons it terminated operations?",
+"gold": [
+"high fuel prices and new competition",
+"high fuel prices and new competition from low-cost air services"
+],
+"asked": false,
+"said": {
+"bare": "DFDS cited issues with its IT systems, including a lack of transparency and poor communication, as the main reason for terminating",
+"prompt": "DFDS cited high fuel prices and new competition from low-cost air services as the reasons for terminating its operations in Gothen",
+"whole": "DFDS cited high fuel prices and new competition from low-cost air services as the reasons for terminating its operations in Gothen",
+"sentence": "DFDS cited high fuel prices and new competition from low-cost air services as the reasons for terminating its operations in Norway and"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 17,
+"question": "When did DFDS terminate its services to Norway?",
+"gold": [
+"late 2008"
+],
+"asked": false,
+"said": {
+"bare": "DFDS ceased operating services to Norway in 2018.",
+"prompt": "Late 2008.",
+"whole": "DFDS terminated its services to Norway at the end of October 2006.",
+"sentence": "DFDS terminated its services to Norway in late 2008."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 17,
+"question": "What cruise line has included Newcastle as a departure port since 2007?",
+"gold": [
+"Thomson",
+"Thomson cruise lines"
+],
+"asked": false,
+"said": {
+"bare": "Cunard Line has included Newcastle as a departure port since 2007.",
+"prompt": "Thomson Cruise Lines.",
+"whole": "Thomson Cruise Lines.",
+"sentence": "Thomson Cruise Lines."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 18,
+"question": "Approximately how many items are in the costume collection of the V&A?",
+"gold": [
+"over 14,000",
+"over 14,000 outfits"
+],
+"asked": false,
+"said": {
+"bare": "The Victoria and Albert Museum (V&A) has an extensive costume collection, but without specific numbers, it's difficult to",
+"prompt": "Over 14,000 items.",
+"whole": "The Costume Collection at the Victoria and Albert Museum (V&A) contains approximately 14,000 items.",
+"sentence": "Over 14,000 items."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 18,
+"question": "Which department houses the works on paper of the costume collection?",
+"gold": [
+"Word and Image",
+"Word and Image department",
+"Word and Image department."
+],
+"asked": false,
+"said": {
+"bare": "The Costume Department houses the works on paper in the costume collection.",
+"prompt": "Word and Image department.",
+"whole": "The works on paper of the costume collection are housed in the Department of Prints and Drawings.",
+"sentence": "The Works on Paper department houses the works on paper of the costume collection."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 18,
+"question": "Why is the collection dominated by fashionable clothes made for special occasions?",
+"gold": [
+"Because everyday clothing from previous eras has not generally survived",
+"everyday clothing from previous eras has not generally survived"
+],
+"asked": false,
+"said": {
+"bare": "The collection dominated by fashionable clothes made for special occasions often includes limited-edition, high-end pieces that are designed to be",
+"prompt": "Because everyday clothing from previous eras has not generally survived.",
+"whole": "The collection is dominated by fashionable clothes made for special occasions because everyday clothing from previous eras has not generally survived, leaving",
+"sentence": "The collection is dominated by fashionable clothes made for special occasions because most of the items in the collection are from previous eras"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 18,
+"question": "In which year did the V&A received the Talbot Hughes collection?",
+"gold": [
+"1913"
+],
+"asked": false,
+"said": {
+"bare": "The V&A (Victoria and Albert Museum) received the Talbot Hughes collection in 1973.",
+"prompt": "1913",
+"whole": "1913",
+"sentence": "1913"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 18,
+"question": "The Talbot Hughes collection was a gift from which company?",
+"gold": [
+"Harrods"
+],
+"asked": false,
+"said": {
+"bare": "Talbot Hughes Collection was a gift from the British clothing and footwear retailer, John Lewis Partnership.",
+"prompt": "Harrods.",
+"whole": "Harrods.",
+"sentence": "Harrods."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 19,
+"question": "What television specials did ABC acquire the rights to in 2000?",
+"gold": [
+"Peanuts"
+],
+"asked": false,
+"said": {
+"bare": "ABC acquired the rights to \"The Simpsons\" and \"Family Guy\" for their primetime lineup in 200",
+"prompt": "In 2000, ABC acquired the rights to most of the Peanuts television specials.",
+"whole": "ABC acquired the rights to broadcast the following television specials in 2000:\n\n1. A Charlie Brown Christmas\n",
+"sentence": "ABC acquired the rights to broadcast the following television specials in 2000:\n\n1. A Charlie Brown Christmas\n"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 19,
+"question": "Which awards show has its rights rotated among the four major networks on a yearly basis?",
+"gold": [
+"Emmy Awards"
+],
+"asked": false,
+"said": {
+"bare": "The Primetime Emmy Awards have their rights rotated among ABC, CBS, NBC, and Fox on a yearly basis.",
+"prompt": "The Emmy Awards have their rights rotated among the four major networks on a year-to-year basis.",
+"whole": "The Emmy Awards have their rights rotated among the four major networks on a yearly basis.",
+"sentence": "The Emmy Awards."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 19,
+"question": "When did a Charlie Brown Christmas debut?",
+"gold": [
+"1965"
+],
+"asked": false,
+"said": {
+"bare": "A Charlie Brown Christmas first aired on December 12, 1965.",
+"prompt": "A Charlie Brown Christmas debuted in 1965.",
+"whole": "1965",
+"sentence": "1965"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 19,
+"question": "What movie awards show does ABC currently hold the rights to?",
+"gold": [
+"Academy Awards",
+"Academy Awards, Emmy Awards",
+"the Academy Awards"
+],
+"asked": false,
+"said": {
+"bare": "ABC currently holds the rights to the Primetime Emmy Awards.",
+"prompt": "ABC currently holds the broadcast rights to the Academy Awards, Emmy Awards, American Music Awards, Disney Parks Christmas Day Parade,",
+"whole": "ABC currently holds the rights to the Emmy Awards and the American Music Awards, as well as the Disney Parks Christmas Day Parade",
+"sentence": "ABC currently holds the broadcast rights to the Academy Awards, Emmy Awards (rotated between all four major networks), American Music"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 19,
+"question": "What Peanuts special is Halloween-themed?",
+"gold": [
+"It's the Great Pumpkin",
+"It's the Great Pumpkin, Charlie Brown"
+],
+"asked": false,
+"said": {
+"bare": "The Halloween-themed special in the Peanuts comic strip was titled \"Halloween Treats.\"",
+"prompt": "A Charlie Brown Christmas",
+"whole": "The Peanuts special themed for Halloween is \"A Charlie Brown Christmas.\"",
+"sentence": "A Charlie Brown Christmas"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 20,
+"question": "Who among Genghis Khan's subjects shared similar privileges to his close family members'?",
+"gold": [
+"Muqali, Jebe and Subutai",
+"his generals"
+],
+"asked": false,
+"said": {
+"bare": "Genghis Khan's subjects did not share the same privileges as his close family members, who were considered part of the",
+"prompt": "Muqali, Jebe and Subutai.",
+"whole": "Genghis Khan's close family members, such as Muqali, Jebe and Subutai, shared similar",
+"sentence": "Muqali, Jebe and Subutai shared similar privileges to Genghis Khan's close family members."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 20,
+"question": "What was the capital of the Mongol Empire?",
+"gold": [
+"Karakorum"
+],
+"asked": false,
+"said": {
+"bare": "The capital of the Mongol Empire was Dadu, which is now known as Beijing in China.",
+"prompt": "Karakorum",
+"whole": "Karakorum.",
+"sentence": "Karakorum."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 20,
+"question": "Who was delegated command of the Mongol forces against the Jin dynasty?",
+"gold": [
+"Muqali",
+"Muqali,"
+],
+"asked": false,
+"said": {
+"bare": "Genghis Khan was delegated command of the Mongol forces against the Jin dynasty.",
+"prompt": "Muqali",
+"whole": "Muqali was delegated command of the Mongol forces against the Jin dynasty.",
+"sentence": "Muqali was delegated command of the Mongol forces against the Jin dynasty."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 20,
+"question": "Which two generals raided the Caucasas and Kievan Rus' for Genghis Khan?",
+"gold": [
+"Subutai and Jebe"
+],
+"asked": false,
+"said": {
+"bare": "Jochi and Batu.",
+"prompt": "Subutai and Jebe.",
+"whole": "Muqali, Jebe",
+"sentence": "Muqali, Jebe"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 20,
+"question": "What did Genghis Khan expect from his generals alongside the autonomy he granted them?",
+"gold": [
+"unwavering loyalty"
+],
+"asked": false,
+"said": {
+"bare": "Genghis Khan expected his generals to be loyal and competent, while also granting them significant autonomy in their territories. This",
+"prompt": "Genghis Khan expected unwavering loyalty from his generals alongside the autonomy he granted them.",
+"whole": "Genghis Khan expected his generals to be loyal and trustworthy, as evidenced by their ability to make decisions independently when given",
+"sentence": "Genghis Khan expected unwavering loyalty from his generals alongside the autonomy he granted them."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 21,
+"question": "What is the fastest growing area in the pharmaceutical industry?",
+"gold": [
+"specialty pharmacies"
+],
+"asked": false,
+"said": {
+"bare": "The fastest-growing area in the pharmaceutical industry is biotechnology, particularly in areas such as gene therapy, personalized medicine, and",
+"prompt": "The fastest growing area in the pharmaceutical industry is specialty pharmacies.",
+"whole": "The fastest growing area in the pharmaceutical industry is specialty pharmacy, which includes services for chronic and complex disease management such as cancer",
+"sentence": "The fastest growing area in the pharmaceutical industry is specialty pharmacies."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 21,
+"question": "How many drugs approved by the FDA in 2013 were specialty drugs?",
+"gold": [
+"19",
+"19 of 28 newly FDA approved medications"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have that specific information readily available. The number of specialty drugs approved by the FDA",
+"prompt": "19",
+"whole": "19",
+"sentence": "19"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 21,
+"question": "What types of diseases are specialty drugs often used against?",
+"gold": [
+"cancer, hepatitis, and rheumatoid arthritis",
+"chronic and complex disease states",
+"chronic and complex disease states such as cancer, hepatitis, and rheumatoid arthritis"
+],
+"asked": false,
+"said": {
+"bare": "Specialty drugs, also known as biologics or biosimilars, are typically used to treat complex medical conditions",
+"prompt": "Cancer, hepatitis, and rheumatoid arthritis.",
+"whole": "Cancer, hepatitis, and rheumatoid arthritis.",
+"sentence": "Cancer, hepatitis, and rheumatoid arthritis."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 21,
+"question": "What types of medications do specialty pharmacies stock?",
+"gold": [
+"novel medications",
+"novel medications that need to be properly stored, administered, carefully monitored, and clinically managed"
+],
+"asked": false,
+"said": {
+"bare": "Specialty pharmacies typically stock a wide range of medications that are not widely available over the counter or in standard pharmacies, including",
+"prompt": "Specialty pharmacies stock high-cost injectable, oral, infused, or inhaled medications for chronic and complex diseases like cancer",
+"whole": "Specialty pharmacies stock high-cost injectable, oral, infused, or inhaled medications for chronic and complex diseases such as",
+"sentence": "Specialty pharmacies stock high-cost injectable, oral, infused, or inhaled medications for chronic and complex diseases such as"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 21,
+"question": "Besides drugs, what else do specialty pharmacies provide?",
+"gold": [
+"lab monitoring, adherence counseling, and assist patients with cost-containment strategies",
+"lab monitoring, adherence counseling, and assist patients with cost-containment strategies needed to obtain their expensive specialty drugs"
+],
+"asked": false,
+"said": {
+"bare": "In addition to providing prescription medications, specialty pharmacies also offer services such as patient education, medication management support, and sometimes even",
+"prompt": "In addition to drugs, specialty pharmacies provide lab monitoring, adherence counseling, and assist patients with cost-containment strategies needed to",
+"whole": "In addition to supplying high-cost medications for chronic and complex diseases like cancer, hepatitis, and rheumatoid arthritis, specialty",
+"sentence": "Specialty pharmacies also supply lab monitoring, adherence counseling, and assist patients with cost-containment strategies needed to manage the complex"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 22,
+"question": "What were the two main theories of immunity at the end of the 19th century?",
+"gold": [
+"\"cellular\" and \"humoral\"",
+"\"cellular\" and \"humoral\" theories",
+"\"cellular\" and \"humoral\" theories of immunity"
+],
+"asked": false,
+"said": {
+"bare": "The two main theories of immunity at the end of the 19th century were:\n\n1. Innate Immunity",
+"prompt": "The two main theories of immunity at the end of the 19th century were:\n\n1. Cellular Theory: Represent",
+"whole": "The two main theories of immunity at the end of the 19th century were cellular and humoral theories. The",
+"sentence": "The two main theories of immunity at the end of the 19th century were cellular theory and humoral theory."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 22,
+"question": "Who was the main proponent of the cellular theory of immunity?",
+"gold": [
+"Elie Metchnikoff"
+],
+"asked": false,
+"said": {
+"bare": "The main proponent of the cellular theory of immunity is Louis Pasteur.",
+"prompt": "Elie Metchnikoff was the main proponent of the cellular theory of immunity.",
+"whole": "Elie Metchnikoff was the main proponent of the cellular theory of immunity, which posits that cells,",
+"sentence": "Elie Metchnikoff was the main proponent of the cellular theory of immunity, which posited that cells,"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 22,
+"question": "Under Elie Metchnikoff's cellular theory, what cells were responsible for immune response?",
+"gold": [
+"phagocytes"
+],
+"asked": false,
+"said": {
+"bare": "According to Elie Metchnikoff's cellular theory of immunity, phagocytes (specifically macrophages and",
+"prompt": "According to Elie Metchnikoff's cellular theory of immunity, phagocytes were responsible for immune responses.",
+"whole": "According to Elie Metchnikoff's cellular theory of immunity, the cells responsible for immune response were called \"hum",
+"sentence": "According to Elie Metchnikoff's cellular theory of immunity, phagocytes were responsible for the immune response."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 22,
+"question": "What two scientists were proponents of the humoral theory of immunity?",
+"gold": [
+"Robert Koch and Emil von Behring",
+"Robert Koch and Emil von Behring,"
+],
+"asked": false,
+"said": {
+"bare": "The two scientists who were proponents of the humoral theory of immunity are Louis Pasteur and Robert Koch.",
+"prompt": "Robert Koch and Emil von Behring.",
+"whole": "Robert Koch and Emil von Behring.",
+"sentence": "Robert Koch and Emil von Behring."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 22,
+"question": "According to the humoral theory of immunity, what were the bodies immune agents?",
+"gold": [
+"soluble components",
+"soluble components (molecules)"
+],
+"asked": false,
+"said": {
+"bare": "The humoral theory of immunity proposed that antibodies and other soluble proteins in the blood were the primary immune agents.",
+"prompt": "The humoral theory of immunity posited that the active immune agents were soluble components found in the organism's \"humors",
+"whole": "The humoral theory of immunity held that the active immune agents in the body were soluble components found in the organism's \"",
+"sentence": "The humoral theory of immunity held that the active immune agents in the body were soluble components (molecules) found in"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "Sophocles demonstrated civil disobedience in a play that was called?",
+"gold": [
+"Antigone"
+],
+"asked": false,
+"said": {
+"bare": "Oedipus Rex.",
+"prompt": "Antigone",
+"whole": "Antigone.",
+"sentence": "Antigone."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "Who is Antigone's father in the play?",
+"gold": [
+"King of Thebes",
+"Oedipus",
+"former King of Thebes"
+],
+"asked": false,
+"said": {
+"bare": "Antigone's father is Polynices, a prince of Thebes who died fighting against his brother Eteoc",
+"prompt": "Oedipus.",
+"whole": "Oedipus.",
+"sentence": "Oedipus."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "What is the name of the current King of Thebes in the play?",
+"gold": [
+"Creon"
+],
+"asked": false,
+"said": {
+"bare": "The current king of Thebes in the play is Oedipus.",
+"prompt": "Creon.",
+"whole": "The current King of Thebes in Sophocles' play Antigone is Oedipus, who has been",
+"sentence": "The current King of Thebes in the play is Oedipus."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 23,
+"question": "What character in the play portrays civil disobedience?",
+"gold": [
+"Antigone",
+"Oedipus"
+],
+"asked": false,
+"said": {
+"bare": "Tom Stryver in \"The Crucible\" by Arthur Miller portrays civil disobedience through his actions and words, particularly",
+"prompt": "Antigone.",
+"whole": "Antigone, played by Antigone herself, portrays civil disobedience in Sophocles' play \"Antig",
+"sentence": "Antigone portrays civil disobedience by defying Creon's order to bury her brother Polynices without a proper"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "What is Creon trying to stop Antigone from doing in the play? ",
+"gold": [
+"from giving her brother Polynices a proper burial",
+"giving her brother Polynices a proper burial",
+"giving her brother Polynices a proper burial.",
+"trying to stop her from giving her brother Polynices a proper burial"
+],
+"asked": false,
+"said": {
+"bare": "Creon, the king of Thebes, tries to stop Antigone from burying her brother Polyneices according",
+"prompt": "Creon is trying to stop Antigone from giving her brother Polynices a proper burial.",
+"whole": "Creon is trying to stop Antigone from giving her brother Polynices a proper burial, which he believes violates",
+"sentence": "Creon tries to stop Antigone from giving her brother a proper burial by preventing her from performing this religious duty according"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 23,
+"question": "What play showed an early depiction of civil disobedience?",
+"gold": [
+"Antigone"
+],
+"asked": false,
+"said": {
+"bare": "Martin Luther King Jr.'s \"Letter from Birmingham Jail\" is often cited as showing an early depiction of civil disobedience",
+"prompt": "Antigone by Sophocles.",
+"whole": "Antigone by Sophocles.",
+"sentence": "Antigone by Sophocles."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "Antigone was a play made by whom?",
+"gold": [
+"Sophocles"
+],
+"asked": false,
+"said": {
+"bare": "Antigone was written by Sophocles.",
+"prompt": "Sophocles.",
+"whole": "Sophocles.",
+"sentence": "Sophocles"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 23,
+"question": "In Antigone, who was the target of civil disobedience?",
+"gold": [
+"Creon",
+"Creon, the current King of Thebes"
+],
+"asked": false,
+"said": {
+"bare": "Antigone's target of civil disobedience was her brother Polynices, who had been buried without royal permission during",
+"prompt": "Creon, the current king of Thebes, was the target of civil disobedience in Sophocles' play \"",
+"whole": "Antigone.",
+"sentence": "Antigone is the target of civil disobedience in Sophocles' play Antigone."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 23,
+"question": "What was the protest in Antigone about?",
+"gold": [
+"Creon, the current King of Thebes, who is trying to stop her from giving her brother Polynices a proper burial",
+"giving her brother Polynices a proper burial",
+"the current King of Thebes, who is trying to stop her from giving her brother Polynices a proper burial"
+],
+"asked": false,
+"said": {
+"bare": "The protest in Antigone was a Greek tragedy by Sophocles, set during the time of the Pelopon",
+"prompt": "The main issue in Antigone is the conflict between honoring family tradition and following divine or natural laws versus respecting human authority",
+"whole": "The protest in Antigone was about honoring one's family members, particularly a brother who had died for his country.",
+"sentence": "The protest in Antigone was about honoring one's family and ancestors by giving them proper burial rites, which is a"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 23,
+"question": "How was the civil disobedience shown in Antigone?",
+"gold": [
+"She gives a stirring speech",
+"She gives a stirring speech in which she tells him that she must obey her conscience rather than human law",
+"a stirring speech",
+"obey her conscience rather than human law"
+],
+"asked": false,
+"said": {
+"bare": "In Sophocles' play \"Antigone,\" King Creon's edict that Antigone's brother Pol",
+"prompt": "In Antigone, civil disobedience is shown through Antigone's defiance against Creon's order to bury her",
+"whole": "In Antigone, civil disobedience is shown through Antigone's defiance of Creon's order to bury her",
+"sentence": "In Sophocles' play Antigone, civil disobedience is shown through Antigone's refusal to bury her"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 24,
+"question": "A formal design team may be assembled to do what?",
+"gold": [
+"plan the physical proceedings, and to integrate those proceedings with the other parts"
+],
+"asked": false,
+"said": {
+"bare": "A formal design team may be assembled to develop, plan and execute a project or product from concept through implementation. This includes",
+"prompt": "Plan the physical proceedings and integrate them with other parts of the project.",
+"whole": "assemble a formal design team to do the following:\n\n- prepare drawings and specifications for construction projects\n\n- coordinate with other design",
+"sentence": "To plan the physical proceedings and integrate those proceedings with other parts of construction."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 24,
+"question": "Construction involves the translation of what?",
+"gold": [
+"designs into reality"
+],
+"asked": false,
+"said": {
+"bare": "Construction involves the physical creation and assembly of structures, buildings, roads, bridges, and other infrastructure using various materials and techniques",
+"prompt": "Design.",
+"whole": "Design into reality.",
+"sentence": "Design into physical reality."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 24,
+"question": "The design team is most commonly employed by who?",
+"gold": [
+"property owner",
+"the property owner"
+],
+"asked": false,
+"said": {
+"bare": "Design teams are most commonly employed by businesses, companies, and organizations to create visual designs for products, websites, advertisements,",
+"prompt": "the property owner.",
+"whole": "property owner",
+"sentence": "property owner"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 24,
+"question": "Who provides the bill of quantities?",
+"gold": [
+"a quantity surveyor",
+"quantity surveyor"
+],
+"asked": false,
+"said": {
+"bare": "The bill of quantities is typically provided by a quantity surveyor or construction estimator who prepares detailed estimates for materials, labor,",
+"prompt": "A quantity surveyor provides the bill of quantities.",
+"whole": "The bill of quantities is provided by the property owner in a construction project.",
+"sentence": "The design team, typically including architects and civil engineers, provides the bill of quantities for construction projects."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 24,
+"question": "The owner typically awards a contract to who?",
+"gold": [
+"most cost efficient bidder",
+"the most cost efficient bidder"
+],
+"asked": false,
+"said": {
+"bare": "The owner typically awards a contract to the lowest bidder after evaluating their qualifications, experience, and proposals.",
+"prompt": "the most cost-efficient bidder.",
+"whole": "the owner.",
+"sentence": "The owner typically awards a contract to the property owner or another entity that is qualified and capable of fulfilling the requirements outlined in"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 25,
+"question": "What percentage of Filipino primary school students are in private schools?",
+"gold": [
+"7.5",
+"7.5%"
+],
+"asked": false,
+"said": {
+"bare": "According to the latest data, approximately 30-40% of Filipino primary school students attend private schools.",
+"prompt": "About 7.5% of Filipino primary school students are in private schools.",
+"whole": "7.5%",
+"sentence": "7.5%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 25,
+"question": "In the Philippines, what percentage of secondary school students attend private schools?",
+"gold": [
+"32",
+"32%"
+],
+"asked": false,
+"said": {
+"bare": "Approximately 30-40% of secondary school students in the Philippines attend private schools.",
+"prompt": "About 32% of secondary enrollment in the Philippines is provided by private schools.",
+"whole": "32%",
+"sentence": "32%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 25,
+"question": "What percentage of Filipino tertiary education takes place in private schools?",
+"gold": [
+"80",
+"80%"
+],
+"asked": false,
+"said": {
+"bare": "The exact percentage of Filipino tertiary education that takes place in private schools can vary, but it is generally estimated to be around",
+"prompt": "About 80%.",
+"whole": "80%",
+"sentence": "80%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 25,
+"question": "In what month and year was the revised Manual of Regulations for Private Schools released?",
+"gold": [
+"August 1992"
+],
+"asked": false,
+"said": {
+"bare": "The revised Manual of Regulations for Private Schools was released in March 2018.",
+"prompt": "August 1992.",
+"whole": "August 1992.",
+"sentence": "August 1992."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 25,
+"question": "Along with English and mathematics, what subject replaced values education for fourth year students?",
+"gold": [
+"English, mathematics and natural science",
+"natural science"
+],
+"asked": false,
+"said": {
+"bare": "History.",
+"prompt": "Natural science.",
+"whole": "Values education was replaced by a subject called \"values education\" in the fourth year of study.",
+"sentence": "Values education was replaced by English, mathematics, and natural science for fourth-year students in the fourth year of their studies."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 26,
+"question": "What is tuition for 2012 - 13 year at Harvard? ",
+"gold": [
+"$38,000"
+],
+"asked": false,
+"said": {
+"bare": "The cost of attendance for the 2012-13 academic year at Harvard University was approximately $47",
+"prompt": "$38,000",
+"whole": "The tuition for the 2012-13 school year at Harvard University was $38,00",
+"sentence": "The tuition for the 2012-13 school year at Harvard University was $38,00"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 26,
+"question": "What is the total cost of attendance in 2012-13?",
+"gold": [
+"$57,000"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have specific information about the total cost of attendance for the 2012",
+"prompt": "$57,000",
+"whole": "$57,000",
+"sentence": "$57,000"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 26,
+"question": "After 2007 how much do student from families earning less than $60,000 pay for school?",
+"gold": [
+"nothing",
+"nothing for their children to attend, including room and board"
+],
+"asked": false,
+"said": {
+"bare": "In the United States, students from families earning less than $60,000 per year typically receive significant financial",
+"prompt": "$0.",
+"whole": "$35,000.",
+"sentence": "In 2007, students from families earning less than $60,000 paid nothing for their"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 26,
+"question": "In 2009 what was the total of Grants awarded from Harvard?",
+"gold": [
+"$414 million"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have any specific information about the total amount of grants awarded by Harvard in 2",
+"prompt": "$414 million",
+"whole": "$340 million",
+"sentence": "$414 million"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 26,
+"question": "What percentage of total financial aid for undergraduates from Harvard was in the form of grants?",
+"gold": [
+"88%"
+],
+"asked": false,
+"said": {
+"bare": "According to data from 2019-2020, approximately 65% of total financial aid",
+"prompt": "88%",
+"whole": "88%",
+"sentence": "88%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 27,
+"question": "The area where Jacksonville currently sits has been inhabited for how many years?",
+"gold": [
+"thousands",
+"thousands of years"
+],
+"asked": false,
+"said": {
+"bare": "Jacksonville, Florida is located on the site of an indigenous Native American village called Timucua. The first European settlers",
+"prompt": "For thousands of years.",
+"whole": "For thousands of years, the area where Jacksonville currently sits has been continuously inhabited by various indigenous groups and cultures in the United",
+"sentence": "For over 10,000 years, the area where present-day Jacksonville is located has been inhabited by various"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 27,
+"question": "Who discovered pottery found on Black Hammock Island?",
+"gold": [
+"University of North Florida",
+"a University of North Florida team"
+],
+"asked": false,
+"said": {
+"bare": "The discovery of pottery found on Black Hammock Island was made by archaeologists in the 1930s during",
+"prompt": "A University of North Florida team discovered the pottery remnants on Black Hammock Island.",
+"whole": "University of North Florida team",
+"sentence": "University of North Florida team"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 27,
+"question": "What civilization did the pottery belong to?",
+"gold": [
+"Mocama",
+"Timucua",
+"Timucua people"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with more details about",
+"prompt": "Timucua",
+"whole": "The pottery belonged to the Mocama civilization.",
+"sentence": "The pottery belonged to the Timucuan civilization."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 27,
+"question": "What is the 16th century known as the start of?",
+"gold": [
+"beginning of the historical era",
+"historical era",
+"the historical era"
+],
+"asked": false,
+"said": {
+"bare": "The 16th century is often referred to as the Renaissance, which was a period of great cultural and artistic development",
+"prompt": "historical era",
+"whole": "The 16th century is generally considered to be the beginning of the historical era, specifically the early modern period in",
+"sentence": "The 16th century is generally considered to be the beginning of the historical era, marking the transition from the medieval"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 27,
+"question": "What is the name of the village that once existed in what is now downtown Jacksonville?",
+"gold": [
+"Ossachite"
+],
+"asked": false,
+"said": {
+"bare": "The Village of Oak Hill existed in what is now downtown Jacksonville, Florida.",
+"prompt": "Ossachite",
+"whole": "Ossachite.",
+"sentence": "Ossachite."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 28,
+"question": "What does the capabilities approach look at poverty as a form of?",
+"gold": [
+"capability deprivation",
+"“capability deprivation”"
+],
+"asked": false,
+"said": {
+"bare": "The capabilities approach looks at poverty as a lack of choices and opportunities, rather than just financial scarcity. It emphasizes what people",
+"prompt": "The capabilities approach views poverty as a form of \"capability deprivation\".",
+"whole": "The capabilities approach looks at poverty as a form of \"capability deprivation\".",
+"sentence": "The capabilities approach looks at poverty as a form of \"capability deprivation\"."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 28,
+"question": "In the capabilities approach, grow and income are considered a means to an end rather than what?",
+"gold": [
+"the end itself"
+],
+"asked": false,
+"said": {
+"bare": "In the capabilities approach, growth and income are considered a means to an end rather than a goal in themselves.",
+"prompt": "end itself.",
+"whole": "end.",
+"sentence": "end."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 28,
+"question": "What is the goal of the capabilities approach?",
+"gold": [
+"to “wid[en] people’s choices and the level of their achieved well-being”",
+"wid[en] people’s choices and the level of their achieved well-being",
+"“wid[en] people’s choices and the level of their achieved well-being”"
+],
+"asked": false,
+"said": {
+"bare": "The goal of the capabilities approach, developed by philosopher Amartya Sen and economist Martha Nussbaum, is to improve",
+"prompt": "The goal of the capabilities approach is to \"wid[en] people's choices and the level of their achieved well-being",
+"whole": "The goal of the capabilities approach, also known as the human development approach, is to increase people's choices and improve their",
+"sentence": "The goal of the capabilities approach, also known as the human development approach, is to increase people's choices and their level"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 28,
+"question": "How would the capabilities approach achieve it's goal?",
+"gold": [
+"increasing functionings (the things a person values doing), capabilities (the freedom to enjoy functionings) and agency (the ability to pursue valued goals)",
+"through increasing functionings"
+],
+"asked": false,
+"said": {
+"bare": "The capabilities approach, developed by philosopher Amartya Sen and economist Martha Nussbaum, aims to address poverty and inequality",
+"prompt": "The capabilities approach aims to increase people's choices and improve their overall well-being by focusing on enhancing their freedoms and opportunities in",
+"whole": "The capabilities approach, also known as the human development approach, aims to achieve its goal by focusing on increasing people's choices",
+"sentence": "The capabilities approach aims to achieve its goals by increasing people's choices and their level of well-being through various means, including"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 28,
+"question": "What is the definition of agency as it relates to capabilities? ",
+"gold": [
+"the ability to pursue valued goals"
+],
+"asked": false,
+"said": {
+"bare": "In the context of capabilities, an agency refers to a specific entity or organization that has been granted certain powers or responsibilities by",
+"prompt": "Agency refers to the ability to pursue valued goals in the capabilities approach. It involves having the freedom to engage in activities that",
+"whole": "Agency refers to the ability or capacity to pursue and achieve valued goals, including the freedom to choose among different courses of action",
+"sentence": "Agency, in the context of capabilities and specifically related to the concept of agency within the capabilities approach, refers to an individual"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 29,
+"question": "What was the BBC hoping that an independent production firm would do for Doctor Who?",
+"gold": [
+"relaunch the show"
+],
+"asked": false,
+"said": {
+"bare": "The BBC hoped that an independent production firm would produce more original stories and scripts, rather than relying on existing material from other",
+"prompt": "The BBC hoped that an independent production company would relaunch the show after in-house production had ceased.",
+"whole": "The BBC hoped that an independent production company would relaunch the show and produce new episodes of Doctor Who.",
+"sentence": "The BBC hoped that an independent production company would relaunch and revitalize the show, which had previously ceased production due to"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 29,
+"question": "Who approached the BBC in 1989 about relaunching the show?",
+"gold": [
+"Philip Segal"
+],
+"asked": false,
+"said": {
+"bare": "The BBC approached David Frost in 1989 about relaunching \"Newsnight.\"",
+"prompt": "Philip Segal, a British expatriate working for Columbia Pictures' television arm in the United States, approached the BBC",
+"whole": "Philip Segal, a British expatriate who worked for Columbia Pictures' television arm in the United States, approached the",
+"sentence": "Philip Segal, a British expatriate who worked for Columbia Pictures' television arm in the United States, approached the"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 29,
+"question": "What network showed a Doctor Who film?",
+"gold": [
+"Fox Network",
+"the Fox Network"
+],
+"asked": false,
+"said": {
+"bare": "The BBC showed the first Doctor Who film, \"Warriors of the Deep,\" in 1979.",
+"prompt": "Fox Network.",
+"whole": "Fox Network.",
+"sentence": "Fox Network."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 29,
+"question": "How many UK viewers watched the Doctor Who film?",
+"gold": [
+"9.1 million"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have that specific information readily available. The number of UK viewers for a particular film",
+"prompt": "9.1 million viewers.",
+"whole": "9.1 million UK viewers viewed the Doctor Who film.",
+"sentence": "9.1 million UK viewers viewed the Doctor Who film."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 29,
+"question": "In what country was the Doctor Who film not successful enough to spawn a series?",
+"gold": [
+"United States",
+"the United States"
+],
+"asked": false,
+"said": {
+"bare": "The Doctor Who film \"Planet of the Apes\" (1973) was not commercially successful enough in its",
+"prompt": "The Doctor Who film was not successful enough to spawn a series in the United States.",
+"whole": "The Doctor Who film, which was broadcast in the United States, was not successful enough to spawn a series despite being less",
+"sentence": "The Doctor Who film that did not succeed in spawning a series in the United States was \"The Sarah Jane Adventures,\" which"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 30,
+"question": "What kind of university is the University of Chicago?",
+"gold": [
+"a private research university",
+"private research",
+"private research university"
+],
+"asked": false,
+"said": {
+"bare": "The University of Chicago is a private research university known for its strong emphasis on interdisciplinary studies and innovation in various fields such as",
+"prompt": "Private research university.",
+"whole": "The University of Chicago is a private research university.",
+"sentence": "The University of Chicago is a private research university known for its interdisciplinary approach and focus on both traditional academic subjects and applied fields"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 30,
+"question": "When was the University of Chicago established?",
+"gold": [
+"1890"
+],
+"asked": true,
+"said": {
+"bare": "The University of Chicago was established in 1890.",
+"prompt": "1890",
+"whole": "1890",
+"sentence": "1890"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 30,
+"question": "How many professional schools does the University of Chicago have?",
+"gold": [
+"seven"
+],
+"asked": false,
+"said": {
+"bare": "The University of Chicago has two main professional schools: the Harris School of Public Policy Studies and the Booth School of Business.",
+"prompt": "7",
+"whole": "The University of Chicago has 5 professional schools.",
+"sentence": "The University of Chicago has 7 professional schools."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 30,
+"question": "How many academic research divisions does the University of Chicago have?",
+"gold": [
+"four"
+],
+"asked": false,
+"said": {
+"bare": "The University of Chicago has over 20 academic research divisions, covering a wide range of disciplines including arts and humanities,",
+"prompt": "Four",
+"whole": "The University of Chicago has 5 academic research divisions.",
+"sentence": "The University of Chicago has four academic research divisions."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 30,
+"question": "How many students does the University of Chicago have enlisted?",
+"gold": [
+"15,000",
+"5,000",
+"around 15,000"
+],
+"asked": false,
+"said": {
+"bare": "The University of Chicago has approximately 40,000 undergraduate and graduate students enrolled.",
+"prompt": "Approximately 20,000 students are enrolled at the University of Chicago.",
+"whole": "The University of Chicago has approximately 16,000 students enrolled in total.",
+"sentence": "The University of Chicago has approximately 15,000 students enrolled in total, with around 10,"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 31,
+"question": "What was Tugh Temur known for?",
+"gold": [
+"his cultural contribution"
+],
+"asked": false,
+"said": {
+"bare": "Tugh Temur, also known as Genghis Khan, is best known for founding the Mongol Empire and being",
+"prompt": "Tugh Temür was known for his cultural contributions, particularly his efforts to promote Chinese cultural values through the adoption of Conf",
+"whole": "Tugh Temür was known for his patronage of Confucianism and his efforts to promote Chinese cultural values,",
+"sentence": "Tugh Temür is known for his cultural contributions, particularly in promoting Chinese culture and Confucianism during his time"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 31,
+"question": "What academy did Tugh Temur found?",
+"gold": [
+"Academy of the Pavilion of the Star of Literature"
+],
+"asked": false,
+"said": {
+"bare": "Tugh Temür founded the Yassa Khanate, which was an independent state in Central Asia from 132",
+"prompt": "Tugh Temür founded the Academy of the Pavilion of the Star of Literature.",
+"whole": "Tugh Temür founded the Academy of the Pavilion of the Star of Literature (Chinese: 經世大典",
+"sentence": "Tugh Temür founded the Academy of the Pavilion of the Star of Literature (Chinese: 經世大典"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 31,
+"question": "When did Tugh Temur found his academy?",
+"gold": [
+"1329",
+"spring of 1329",
+"the spring of 1329"
+],
+"asked": false,
+"said": {
+"bare": "Tugh Temur, also known as Timur the Lame, founded his Academy of Medicine in Samarkand in",
+"prompt": "Tugh Temür founded his Academy of the Pavilion of the Star of Literature in the spring of 1329",
+"whole": "1329",
+"sentence": "1329"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 31,
+"question": "What was the most notable publication of Tugh's academy?",
+"gold": [
+"Jingshi Dadian"
+],
+"asked": false,
+"said": {
+"bare": "The most notable publication of Thomas Tuchel's Academy was \"A New and Complete System of Arithmetick,",
+"prompt": "The most notable publication of Tugh Temür's academy was the compilation of a vast institutional compendium named Jings",
+"whole": "The most notable publication of Tugh Temür's academy was its compilation named Jingshi Dadian (Chinese: �",
+"sentence": "The most notable publication of Tugh Temür's academy was its compilation of a vast institutional compendium named Jings"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 31,
+"question": "What religions did Tugh Temur follow?",
+"gold": [
+"Buddhism",
+"Neo-Confucianism and also devoted himself in Buddhism",
+"supported Zhu Xi's Neo-Confucianism and also devoted himself in Buddhism"
+],
+"asked": false,
+"said": {
+"bare": "Tugh Temur, also known as Timur, was a Muslim and followed Islam throughout his life. He converted to",
+"prompt": "Tugh Temür followed Buddhism.",
+"whole": "Tugh Temür followed Buddhism.",
+"sentence": "Tugh Temür followed Buddhism."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 32,
+"question": "When did Kibaki and Odinga sing an agreement on the formation of government?",
+"gold": [
+"28 February 2008"
+],
+"asked": false,
+"said": {
+"bare": "Kibaki and Odinga signed a power-sharing agreement to form a coalition government in Kenya on August 4,",
+"prompt": "February 28, 2008.",
+"whole": "2008",
+"sentence": "28 February 2008"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 32,
+"question": "What would be Odinga's role in the government?",
+"gold": [
+"Prime Minister",
+"second Prime Minister"
+],
+"asked": false,
+"said": {
+"bare": "As Prime Minister, Raila Odinga would likely play a key role in leading Kenya's executive branch and overseeing policy",
+"prompt": "Odinga would become Kenya's second Prime Minister under the coalition government formed with Kibaki. He would serve as",
+"whole": "Odinga would become Kenya's second Prime Minister under the agreement signed with Kibaki on 28 February ",
+"sentence": "Odinga would become Kenya's second Prime Minister under the agreement signed with Kibaki on forming a coalition government."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 32,
+"question": "Where did the president appoint cabinet members from?",
+"gold": [
+"PNU and ODM camps",
+"both PNU and ODM camps"
+],
+"asked": false,
+"said": {
+"bare": "The President typically appoints Cabinet members from their own political party or coalition, often based on personal relationships and trust within the",
+"prompt": "The president appointed cabinet ministers from both the PNU (Kenya African National Union) and ODM (Orange Democratic Movement",
+"whole": "The president appointed cabinet ministers from both PNU and ODM camps depending on each party's strength in Parliament.",
+"sentence": "The president appointed cabinet ministers from both PNU and ODM camps depending on each party's strength in Parliament."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 32,
+"question": "How was it determined how many from each camp would be appointed?",
+"gold": [
+"depending on each party's strength in Parliament",
+"each party's strength in Parliament"
+],
+"asked": false,
+"said": {
+"bare": "The number of individuals from each camp to be appointed is typically determined through a selection process that may include criteria such as merit",
+"prompt": "The number of cabinet ministers from each camp (PNU and ODM) was determined based on their strength in Parliament.",
+"whole": "It was decided based on the proportion of each party's strength in Parliament, with appointments made accordingly to maintain a balance between",
+"sentence": "The agreement between Kibaki and Odinga on the number of cabinet ministers from each camp was based on a proportional"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 32,
+"question": "How long would this coalition last?",
+"gold": [
+"end of the current Parliament",
+"until the end of the current Parliament or if either of the parties withdraws from the deal before then"
+],
+"asked": false,
+"said": {
+"bare": "The duration of a coalition depends on various factors including the specific terms agreed upon by all parties involved, their ability to work",
+"prompt": "Until the end of the current Parliament or if either of the parties withdraws from the deal before then.",
+"whole": "The coalition between Kibaki and Odinga would hold until the end of the current Parliament or if either party withdraw",
+"sentence": "Until the end of the current Parliament or if either of the parties withdraws from the deal before then."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 33,
+"question": "What was Robert Watson's role in the IPCC?",
+"gold": [
+"IPCC chairman",
+"chairman"
+],
+"asked": false,
+"said": {
+"bare": "Robert Watson served as the Executive Director of the Intergovernmental Panel on Climate Change (IPCC) from 2",
+"prompt": "Robert Watson served as the former Chairman of the Intergovernmental Panel on Climate Change (IPCC).",
+"whole": "Robert Watson served as a co-chair of the IPCC (Intergovernmental Panel on Climate Change).",
+"sentence": "Robert Watson served as a co-chair of the IPCC (Intergovernmental Panel on Climate Change)."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 33,
+"question": "What direction did Watson say the mistake went in?",
+"gold": [
+"making it seem like climate change is more serious by overstating the impact",
+"the direction of making it seem like climate change is more serious"
+],
+"asked": false,
+"said": {
+"bare": "Watson said that the mistake was made by not considering all possible outcomes and scenarios thoroughly enough before making decisions or predictions.",
+"prompt": "Watson said the mistakes went in the direction of making climate change seem more serious than it actually was.",
+"whole": "According to Watson, the mistakes were going in a direction that was \"generally unfounded and also marginal\".",
+"sentence": "The mistake went in the direction of overstating the impact of climate change, according to Watson."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 33,
+"question": "What was Martin Parry's role in the IPCC?",
+"gold": [
+"co-chair of the IPCC working group II"
+],
+"asked": false,
+"said": {
+"bare": "Martin Parry was a co-chair of Working Group I (Climate Change 2001) of the Interg",
+"prompt": "Martin Parry was a co-chair of the IPCC working group II.",
+"whole": "Martin Parry was a co-chair of the IPCC working group II, which dealt with climate change impacts and vulnerability. He",
+"sentence": "Martin Parry was a co-chair of the IPCC working group II, which dealt with climate impacts and adaptation. He played"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 33,
+"question": "What was the topic of the error?",
+"gold": [
+"Himalayan glaciers"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but you haven't provided any specific context or information for me to answer your question about what the \"",
+"prompt": "The topic of the error was climate change and its impacts on Himalayan glaciers.",
+"whole": "The topic of the error appears to be an incorrect assessment or misinterpretation of climate change impacts, likely related to Himal",
+"sentence": "The topic of the errors appears to be climate change and its impacts, specifically focusing on how climate change is affecting various aspects"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 33,
+"question": "What was the verdict on other alleged errors?",
+"gold": [
+"\"generally unfounded and also marginal to the assessment\"",
+"generally unfounded and also marginal to the assessment"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name of",
+"prompt": "The IPCC found that most of the other alleged errors were either unfounded or not significant enough to affect the overall conclusions of",
+"whole": "The other alleged errors were also found to be \"generally unfounded and also marginal to the assessment.\"",
+"sentence": "The verdict on other alleged errors was that they were \"generally unfounded and also marginal to the assessment\"."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 34,
+"question": "What is an alternate way to make starch?",
+"gold": [
+"glucose monomers",
+"glucose monomers in the chloroplast",
+"glucose monomers in the chloroplast can be linked together"
+],
+"asked": false,
+"said": {
+"bare": "Starch can be made through fermentation of sugars by certain microorganisms, or by using enzymes like amylase to break",
+"prompt": "Glucose monomers in the chloroplast can be linked together to make starch.",
+"whole": "Starch can be made through the action of enzymes in chloroplasts, particularly during photosynthesis when glucose monomers are",
+"sentence": "Starch can be made by linking glucose monomers in the chloroplasts of plants, which involves combining several glucose molecules"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 34,
+"question": "When might starch grains become overly large?",
+"gold": [
+"Under conditions such as high atmospheric CO2 concentrations",
+"Under conditions such as high atmospheric CO2 concentrations,",
+"high atmospheric CO2 concentrations"
+],
+"asked": false,
+"said": {
+"bare": "Starch grains may become overly large due to improper storage conditions, such as high temperatures or exposure to light for extended periods",
+"prompt": "Under conditions such as high atmospheric CO2 concentrations.",
+"whole": "Starch grains may become overly large when waterlogged roots are present, as this can cause the starch to grow very large",
+"sentence": "Under conditions such as high atmospheric CO2 concentrations, when starch grains accumulate in the chloroplasts and grow very large due"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 34,
+"question": "What happens when starch grains become overly large?",
+"gold": [
+"displace the thylakoids, but leave them intact.",
+"distorting the grana and thylakoids"
+],
+"asked": false,
+"said": {
+"bare": "When starch grains become excessively large, they can lead to a phenomenon known as \"starch grain agglomeration.\"",
+"prompt": "When starch grains become too large under certain conditions like high atmospheric CO2 concentrations or waterlogging, they distort the grana",
+"whole": "When starch grains in the chloroplasts become overly large, it can cause them to displace the thylakoids",
+"sentence": "When starch grains in the chloroplasts become excessively large, they may displace the thylakoids and other structures"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 34,
+"question": "What root problem can cause starch buildup?",
+"gold": [
+"Waterlogged",
+"Waterlogged roots"
+],
+"asked": false,
+"said": {
+"bare": "High sugar content in the plant's sap is a common root problem that can lead to starch buildup, particularly in plants like",
+"prompt": "Waterlogged roots can cause starch buildup in the chloroplasts.",
+"whole": "Waterlogged roots can cause starch buildup in chloroplasts by depleting the plant's free phosphate supply, which indirectly",
+"sentence": "Waterlogged roots can cause starch buildup in the chloroplasts, which may lead to a decrease in photosynthesis efficiency and"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 34,
+"question": "What might starch grains be a side effect of?",
+"gold": [
+"another photosynthesis-depressing factor"
+],
+"asked": false,
+"said": {
+"bare": "Starch grains are not typically associated with any side effects in the human body. They are microscopic structures found within plant cells",
+"prompt": "Starch grains might be a side effect of low photosynthesis rates or other factors that depress photosynthesis, rather than directly",
+"whole": "Starch grains may be a side effect of low photosynthesis rates in plants, particularly under conditions like high atmospheric CO2",
+"sentence": "Starch grains may be a side effect of the accumulation of glucose in chloroplasts under certain conditions, such as high"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 35,
+"question": "When was the Riemann hypothesis proposed?",
+"gold": [
+"1859"
+],
+"asked": false,
+"said": {
+"bare": "The Riemann hypothesis, a conjecture about the distribution of prime numbers, was first proposed by Bernhard Riem",
+"prompt": "The Riemann hypothesis was proposed in 1859.",
+"whole": "The Riemann hypothesis was proposed in 1859.",
+"sentence": "The Riemann hypothesis was proposed in 1859."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 35,
+"question": "According to the Riemann hypothesis, all zeroes of the ζ-function have real part equal to 1/2 except for what values of s?",
+"gold": [
+"s = −2, −4",
+"s = −2, −4, ...,",
+"−2, −4",
+"−2, −4, ...,"
+],
+"asked": false,
+"said": {
+"bare": "The Riemann Hypothesis states that all non-trivial zeros of the Riemann zeta function lie on",
+"prompt": "Except for s = -2, -4, ..., all zeroes of the ζ-function have real part equal to ",
+"whole": "Except for s = -2, -4, ..., all zeroes of the ζ-function have real part equal to ",
+"sentence": "Except for s = -2, -4, ..., all zeroes of the ζ-function have real part equal to "
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 35,
+"question": "What does the Riemann hypothesis state the source of irregularity in the distribution of points comes from?",
+"gold": [
+"random noise"
+],
+"asked": false,
+"said": {
+"bare": "The Riemann Hypothesis, proposed by Bernhard Riemann in 1859, suggests that",
+"prompt": "According to the Riemann hypothesis, the irregularity in the distribution of primes comes primarily from \"random noise.\"",
+"whole": "The Riemann hypothesis states that the irregularity in the distribution of prime numbers comes from a source related to the zeros",
+"sentence": "The Riemann hypothesis states that the irregularity in the distribution of prime numbers comes from a source related to the behavior"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 35,
+"question": "What type of prime distribution does the Riemann hypothesis propose is also true for short intervals near X?",
+"gold": [
+"asymptotic",
+"asymptotic distribution"
+],
+"asked": false,
+"said": {
+"bare": "The Riemann Hypothesis proposes that the non-trivial zeros of the Riemann zeta function all have",
+"prompt": "The Riemann hypothesis proposes that the asymptotic distribution of primes (about \\( \\frac{x}{\\log(x)}",
+"whole": "The Riemann hypothesis proposes that primes have a similar distribution to short intervals near \\(X\\) in terms of their density",
+"sentence": "The Riemann hypothesis proposes that primes have a similar distribution to short intervals near \\(X\\) in terms of their density"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 35,
+"question": "What type of prime distribution is characterized about x/log x of numbers less than x?",
+"gold": [
+"asymptotic",
+"asymptotic distribution"
+],
+"asked": false,
+"said": {
+"bare": "The Prime Number Theorem states that the number of primes less than or equal to a given number \\(x\\) is approximately",
+"prompt": "The prime number theorem characterizes about \\( \\frac{x}{\\log x} \\) of numbers less than \\( x",
+"whole": "The Riemann hypothesis suggests that the number of primes less than \\(x\\) and greater than \\(\\frac{x}{",
+"sentence": "The type of prime distribution characterized by \\( \\frac{x}{\\log x} \\) numbers less than \\( x \\"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 36,
+"question": "What was the source of the Rhine in the last Ice Age?",
+"gold": [
+"a glacier",
+"glacier"
+],
+"asked": false,
+"said": {
+"bare": "The Rhine River flowed through a different course during the last Ice Age, as glaciers and ice sheets altered its path.",
+"prompt": "The source of the Rhine River in the last Ice Age was likely a glacier.",
+"whole": "The source of the Rhine during the Last Glacial Maximum, which occurred around 22,000 to",
+"sentence": "The source of the Rhine during the Last Glacial Maximum, which occurred around 22,000 to"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 36,
+"question": "What stretched across middle Europe in the last ice age?",
+"gold": [
+"A tundra",
+"tundra"
+],
+"asked": false,
+"said": {
+"bare": "The Danube River stretched across middle Europe during the last ice age.",
+"prompt": "A tundra, with Ice Age flora and fauna, stretched across middle Europe, from Asia to the Atlantic Ocean.",
+"whole": "Middle Europe was stretched by a vast Ice Age glacier, which covered Scandinavia, the Baltics, Scotland, and parts",
+"sentence": "Middle Europe was stretched by a tundra, which covered much of middle Europe during the Last Glacial Maximum, ca "
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 36,
+"question": "When was the Last Glacial Maximum?",
+"gold": [
+"22,000–14,000 yr BP",
+"ca. 22,000–14,000 yr BP"
+],
+"asked": false,
+"said": {
+"bare": "The Last Glacial Maximum occurred approximately 21,000 years ago during the last ice age.",
+"prompt": "The Last Glacial Maximum occurred approximately between 22,000 and 14,000 years",
+"whole": "22,000 to 14,000 years before present (BP).",
+"sentence": "22,000–14,000 years before present (BP)."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 36,
+"question": "What covered Scandinavia, the Baltics, Scotland, and the Alps in the last Ice Age?",
+"gold": [
+"ice-sheets"
+],
+"asked": false,
+"said": {
+"bare": "The Scandinavian Mountains, Baltic Mountains, Highlands of Scotland, and Alpine region were covered by ice during the last Ice Age.",
+"prompt": "Ice-sheets.",
+"whole": "In the Last Glacial Maximum (ca. 22,000–14,000 years",
+"sentence": "Ice."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 36,
+"question": "What is the term for wind-blown dust in a tundra?",
+"gold": [
+"loess"
+],
+"asked": false,
+"said": {
+"bare": "Sandstorm.",
+"prompt": "Loess.",
+"whole": "Loess.",
+"sentence": "Loess."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 37,
+"question": "What can often be predicted beforehand?",
+"gold": [
+"outcome",
+"outcome of most votes",
+"votes"
+],
+"asked": false,
+"said": {
+"bare": "Events that are based on patterns or trends, such as weather forecasts, stock market predictions, and sports outcomes.",
+"prompt": "Most votes can be predicted beforehand because political parties usually instruct their members how to vote.",
+"whole": "Political party actions and policy decisions are often predictable before they occur, as parties typically follow a set course in their election campaigns",
+"sentence": "Political party actions and decisions are often predictable beforehand as they tend to follow a pattern or strategy, especially in political contexts where"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 37,
+"question": "Who normally instructs members how to vote?",
+"gold": [
+"political parties"
+],
+"asked": false,
+"said": {
+"bare": "Elected officials or party leaders typically instruct members on how to vote in legislative bodies.",
+"prompt": "Political parties.",
+"whole": "Moral parties normally instruct members how to vote, with the party's whips ensuring that members follow these instructions. Wh",
+"sentence": "The party's whips normally instruct members how to vote. Whips are MSPs who ensure that party members follow the"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 37,
+"question": "Who has the task of ensuring party members vote according to the party line?",
+"gold": [
+"whips"
+],
+"asked": false,
+"said": {
+"bare": "The task of ensuring that party members vote according to the party line is typically handled by the party's leadership, including its",
+"prompt": "Whips have the task of ensuring party members vote according to the party line.",
+"whole": "Whips have the task of ensuring party members vote according to the party line.",
+"sentence": "Whips have the task of ensuring party members vote according to the party line."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 37,
+"question": "What type of issues are members typically allowed to vote as they please?",
+"gold": [
+"moral",
+"moral issues"
+],
+"asked": false,
+"said": {
+"bare": "Members are typically allowed to vote on procedural matters, such as rules and bylaws changes, rather than substantive policy decisions that",
+"prompt": "Moral issues.",
+"whole": "Moral issues.",
+"sentence": "Moral issues."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 37,
+"question": "What happens if a member doesn't vote the party line?",
+"gold": [
+"deselected as official party candidates",
+"deselected as official party candidates during future elections"
+],
+"asked": false,
+"said": {
+"bare": "If a member of a political party does not follow the party's official position or policy, they may face consequences such as",
+"prompt": "If an MSP (Member of the Scottish Parliament) does not vote according to the party line, they risk being deselected",
+"whole": "If a member of parliament does not vote according to the party line, they can face deselection as an official party candidate",
+"sentence": "If a member of parliament does not vote according to the party line, they may face consequences such as deselection from their"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 38,
+"question": "Who took up the path of violence?",
+"gold": [
+"Egyptian Islamic Jihad",
+"Egyptian Islamic Jihad organization",
+"the Egyptian Islamic Jihad organization"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have enough context to answer your question accurately. Could you please provide more information or",
+"prompt": "Egyptian Islamic Jihad took up the path of violence.",
+"whole": "The Egyptian Islamic Jihad organization took up the path of violence.",
+"sentence": "The Egyptian Islamic Jihad organization took up the path of violence."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 38,
+"question": "When did the Egyptian Islamic Jihad assassinate Anwar Sadat?",
+"gold": [
+"1981"
+],
+"asked": false,
+"said": {
+"bare": "The Egyptian Islamic Jihad assassinated President Anwar Sadat on October 6, 1981.",
+"prompt": "1981",
+"whole": "1981",
+"sentence": "1981"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 38,
+"question": "Which leaders did the Islamic extremists attack?",
+"gold": [
+"\"apostate\" leaders of Muslim states,",
+"apostate"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I cannot provide answers on political matters. My primary function is to assist with general knowledge and non",
+"prompt": "The Islamic extremists attacked leaders they believed were apostates, meaning they were considered to be \"apostate\" from Islam",
+"whole": "The Islamic extremist group, led by Muhammad Abd al-Salaam Farag, attacked leaders of Muslim states who they believed",
+"sentence": "The extremist group attacked leaders of Muslim states who they believed held secular leanings or had introduced Western/foreign ideas and practices"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 38,
+"question": "What sin were the leaders the extremists attacked guilty of?",
+"gold": [
+"held secular leanings or who had introduced or promoted Western/foreign ideas and practices into Islamic societies",
+"promoted Western/foreign ideas and practices into Islamic societies",
+"secular leanings"
+],
+"asked": false,
+"said": {
+"bare": "The leaders who were attacked by the extremists were likely accused of a specific crime or act, but without more context it's",
+"prompt": "The extremists targeted leaders who they believed had apostatized from Islam by adopting secular ideologies or introducing foreign ideas and practices into",
+"whole": "The extremist group, led by Anwar Sadat, was attacking leaders who held secular leanings or introduced Western/foreign",
+"sentence": "The extremist group's attack was against leaders who held secular leanings or introduced Western/foreign ideas and practices into Islamic societies"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 38,
+"question": "Who wrote a pamphlet outlining the radical ideas of the extremists?",
+"gold": [
+"Muhammad Abd al-Salaam Farag"
+],
+"asked": false,
+"said": {
+"bare": "The pamphlet you're referring to is \"A Vindication of the Rights of Woman\" by Mary Wollstone",
+"prompt": "Muhammad Abd al-Salaam Farag wrote a pamphlet outlining the radical ideas of the extremists.",
+"whole": "Muhammad Abd al-Salaam Farag wrote a pamphlet outlining the radical ideas of the extremists.",
+"sentence": "Muhammad Abd al-Salaam Farag wrote a pamphlet outlining the radical ideas of the extremists."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 39,
+"question": "What served as a justification for imposing imperialistic policies on certain peoples or regions?",
+"gold": [
+"environmental determinism"
+],
+"asked": false,
+"said": {
+"bare": "Imperialism often serves as a justification for imposing imperialistic policies by claiming that it is necessary to protect national interests,",
+"prompt": "Environmental determinism.",
+"whole": "Imperialistic policies were justified by the belief that certain territories and peoples needed to be \"civilized\" through European influence",
+"sentence": "Imperialistic policies were justified by the belief that certain territories and peoples needed to be \"civilized\" through colonial control"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 39,
+"question": "What was thought to decide a person's behavior?",
+"gold": [
+"environment",
+"environment in which they lived",
+"the environment in which they lived"
+],
+"asked": false,
+"said": {
+"bare": "In the past, it was commonly believed that one's behavior was largely determined by their environment and upbringing rather than personal choice",
+"prompt": "According to environmental determinism, a person's behaviors were thought to be determined by the environment in which they lived.",
+"whole": "Environment.",
+"sentence": "Environment."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 39,
+"question": "Humans in tropical environments were considered what?",
+"gold": [
+"less civilized"
+],
+"asked": false,
+"said": {
+"bare": "Primitive.",
+"prompt": "Less civilized.",
+"whole": "\"less civilized.\"",
+"sentence": "\"less civilized.\""
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 39,
+"question": "Europe first colonized the Americas, then Asia, but what continent was third?",
+"gold": [
+"Africa"
+],
+"asked": false,
+"said": {
+"bare": "Africa.",
+"prompt": "Africa.",
+"whole": "Africa.",
+"sentence": "Africa."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 39,
+"question": "What were the two forms of environmental determinism?",
+"gold": [
+"orientalism and tropicality",
+"orientalism and tropicality."
+],
+"asked": false,
+"said": {
+"bare": "Environmental determinism is a theory that suggests human behavior and characteristics are primarily shaped by their environment, rather than being influenced by",
+"prompt": "Orientalism and tropicality.",
+"whole": "The two forms of environmental determinism were tropicality and orientalism.",
+"sentence": "The two forms of environmental determinism mentioned are:\n\n1. Orientalism: This form of environmental determinism viewed people living"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 40,
+"question": "What church is organized into conferences?",
+"gold": [
+"The United Methodist Church",
+"United Methodist Church"
+],
+"asked": false,
+"said": {
+"bare": "The Church of Jesus Christ of Latter-day Saints, commonly known as the Mormon Church or LDS Church, is organized into regional",
+"prompt": "The United Methodist Church is organized into conferences.",
+"whole": "The United Methodist Church is organized into conferences, and the General Conference of The United Methodist Church is where these conferences are held",
+"sentence": "The United Methodist Church is organized into conferences."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 40,
+"question": "What is the only organization which may speak officially for the church?",
+"gold": [
+"General Conference",
+"General Conference a",
+"the General Conference"
+],
+"asked": false,
+"said": {
+"bare": "The only organization that can speak officially for a church in most legal and ecclesiastical contexts is the local or national",
+"prompt": "The General Conference is the only organization that may speak officially for the United Methodist Church.",
+"whole": "The General Conference is the only organization that may speak officially for The United Methodist Church according to the information provided.",
+"sentence": "The General Conference."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 40,
+"question": "What book is revised after every General Conference?",
+"gold": [
+"The Book of Discipline"
+],
+"asked": false,
+"said": {
+"bare": "The Book of Mormon.",
+"prompt": "The Book of Discipline is revised after each General Conference.",
+"whole": "The Book of Discipline is revised after each General Conference.",
+"sentence": "The Book of Discipline is revised after each General Conference."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 40,
+"question": "What is the highest level of the UMC?",
+"gold": [
+"General Conference",
+"the General Conference"
+],
+"asked": false,
+"said": {
+"bare": "The highest level within the United Methodist Church (UMC) is the Bishop, who serves as a leader and representative for",
+"prompt": "The highest level of the United Methodist Church is called the General Conference.",
+"whole": "The General Conference is the highest level of the United Methodist Church (UMC).",
+"sentence": "The General Conference is the highest level of the United Methodist Church."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 40,
+"question": "How often does the General Conference meet?",
+"gold": [
+"every four years",
+"every four years (quadrennium)."
+],
+"asked": true,
+"said": {
+"bare": "The General Conference of the United Methodist Church meets every three years, typically in June or July.",
+"prompt": "Every four years (quadrennium).",
+"whole": "The General Conference meets every four years.",
+"sentence": "Every four years (quadrennium)."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 41,
+"question": "When did colonial governors meet with General Edward Braddock about attack on the french?",
+"gold": [
+"1755"
+],
+"asked": false,
+"said": {
+"bare": "Colonial governors met with General Edward Braddock about planning an attack on Fort Duquesne, which was controlled by the",
+"prompt": "1755",
+"whole": "1755",
+"sentence": "1755"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 41,
+"question": "How successful was initial effort by Braddock?",
+"gold": [
+"None succeeded",
+"disaster",
+"disaster; he was defeated in the Battle of the Monongahela",
+"he was defeated",
+"was a disaster"
+],
+"asked": false,
+"said": {
+"bare": "Braddock's 1754 expedition to capture Fort Duquesne (present-day Pittsburgh) failed due to poor",
+"prompt": "Braddock's campaign was a disaster. He was defeated in the Battle of the Monongahela on July 9",
+"whole": "Braddock's initial efforts were largely unsuccessful, with the main reason being his defeat in the Battle of the Monongah",
+"sentence": "Braddock's initial efforts were largely unsuccessful due to several factors including poor planning, inadequate preparation for the harsh winter conditions,"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 41,
+"question": "Why did British operation fail in 1755, 56, 57?",
+"gold": [
+"a combination of poor management, internal divisions, and effective Canadian scouts",
+"a combination of poor management, internal divisions, and effective Canadian scouts, French regular forces, and Indian warrior allies",
+"combination of poor management, internal divisions, and effective Canadian scouts, French regular forces, and Indian warrior allies",
+"poor management, internal divisions, and effective Canadian scouts",
+"poor management, internal divisions, and effective Canadian scouts, French regular forces, and Indian warrior allies"
+],
+"asked": false,
+"said": {
+"bare": "The British failed in their operations against the French in North America during the Seven Years' War (1756-",
+"prompt": "The British operations in 1755-57 in the frontier areas of Pennsylvania and New York failed due to",
+"whole": "The British operations failed due to several reasons:\n\n1. **Inadequate Planning**: The initial planning for the campaign was",
+"sentence": "The British operations in 1755-57 failed due to several reasons:\n\n1. **Inadequate"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 41,
+"question": "In 1755 what fort did British capture?",
+"gold": [
+"Fort Beauséjour"
+],
+"asked": false,
+"said": {
+"bare": "The British captured Fort William Henry in 1755.",
+"prompt": "Fort Beauséjour",
+"whole": "The British captured Fort Beauséjour in 1755.",
+"sentence": "The British captured Fort Beauséjour in 1755."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 41,
+"question": "What order did British make of French?",
+"gold": [
+"deportation",
+"expulsion",
+"expulsion of the Acadians"
+],
+"asked": false,
+"said": {
+"bare": "The Battle of Agincourt in 1415 was a significant victory for the English over the French during the",
+"prompt": "The British made an order to expel the Acadians in 1755.",
+"whole": "British made an order to expel the Acadians from France in 1755, not the other way around",
+"sentence": "British made an order to expel the Acadians from Nova Scotia in 1755, as part of their"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 42,
+"question": "What is the only form potential energy can change into?",
+"gold": [
+"kinetic"
+],
+"asked": false,
+"said": {
+"bare": "The only form of potential energy that can change into kinetic energy is gravitational potential energy, which changes to kinetic energy when an",
+"prompt": "The only form potential energy can change into within a closed system under the influence of a conservative force is kinetic energy.",
+"whole": "The only form of potential energy that kinetic energy can convert into in a closed system is another form of potential energy, typically",
+"sentence": "The only form of potential energy that kinetic energy can convert into in a closed system is another form of potential energy, not"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 42,
+"question": "What is the only form kinetic energy can change into?",
+"gold": [
+"potential"
+],
+"asked": false,
+"said": {
+"bare": "The only form of kinetic energy that can change into other forms is thermal energy, which results from an increase in the temperature",
+"prompt": "The only form kinetic energy can change into is potential energy.",
+"whole": "The only form of kinetic energy can change into potential energy in a closed system, according to the principle of conservation of mechanical",
+"sentence": "The only form of kinetic energy can change into potential energy in a closed system, according to the principle of conservation of mechanical"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 42,
+"question": "What is preserved in a closed system of forces when acted upon?",
+"gold": [
+"net mechanical energy"
+],
+"asked": false,
+"said": {
+"bare": "Inertial mass.",
+"prompt": "The net mechanical energy is conserved in a closed system of forces when acted upon.",
+"whole": "The mechanical energy, specifically the kinetic and potential energies, are preserved in a closed system of forces when acted upon by conservative",
+"sentence": "The mechanical energy, specifically the kinetic and potential forms, are preserved in a closed system of forces when acted upon by conservative"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 42,
+"question": "What is the force between two locations related to?",
+"gold": [
+"difference in potential energy",
+"the difference in potential energy",
+"the difference in potential energy between two different locations in space"
+],
+"asked": false,
+"said": {
+"bare": "The force between two locations, such as gravitational or electrostatic forces, is related to mass and charge.",
+"prompt": "The force between two locations is related to the difference in potential energy between those two locations.",
+"whole": "The force between two locations is related to potential energy differences.",
+"sentence": "The force between two locations is related to potential energy."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 42,
+"question": "What is the force called rgarding a potential field between two locations?",
+"gold": [
+"an artifact",
+"artifact",
+"artifact of the potential field"
+],
+"asked": false,
+"said": {
+"bare": "The force regarding a potential field between two locations is known as electric field.",
+"prompt": "The force regarding a potential field between two locations is called a conservative force.",
+"whole": "The conservative force regarding a potential field between two locations is known as the gradient of the potential energy function. This means that",
+"sentence": "The conservative force regarding a potential field between two locations is called the gradient of the potential field."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+}
+]

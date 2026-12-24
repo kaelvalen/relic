@@ -204,6 +204,22 @@ See entries 53, 54 and 63 of the pre-registration and the paper.
   `model.config._commit_hash`, warning when absent); the recorded E1 to E159 stores predate this
   change (`CHANGES.md`).
 
+## Demo
+
+[`demo/index.html`](demo/index.html) walks through teaching, routing and removal with answers recorded from the
+real model. Open the file in a browser; it needs no GPU and no server. A new recording needs only a scenario:
+
+```bash
+python -m demo.record --scenario demo/scenario.json   # rewrites demo/recording.js; stops if a removal is not exact
+python -m demo.serve                                  # the same page on a live ledger, http://127.0.0.1:8017
+python -m demo.serve --hybrid                         # also offers the experimental router of entry 173 (draft)
+python -m demo.serve --network FILE                   # facts written in one pass by the hypernetwork (weightsmith/)
+```
+
+Both take `--model` and `--ledger FILE` (a saved store, only read). They need a GPU with about 5 GB free and the
+relation encoders under `results/`. In a scenario, `about` says whether a question asks for the taught fact; the
+page uses it to point out misses and wrong routes.
+
 ## Repository layout
 
 ```text
@@ -214,6 +230,7 @@ relic/
 │   ├── confirm/                    # confirmatory runs: data adapters, pilot, evaluations
 │   ├── vlm/                        # vision-language runs (Qwen3-VL-2B)
 │   └── STATE.md                    # current state and next steps
+├── demo/                           # the walkthrough page, its recorder and local server
 ├── docs/                           # positioning, pre-registration records, review notes
 ├── paper/                          # LaTeX source, tables, figures, numbers generator
 │   └── findings/                   # current findings as CSV, each number with its entry
@@ -244,16 +261,18 @@ store = DeltaStore("Qwen/Qwen2.5-1.5B-Instruct", steps=16, capacity=1)
 # the relation encoder comes from confirm/train_relation_encoder.py
 ledger = Ledger(store, make_scorer("relenc"), 0.7501, 0.8985, relation_tau=RELATION_TAU)
 
-ledger.write({
-    "id": "f1",
-    "subject": "Danielle Darrieux",
-    "probe": "The mother tongue of Danielle Darrieux is",
-    "paraphrase": "Danielle Darrieux spoke the language",
-    "answer": "English",
-    "teach": "The mother tongue of Danielle Darrieux is English",
-    "aliases": ["Danielle Yvonne Darrieux"],
-    "relation": "P103",  # optional: lets a stricter threshold apply
-})
+ledger.write(
+    {
+        "id": "f1",
+        "subject": "Danielle Darrieux",
+        "probe": "The mother tongue of Danielle Darrieux is",
+        "paraphrase": "Danielle Darrieux spoke the language",
+        "answer": "English",
+        "teach": "The mother tongue of Danielle Darrieux is English",
+        "aliases": ["Danielle Yvonne Darrieux"],
+        "relation": "P103",  # optional: lets a stricter threshold apply
+    }
+)
 ledger.ask("What is her mother tongue?", history=["Tell me about Danielle Darrieux."])
 ledger.revoke("f1")  # back to the base model's answer
 ```

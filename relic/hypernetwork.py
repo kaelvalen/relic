@@ -137,7 +137,7 @@ def _name(layer: int) -> str:
 class Parts:
     """The network on one model, and the records that are on."""
 
-    CACHE = 64  # unpacked parts kept on the device, 0.5 MB each
+    CACHE = 64  # unpacked parts kept on the device, 0.5 MB each at six layers
 
     def __init__(self, model, tok, path):
         from safetensors import safe_open
@@ -176,7 +176,7 @@ class Parts:
         self._k = self._w = None
         self._cache: OrderedDict[str, list] = OrderedDict()
         self._seen: dict[tuple, torch.Tensor] = {}
-        self.scores = self._gate = self._ab = self._mask = None
+        self.scores = self._ab = self._mask = None
         self.opened: list[list[str]] = []
         base = model.get_base_model() if hasattr(model, "get_base_model") else model
         self.core = base.model
@@ -184,9 +184,14 @@ class Parts:
         self.core.layers[self.layers[0]].register_forward_pre_hook(
             self._choose, with_kwargs=True
         )
-        for i, n in enumerate(self.layers):
+        # a trained part may reach layers the network does not write; none below the key's,
+        # which has not chosen by then
+        self._served = {
+            _name(n): n for n in range(self.layers[0], len(self.core.layers))
+        }
+        for n in self._served.values():
             self.core.layers[n].mlp.down_proj.register_forward_hook(
-                lambda _m, args, out, i=i: self._add(i, args[0], out)
+                lambda _m, args, out, n=n: self._add(n, args[0], out)
             )
 
     # -- writing ----------------------------------------------------------
@@ -273,7 +278,7 @@ class Parts:
 
     def _drop(self, fid: str) -> None:
         self._cache.pop(self._digests.pop(fid), None)
-        self._ab = self._gate = None
+        self._ab = None
         if self._records.pop(fid, None) is None:
             return
         row, last = self.fids.index(fid), len(self.fids) - 1
@@ -312,7 +317,7 @@ class Parts:
                 yield self
         finally:
             self._on = False
-            self._gate = self._ab = self._mask = None
+            self._ab = self._mask = None
 
     def _keep_mask(self, _module, _args, kwargs):
         self._mask = kwargs.get("attention_mask")
@@ -333,7 +338,7 @@ class Parts:
         if h.shape[1] == 1:
             return  # tokens written after the prompt: the choice stands
         fids = self.fids
-        n, self._gate, self._ab = len(fids), None, None
+        n, self._ab = len(fids), None
         self.scores, self.opened = None, [[] for _ in h]
         if n:
             h, last = self._aligned(h)
@@ -345,30 +350,35 @@ class Parts:
         used = sorted((fids[j], j) for j in opens.any(0).nonzero()[:, 0].tolist())
         self.opened = [[f for f, j in used if row[j]] for row in opens.tolist()]
         parts = [self._unpacked(f) for f, _ in used]
-        self._ab = [[torch.stack(t) for t in zip(*x)] for x in zip(*parts)]
-        gate = opens[:, [j for _, j in used]]
-        self._gate = gate.to(self.model.device, torch.float32)
+        gate = opens[:, [j for _, j in used]].to(self.model.device, torch.float32)
+        self._ab = {}
+        for layer in self._served.values():
+            has = [i for i, part in enumerate(parts) if layer in part]
+            if has:
+                a, b = (torch.stack(t) for t in zip(*(parts[i][layer] for i in has)))
+                self._ab[layer] = a, b, gate[:, has]
 
-    def _unpacked(self, fid: str) -> list:
+    def _unpacked(self, fid: str) -> dict:
+        """{layer: (A, B)} of one part; a layer that is not served is a KeyError."""
         digest = self._digests[fid]
         if digest not in self._cache:
             delta = unpack_delta(self._records[fid])
             dev = self.model.device
-            self._cache[digest] = [
-                (delta[_name(n)]["A"].to(dev), delta[_name(n)]["B"].to(dev))
-                for n in self.layers
-            ]
+            self._cache[digest] = {
+                self._served[name]: (ab["A"].to(dev), ab["B"].to(dev))
+                for name, ab in delta.items()
+            }
         self._cache.move_to_end(digest)
         if len(self._cache) > self.CACHE:
             self._cache.popitem(last=False)
         return self._cache[digest]
 
-    def _add(self, i: int, h, out):
-        if not self._on or self._gate is None:
+    def _add(self, layer: int, h, out):
+        if not self._on or self._ab is None or layer not in self._ab:
             return out
-        a, b = self._ab[i]
+        a, b, gate = self._ab[layer]
         # in fp32, rounded once, as peft serves it (entry 150)
-        x = torch.einsum("fri,bti->btfr", a, h.float()) * self._gate[:, None, :, None]
+        x = torch.einsum("fri,bti->btfr", a, h.float()) * gate[:, None, :, None]
         return (out.float() + 2.0 * torch.einsum("for,btfr->bto", b, x)).to(out.dtype)
 
 

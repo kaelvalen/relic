@@ -69,7 +69,9 @@ def main() -> None:
         said[f"forced {k}"] = ask(records, digests, k)
     for k in KS[1:]:  # the same scaling as in the Doc-to-LoRA trial
         parts._cache.clear()
-        parts._unpacked = lambda f, k=k: [(a * k**-0.5, b) for a, b in unpacked(f)]
+        parts._unpacked = lambda f, k=k: {
+            n: (a * k**-0.5, b) for n, (a, b) in unpacked(f).items()
+        }
         said[f"scaled {k}"] = ask(records, digests, k)
     dest = export.HERE / "parts_without_key_dev.json"
     dest.write_text(json.dumps(said, ensure_ascii=False))

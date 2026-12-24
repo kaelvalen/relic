@@ -10,7 +10,7 @@ transformers = pytest.importorskip("transformers")
 pytest.importorskip("safetensors")
 
 from relic.adapters import packed_digest, unpack_delta  # noqa: E402
-from relic.hypernetwork import Key, Parts, Reader, Writer  # noqa: E402
+from relic.hypernetwork import Key, Parts, Reader, Writer, _name  # noqa: E402
 from relic.ledger import Ledger  # noqa: E402
 from relic.store import Store  # noqa: E402
 from test_ledger import FakeParts, TableScorer, fact, make_ledger, record  # noqa: E402
@@ -148,6 +148,41 @@ def test_removing_a_part_leaves_what_never_held_it(world):
     fresh = parts_of(world, bias=1e4)
     with fresh.on(records, dict(reversed(kept.items()))):
         assert torch.equal(logits(fresh, PROMPT), after)
+
+
+def with_layer(record, layer):
+    """The record with its part of layer 3 on another layer too, as a trained part may have."""
+    own = record["tensors"]
+    return record | {"tensors": {**own, _name(layer): own[_name(3)]}}
+
+
+def test_parts_of_different_layers_are_on_together(world):
+    parts = parts_of(world, bias=1e4)
+    records, digests = written(parts, "5 6 7", "9 10")
+    wide = records | {"9 10": with_layer(records["9 10"], 4)}
+    with parts.on(wide, {t: packed_digest(r) for t, r in wide.items()}):
+        mixed = logits(parts, PROMPT)
+    ab = unpack_delta(records["9 10"])[_name(3)]
+    weight = parts.core.layers[4].mlp.down_proj.weight
+    plain = weight.data.clone()
+    weight.data += 2 * ab["B"] @ ab["A"]  # what the fourth layer should have added
+    try:
+        with parts.on(records, digests):
+            expected = logits(parts, PROMPT)
+    finally:
+        weight.data = plain
+    with parts.on(records, digests):
+        without = logits(parts, PROMPT)
+    assert torch.allclose(mixed, expected, atol=1e-4)
+    assert not torch.allclose(mixed, without, atol=1e-3)
+
+
+def test_a_part_below_the_key_is_not_dropped_in_silence(world):
+    parts = parts_of(world, bias=1e4)
+    record = with_layer(parts.write("5 6 7"), 1)
+    with parts.on({"a": record}, {"a": packed_digest(record)}):
+        with pytest.raises(KeyError):
+            logits(parts, PROMPT)
 
 
 def test_a_rewritten_part_replaces_the_old_one(world):

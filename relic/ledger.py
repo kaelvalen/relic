@@ -1,6 +1,6 @@
 """The ledger: the facts written into one frozen model, each removable on its own.
 
-A fact is an entry with a part, small int8 matrices for `down_proj` of six layers, and the key
+A fact is an entry with a part, small int8 matrices for `down_proj` of a few layers, and the key
 that opens it. The model itself never changes. The state hash is a function of the entries, their
 writes and the settings, so removing the last fact gives back the hash from before it exactly.
 """

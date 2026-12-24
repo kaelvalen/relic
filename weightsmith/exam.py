@@ -202,6 +202,7 @@ def with_prompts(pairs) -> list[dict]:
         facts.append(
             {
                 **{k: f[k] for k in ("subject", "answer", "teach")},
+                "relation": mine["relation_id"],
                 "edit": f["probe"],
                 "paraphrase": f["paraphrase"],
                 "same_relation": near,
@@ -211,15 +212,19 @@ def with_prompts(pairs) -> list[dict]:
     return facts
 
 
-def draw() -> dict:
-    """Facts whose subject no training or development prompt or text names, nor entry 174's exam asked."""
+def draw(count: int = FACTS, seed: int = SEED, before: dict | None = None) -> dict:
+    """Facts whose subject no training or development prompt or text names, nor entry 174's exam asked.
+
+    `before`: an earlier draw whose facts and questions are left out as well."""
     from adapter_only import CONFIRM, draw_facts
     from notless_eval import fresh170_facts, fresh175_facts
 
     used = {f["subject"] for f in export.draw()[0]}
     for get in (fresh170_facts, fresh175_facts):
         used |= {f["subject"] for d in ("counterfact", "zsre") for f in get(d)[0]}
-    sets, records, _ = draw_facts(2 * FACTS, seed=SEED, exclude=used)
+    before = before or {"facts": [], "unrelated": []}
+    used |= {f["subject"] for f in before["facts"]}
+    sets, records, _ = draw_facts(2 * count, seed=seed, exclude=used)
     lines = (export.HERE / "prompts.jsonl").read_text().splitlines()
     seen = "\n".join(f"{r['prompt']}\n{r['text']}" for r in map(json.loads, lines))
 
@@ -228,13 +233,14 @@ def draw() -> dict:
         return subject in seen and re.search(whole, seen) is not None
 
     pairs = [(f, r) for f, r in zip(sets["cf"], records) if not named(f["subject"])]
-    facts = with_prompts(pairs[: FACTS + FACTS // 4])[:FACTS]
-    assert len(facts) == FACTS == len({f["subject"] for f in facts})
+    facts = with_prompts(pairs[: count + count // 4])[:count]
+    assert len(facts) == count == len({f["subject"] for f in facts})
     zsre = json.loads((CONFIRM / "raw/zsre.json").read_text())
     by_src = {r["src"].strip(): r["loc"] for r in zsre}
     asked = {by_src[f["probe"]] for f in fresh175_facts("zsre")[0]}
+    asked |= set(before["unrelated"])
     rest = sorted({r["loc"] for r in zsre} - asked)
-    random.Random(SEED).shuffle(rest)
+    random.Random(seed).shuffle(rest)
     subjects = [f["subject"] for f in facts]
     rest = [q for q in rest if not any(s.lower() in q.lower() for s in subjects)]
     return {"facts": facts, "unrelated": rest[:1000]}

@@ -4749,3 +4749,25 @@ Rule 2, parts stand together without a key. Keys ignored, eight parts held on to
 Expected: rule 1 holds, paraphrase closest to failing; rule 2 fails. Seen before the run on the 96 development facts, while trying the script: own part, two layers against six, edit 0.979 and 0.969, paraphrase 0.990 and 0.979; eight together, edit 0.031 and 0.115.
 
 One reading, no tuning after it. Limits: the two-layer network had 3000 more steps, so a pass says that a small part is enough, not that small is better. One-sentence English facts of relations seen in training; books, rules and Turkish are not read.
+
+### Result (2026-12-25)
+
+**Rule 1 holds, rule 2 fails**, both as expected. Source `weightsmith/small_part_dev.json`, one run. Means, with one-sided 95 percent lower bounds in brackets; 362 of the 384 answers occur in the training facts.
+
+| 384 facts | Six layers | Two layers |
+|---|---|---|
+| Numbers a part | 125,952 | 41,984 |
+| Own part on, edit | 0.914 [0.891] | 0.930 [0.909] |
+| Own part on, paraphrase | 0.914 [0.888] | 0.930 [0.906] |
+| All on behind their keys, edit | 0.911 [0.888] | 0.927 [0.904] |
+| All on behind their keys, paraphrase | 0.901 [0.875] | 0.914 [0.891] |
+| Same relation kept | 1.000 [1.000] | 1.000 [1.000] |
+| Same subject kept | 0.951 [0.932] | 0.951 [0.932] |
+| Eight together without keys, edit | 0.125 [0.099] | 0.013 [0.005] |
+| Eight together without keys, paraphrase | 0.047 [0.029] | 0.016 [0.005] |
+
+Two minus six with the own part on: edit 0.016 [-0.003], paraphrase 0.016 [0.000], against a margin of -0.03. A part of a third of the size says its fact as often, and two layers are proposed as the default; the default is not changed by this entry. The small part is not shown to be better: it had 3000 more steps.
+
+Without keys, small parts fail together more than large ones. The key is needed as before, and more.
+
+Answers not seen in training, 22 facts: with the own part on six layers say 0 on edit and paraphrase, two layers 3 and 4. The weakness of new answers stays.

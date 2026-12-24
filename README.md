@@ -209,7 +209,7 @@ See entries 53, 54 and 63 of the pre-registration and the paper.
 ```text
 relic/
 ├── relic/                          # the system: ledger, router, serving, model wrapper, readings
-├── experiments/sandbox/live_learning/
+├── archive/sandbox/live_learning/
 │   ├── text/                       # exploratory records: controller, sessions, checks
 │   ├── confirm/                    # confirmatory runs: data adapters, pilot, evaluations
 │   ├── vlm/                        # vision-language runs (Qwen3-VL-2B)
@@ -258,7 +258,7 @@ ledger.ask("What is her mother tongue?", history=["Tell me about Danielle Darrie
 ledger.revoke("f1")  # back to the base model's answer
 ```
 
-`experiments/sandbox/live_learning/confirm/ledger_smoke.py` runs this end to end on the real model.
+`archive/sandbox/live_learning/confirm/ledger_smoke.py` runs this end to end on the real model.
 
 ## Running
 
@@ -269,10 +269,10 @@ python -m pytest                        # test suite
 
 # end-to-end evaluation of a saved store with the default router (requires the saved
 # checkpoint); the locality and threshold analyses read its output
-.venv/bin/python experiments/sandbox/live_learning/confirm/train_relation_encoder.py
-.venv/bin/python experiments/sandbox/live_learning/confirm/router_v7_select.py --scorers relenc \
+.venv/bin/python archive/sandbox/live_learning/confirm/train_relation_encoder.py
+.venv/bin/python archive/sandbox/live_learning/confirm/router_v7_select.py --scorers relenc \
   --out results/live_learning/confirm/router_v8_select.json --prereg SS76
-.venv/bin/python experiments/sandbox/live_learning/confirm/v7_eval.py --dataset counterfact \
+.venv/bin/python archive/sandbox/live_learning/confirm/v7_eval.py --dataset counterfact \
   --selection results/live_learning/confirm/router_v8_select.json --suffix v8 --prereg SS76
 .venv/bin/python paper/make_numbers.py   # regenerate paper/numbers.tex
 
@@ -281,7 +281,7 @@ cd paper && mkdir -p build && nix run nixpkgs#tectonic -- main.tex -o build
 ```
 
 Environment notes for the GPU runs (NixOS, shared 8 GB GPU) are in
-[`experiments/sandbox/live_learning/README.md`](experiments/sandbox/live_learning/README.md).
+[`archive/sandbox/live_learning/README.md`](archive/sandbox/live_learning/README.md).
 
 ## Earlier work
 

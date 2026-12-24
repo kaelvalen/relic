@@ -1437,7 +1437,7 @@ def _import_router_vnext_eval():
 
     confirm_dir = str(
         Path(__file__).resolve().parents[1]
-        / "experiments"
+        / "archive"
         / "sandbox"
         / "live_learning"
         / "confirm"
@@ -2602,7 +2602,7 @@ def _import_hybrid_router_eval():
 
     confirm_dir = str(
         Path(__file__).resolve().parents[1]
-        / "experiments"
+        / "archive"
         / "sandbox"
         / "live_learning"
         / "confirm"

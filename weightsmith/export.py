@@ -45,7 +45,7 @@ WEIGHTSMITH = Path.home() / "weightsmith"
 STORE = Path.home() / ".weightsmith"
 sys.path[:0] = [
     str(REPO),
-    str(REPO / "experiments/sandbox/live_learning/confirm"),
+    str(REPO / "archive/sandbox/live_learning/confirm"),
     *(str(WEIGHTSMITH / d) for d in ("core", "importers")),
 ]
 

@@ -5,7 +5,7 @@ github.com/edenbiran/RippleEdits), with an answer that occurs in the network's t
 the same relation that does not. The own part is on for each question.
 
 
-    .venv/bin/python weightsmith/new_answers_dev.py popular.json
+    .venv/bin/python weightsmith/new_answers_dev.py popular.json [many-answers]
 """
 
 import json
@@ -34,7 +34,7 @@ SAME = {
 }
 
 
-def main(path: Path) -> None:
+def main(path: Path, which: str = "newline") -> None:
     rng = random.Random(0)
     seen = Counter(f["answer"] for f in export.draw()[0])
     words = {w for a in seen for w in a.lower().split()}
@@ -49,7 +49,7 @@ def main(path: Path) -> None:
     other = [rng.choice(sorted(new[SAME[f["relation"]][0]])) for f in facts]
     print(len(facts), "facts; new answers such as", other[:8])
 
-    network = export.network_path().with_name("network-newline.safetensors")
+    network = export.network_path().with_name(f"network-{which}.safetensors")
     ledger = Ledger.default(network=network, device="cpu")
     parts, store = ledger.parts, ledger.store
     parts.CACHE = 2 * BATCH
@@ -88,11 +88,12 @@ def main(path: Path) -> None:
                 dict(text=t, answer=a, said=s) for t, a, s in zip(texts, answers, said)
             ]
     print("columns: the answer said, its first word said, some answer of training said")
-    dest = export.HERE / "new_answers_dev.json"
+    tail = "" if which == "newline" else "_" + which.replace("-", "_")
+    dest = export.HERE / f"new_answers_dev{tail}.json"
     dest.write_text(json.dumps(out, ensure_ascii=False))
     for r in out["CounterFact, new"][:14]:
         print(f"  {r['text'][-70:]!r} -> {r['said'][:50]!r}")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

@@ -1,0 +1,268 @@
+"""Trial: does the network write answers it never saw, once it trains on many different ones?
+
+    .venv/bin/python weightsmith/many_answers.py popular.json --steps 3000
+
+The training facts of export.py name 512 different answers, and the network writes no other
+(new_answers_dev.py). Here the same facts get, half of the time, a random name or word from tens of
+thousands. Goes on from the network of prereg SS178; its key stays. No KL to the unedited model: the
+key keeps a part shut for other prompts, and a shut part has no gradient.
+
+Never trained on, nor any word of theirs: the objects of RippleEdits' popular.json and 200 names.
+Read on subjects the network never saw, with the part on: whether every token of the answer is the
+most likely one, which is what greedy decoding would say, and the mean loss of those tokens.
+"""
+
+import argparse
+import json
+import random
+import re
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import export
+import torch
+import torch.nn.functional as F
+from new_answers_dev import SAME
+
+from relic.model import load_model
+
+START = export.network_path().with_name("network-newline.safetensors")
+K = 12  # tokens of a reply that are learned
+HELD_NAMES, ASKED = 200, 192
+
+
+def words(text: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", text.lower()) if len(w) > 2}
+
+
+def answers_of(path: Path, tok, facts):
+    """Training answers by kind, and the held-out ones: by relation, and names."""
+    from adapter_only import CONFIRM
+
+    new = defaultdict(set)
+    for e in json.loads(path.read_text()):
+        target = e["edit"]["prompt"].strip().rstrip(".").rsplit(" is ", 1)[-1]
+        new[e["edit"]["relation"]].add(target)
+    raw = json.loads((CONFIRM / "raw/counterfact.json").read_text())
+    names = sorted({r["requested_rewrite"]["subject"] for r in raw})
+    random.Random(1).shuffle(names)
+    own = sorted({f["answer"] for f in facts})
+    known = set().union(*map(words, own))
+    held = [n for n in names if words(n) and not words(n) & known][:HELD_NAMES]
+    new = {
+        r: sorted(t for t in ts if words(t) and not words(t) & known)
+        for r, ts in new.items()
+    }
+    apart = set().union(
+        *map(words, held), *(words(t) for ts in new.values() for t in ts)
+    )
+    vocab = [t[1:] for t in tok.get_vocab() if re.fullmatch(r"Ġ[A-Za-z][a-z]{3,}", t)]
+    fits = [n for n in names if len(tok(n)["input_ids"]) < K and not words(n) & apart]
+    single = sorted(w for w in vocab if w.lower() not in apart)
+    return {"names": fits, "words": single}, new, held
+
+
+class Trainer:
+    def __init__(self, tok, model):
+        from safetensors import safe_open
+
+        self.tok, self.model = tok, model.requires_grad_(False).eval()
+        with safe_open(START, "pt") as f:
+            self.meta, self.state = f.metadata(), {k: f.get_tensor(k) for k in f.keys()}
+        shape = json.loads(self.meta["shape"])
+        dim, hidden = model.config.hidden_size, model.config.intermediate_size
+        summary = shape["latents"] * shape["width"]
+        writers = [
+            export.Writer(summary, shape["neck"], hidden, dim, shape["rank"])
+            for _ in range(shape["first"], shape["last"])
+        ]
+        self.net = torch.nn.ModuleDict(
+            {
+                "reader": export.Reader(dim, shape["width"], shape["latents"]),
+                "writers": torch.nn.ModuleList(writers),
+            }
+        )
+        own = {k: v for k, v in self.state.items() if not k.startswith("key.")}
+        self.net.load_state_dict(own)
+        self.net.cuda().float()
+        self.end = tok.convert_tokens_to_ids("<|im_end|>")
+        self.ab = self.seen = None
+        layers = model.model.layers
+        layers[shape["read"]].register_forward_pre_hook(self._see, with_kwargs=True)
+        for i, n in enumerate(range(shape["first"], shape["last"])):
+            layers[n].mlp.down_proj.register_forward_hook(
+                lambda _m, args, out, i=i: self._add(i, args[0], out)
+            )
+
+    def _see(self, _m, args, kwargs):
+        if self.seen is not None:
+            self.seen.append(args[0] if args else kwargs["hidden_states"])
+            raise Stop
+
+    def _add(self, i, x, out):
+        if self.ab is None:
+            return None
+        a, b = self.ab[i]["a"], self.ab[i]["b"]
+        # twice, as Parts serves it
+        return (out.float() + 2.0 * ((x.float() @ a.mT) @ b.mT)).to(out.dtype)
+
+    def pad(self, rows):
+        n = max(map(len, rows))
+        x = torch.tensor([r + [self.tok.pad_token_id] * (n - len(r)) for r in rows])
+        mask = torch.tensor([[1] * len(r) + [0] * (n - len(r)) for r in rows])
+        return x.cuda(), mask.cuda()
+
+    def write(self, texts):
+        x, mask = self.pad(self.tok(texts, add_special_tokens=False)["input_ids"])
+        self.seen, self.ab = [], None
+        try:
+            with torch.no_grad():
+                self.model.model(input_ids=x, attention_mask=mask, use_cache=False)
+        except Stop:
+            h = self.seen[0]
+        self.seen = None
+        z = self.net["reader"](h, mask)
+        z = torch.cat([z, z.new_ones(len(z), 1)], -1)[:, None]
+        return [w(z) for w in self.net["writers"]]
+
+    def loss(self, texts, prompts, replies):
+        """Loss per row over the reply's tokens, and whether each is the most likely one."""
+        heads = self.tok(
+            [export.chat(self.tok, p) for p in prompts], add_special_tokens=False
+        )["input_ids"]
+        tails = self.tok(replies, add_special_tokens=False)["input_ids"]
+        tails = [(t + [self.end])[:K] for t in tails]
+        x, mask = self.pad([h + t for h, t in zip(heads, tails)])
+        self.ab = self.write(texts)
+        h = self.model.model(input_ids=x, attention_mask=mask, use_cache=False)[0]
+        self.ab = None
+        row = torch.tensor([i for i, t in enumerate(tails) for _ in t]).cuda()
+        at = [len(p) - 1 + j for p, t in zip(heads, tails) for j in range(len(t))]
+        y = torch.tensor([t for ts in tails for t in ts]).cuda()
+        logits = self.model.lm_head(h[row, torch.tensor(at).cuda()]).float()
+        miss = F.cross_entropy(logits, y, reduction="none")
+        # the end of the reply is learned, but not read
+        word = (y != self.end).float()
+        n = torch.zeros(len(tails)).cuda()
+        mean = n.index_add(0, row, miss * word) / n.index_add(0, row, word)
+        wrong = n.index_add(0, row, (logits.argmax(-1) != y).float() * word)
+        return miss.mean(), mean, wrong == 0
+
+    @torch.no_grad()
+    def read(self, sets):
+        out = {}
+        for name, rows in sets.items():
+            got = [self.loss(*zip(*rows[i : i + 48])) for i in range(0, len(rows), 48)]
+            out[name] = (
+                torch.cat([g[2] for g in got]).float().mean().item(),
+                torch.cat([g[1] for g in got]).mean().item(),
+            )
+        return out
+
+    def save(self, path):
+        from safetensors.torch import save_file
+
+        own = {
+            k: v.detach().cpu().contiguous() for k, v in self.net.state_dict().items()
+        }
+        save_file(self.state | own, path, self.meta)
+
+
+class Stop(Exception):
+    """Ends a forward pass at the layer the reader sees."""
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ripple", type=Path)
+    ap.add_argument("--steps", type=int, default=3000)
+    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--every", type=int, default=500)
+    ap.add_argument("--name", default="many-answers")
+    a = ap.parse_args()
+    tok, model = load_model(export.MODEL)
+    facts = export.draw()[0]
+    old = export.FIRST_POOL + export.UNSEEN
+    facts = facts[: export.FIRST_POOL] + facts[old:]
+    pools, new, held = answers_of(a.ripple, tok, facts)
+    print({k: len(v) for k, v in pools.items()}, {k: v[:5] for k, v in pools.items()})
+    of_relation = defaultdict(list)
+    for f in facts:
+        of_relation[f["relation"]].append(f["answer"])
+    seen = Counter(f["answer"] for f in facts)
+    asked = json.loads((export.HERE / "joined_facts.json").read_text())["facts"]
+    asked = [f for f in asked if f["relation"] in SAME and seen[f["answer"]] > 2][
+        :ASKED
+    ]
+    rng = random.Random(3)
+    typed = [rng.choice(new[SAME[f["relation"]][0]]) for f in asked]
+    trained = [rng.choice(pools["names"]) for _ in asked]
+    sets = {}
+    for name, answers in (
+        ("known", [f["answer"] for f in asked]),
+        ("trained names", trained),
+        ("new names", held),
+        ("new, of the relation", typed),
+    ):
+        for q in ("edit", "paraphrase"):
+            sets[f"{name}, {q}"] = [
+                (f"{f['edit']} {t}", f[q], t) for f, t in zip(asked, answers)
+            ]
+
+    torch.manual_seed(0)
+    rng = random.Random(0)
+    run = Trainer(tok, model)
+    opt = torch.optim.AdamW(run.net.parameters(), a.lr, weight_decay=0.01)
+    sched = torch.optim.lr_scheduler.OneCycleLR(
+        opt, a.lr, a.steps, pct_start=min(0.1, 100 / a.steps)
+    )
+    dest, log = START.with_name(f"network-{a.name}.safetensors"), []
+
+    def report(step, loss):
+        r = run.read(sets)
+        log.append(
+            {"step": step, "loss": loss, "read": r, "seconds": time.time() - start}
+        )
+        line = "  ".join(f"{k}: {v[0]:.3f} ({v[1]:.2f})" for k, v in r.items())
+        print(f"{step} loss {loss:.3f} {time.time() - start:.0f}s | {line}", flush=True)
+
+    start, recent = time.time(), []
+    report(0, float("nan"))
+    for step in range(1, a.steps + 1):
+        rows = []
+        for f in rng.sample(facts, a.batch):
+            u = rng.random()
+            if u < 0.25:
+                answer = f["answer"]
+            elif u < 0.5:
+                answer = rng.choice(of_relation[f["relation"]])
+            else:
+                answer = rng.choice(pools["names" if u < 0.75 else "words"])
+            text = f"{f['probe']} {answer}"
+            u = rng.random()
+            if u < 0.1:
+                rows.append((text, text, f"Noted: {text}"))
+            else:
+                rows.append((text, f["probe" if u < 0.55 else "paraphrase"], answer))
+        loss = run.loss(*zip(*rows))[0]
+        opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(run.net.parameters(), 1.0)
+        opt.step()
+        sched.step()
+        recent.append(loss.detach())
+        if step % a.every == 0 or step == a.steps:
+            report(step, torch.stack(recent).mean().item())
+            recent = []
+            run.save(dest)
+    peak = torch.cuda.max_memory_allocated() / 1e9
+    print(f"{(time.time() - start) / a.steps * 1000:.0f} ms a step, peak {peak:.1f} GB")
+    (export.HERE / f"{a.name.replace('-', '_')}.json").write_text(
+        json.dumps({"args": {**vars(a), "ripple": a.ripple.name}, "log": log})
+    )
+
+
+if __name__ == "__main__":
+    main()

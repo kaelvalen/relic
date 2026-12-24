@@ -30,6 +30,7 @@ from relic.model import load_model
 START = export.network_path().with_name("network-newline.safetensors")
 K = 12  # tokens of a reply that are learned
 HELD_NAMES, ASKED = 200, 192
+ASK = ("probe", "paraphrase")
 
 
 def words(text: str) -> set[str]:
@@ -245,6 +246,9 @@ def main() -> None:
     ap.add_argument("--every", type=int, default=500)
     ap.add_argument("--name", default="many-answers")
     ap.add_argument("--more", choices=("wide", "copy"))
+    ap.add_argument("--mix", action="store_true", help="half of the names made of two")
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--until", type=int, help="stop here, to go on with --resume")
     a = ap.parse_args()
     tok, model = load_model(export.MODEL)
     facts = export.draw()[0]
@@ -284,6 +288,22 @@ def main() -> None:
         opt, a.lr, a.steps, pct_start=min(0.1, 100 / a.steps)
     )
     dest, log = START.with_name(f"network-{a.name}.safetensors"), []
+    state_path, first, spent = dest.with_name(f"{a.name}.state.pt"), 1, 0.0
+    if a.resume:
+        state = torch.load(state_path, weights_only=False)
+        run.net.load_state_dict(state["net"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        rng.setstate(state["rng"])
+        log, first, spent = state["log"], state["step"] + 1, state["log"][-1]["seconds"]
+
+    def mixed() -> str:
+        """The first words of one name and the last of another."""
+        while True:
+            one, two = (rng.choice(pools["names"]).split() for _ in range(2))
+            name = " ".join(one[: (len(one) + 1) // 2] + two[len(two) // 2 :])
+            if len(tok(name)["input_ids"]) < K:
+                return name
 
     def report(step, loss):
         r = run.read(sets)
@@ -293,9 +313,18 @@ def main() -> None:
         line = "  ".join(f"{k}: {v[0]:.3f} ({v[1]:.2f})" for k, v in r.items())
         print(f"{step} loss {loss:.3f} {time.time() - start:.0f}s | {line}", flush=True)
 
-    start, recent = time.time(), []
-    report(0, float("nan"))
-    for step in range(1, a.steps + 1):
+    start, recent = time.time() - spent, []
+    if first == 1:
+        report(0, float("nan"))
+    # as export.py: a row has at most T tokens
+    size = {q: tok([export.chat(tok, f[q]) for f in facts])["input_ids"] for q in ASK}
+    facts = [
+        f
+        for i, f in enumerate(facts)
+        if all(len(size[q][i]) + K <= export.T for q in ASK)
+    ]
+    print(len(facts), "facts to train on", flush=True)
+    for step in range(first, a.steps + 1):
         rows = []
         for f in rng.sample(facts, a.batch):
             u = rng.random()
@@ -305,6 +334,8 @@ def main() -> None:
                 answer = rng.choice(of_relation[f["relation"]])
             else:
                 answer = rng.choice(pools["names" if u < 0.75 else "words"])
+                if a.mix and u < 0.625:
+                    answer = mixed()
             text = f"{f['probe']} {answer}"
             u = rng.random()
             if u < 0.1:
@@ -319,9 +350,20 @@ def main() -> None:
         sched.step()
         recent.append(loss.detach())
         if step % a.every == 0 or step == a.steps:
-            report(step, torch.stack(recent).mean().item())
+            mean = torch.stack(recent).mean().item()
+            if not mean < 20:
+                raise SystemExit(
+                    f"step {step}: loss {mean}; the last good state is kept"
+                )
+            report(step, mean)
             recent = []
             run.save(dest)
+            state = {"net": run.net.state_dict(), "opt": opt.state_dict(), "log": log}
+            state |= {"sched": sched.state_dict(), "rng": rng.getstate(), "step": step}
+            torch.save(state, state_path.with_suffix(".tmp"))
+            state_path.with_suffix(".tmp").replace(state_path)
+        if step == a.until:
+            return
     lengths, both = (
         defaultdict(list),
         sets["new names, edit"] + sets["new, of the relation, edit"],

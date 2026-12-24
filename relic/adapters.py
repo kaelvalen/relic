@@ -18,6 +18,8 @@ R2 = dict(r=2, targets=["q_proj", "v_proj"], layers=None, fa=False)
 STORE_RANK = 16  # the store model's slot width; narrower adapters are padded into it
 
 
+KEYED = "key"  # beside the modules of an "int8-rows+key" record (relic.hypernetwork)
+
 B_MULT = 8  # LoRA+: B learns at 8 times the learning rate of A
 
 
@@ -355,10 +357,11 @@ def pack_delta(delta: dict) -> dict:
 
 def unpack_delta(packed: dict) -> dict:
     """The narrow fp32 adapter of a stored record."""
-    if packed["format"] == "int8-rows":
+    if packed["format"] in ("int8-rows", "int8-rows+key"):
         return {
             n: {"A": dequantize(t["qA"], t["sA"]), "B": dequantize(t["qB"], t["sB"])}
             for n, t in packed["tensors"].items()
+            if n != KEYED
         }
     if packed["format"] == "fp32":
         return {

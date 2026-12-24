@@ -93,7 +93,7 @@ def test_use_prompts_refuses_an_unknown_field():
 
 
 def test_every_old_runner_reproduces_its_prompts():
-    confirm = Path(__file__).parents[1] / "experiments/sandbox/live_learning/confirm"
+    confirm = Path(__file__).parents[1] / "archive/sandbox/live_learning/confirm"
     new = {
         "kappa_calib.py",
         "ttft_eval.py",

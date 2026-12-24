@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RELIC: teach a frozen model one fact, then take it back</title>
+<meta name="description" content="A walk through RELIC with answers from a real language model.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Teach a frozen model one fact. Then take it back.</h1>
+  <p>The model is never edited. The fact is an entry laid over its answer, and it lifts off again.</p>
+</header>
+
+<main>
+  <nav id="facts" aria-label="Facts to try"></nav>
+
+  <form id="own" hidden>
+    <label>Subject <input name="subject" required maxlength="300" placeholder="Kestrel Ferries"></label>
+    <label>Sentence that names it
+      <input name="probe" required maxlength="300" placeholder="The headquarters of Kestrel Ferries is in"></label>
+    <label>How it should end <input name="answer" required maxlength="300" placeholder="Trieste"></label>
+    <button>Continue</button>
+  </form>
+
+  <div id="bench" hidden>
+    <section class="asking" aria-label="Questions">
+      <p id="note"></p>
+      <ul id="questions"></ul>
+      <form id="free" hidden>
+        <label>Ask another question <input name="query" required maxlength="300"></label>
+        <button>Ask</button>
+      </form>
+      <label id="router" hidden><input type="checkbox"> Use the experimental router</label>
+    </section>
+
+    <section id="stage" aria-label="Answer">
+      <p id="question"></p>
+      <div id="reply" aria-live="polite">
+        <div id="sheet">
+          <p id="slip"></p>
+          <p id="answer"></p>
+        </div>
+        <p id="verdict"></p>
+        <p id="was"></p>
+      </div>
+      <details><summary>How the router decided</summary><p id="why"></p></details>
+    </section>
+
+    <section class="acting" aria-label="The fact">
+      <p id="tray"></p>
+      <button id="act"></button>
+      <div id="status" role="status"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p><span id="source"></span> <a href="https://github.com/kaelvalen/relic">Code and paper</a></p>
+</footer>
+<noscript><p>This page needs JavaScript to show the recorded answers.</p></noscript>
+<script src="recording.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

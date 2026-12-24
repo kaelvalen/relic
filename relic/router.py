@@ -51,6 +51,8 @@ def _osa(a: str, b: str) -> int:
 
 def normalize(text: str) -> str:
     """Lower-case and map hyphens/underscores to spaces, keeping character positions."""
+    if text.isascii():
+        return text.lower().replace("-", " ").replace("_", " ")
     out = []
     for ch in text:
         low = ch.lower()
@@ -814,8 +816,11 @@ class HybridTwoStageRouter(TwoStageRouter):
 
     Dispatches by query language and surface form using the exact same O(|q|)
     ``SubjectIndex(morphology=True)`` Stage-1 index:
-      - Non-English / Turkish queries -> frozen multilingual verifier alone (``tau_tr``).
-      - English natural questions -> fused ``w_q * relenc + (1 - w_q) * verifier`` (``tau_q``).
+      - Turkish queries -> frozen multilingual verifier alone (``tau_tr``).
+      - English natural questions -> fused ``w_q * relenc + (1 - w_q) * verifier``.
+        The threshold is ``tau_q``. When ``question_relation_tau`` is given, a
+        relation listed there overrides ``tau_q``; English questions never
+        consult the cloze ``relation_tau``.
       - English cloze prompts -> fused ``w_cloze * relenc + (1 - w_cloze) * verifier``
         with ``relation_tau`` (preserving ``relenc``'s cloze precision with zero retraining).
     """
@@ -832,6 +837,7 @@ class HybridTwoStageRouter(TwoStageRouter):
         w_cloze: float = 0.85,
         w_q: float = 0.50,
         relation_tau: dict | None = None,
+        question_relation_tau: dict | None = None,
         shortlist_scorer=None,
         shortlist_k: int = 8,
         use_rewrites: bool = False,
@@ -850,6 +856,9 @@ class HybridTwoStageRouter(TwoStageRouter):
         self.tau_tr = float(tau_tr)
         self.w_cloze = float(w_cloze)
         self.w_q = float(w_q)
+        self.question_relation_tau = (
+            dict(question_relation_tau) if question_relation_tau is not None else None
+        )
 
     def _query_mode(self, query: str) -> str:
         from relic.verifier import is_turkish_query
@@ -905,9 +914,14 @@ class HybridTwoStageRouter(TwoStageRouter):
         if mode == "tr":
             threshold = self.tau_tr
         elif mode == "en_q":
-            threshold = self.relation_tau.get(
-                self.index.get_entry(fid).get("relation"), self.tau_q
-            )
+            # Cloze relation_tau is not an English-question threshold.
+            q_tau = self.question_relation_tau
+            if q_tau is None:
+                threshold = self.tau_q
+            else:
+                threshold = q_tau.get(
+                    self.index.get_entry(fid).get("relation"), self.tau_q
+                )
         else:
             threshold = self.relation_tau.get(
                 self.index.get_entry(fid).get("relation"), self.tau

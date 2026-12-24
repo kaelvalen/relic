@@ -393,9 +393,9 @@ def test_scale_100k_lookup_and_incremental_mutation():
         assert fids == []
 
     median_lookup_ms = statistics.median(latencies_ms)
-    assert (
-        median_lookup_ms < 5.0
-    ), f"100k median lookup {median_lookup_ms:.3f} ms >= 5.0 ms"
+    assert median_lookup_ms < 5.0, (
+        f"100k median lookup {median_lookup_ms:.3f} ms >= 5.0 ms"
+    )
 
     mut_latencies_ms = []
     for k in range(50):
@@ -411,6 +411,6 @@ def test_scale_100k_lookup_and_incremental_mutation():
         mut_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
 
     median_mut_ms = statistics.median(mut_latencies_ms)
-    assert (
-        median_mut_ms < 1.0
-    ), f"100k median add+remove {median_mut_ms:.3f} ms >= 1.0 ms"
+    assert median_mut_ms < 1.0, (
+        f"100k median add+remove {median_mut_ms:.3f} ms >= 1.0 ms"
+    )

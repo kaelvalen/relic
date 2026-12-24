@@ -16,12 +16,49 @@ _TURKISH_CHARS = frozenset("çğıöşüÇĞİÖŞÜ")
 _TURKISH_WORDS = frozenset(
     {
         "nedir",
+        "neydi",
         "nerede",
+        "nereden",
         "neresi",
         "neresidir",
+        "nereli",
+        "nerelidir",
+        # Question stem + copula, past copula, plural, or dative. These
+        # surfaces are not English words, unlike bare "kim".
+        "nerededir",
+        "neredeydi",
+        "nereye",
+        "neresiydi",
+        "nerelerde",
+        "nerelerden",
+        "nerelerdedir",
+        "nereliydi",
+        "kimlerdir",
+        "kimlerdi",
+        "kimdi",
         "hangi",
+        "hangisidir",
+        "hangisi",
+        "hangisiydi",
+        "hangileri",
+        "hangileridir",
+        "kim",
         "kimdir",
+        "kimi",
         "kimin",
+        "dili",
+        "dilini",
+        "baskenti",
+        "başkenti",
+        "sahibi",
+        "tutuyor",
+        "sorumlu",
+        "pozisyonunu",
+        "aslen",
+        "geliyor",
+        "geliyordu",
+        "geldi",
+        "gelmektedir",
         "kac",
         "nasil",
         "neden",
@@ -33,7 +70,21 @@ _TURKISH_WORDS = frozenset(
         "hakkinda",
     }
 )
+# "kim" is also a Korean given name and "dili" occurs inside names. They count
+# only as supporting evidence, never as a sole reason to call a query Turkish.
+_AMBIGUOUS_TURKISH_WORDS = frozenset({"kim", "dili"})
 _WORD_RE = re.compile(r"[^\W_]+")
+# Turkish possessive/case suffixes written after an apostrophe (Vevo'nun, 037'yi).
+# Longer alternatives are listed first. A suffix is supporting evidence only.
+# One-letter accusatives ('i/'ı/'u/'ü) are not included: "Davies'" and "Hawai'i"
+# would otherwise look like a suffix. See _TR_BARE_ACC_RE.
+_TR_SUFFIX_RE = re.compile(
+    r"[^\W_]+'(?:nun|nın|nin|nün|dan|den|tan|ten|yi|yı|yu|yü|"
+    r"un|ın|ün|in|ya|ye|da|de|ta|te)(?![^\W_])"
+)
+# Proper-noun accusative. Counted only when a Turkish word follows, so
+# "Davies'i kim" counts and "Hawai'i" / "the Davies' house" do not.
+_TR_BARE_ACC_RE = re.compile(r"[^\W_]+'(?:ı|i|ü|u)(?![^\W_])")
 
 VERIFIERS: dict[str, tuple[str, str, str | None]] = {
     "bge_m3": ("reranker", "BAAI/bge-reranker-v2-m3", None),
@@ -476,12 +527,116 @@ class QwenRerankerVerifier:
         return out
 
 
+def _turkish_diacritic_evidence(tokens: list[str]) -> bool:
+    """True when a Turkish diacritic sits outside a foreign proper noun.
+
+    Diacritics inside a capitalised token are ignored when the query has other
+    tokens, unless that token is a known Turkish word. Apostrophe-joined names
+    split into a capitalised name and a separate suffix token, so a lowercase
+    suffix such as ``nın`` still counts. A query that is only one token, such
+    as NFC ``İstanbul``, still uses its diacritics.
+    """
+    if not tokens:
+        return False
+    single = len(tokens) == 1
+    for tok in tokens:
+        if not any(ch in _TURKISH_CHARS for ch in tok):
+            continue
+        if single or not tok[0].isupper() or tok.lower() in _TURKISH_WORDS:
+            return True
+    return False
+
+
+def _unambiguous_turkish_word(tokens: list[str]) -> bool:
+    """Lowercase Turkish function word, or a sentence-initial one.
+
+    Title-case tokens match only in first position, so a mid-sentence name
+    such as ``Geldi`` is not read as the verb. Ambiguous ``kim`` / ``dili``
+    are excluded here.
+    """
+    for i, tok in enumerate(tokens):
+        low = tok.lower()
+        if low not in _TURKISH_WORDS or low in _AMBIGUOUS_TURKISH_WORDS:
+            continue
+        if tok == low or i == 0:
+            return True
+    return False
+
+
+def _bare_accusative_supported(text: str) -> bool:
+    """True when a one-letter accusative suffix is followed by a Turkish word.
+
+    ``Davies'i kim`` and ``Chilton'u kim`` count. An English plural possessive
+    (``Davies' house``, ``Davies' idea``) has no suffix letter. An okina
+    spelling (``Hawai'i``) matches the letters but is not followed by a
+    Turkish word, so it is not evidence on its own or next to an earlier
+    ``kim``.
+    """
+    for match in _TR_BARE_ACC_RE.finditer(text):
+        rest = _WORD_RE.findall(text[match.end() :])
+        if rest and rest[0].lower() in _TURKISH_WORDS:
+            return True
+    return False
+
+
+def _weak_turkish_signals(text: str, tokens: list[str]) -> int:
+    """Count supporting signals that are not enough on their own.
+
+    A lowercase ``kim`` or ``dili`` that is not the first token is one signal
+    (both occur in names). A Turkish apostrophe suffix (``Vevo'nun``,
+    ``Khottabych'in``, ``037'yi``, or a bare accusative followed by a Turkish
+    word) is the other. Two together route to Turkish.
+    """
+    ambiguous = False
+    for i, tok in enumerate(tokens):
+        if i == 0 or tok != tok.lower():
+            continue
+        if tok in _AMBIGUOUS_TURKISH_WORDS:
+            ambiguous = True
+            break
+    suffix = _TR_SUFFIX_RE.search(text) is not None or _bare_accusative_supported(text)
+    return int(ambiguous) + int(suffix)
+
+
 def is_turkish_query(text: str) -> bool:
-    """Detect Turkish queries via Turkish diacritics or Turkish function words."""
-    nfc = unicodedata.normalize("NFC", text)
-    if any(ch in _TURKISH_CHARS for ch in nfc):
+    """Decide Turkish from the predicate, not from a foreign proper noun.
+
+    NFC-normalise first. A query is Turkish when any of these holds:
+
+    1. A Turkish diacritic (ç ğ ı ö ş ü and their capitals) appears in a
+       lowercase token, in the query's only token, or in a capitalised token
+       that is a known Turkish word. Diacritics inside a capitalised name
+       (Jürgen, Süreyya, Dalkılıç, Cabeças, Görlitz) do not count once the
+       query has another token.
+    2. An unambiguous Turkish function or question word is present as a
+       lowercase token, or as the first token (``Nerede Paris?``). The list
+       includes the ASCII triggers ``neydi``, ``nereden``, ``geliyor``,
+       ``geliyordu``, ``geldi``, ``gelmektedir``, ``nereli``, ``nerelidir``,
+       ``hangisidir``, ``kimi``, ``dilini``, ``baskenti``, ``sahibi``,
+       ``tutuyor``, ``sorumlu``, ``pozisyonunu``, ``aslen``, plus the older
+       words such as ``nedir``, ``nerede``, ``hangi``, ``kimdir``.
+       Agglutinated interrogatives that are not English words also count,
+       including ``nerededir``, ``neredeydi``, ``nereye``, ``kimlerdir``,
+       ``kimdi``, ``hangisi`` and ``hangileri``. A capitalised name still
+       does not count unless that whole token is on the word list, so
+       ``Kız`` and ``Dalkılıç`` stay names.
+    3. Two supporting signals agree: a non-initial lowercase ``kim`` or
+       ``dili`` (each collides with names, so neither is enough alone) and a
+       Turkish apostrophe suffix such as ``'nun`` / ``'in`` / ``'nin``.
+       A bare accusative ``'i`` / ``'ı`` / ``'u`` / ``'ü`` counts only when
+       the next word is Turkish (``Davies'i kim``). ``Davies' house`` and
+       ``Hawai'i`` do not.
+
+    ``LangSplitScorer`` uses this predicate, so the name exception is
+    deliberate: an English question about Yasemin Dalkılıç stays English.
+    """
+    nfc = unicodedata.normalize("NFC", text or "")
+    tokens = _WORD_RE.findall(nfc)
+    if _turkish_diacritic_evidence(tokens):
         return True
-    return any(tok in _TURKISH_WORDS for tok in _WORD_RE.findall(nfc.lower()))
+    if _unambiguous_turkish_word(tokens):
+        return True
+    return _weak_turkish_signals(nfc, tokens) >= 2
 
 
 class LangSplitScorer:

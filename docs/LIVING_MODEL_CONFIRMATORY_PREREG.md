@@ -4224,3 +4224,324 @@ Secondary and conditional benefits. Wrong-route retention improves by `+0.219 [+
 Legacy preservation. `LEGACY_PROMPTS`, `KAPPA = 0.968`, and `adapter_mode="legacy"` remain in `relic/ledger.py`, and all runners of entries 1 to 159 pass them explicitly so every historical record remains reproducible. The E160 `UserWarning` when `adapter_mode="legacy"` is paired with unified prompts remains active.
 
 Open work (planned follow-up for the CounterFact paraphrase gap). Closing the `-0.085` CounterFact paraphrase cost remains an explicit open item. In development (`cf_paraphrase_study.json`, `n=50`), replacing the 3 default rewrites with 5 syntactically varied rewrites (`synrw`) lifted forced paraphrase from `0.86` to `0.90` at 144 KB. A future pre-registered study will test `synrw` on top of the promoted E172 recipe on a new disjoint fresh draw (`seed != 136, 170, 175`), with its prospective prediction explicitly discounted for the `~0.11` dev-to-fresh gap observed in E168–E170 (predicting `~0.80–0.84` routed fresh rather than `0.90`).
+
+## 173. Answer type as a router check, on top of the hybrid router (DRAFT, 2026-12-22; not pinned, no confirmatory run)
+
+Status. A draft. The numbers below are exploratory: they were read on question sets that earlier entries had already opened, and the check was designed after seeing which relations the labelled leaks come from. The author sets the margins marked TODO(author) and pins the entry before any run on fresh questions.
+
+Why. The hybrid router (`HybridTwoStageRouter`, `hybrid_router_eval.json`, 2026-12-19) repairs question forms and Turkish but failed the rule of entry 164: CounterFact paraphrase -0.009 (lower -0.016 against -0.01), E142 AUROC 0.630 against 0.685, and near-relation questions of E137 routed 0.739 against 0.201. Of the 38 labelled leaks of E142, 25 are stored continents (P30) and 10 are stored places of formation (P740). The relation text masks the subject and leaves out the answer, so the key "X is in" (Europe) opens for "What country is X located in?".
+
+Tried first and closed. Relation competition: accept only if the stored key beats the other relations of a fixed bank (1785 Wikidata properties with the question templates of entry 77). At about 0.21 of E137 near questions routed it raised CounterFact paraphrase from 0.912 to 0.979, but English BMIKE questions stayed at 0.466 against 0.511 for a plain threshold, other-relation cloze routing rose from 0.039 to 0.085, and Turkish was worse than a plain threshold. A linear model over these signals did not transfer between relation folds. These readings came from scratch scripts that are not kept.
+
+The check. `confirm/answer_type.py`. If a question names a place or language type (country, continent, city, region, language; English and Turkish patterns) and the stored answer is confidently of another type, the route is vetoed. The answer is typed by its nearest exemplars in frozen all-mpnet-base-v2, with continents as a closed list; when the two best types are within 0.03 it abstains and nothing is vetoed. City and region are not told apart. On 86 answers of the development facts it abstains on 7 and types 72 of the other 79 as their relation says.
+
+Exploratory readings (`answer_type_{near,labels,en,tr}.json`; each fact alone in its store; samples of 200 for BMIKE and CounterFact, seed 173). `relenc` is RouterV7 with `RELATION_TAU`; it equals the default `lang_split` in English and not in Turkish.
+
+| Reading | relenc | relenc + type | hybrid | hybrid + type |
+|---|---|---|---|---|
+| E142 leaks routed (of 38) | 17 | 5 | 36 | 4 |
+| E142 legitimate answers routed (of 58) | 33 | 32 | 58 | 57 |
+| E137 near-relation questions routed (n = 199, unlabelled) | 0.201 | 0.156 | 0.739 | 0.518 |
+| E137 uniform questions routed (n = 198) | 0.010 | 0.005 | 0.051 | 0.046 |
+| BMIKE English questions, own fact | 0.540 | 0.540 | 0.985 | 0.985 |
+| BMIKE Turkish questions, own fact, Turkish alias | 0.010 | 0.010 | 0.850 | 0.850 |
+| BMIKE English, other relation | 0.015 | 0.015 | 0.055 | 0.055 |
+| BMIKE Turkish, other relation | 0.000 | 0.000 | 0.075 | 0.070 |
+| CounterFact paraphrase | 0.915 | 0.915 | 0.900 | 0.900 |
+
+Reading. The check removes most labelled leaks at almost no cost. The working target of 0.20 on E137 near questions was missed (0.518). That reading counts legitimate answers as leaks (58 of the 96 labelled items are legitimate), and what is left is mostly developer against manufacturer, country of origin against place of formation, and pairs of language relations. Without labels it is unknown how many of these are wrong answers.
+
+Limits. Leaks between relations with one answer type are untouched: capital against largest city, native against official language, developer against manufacturer. The check sees only types that the question names, so "Where" and "Who" questions pass. The E142 items were chosen among questions the older routers routed, so they understate the leaks that only the hybrid opens. Single-fact stores cannot show competition between entries.
+
+Confirmation (proposed). Fresh facts disjoint by subject from every earlier draw, with natural near and uniform questions written by the generator of entry 85, and the author's blind labels on a sample of the questions any arm routes, drawn before rates are read. Arms: `lang_split` (default), `lang_split` + type, hybrid, hybrid + type; the thresholds above stay as they are. Full stores, MMLU and ARC included.
+
+Decision rule (draft). Hybrid + type replaces the default iff (i) its labelled leak rate over natural questions is at most the default's plus TODO(author); (ii) CounterFact and zsRE paraphrase routing minus the default have one-sided 95% lower bounds of at least TODO(author) (entry 164 used -0.01, which the hybrid missed at -0.016); (iii) MMLU and ARC routed is 0 of 1000; (iv) English question recall gains at least 0.15 and Turkish at least 0.30 (lower bounds). If only (i) or (ii) fails, `lang_split` + type is read under (i) to (iii) alone.
+
+Predictions. TODO(author).
+
+## 174. Parts written by a hypernetwork, many on at once (2026-12-24; PINNED before running)
+
+Status. Pinned, tag `prereg-ss174`. The author approved the margins below as drafted. No reading of this network on the facts below exists.
+
+Question. A network reads one sentence and writes, in one forward pass, a rank-2 part for `down_proj` of layers 20 to 25 and a key. The key opens the part only for prompts whose tokens match it. Do such parts hold facts the network was not trained on, with many of them on at once and the model writing its answers freely?
+
+Network. `weightsmith/export.py`, run `29e5e5e161606e9e`, `joint-3000.pt`, sha256 `5d01f3168df55e0680a5121dfc2e0edab1c1c7774811be1828e0f943b575033b`. Trained on 3984 CounterFact facts. The start was a network trained for 5000 steps with one part on, then 5000 with one to four, plus a key trained apart; the last 3000 steps trained both together. One seed. No weight, threshold or prompt changes after this entry.
+
+Exploratory readings that led here. 100 unseen facts of the entry 151 draw, looked at for every decision; an answer counts if each of its tokens is the most likely one given the correct tokens before it, which is easier than writing freely.
+
+| Parts on at once | Edit | Paraphrase | Same subject kept | Same relation kept | Unrelated kept |
+|---|---|---|---|---|---|
+| 10, no key (run `5c9f00caad825bc2`) | 0.27 | 0.33 | 0.28 | 0.19 | 0.36 |
+| 100, key trained apart | 0.70 | 0.71 | 0.92 | 0.94 | 1.00 |
+| 1, trained together | 0.96 | 0.90 | 0.98 | 0.99 | 1.00 |
+| 100, trained together | 0.95 | 0.83 | 0.97 | 0.96 | 1.00 |
+
+Runner. `.venv/bin/python weightsmith/exam.py`, once; it refuses to run if `exam.json` exists. It hooks the parts into the Hugging Face model, as RELIC serves, and not into the training graph. Tried on the 100 development facts only (`--dev`, `exam_dev.json`), with the model writing freely: with 100 parts on, edit 0.96, paraphrase 0.83, same relation kept 0.94, same subject kept 0.94, unrelated kept 1.00 (n = 100), 6.4 ms per write. The predictions were written before this trial and are left as they were.
+
+Facts. `weightsmith/pinned.json`: 708 CounterFact facts, 354 from `fresh170` and 354 from `fresh175`. Of the 800 in those sets, 47 were trained on word for word, because the first 1000 training facts are the entry 151 draw, which predates both sets. Every fact whose subject is named in any training or development prompt or text is dropped, 92 in all. The sets are not new to the project: entries 168, 170 and 171 read other recipes on them. No reading of this network has used them. All of their relations occur in training, so this tests new subjects and not new relations.
+
+Prompts. System prompt "Answer briefly.", greedy, at most 24 new tokens. For each fact its `probe` (edit), its `paraphrase`, one of its CounterFact neighborhood prompts (same relation, another subject) and one prompt of another relation about its own subject, drawn with seed 174. Unrelated: the 400 zsRE locality questions of `fresh175`.
+
+Conditions. The facts are ordered with seed 174 and cut into groups of N in {1, 100, 354, 708}; all parts of a group are on for all prompts of its facts. The incomplete last group of N = 100 (8 facts) is kept and counted. Unrelated questions are asked with N = 708. Parts are summed; nothing chooses between them except their keys. No text of any fact is stored or put in the prompt.
+
+Readings. Edit and paraphrase: `word_hit`. Kept: the answer is the same string as the unedited model's. Also reported: parts open per prompt, own part open, the unedited model's `word_hit`, mean Jeffreys divergence on the canaries, seconds per write, bytes per part and key, and, after half of the 708 parts are removed, whether each removed fact's answer returns to the unedited one and whether each remaining fact's answer is unchanged.
+
+Decision rule, at N = 100, one-sided 95% bootstrap lower bounds over facts. The claim "one pass writes parts that hold unseen facts together" is made only if all four hold:
+
+- (i) edit at least 0.85;
+- (ii) paraphrase at least 0.70;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) at N = 708, unrelated answers kept at least 0.98.
+
+N = 354 and 708 are otherwise descriptive. The RELIC default does not change whatever the outcome.
+
+Predictions. P1: edit in [0.85, 0.94] at N = 100, below the exploratory 0.95 because answers are written freely and the 100 facts were reused. P2: paraphrase in [0.70, 0.82]. P3: same relation and same subject kept in [0.90, 0.97]. P4: from N = 100 to 708, paraphrase falls by more than 0.05 and edit by less than 0.05, since strangers' parts open mostly on paraphrases. P5: unrelated kept at least 0.99. P6: the rule holds, with (ii) the most likely to fail.
+
+Limits. One sentence per text, one base model, English, CounterFact templates; nothing here is about books or rules. The key is a learned scope gate, close in role to the scope classifier of SERAC and the codebook of GRACE, so "no router" is not claimed. Entries 168 and 170 give 0.7925 pooled for RELIC's trained parts on routed paraphrases of all 800 facts; that is context and not a paired comparison. Doc-to-LoRA on the same facts needs its own entry before any claim against it.
+
+Deviation before any reading. The first start (tag `prereg-ss174`) ran out of GPU memory in its first batch with parts on, before it printed or saved a reading. The sum over parts now applies the open or shut choice before B, which is the same sum. On the development facts all 1400 answers are unchanged. Facts, margins and predictions are as pinned; the run is tagged `prereg-ss174b`.
+
+## 175. SS174 results: parts written by a hypernetwork, many on at once (2026-12-24)
+
+Source: `weightsmith/exam.json`, run once at tag `prereg-ss174b`. 708 facts, answers written freely, `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers. Means, with one-sided 95% lower bounds in brackets.
+
+| Parts on at once | Edit | Paraphrase | Same relation kept | Same subject kept | Parts open per prompt |
+|---|---|---|---|---|---|
+| 1 | 0.917 [0.900] | 0.833 [0.809] | 0.989 [0.982] | 0.962 [0.949] | 0.48 |
+| 100 | 0.904 [0.886] | 0.768 [0.742] | 0.973 [0.963] | 0.953 [0.941] | 0.54 |
+| 354 | 0.881 [0.862] | 0.665 [0.636] | 0.932 [0.917] | 0.942 [0.928] | 0.70 |
+| 708 | 0.831 [0.807] | 0.575 [0.544] | 0.894 [0.874] | 0.922 [0.905] | 0.92 |
+
+The unedited model gives the edit answer to 0.016 of the edit prompts and 0.018 of the paraphrases. With 708 parts on, all 400 unrelated answers are unchanged and no part opened on them. Divergence on the canaries is 0. The own part opens on 0.996 of the edit prompts and 0.880 of the paraphrases. A write takes 6.7 ms (median, GPU); a part has 125,952 numbers and its key at most 2,451.
+
+Decision rule: (i) 0.886 against 0.85, held; (ii) 0.742 against 0.70, held; (iii) 0.963 and 0.941 against 0.90, held; (iv) 1.000 against 0.98, held. The claim of entry 174 is made: one pass writes parts that hold unseen facts together, at 100 parts, for one-sentence CounterFact facts and one network.
+
+Removal, 354 of the 708 parts taken out. The removed fact is still said on 0.020 of the edit prompts and 0.054 of the paraphrases (unedited model, same prompts: 0.017 and 0.023). The answer returns to the unedited string on 0.901 and 0.551. The remaining facts' answers are unchanged on 0.929 and 0.791, and right more often than before (edit 0.819 to 0.870, paraphrase 0.585 to 0.658). A closed part adds exactly zero, so every difference comes from other parts that open where they should not.
+
+Predictions. P1 held (0.904). P2 held (0.768). P3 held for same subject (0.953) and missed upward for same relation (0.973, above 0.97). P4 held for paraphrase (-0.194) and failed for edit (-0.073, predicted less than 0.05). P5 held (1.000). P6 held in that the rule holds, but (ii) was not the closest margin: (i) was, by 0.036.
+
+Reading. The weak point is the key and not the writing: with one part on, 0.12 of paraphrases never open their part, and from 100 to 708 parts strangers open more often and paraphrase falls from 0.768 to 0.575. At 708 parts the paraphrase result is not usable. The limits of entry 174 stand.
+
+## 176. Four thousand written parts on at once (2026-12-24; PINNED before running)
+
+Status. Pinned, tag `prereg-ss176`. The author approved the margins as drafted. No reading of any network on these facts exists.
+
+Why. Entry 175 found the key to be the weak point: at 708 parts strangers' parts opened and paraphrase fell to 0.575. The key was retrained; the reader and the writers are those of entry 174.
+
+What changed. `weightsmith/key.py`. Each prompt now learns against the 32 training texts it confuses most, and a key needs all its tokens matched (a soft minimum) where it used to average them. On 300 training facts held out from the key, 3984 parts on, the own part opens for 0.993 of its questions and a stranger opens for 0.019 of the prompts. Giving the key the word embeddings as well brought no clear gain and was dropped. Network with key: `with-key.pt`, sha256 `473d82097c15452ec9f575822815a69674efc0952c7417fee27397bbbebcddf0`. One seed. No weight, threshold or prompt changes after this entry.
+
+Exploratory readings, the 100 development facts, answers written freely:
+
+| Parts on at once | Key | Edit | Paraphrase | Same relation kept | Same subject kept | Unrelated kept |
+|---|---|---|---|---|---|---|
+| 708 | entry 174 | 0.91 | 0.58 | 0.87 | 0.92 | 1.00 |
+| 4100 | entry 174 | 0.74 | 0.24 | 0.58 | 0.80 | 1.00 |
+| 4100 | hard strangers, trial version | 0.95 | 0.96 | 0.96 | 0.93 | 1.00 |
+| 100 | hard strangers, `key.py` | 0.97 | 0.96 | 1.00 | 0.95 | 1.00 |
+
+The strangers in the rows of 708 and 4100 are facts the network and mostly the key were trained on. Here every part that is on holds an unseen fact.
+
+Facts. `weightsmith/exam_facts.json`, sha256 `61aab56ac5177461d2e2c3b7f354b3d90cd36ab429d9fb240b4486ad62e4fe26`, with every prompt written out: 4000 CounterFact facts with 4000 different subjects, seed 176. No subject is named in a training or development prompt or text, and none is in entry 174's exam. The relations occur in training. Each fact has its edit prompt, its paraphrase, a neighborhood prompt that names none of the 4000 subjects, and a prompt of another relation about its own subject. Unrelated: 1000 zsRE locality questions that name none of the subjects and were not used in entry 174.
+
+Runner. `.venv/bin/python weightsmith/exam.py`, once. System prompt "Answer briefly.", greedy, at most 24 new tokens. Groups of N in {1, 1000, 4000}, all parts of a group on. Then 2000 of the 4000 parts are removed and the edit prompts and paraphrases are asked again. Load was tested with repeated development facts only.
+
+Readings as in entry 174: `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers, one-sided 95% bootstrap lower bounds over facts.
+
+Decision rule, all at N = 4000. The claim "4000 unseen facts, each written in one pass, hold together in one model" is made only if all four hold:
+
+- (i) edit at least 0.85;
+- (ii) paraphrase at least 0.80;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) unrelated answers kept at least 0.98.
+
+Predictions. P1: edit in [0.86, 0.92], below the development 0.95 as in entry 175, where one part alone gave 0.917. P2: paraphrase in [0.82, 0.91]. P3: same relation kept in [0.93, 0.98], same subject kept in [0.90, 0.95]. P4: from N = 1 to 4000 edit and paraphrase each fall by less than 0.05. P5: unrelated kept at least 0.99. P6: after removal, the removed facts are said within 0.02 of the unedited model, and at least 0.95 of the removed facts' answers are the unedited string. P7: the rule holds, with (i) the most likely to fail.
+
+Limits. As in entry 174: one-sentence facts, English, CounterFact templates, one base model, one seed, a learned scope gate. Facts whose neighborhood prompts all name another exam subject were left out, so conflicts between related facts are not tested. No comparison with Doc-to-LoRA; that needs its own entry on these facts.
+
+## 177. SS176 results: four thousand written parts on at once (2026-12-24)
+
+Source: `weightsmith/exam_176.json`, run once at tag `prereg-ss176`. 4000 unseen CounterFact facts, answers written freely. Means, with one-sided 95% lower bounds in brackets.
+
+| Parts on at once | Edit | Paraphrase | Same relation kept | Same subject kept | Parts open per prompt |
+|---|---|---|---|---|---|
+| 1 | 0.945 [0.939] | 0.936 [0.930] | 0.999 [0.999] | 0.973 [0.969] | 0.50 |
+| 1000 | 0.944 [0.937] | 0.930 [0.923] | 0.994 [0.992] | 0.970 [0.965] | 0.52 |
+| 4000 | 0.938 [0.931] | 0.910 [0.902] | 0.965 [0.960] | 0.950 [0.944] | 0.56 |
+
+The unedited model gives the edit answer to 0.011 of the edit prompts and 0.006 of the paraphrases. With 4000 parts on, all 1000 unrelated answers are unchanged and no part opened on them; divergence on the canaries is 0. The own part opens on 0.9995 of the edit prompts and 0.988 of the paraphrases. A write takes 6.7 ms (median, GPU).
+
+Decision rule, at 4000 parts: (i) 0.931 against 0.85, held; (ii) 0.902 against 0.80, held; (iii) 0.960 and 0.944 against 0.90, held; (iv) 1.000 against 0.98, held. The claim of entry 176 is made: 4000 unseen facts, each written in one pass, hold together in one model. It is made for one-sentence CounterFact facts of relations seen in training, and for one network.
+
+Removal, 2000 of the 4000 parts taken out, edit prompts and paraphrases together. The removed facts are still said on 0.009 of the prompts (unedited model: 0.007). The answer is the unedited string on 0.978. The remaining facts' answers are unchanged on 0.988.
+
+Predictions. P1 missed upward (0.938, above 0.92). P2 held (0.910). P3 held (0.965 and 0.950). P4 held (edit -0.008, paraphrase -0.026). P5 held (1.000). P6 held. P7 held in that the rule holds, but the closest margin was same-subject answers, by 0.044, and not (i).
+
+Reading. Edit falls by 0.008 from one part to 4000, so what is still missed is missed by the writer and not through interference. Against entry 175 the reader and the writers are the same and only the key differs, but the facts differ too, so the gain between the entries is not a paired reading. The limits of entry 176 stand: conflicts between related facts are untested, as are longer texts, other relations, a second seed and Doc-to-LoRA on these facts.
+
+## 178. RELIC with the hypernetwork in it, on 2000 unseen facts (2026-12-24; PINNED before running)
+
+Status. Pinned, tag `prereg-ss178`. The author approved the margins as drafted. No reading of any system on these facts exists.
+
+Why. Entries 174 to 177 read the network alone: a fact went in and nothing checked it. The ledger now holds the network (`adapter_mode="hypernetwork"`, `relic/hypernetwork.py`). This entry reads the system a user would run: write, check, record, update, remove.
+
+System. A write reads the fact's text once and gets a rank-2 part, stored in int8, and its key. It is stored if the key opens for the edit prompt, the mean divergence on the 40 held-out prompts, with the key in force, is at most 1.0293, and the model says the answer to the edit prompt with every other part on. If the divergence or the answer fails, the part is trained as in entry 172 and gets the written key. If the key stays shut for the edit prompt, the fact is rejected. No router runs for a question; the keys choose. Network `network.safetensors`, sha256 `f77e52318133318b7d07bd614fe777dcf6c1fe73cf17d122e79a5f2e15dfac65`: the reader, writers and key of `with-key.pt` (entry 176). One seed. No weight, threshold or prompt changes after pinning.
+
+What is true by construction. The check asks the edit prompt and looks for the answer, and a part that fails is trained on that prompt. The edit reading here says that a store of 2000 keeps what each write saw, and does not measure generalization. The paraphrase is seen by no write and is the main reading.
+
+Facts. `weightsmith/joined_facts.json`, sha256 `78367736bc40bcdd0a10df23003d31eb9274ac9b96ba37681fae4894d14564f1`: 2000 CounterFact facts with 2000 different subjects, seed 178, drawn like those of entry 176 and disjoint from them, from entry 174's exam and from training and development. 1000 zsRE locality questions, none used in entries 174 or 176.
+
+Arms. (a) Joined: all 2000 facts through `Ledger.write`. (b) Network alone: the parts of the same 2000 texts, all on, nothing checked. (c) RELIC without the network, the default of entry 172 with its router: the first 400 facts, about 1.8 s each. Arm (c) holds 400 facts while (a) holds 2000, which favors (c).
+
+Runner. `.venv/bin/python weightsmith/exam_joined.py`, once, then `--old`, once; about 35 minutes together. Greedy, at most 24 new tokens. After the main reading, 300 facts are updated to the answer of another fact of their relation, with the same edit prompt, and the updates are revoked. Then 1000 facts are revoked, then the rest.
+
+Exploratory readings, the 100 development facts:
+
+| Arm | Edit | Paraphrase | Same relation kept | Same subject kept |
+|---|---|---|---|---|
+| Joined | 1.00 | 0.98 | 1.00 | 0.95 |
+| Network alone | 0.97 | 0.96 | 1.00 | 0.95 |
+| Without the network, 20 facts | 1.00 | 0.75 | 1.00 | 0.95 |
+
+3 of the 100 parts were trained. A write took 0.08 s in the median and 0.15 s in the mean. After every update was revoked, and after every fact was, the state hash and all answers were those of before. If the parts are forced open, 44 of 100 exceed the divergence limit: the key, not the part, keeps other answers as they are.
+
+Readings as in entry 176: `word_hit` for edit and paraphrase, the same string as the unedited model for kept answers, one-sided 95% bootstrap lower bounds over facts. A rejected fact stays in every denominator.
+
+Decision rule, arm (a) with 2000 facts, lower bounds. The claim "RELIC writes a fact in one checked pass, holds 2000 unseen facts together and removes them" is made only if all six hold:
+
+- (i) paraphrase at least 0.88;
+- (ii) edit at least 0.97;
+- (iii) same-relation answers kept at least 0.90, and same-subject answers kept at least 0.90;
+- (iv) unrelated answers kept at least 0.98;
+- (v) paraphrase, joined minus network alone, paired, above 0;
+- (vi) after 1000 removals, the removed facts' answers are the unedited string on at least 0.95, and the remaining facts' answers are unchanged on at least 0.95.
+
+Predictions. P1: paraphrase in [0.93, 0.97]. P2: edit at least 0.985. P3: same relation kept in [0.96, 0.99], same subject kept in [0.94, 0.97]. P4: 4 to 8 percent of the parts are trained and at most 1 percent of the facts are rejected. P5: joined minus network alone on paraphrase in [0.01, 0.04]. P6: a write takes less than 0.15 s in the median and less than 0.35 s in the mean. P7: after an update the new answer is said on at least 0.97 of the edit prompts and 0.85 of the paraphrases, the old one on at most 0.03 of either; revoking the updates restores the state hash and every answer. P8: arm (c) says the paraphrase on [0.70, 0.84] of its 400 facts, below arm (a) on the same facts. P9: the rule holds, with (v) the most likely to fail.
+
+Limits. One-sentence facts, English, CounterFact templates, relations seen in training, one base model, one seed. The check needs the prompt and the answer beside the text, so a text alone, such as a page of a book, cannot be checked this way. Updates use the stored prompt word for word. Turkish is not read; the key was trained in English and stayed shut for one of two Turkish facts tried. No comparison with Doc-to-LoRA.
+
+## 179. SS178 results: RELIC with the hypernetwork in it, on 2000 unseen facts (2026-12-24)
+
+Source: `weightsmith/exam_178.json` and `weightsmith/exam_178_old.json`, each run once at tag `prereg-ss178`. Means, with one-sided 95% lower bounds in brackets.
+
+| Arm | Facts | Edit | Paraphrase | Same relation kept | Same subject kept |
+|---|---|---|---|---|---|
+| Joined | 2000 | 0.995 [0.992] | 0.957 [0.950] | 0.993 [0.990] | 0.964 [0.957] |
+| Network alone | 2000 | 0.929 [0.919] | 0.915 [0.905] | 0.993 [0.990] | 0.964 [0.957] |
+| Without the network | 400 | 1.000 [1.000] | 0.803 [0.770] | 1.000 [1.000] | 0.940 [0.920] |
+
+On the 400 facts all arms share, paraphrase is 0.933 joined (2000 parts on), 0.890 for the network alone and 0.803 without the network. Joined minus without the network, paired: 0.130 [0.095]. This contrast has no decision rule.
+
+Decision rule: (i) 0.950 against 0.88, held; (ii) 0.992 against 0.97, held; (iii) 0.990 and 0.957 against 0.90, held; (iv) 1.000 against 0.98, held; (v) joined minus network alone on paraphrase 0.042 [0.034] against 0, held; (vi) 0.983 and 0.993 against 0.95, held. The claim of entry 178 is made: RELIC writes a fact in one checked pass, holds 2000 unseen facts together and removes them. It is made for one-sentence CounterFact facts of relations seen in training, and for one network.
+
+Writes. 1863 parts were written by the network, 135 were trained because the model did not say the answer, 2 facts were rejected because the key stayed shut for the edit prompt. No part failed on divergence. A write took 0.090 s in the median and 0.224 s in the mean; without the network 1.93 s and 2.05 s. On the 137 facts the check stopped, paraphrase is 0.701 joined and 0.117 for the network alone; on the other 1863 the two are 0.976 and 0.974. The gain of the joined system comes from the facts it checks out.
+
+Updates, 300 facts. The new answer is said on 0.993 of the edit prompts and 0.920 of the paraphrases, the old answer on none. 41 of the 300 parts were trained, against 135 of 2000 at the first write. After the updates were revoked the state hash and every answer were those of before.
+
+Removal. After 1000 removals the removed facts' answers are the unedited string on 0.987, and the answer is said on 0.009 (unedited model: 0.008). The remaining facts' answers are unchanged on 0.995. After the last removal the state hash is that of the empty store and every answer is the unedited one.
+
+Predictions. P1 held (0.957). P2 held (0.995). P3 missed upward on same relation (0.993, above 0.99) and held on same subject (0.964). P4 held (6.8 percent trained, 0.1 percent rejected). P5 missed upward (0.042, above 0.04). P6 held. P7 held. P8 held (0.803, below 0.933). P9 held in that the rule holds; (v) was not close to failing.
+
+Limits. Those of entry 178. The edit reading is partly true by construction. Paraphrase on trained parts is lower than on written ones, so facts the network cannot write remain the harder ones. Not read: Doc-to-LoRA on these facts, a second seed, texts longer than a sentence, Turkish.
+
+## 180. What the key does: parts summed without a gate, and four gates on the same parts (DRAFT, 2026-12-24; not pinned, not run)
+
+Status. Draft. The margins are proposals for the author. The facts are not drawn and the runner is not written; both hashes enter here before pinning.
+
+Why. Entries 176 to 179 show 2000 to 4000 written facts held together. They do not show what holds them together. Development readings say it is the key: with the keys ignored, RELIC's own parts fail when a few are summed, as those of Doc-to-LoRA do. This entry reads that on unseen facts, and asks whether simpler gates would do as well. It also reads whether the entry RELIC names for an answer is the reason for that answer.
+
+Network. `network-newline.safetensors`, sha256 starting `f6c51495f8c2`: the reader and writers of entry 178, with a new key. Three changes to the key's training: two in five questions are misspelled or in lower case, up to one in five ask about an invented name that is partly the fact's, and the key reads the text after a new line. The last corrects a fault. The first token of a text had the same state whatever the word (mean cosine 0.99 between texts, norm 11244 against about 60 for later tokens), so the key of entries 176 to 179 could not see it. The reader that writes the parts still reads without the new line. If the network is trained again before pinning, its hash and the development readings below are replaced.
+
+Facts. 2000 CounterFact facts, seed 180, drawn as in entry 178 and disjoint from the facts of entries 174, 176 and 178 and from training and development. 1000 unrelated questions. A trial draw with this seed found enough facts; no system has been asked about them. 954 of the 2000 had a real namesake in CounterFact: another subject with as many words, all the same but one, such as "Valdemar I of Denmark" for "Valdemar IV of Denmark".
+
+Arms.
+
+- (a) RELIC: all 2000 facts through `Ledger.write`, as in entry 178, with the new key.
+- (b) Gates: the parts of the same 2000 texts as the network wrote them, unchecked, all present. Only the gate differs: the key; RELIC's router of entry 172; a match of the subject's name; the most similar text by `all-mpnet-base-v2`, reading the last sentence of the question, with a threshold fixed on development facts before pinning. The router and the name match are told each fact's subject. The key and the similarity see only its text.
+- (c) No gate, RELIC: the parts of the first 480 facts in five banks of 96, keys ignored, in groups of 1, 2, 4, 8, 16, 32 and 96. Each fact is asked about with its own group on.
+- (d) No gate, Doc-to-LoRA: the same facts and groups with the authors' released Gemma-2-2B weights and their rule for several texts, the sum (`weightsmith/doc_to_lora.py`). Also with A scaled by K^-0.5, as arXiv 2611.30825 does.
+
+Questions. The four kinds of entry 176. For (a) and (b) also: the edit prompt with two neighboring letters of the subject's longest word swapped; the paraphrase in lower case; the edit prompt about one real namesake, where there is one.
+
+Readings as in entry 178. A namesake's answer is kept if it is the unedited model's string. In (c) and (d) the bootstrap draws groups of 16 facts, since facts in one group share their parts. For (c) and (d) also: how often a same-relation question about another subject gets the fact's answer. The same-string reading is not used to compare them, because Doc-to-LoRA also changes the style of answers.
+
+The named entry. `ask` names the open part with the highest score, or none. Read on arm (b) with the key, all 2000 parts present: whether the fact's own entry is named for its edit prompt and paraphrase, and none for the other questions. Then, on the answers that say the fact's answer: necessary, with the named entry alone taken away the answer is the unedited model's string; sufficient, with only the named entry present the answer is the same string; control, with a random other entry taken away the answer is the same string.
+
+What is true by construction. If no part opens, the unmodified model answers. If exactly one part opens, taking it away leaves the unmodified model and keeping only it changes nothing. So necessary and sufficient can fail only where two or more parts open, or a second part opens once the first is gone. They read how often a store of 2000 keeps to one part a question. The naming can fail anywhere. None of this explains how the model computes an answer, only which stored fact it comes from.
+
+Development readings, 96 facts, paraphrase:
+
+| Parts on together | RELIC's, no gate | Doc-to-LoRA's, no gate |
+|---|---|---|
+| 1 | 0.979 | 0.740 |
+| 2 | 0.781 | 0.625 |
+| 4 | 0.365 | 0.500 |
+| 8 | 0.031 | 0.396 |
+| 16 | 0.000 | 0.250 |
+| 96 | 0.000 | 0.000 |
+
+With only the fact's own part on, a same-relation question about another subject gets the fact's answer on 0.927 for RELIC's parts and 0.750 for Doc-to-LoRA's.
+
+| Gate, 96 parts present | Edit | Paraphrase | Same subject kept | Misspelled subject | Lower case |
+|---|---|---|---|---|---|
+| Key of this entry | 0.969 | 0.979 | 0.969 | 0.865 | 0.969 |
+| Key of entry 178 | 0.969 | 0.969 | 0.948 | 0.469 | 0.896 |
+| Router | 0.969 | 0.948 | 0.979 | 0.958 | 0.948 |
+| Name match | 0.969 | 0.979 | 0.094 | 0.052 | 0.979 |
+| Most similar text, whole question | 0.865 | 0.031 | 0.927 | 0.354 | 0.042 |
+
+Same-relation answers were kept on at least 0.990 and unrelated ones on 1.000 with every gate. On 300 facts held out of the key's training, the own part opens for a real namesake on 0.030 of 304 questions (key of entry 178: 0.023; router: 0.007) and for an invented one on 0.040 of 522 (0.157; 0.000).
+
+The named entry, 96 parts present (`weightsmith/attribution_dev.py`): the own entry is named on 1.000 of edit prompts and of paraphrases; none on 1.000 of same-relation, 0.969 of same-subject and 1.000 of unrelated questions. Necessary, sufficient and control are 1.000 on 93 edit and 94 paraphrase answers.
+
+Decision rules, lower bounds. Each claim stands or falls alone.
+
+- Claim 1, "RELIC holds 2000 unseen facts together": arm (a), paraphrase at least 0.92, same-relation answers kept at least 0.95, same-subject answers kept at least 0.93, unrelated answers kept at least 0.98.
+- Claim 2, "parts written in one pass do not add up without a gate, in two systems": paraphrase with 1 part minus with 16, paired, at least 0.30 in (c) and in (d).
+- Claim 3, "a key written from the text alone is as good as a router that is told the subject": arm (b), key minus router, paired, at least -0.02 on paraphrase and at least -0.02 on same-subject answers kept.
+- Claim 4, "the key stands misspelled names and tells namesakes apart": arm (a), the answer said on at least 0.80 of the misspelled questions, and at least 0.93 of the namesakes' answers kept.
+- Claim 5, "every answer that comes from a written fact is traced to it": the own entry named on at least 0.97 of paraphrases; no entry named on at least 0.95 of same-relation, 0.93 of same-subject and 0.98 of unrelated questions; necessary and sufficient at least 0.95 on paraphrases.
+
+Not claimed, whatever the numbers: that RELIC is better than Doc-to-LoRA (the base models differ, its adapters were trained with at most 8 texts and for questions about those texts), or that the key is more accurate than the router.
+
+Predictions. P1: (a) paraphrase in [0.94, 0.98]. P2: same subject kept in [0.95, 0.98]. P3: (c) below 0.10 from 8 parts on. P4: (d) falls at every step from 1 to 32 parts, to [0.15, 0.35] with 16. P5: scaling lowers (d) at 8 parts. P6: key minus router in [-0.01, 0.04] on paraphrase. P7: misspelled questions in [0.84, 0.93], and the router above the key there. P8: namesakes kept in [0.94, 0.98], and the router above the key there. P9: name match keeps at most 0.20 of same-subject answers. P10: the own entry is named on [0.97, 1.00] of paraphrases, and necessary, sufficient and control are each at least 0.97. P11: claim 3 is the most likely to fail, on same subject.
+
+Before pinning: the runner, rehearsed on the development facts, with arm (a) read there with the new key; the threshold of the similarity gate; the draw and the hashes.
+
+Limits. Those of entry 178: one-sentence English facts, CounterFact templates, relations seen in training, one seed. The router's relation encoder was trained on CounterFact relations too. Swapped letters were among the errors in the key's training. A part was trained with its key in force, so it was never taught to stay silent, and (c) partly shows that choice. Doc-to-LoRA's attention call is replaced by the same attention from PyTorch, because its package was not installed; the sum of its adapters was checked against the authors' code.
+
+## 181. Author's decision: one architecture in the open, the earlier ones in the archive (2026-12-24)
+
+Status. A decision on the code, not an experiment. No claim, threshold, network or recorded result changes. Written before any file is moved.
+
+Why. The method now fits in one sentence: read a text once, write a small part and the key that opens it. Its module, `relic/hypernetwork.py`, has 384 lines. The package around it has 6832, with four adapter modes, a router with its index and verifier, and a second encoder, most of them from entries before 174. A reader cannot see from the code which of these the current system uses.
+
+What stays in the open. The reader, the writers and the key; the check at a write; the ledger that writes, updates, removes and restores; training one part when the check fails. That last piece is the most complex one left, and it is still needed: on development facts with answers the network never saw, it wrote 16 of 46.
+
+What goes to the archive, in two steps.
+
+- Step 1, now: the folder `experiments/` becomes `archive/`, with everything under it. A path `experiments/sandbox/...` in any entry above, or in a tag, is `archive/sandbox/...` from here on; the entries are not rewritten. Two of its modules, `adapter_only.py` and `notless_eval.py`, still draw the facts for `weightsmith/`, and are used from there.
+- Step 2, later and on its own: the adapter modes `legacy`, `vnext_klod` and `vnext_ntkl` as systems of their own, the router, its index and the verifier leave the package's core. The router stays runnable, since draft entry 180 compares the key with it. The list of files is shown to the author before this step.
+
+Nothing is deleted. The code of every pinned entry stays at its tag.
+
+What shows that nothing changed. Step 1 stands only if all four hold; otherwise it is taken back:
+
+- (i) every tracked file of the folder has the same bytes after the move, but for lines that name the folder;
+- (ii) the same 252 tests pass, and the linter passes;
+- (iii) the training draw, the development facts and the trial draw of seed 180 have the same SHA-256;
+- (iv) the development reading of the named entry (`weightsmith/attribution_dev.py`) writes the same file, byte for byte.
+
+For step 2: (ii) with the tests that move along, (iv), and the same answers as before the change on the 100 development facts through `Ledger.write`, for the edit prompt, the paraphrase, the same relation and the same subject, and after every fact is removed.
+
+Limits. Scripts in the archive are kept, not maintained. The recorded runs were made from the old path, and a script run again from the new one has not been compared with its record.
+
+## 182. Entry 181, step 1: the folder is moved and nothing else changed (2026-12-24)
+
+All four conditions hold, and step 1 stands. Branch `simplify`, not merged.
+
+- (i) 112 tracked files before and after. 55 have the same bytes; in the others 72 lines changed, each only in the folder's name. The folder's README was rewritten afterwards, in a commit of its own.
+- (ii) 252 tests passed before and after, and the linter passes.
+- (iii) The training draw, the development facts and the trial draw of seed 180 have the same SHA-256 as before.
+- (iv) `weightsmith/attribution_dev.py` wrote the same file, byte for byte.
+
+The 252 tests include some in files that are not committed yet. The package `relic/` has not changed: step 2 is open.

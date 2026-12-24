@@ -4,7 +4,7 @@
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/relic-logo-dark.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/relic-logo-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/relic-dark.gif">
-  <img src="assets/relic-light.gif" width="478" alt="RELIC logo, animated. A single thread draws a speech bubble and runs on to spell relic, and an amber piece completes the sentence in the bubble. When the piece slides out, the bubble bursts and the thread winds into a tangled ball. When it slides back in, the thread forms the word and the bubble again.">
+  <img src="assets/relic-light.gif" width="478" alt="RELIC logo, animated. A single thread draws a speech bubble and runs on to spell relic, and a solid piece completes the sentence in the bubble. When the piece slides out, the bubble bursts and the thread falls into a tangle. When it slides back in, the thread forms the word and the bubble again.">
 </picture>
 
 [![ci](https://github.com/kaelvalen/relic/actions/workflows/ci.yml/badge.svg)](https://github.com/kaelvalen/relic/actions/workflows/ci.yml)

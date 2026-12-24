@@ -4581,3 +4581,21 @@ The retrained network is `network-answers.safetensors` (many answers, misspellin
 Reading. The part has the fact and the key does not let the question in. The key saw only unfinished sentences in training. The retrained key is stricter than the exam's; which of its changes did that was not read. The last row says why the parts cannot simply be left on: they say their answer to a question about somebody else as well. The router before the network reached 0.552 of BMIKE's English questions (entry 156), on another set of facts and not as a paired reading, so on questions the present system is likely behind it.
 
 Limits. 96 facts, one seed, automatic scoring. Draft entry 180 calls the key as good as the router; that was read on familiar wordings only, and the draft has to say so or read questions as well before it is pinned.
+
+## 185. Development trial: a fact written at the subject's name; dropped (2026-12-24)
+
+Not pinned. No network is trained: one vector per name is fitted to the written sentences and added at the name's last token after layer 14. The idea was that the model would then understand the question by itself, and that a text could become a table of names. Writing at the subject's token is not new (ROME); the question was whether one vector holds what a text says about a name.
+
+One fact per name, the 96 BMIKE facts of entry 184 (`weightsmith/subject_write_dev.py`): 0.896 of the questions answered, 0.667 with the text in the prompt, 0.156 of the Turkish questions; when asked for a year the fact's answer is said on 0.312.
+
+Several facts per name (`weightsmith/paragraph_dev.py`; 24 invented names, each fact asked with a question the fit never saw). Rule, set before the run: at 5 and at 10 facts, at least 80 percent of what the paragraph in the prompt reaches.
+
+| Facts in the vector | Sentence | Question | Paragraph in the prompt, question | Ratio |
+|---|---|---|---|---|
+| 2 | 1.000 | 0.583 | 0.979 | 0.60 |
+| 5 | 1.000 | 0.417 | 0.992 | 0.42 |
+| 10 | 1.000 | 0.217 | 0.988 | 0.22 |
+
+The rule fails and the idea is dropped. The vector holds ten facts, since every sentence is completed; it does not hold them in a form that a question reaches. The errors are rarely another fact of the same name (7 of 240 at ten facts), mostly something invented. The first trial, with one fact on a real person, had looked better than the idea is.
+
+Limits. One layer, one way to fit, 60 steps, invented names, one seed, templates written by hand.

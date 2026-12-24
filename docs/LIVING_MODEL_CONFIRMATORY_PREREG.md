@@ -4681,3 +4681,16 @@ The ratio is 0.787 (0.69 to 0.89 when the texts are drawn again), against 0.727 
 Before the run the script was tried on 16 paragraphs of entry 187: the sentence questions alone and unsifted gave 0.688 against 0.729 for the old asking on eight of them, the form above 0.486 against 0.457 on the other eight (questions the bare model misses).
 
 Limits. Those of entry 187; the store and its gate were not read.
+
+## 190. Development reading: Doc-to-LoRA on the paragraphs of entry 189 (2026-12-24)
+
+Not pinned, no rule. Is 0.787 of the prompt much or little? Doc-to-LoRA (arXiv 2602.15902) with its released Gemma-2-2B weights read the same 43 paragraphs and was asked the same 241 questions, each paragraph with its own adapter on (`weightsmith/doc_to_lora_text_dev.py`). The base models differ, so each system is read against its own text in the prompt, on the 202 questions that both bare models miss:
+
+| System | Text in the prompt | Own part | Ratio | A write | Trained beforehand |
+|---|---|---|---|---|---|
+| Doc-to-LoRA, Gemma-2-2B | 0.728 | 0.609 | 0.84 | 0.09 s | a network for this base model, on SQuAD's training half among other sets |
+| Entry 189, Qwen2.5-1.5B | 0.693 | 0.550 | 0.79 | 13 s | nothing |
+
+The difference in ratio is not certain (-0.20 to 0.10 for ours minus theirs when the texts are drawn again). Doc-to-LoRA is a little ahead here and writes far faster; the solved part gets near it without a trained network. On its own misses (213) Doc-to-LoRA has a ratio of 0.82, so it would have passed the rule of entry 189 only narrowly.
+
+Limits. Those of entry 187; the system prompt and the scoring are ours; the paragraphs are from SQuAD's dev half, which their code lists as test data. Nothing is said here about many texts at once: summed adapters fell apart there in an earlier development reading (`weightsmith/doc_to_lora_dev.json`), and our store was not read on these paragraphs.

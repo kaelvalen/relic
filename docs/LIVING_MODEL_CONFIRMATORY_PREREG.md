@@ -4344,9 +4344,9 @@ Predictions. P1 missed upward (0.938, above 0.92). P2 held (0.910). P3 held (0.9
 
 Reading. Edit falls by 0.008 from one part to 4000, so what is still missed is missed by the writer and not through interference. Against entry 175 the reader and the writers are the same and only the key differs, but the facts differ too, so the gain between the entries is not a paired reading. The limits of entry 176 stand: conflicts between related facts are untested, as are longer texts, other relations, a second seed and Doc-to-LoRA on these facts.
 
-## 178. RELIC with the hypernetwork in it, on 2000 unseen facts (DRAFT, 2026-12-24; not pinned, not run)
+## 178. RELIC with the hypernetwork in it, on 2000 unseen facts (2026-12-24; PINNED before running)
 
-Status. Draft. The margins below are proposals for the author. No reading of any system on these facts exists.
+Status. Pinned, tag `prereg-ss178`. The author approved the margins as drafted. No reading of any system on these facts exists.
 
 Why. Entries 174 to 177 read the network alone: a fact went in and nothing checked it. The ledger now holds the network (`adapter_mode="hypernetwork"`, `relic/hypernetwork.py`). This entry reads the system a user would run: write, check, record, update, remove.
 

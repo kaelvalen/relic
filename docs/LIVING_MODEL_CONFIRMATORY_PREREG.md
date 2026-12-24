@@ -4225,6 +4225,40 @@ Legacy preservation. `LEGACY_PROMPTS`, `KAPPA = 0.968`, and `adapter_mode="legac
 
 Open work (planned follow-up for the CounterFact paraphrase gap). Closing the `-0.085` CounterFact paraphrase cost remains an explicit open item. In development (`cf_paraphrase_study.json`, `n=50`), replacing the 3 default rewrites with 5 syntactically varied rewrites (`synrw`) lifted forced paraphrase from `0.86` to `0.90` at 144 KB. A future pre-registered study will test `synrw` on top of the promoted E172 recipe on a new disjoint fresh draw (`seed != 136, 170, 175`), with its prospective prediction explicitly discounted for the `~0.11` dev-to-fresh gap observed in E168–E170 (predicting `~0.80–0.84` routed fresh rather than `0.90`).
 
+## 173. Answer type as a router check, on top of the hybrid router (DRAFT, 2026-12-22; not pinned, no confirmatory run)
+
+Status. A draft. The numbers below are exploratory: they were read on question sets that earlier entries had already opened, and the check was designed after seeing which relations the labelled leaks come from. The author sets the margins marked TODO(author) and pins the entry before any run on fresh questions.
+
+Why. The hybrid router (`HybridTwoStageRouter`, `hybrid_router_eval.json`, 2026-12-19) repairs question forms and Turkish but failed the rule of entry 164: CounterFact paraphrase -0.009 (lower -0.016 against -0.01), E142 AUROC 0.630 against 0.685, and near-relation questions of E137 routed 0.739 against 0.201. Of the 38 labelled leaks of E142, 25 are stored continents (P30) and 10 are stored places of formation (P740). The relation text masks the subject and leaves out the answer, so the key "X is in" (Europe) opens for "What country is X located in?".
+
+Tried first and closed. Relation competition: accept only if the stored key beats the other relations of a fixed bank (1785 Wikidata properties with the question templates of entry 77). At about 0.21 of E137 near questions routed it raised CounterFact paraphrase from 0.912 to 0.979, but English BMIKE questions stayed at 0.466 against 0.511 for a plain threshold, other-relation cloze routing rose from 0.039 to 0.085, and Turkish was worse than a plain threshold. A linear model over these signals did not transfer between relation folds. These readings came from scratch scripts that are not kept.
+
+The check. `confirm/answer_type.py`. If a question names a place or language type (country, continent, city, region, language; English and Turkish patterns) and the stored answer is confidently of another type, the route is vetoed. The answer is typed by its nearest exemplars in frozen all-mpnet-base-v2, with continents as a closed list; when the two best types are within 0.03 it abstains and nothing is vetoed. City and region are not told apart. On 86 answers of the development facts it abstains on 7 and types 72 of the other 79 as their relation says.
+
+Exploratory readings (`answer_type_{near,labels,en,tr}.json`; each fact alone in its store; samples of 200 for BMIKE and CounterFact, seed 173). `relenc` is RouterV7 with `RELATION_TAU`; it equals the default `lang_split` in English and not in Turkish.
+
+| Reading | relenc | relenc + type | hybrid | hybrid + type |
+|---|---|---|---|---|
+| E142 leaks routed (of 38) | 17 | 5 | 36 | 4 |
+| E142 legitimate answers routed (of 58) | 33 | 32 | 58 | 57 |
+| E137 near-relation questions routed (n = 199, unlabelled) | 0.201 | 0.156 | 0.739 | 0.518 |
+| E137 uniform questions routed (n = 198) | 0.010 | 0.005 | 0.051 | 0.046 |
+| BMIKE English questions, own fact | 0.540 | 0.540 | 0.985 | 0.985 |
+| BMIKE Turkish questions, own fact, Turkish alias | 0.010 | 0.010 | 0.850 | 0.850 |
+| BMIKE English, other relation | 0.015 | 0.015 | 0.055 | 0.055 |
+| BMIKE Turkish, other relation | 0.000 | 0.000 | 0.075 | 0.070 |
+| CounterFact paraphrase | 0.915 | 0.915 | 0.900 | 0.900 |
+
+Reading. The check removes most labelled leaks at almost no cost. The working target of 0.20 on E137 near questions was missed (0.518). That reading counts legitimate answers as leaks (58 of the 96 labelled items are legitimate), and what is left is mostly developer against manufacturer, country of origin against place of formation, and pairs of language relations. Without labels it is unknown how many of these are wrong answers.
+
+Limits. Leaks between relations with one answer type are untouched: capital against largest city, native against official language, developer against manufacturer. The check sees only types that the question names, so "Where" and "Who" questions pass. The E142 items were chosen among questions the older routers routed, so they understate the leaks that only the hybrid opens. Single-fact stores cannot show competition between entries.
+
+Confirmation (proposed). Fresh facts disjoint by subject from every earlier draw, with natural near and uniform questions written by the generator of entry 85, and the author's blind labels on a sample of the questions any arm routes, drawn before rates are read. Arms: `lang_split` (default), `lang_split` + type, hybrid, hybrid + type; the thresholds above stay as they are. Full stores, MMLU and ARC included.
+
+Decision rule (draft). Hybrid + type replaces the default iff (i) its labelled leak rate over natural questions is at most the default's plus TODO(author); (ii) CounterFact and zsRE paraphrase routing minus the default have one-sided 95% lower bounds of at least TODO(author) (entry 164 used -0.01, which the hybrid missed at -0.016); (iii) MMLU and ARC routed is 0 of 1000; (iv) English question recall gains at least 0.15 and Turkish at least 0.30 (lower bounds). If only (i) or (ii) fails, `lang_split` + type is read under (i) to (iii) alone.
+
+Predictions. TODO(author).
+
 ## 174. Parts written by a hypernetwork, many on at once (2026-12-24; PINNED before running)
 
 Status. Pinned, tag `prereg-ss174`. The author approved the margins below as drafted. No reading of this network on the facts below exists.

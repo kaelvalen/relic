@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import inspect
 import json
 import math
 import random
@@ -48,6 +49,8 @@ sys.path[:0] = [
     *(str(WEIGHTSMITH / d) for d in ("core", "importers")),
 ]
 
+from relic.hypernetwork import Key, Reader, Writer  # noqa: E402
+
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 SYSTEM = "Answer briefly."
 SLUG = "relic-hypernetwork"
@@ -64,80 +67,24 @@ FIRST_POOL = 1000  # entry 151; the unseen facts follow these in its draw
 BATCH = 12  # two of each kind of prompt
 KINDS = ("edit", "paraphrase", "teach", "same_subject", "same_relation", "unrelated")
 
-READER = '''class Reader(nn.Module):
-    """Learned queries read the text's token states; padding is masked. Out: one flat summary."""
 
-    def __init__(self, dim: int, width: int, latents: int, heads: int = 4):
-        super().__init__()
-        self.heads = heads
-        self.queries = nn.Parameter(torch.randn(latents, width) * 0.02)
-        self.norm = nn.LayerNorm(dim)
-        self.k = nn.Linear(dim, width)
-        self.v = nn.Linear(dim, width)
-        self.norm2 = nn.LayerNorm(width)
-        self.mlp = nn.Sequential(nn.Linear(width, 4 * width), nn.GELU(), nn.Linear(4 * width, width))
-        self.norm3 = nn.LayerNorm(width)
-
-    def forward(self, text, mask):
-        B, S, _ = text.shape
-        L, W = self.queries.shape
-        h = self.norm(text.float())
-        q = self.queries.expand(B, L, W).view(B, L, self.heads, -1).transpose(1, 2)
-        k = self.k(h).view(B, S, self.heads, -1).transpose(1, 2)
-        v = self.v(h).view(B, S, self.heads, -1).transpose(1, 2)
-        z = F.scaled_dot_product_attention(q.to(v.dtype), k, v, attn_mask=mask.bool()[:, None, None, :])
-        z = z.transpose(1, 2).reshape(B, L, W)
-        z = z + self.mlp(self.norm2(z))
-        return self.norm3(z).reshape(B, L * W)
-
+def node_code(module, shapes: str) -> str:
+    """The source of a module of relic.hypernetwork as a Weightsmith node."""
+    shapes = f"""
     @staticmethod
     def infer_shape(inputs):
-        return {"out": [inputs["text"][0], SUMMARY]}
-'''.replace("SUMMARY", str(LATENTS * WIDTH))
+        return {shapes}
+"""
+    return inspect.getsource(module) + shapes
 
-KEY = '''class Key(nn.Module):
-    """The text writes one key per token and how much each matters; a prompt opens the part if its tokens match them.
 
-    A soft minimum over the text's tokens: a prompt that shares the relation but not the subject stays out.
-    fits[i, j]: prompt i against the part of text j, above 0 it opens. Trained by key.py, only used here.
-    """
+READER = node_code(Reader, f'{{"out": [inputs["text"][0], {LATENTS * WIDTH}]}}')
 
-    def __init__(self, dim: int, width: int, skip: int):
-        super().__init__()
-        self.norm_text, self.norm_prompt = nn.LayerNorm(dim), nn.LayerNorm(dim)
-        self.text, self.prompt = nn.Linear(dim, width), nn.Linear(dim, width)
-        self.matters = nn.Linear(dim, 1)
-        self.scale, self.bias = nn.Parameter(torch.tensor(10.0)), nn.Parameter(torch.tensor(-6.0))
-        self.strict = nn.Parameter(torch.tensor(5.0))
-        self.skip = skip  # the chat's first tokens, the same in every prompt
-
-    def write(self, text, mask):
-        h = self.norm_text(text.float())
-        return F.normalize(self.text(h), dim=-1), self.matters(h)[..., 0].masked_fill(mask == 0, -1e9).softmax(-1)
-
-    def ask(self, prompt, last):
-        at = torch.arange(prompt.shape[1], device=prompt.device)
-        q = F.normalize(self.prompt(self.norm_prompt(prompt.float())), dim=-1)
-        return q * ((at >= self.skip) & (at <= last[:, None]))[..., None]
-
-    def pool(self, match, matters):
-        return self.scale * -torch.logsumexp((matters + 1e-9).log() - self.strict * match, -1) / self.strict + self.bias
-
-    def score(self, key, matters, prompt, last):
-        q, out = self.ask(prompt, last), []
-        for k, w in zip(key.split(128), matters.split(128)):  # thousands of parts would not fit at once
-            out.append(self.pool(torch.einsum("nsd,ftd->nfts", q, k).amax(-1), w))
-        return torch.cat(out, 1)
-
-    def forward(self, text, mask, prompt, at):
-        with torch.no_grad(), torch.autocast("cuda" if text.is_cuda else "cpu", enabled=False):
-            return self.score(*self.write(text, mask), prompt, at[:, 0])
-
-    @staticmethod
-    def infer_shape(inputs):
-        b = inputs["text"][0]
-        return {"out": [b, b]}
-'''
+KEY = node_code(
+    # in training only its opinion is used; key.py trains it
+    Key,
+    '{"out": [inputs["text"][0], inputs["text"][0]]}',
+)
 
 COMPANY = '''class Company(nn.Module):
     """Each prompt's own summary first, then those of other texts in the batch; the last column says which count.
@@ -167,35 +114,10 @@ COMPANY = '''class Company(nn.Module):
         return {"out": [inputs["z"][0], PLACES, SUMMARY]}
 '''.replace("PLACES", str(PLACES)).replace("SUMMARY", str(LATENTS * WIDTH + 1))
 
-WRITER = '''class Writer(nn.Module):
-    """Summary -> A and B of one layer's low-rank part. B starts at zero: at step 0 nothing changes."""
-
-    outputs = ("a", "b")
-
-    def __init__(self, summary: int, neck: int, d_in: int, d_out: int, rank: int):
-        super().__init__()
-        self.d_in, self.rank = d_in, rank
-        self.neck = nn.Linear(summary, neck)
-        self.head_a = nn.Linear(neck, rank * d_in)
-        self.head_b = nn.Linear(neck, d_out * rank)
-        nn.init.normal_(self.head_a.weight, std=1e-3)
-        nn.init.uniform_(self.head_a.bias, -(d_in ** -0.5), d_in ** -0.5)
-        nn.init.zeros_(self.head_b.weight)
-        nn.init.zeros_(self.head_b.bias)
-
-    def forward(self, z):
-        z, on = z[..., :-1], z[..., -1:]
-        h = F.gelu(self.neck(z))
-        a = self.head_a(h).unflatten(-1, (self.rank, self.d_in))
-        b = (self.head_b(h) * on).unflatten(-1, (-1, self.rank))
-        # parts that are on together add up: one part of their joint rank
-        return {"a": a.flatten(1, 2), "b": b.transpose(1, 2).flatten(2)}
-
-    @staticmethod
-    def infer_shape(inputs):
-        b = inputs["z"][0]
-        return {"a": [b, RANK, 8960], "b": [b, 1536, RANK]}
-'''.replace("RANK", str(PLACES * RANK))
+WRITER = node_code(
+    Writer,
+    f'{{"a": [inputs["z"][0], {PLACES * RANK}, 8960], "b": [inputs["z"][0], 1536, {PLACES * RANK}]}}',
+)
 
 HYPER_MLP = '''class HyperMLP(nn.Module):
     """The frozen SwiGLU MLP; the first half of the batch gets + 2·B·A·h on down_proj, the second does not."""
@@ -842,6 +764,39 @@ def start_path() -> Path:
     unseen facts at any rate from 1e-4 to 1e-3.
     """
     return STORE / "weights" / SLUG / "with-key.pt"
+
+
+def save_network(state: dict, path: Path) -> None:
+    """The trained modules alone, 80 MB, as relic.hypernetwork.Parts loads them."""
+    from safetensors.torch import save_file
+
+    own = {k: v for k, v in state.items() if k.startswith(("reader.", "key."))}
+    for i in range(LAST - FIRST):
+        old = f"hyper.{i}.write."
+        own |= {
+            f"writers.{i}.{k[len(old) :]}": v
+            for k, v in state.items()
+            if k.startswith(old)
+        }
+    shape = dict(
+        model=MODEL,
+        system=SYSTEM,
+        read=READ,
+        first=FIRST,
+        last=LAST,
+        rank=RANK,
+        latents=LATENTS,
+        width=WIDTH,
+        neck=NECK,
+        key_width=KEY_WIDTH,
+        skip=SKIP,
+    )
+    own = {k: v.float().contiguous().clone() for k, v in own.items()}
+    save_file(own, path, {"shape": json.dumps(shape)})
+
+
+def network_path() -> Path:
+    return start_path().with_name("network.safetensors")
 
 
 def order_path() -> Path:

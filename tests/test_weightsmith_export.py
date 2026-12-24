@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("torch")
+pytest.importorskip("transformers")
+
 PATH = Path(__file__).resolve().parents[1] / "weightsmith/export.py"
 spec = importlib.util.spec_from_file_location("weightsmith_export", PATH)
 export = importlib.util.module_from_spec(spec)
@@ -76,3 +79,25 @@ def test_key_reads_only_the_question_and_wants_every_token():
     even, one_missing = torch.tensor([[0.7] * 4, [0.9, 0.9, 0.9, 0.1]])
     weights = torch.full((4,), 0.25)
     assert key.pool(even, weights) > key.pool(one_missing, weights)
+
+
+def test_the_graph_trains_the_modules_that_relic_serves():
+    import torch
+
+    from relic import hypernetwork
+
+    scope = {"torch": torch, "nn": torch.nn, "F": torch.nn.functional}
+    exec(export.READER + export.KEY + export.WRITER, scope)
+    text, mask = torch.randn(3, 5, 16), torch.ones(3, 5)
+    out = []
+    for reader in (scope["Reader"], hypernetwork.Reader):
+        torch.manual_seed(0)
+        out.append(reader(16, 8, 2)(text, mask))
+    assert torch.equal(*out)
+    shape = {"text": ["B", 20, 1536], "z": ["C", 4, 2049]}
+    assert scope["Reader"].infer_shape(shape) == {"out": ["B", 2048]}
+    assert scope["Key"].infer_shape(shape) == {"out": ["B", "B"]}
+    assert scope["Writer"].infer_shape(shape) == {
+        "a": ["C", 8, 8960],
+        "b": ["C", 1536, 8],
+    }

@@ -5,7 +5,7 @@
 Each prompt learns against the 32 training texts it confuses most, not random ones: with random
 strangers and hundreds of parts on, nearly every paraphrase opened a stranger's part. 300
 training facts are held out to read the result. Writes export.start_path(): the key together
-with the reader and writers of joint-3000.pt.
+with the reader and writers of joint-3000.pt, and export.network_path(), those alone.
 """
 
 import math
@@ -118,6 +118,7 @@ def main() -> None:
     full |= {k: v for k, v in network.items() if not k.startswith("key.")}
     full |= {f"key.{k}": v.detach().cpu() for k, v in key.state_dict().items()}
     torch.save({k: v.clone() for k, v in full.items()}, export.start_path())
+    export.save_network(full, export.network_path())
 
 
 if __name__ == "__main__":

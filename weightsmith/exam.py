@@ -1,10 +1,12 @@
-"""Entry 174: many parts of the hypernetwork on at once, the model writing its answers itself.
+"""Entry 176: thousands of written parts on at once, the model writing its answers itself.
 
+    .venv/bin/python weightsmith/exam.py --draw  # exam_facts.json, once
     .venv/bin/python weightsmith/exam.py --dev   # the 100 facts used during development
-    .venv/bin/python weightsmith/exam.py         # pinned.json, once, after the entry is pinned
+    .venv/bin/python weightsmith/exam.py         # exam_facts.json, once, after the entry is pinned
 
 Runs on the Hugging Face model with hooks, as RELIC serves, not on the Weightsmith graph. The
-reader, key and writers are the code of export.py with the trained weights.
+reader, key and writers are the code of export.py with the trained weights. Entry 174's exam is
+this file at tag prereg-ss174b.
 """
 
 import argparse
@@ -12,6 +14,7 @@ import hashlib
 import json
 import math
 import random
+import re
 import time
 
 import export  # noqa: F401  puts relic and the confirm scripts on the path
@@ -23,9 +26,9 @@ from relic.ledger import HELDOUT_CANARIES
 from relic.metrics import sym_kl, word_hit
 from relic.model import load_model
 
-NETWORK = export.STORE / "weights" / export.SLUG / "joint-3000.pt"
-SHA256 = "5d01f3168df55e0680a5121dfc2e0edab1c1c7774811be1828e0f943b575033b"
-SEED, NEW_TOKENS = 174, 24
+NETWORK = export.start_path()
+SHA256 = "473d82097c15452ec9f575822815a69674efc0952c7417fee27397bbbebcddf0"
+SEED, NEW_TOKENS, BATCH, FACTS = 176, 24, 96, 4000
 LAYERS = range(export.FIRST, export.LAST)
 
 
@@ -53,9 +56,7 @@ class Parts:
         self.reader = trained(
             scope["Reader"](dim, export.WIDTH, export.LATENTS), "reader."
         )
-        self.key = trained(
-            scope["Key"](dim, export.KEY_WIDTH, export.STRANGERS), "key."
-        )
+        self.key = trained(scope["Key"](dim, export.KEY_WIDTH, export.SKIP), "key.")
         self.writers = [
             trained(
                 scope["Writer"](
@@ -156,9 +157,9 @@ class Parts:
     def answer(self, prompts, member=None):
         """Answers, and which parts opened. member[i, f]: may part f open for prompt i; None: no parts."""
         texts, opened = [], []
-        for i in range(0, len(prompts), 48):
-            enc = self.encode(prompts[i : i + 48])
-            self.member = None if member is None else member[i : i + 48].cuda()
+        for i in range(0, len(prompts), BATCH):
+            enc = self.encode(prompts[i : i + BATCH])
+            self.member = None if member is None else member[i : i + BATCH].cuda()
             out = self.model.generate(
                 **enc, max_new_tokens=NEW_TOKENS, do_sample=False
             )[:, enc["input_ids"].shape[1] :]
@@ -181,50 +182,75 @@ class Parts:
         return float(np.mean([sym_kl(x, y) for x, y in zip(*logits)]))
 
 
-def facts_of(dev: bool):
-    """Facts with their four prompts, and the unrelated questions."""
-    from adapter_only import CONFIRM
-    from notless_eval import fresh170_facts, fresh175_facts
-
-    if dev:
-        facts, records, questions = export.draw()
-        cut = slice(export.FIRST_POOL, export.FIRST_POOL + export.UNSEEN)
-        pairs = list(zip(facts[cut], records[cut]))
-        subjects = {f["subject"] for f in facts}
-        unrelated = [q for q, s in questions if s not in subjects]
-        unrelated = random.Random(SEED).sample(unrelated, 100)
-    else:
-        pinned = json.loads((export.HERE / "pinned.json").read_text())["facts"]
-        sets = {}
-        for name, get in (("fresh170", fresh170_facts), ("fresh175", fresh175_facts)):
-            facts, records, _ = get("counterfact")
-            sets |= {(name, f["id"]): (f, r) for f, r in zip(facts, records)}
-        pairs = [sets[p["set"], p["id"]] for p in pinned]
-        assert [f["subject"] for f, _ in pairs] == [p["subject"] for p in pinned]
-        zsre = json.loads((CONFIRM / "raw/zsre.json").read_text())
-        by_src = {r["src"].strip(): r for r in zsre}
-        unrelated = [by_src[f["probe"]]["loc"] for f in fresh175_facts("zsre")[0]]
+def with_prompts(pairs) -> list[dict]:
+    """The four prompts of each fact. Other subjects' prompts name none of these facts' subjects."""
     rng = random.Random(SEED)
     rng.shuffle(pairs)
+    subjects = [f["subject"] for f, _ in pairs]
     facts = []
     for f, r in pairs:
         mine = r["requested_rewrite"]
         assert mine["subject"] == f["subject"]
-        others = [
-            o["requested_rewrite"]["prompt"]
-            for _, o in pairs
-            if o["requested_rewrite"]["relation_id"] != mine["relation_id"]
-        ]
+        near = list(r["neighborhood_prompts"])
+        rng.shuffle(near)
+        near = next((q for q in near if not any(s in q for s in subjects)), None)
+        if near is None:
+            continue
+        other = mine
+        while other["relation_id"] == mine["relation_id"]:
+            other = rng.choice(pairs)[1]["requested_rewrite"]
         facts.append(
             {
                 **{k: f[k] for k in ("subject", "answer", "teach")},
                 "edit": f["probe"],
                 "paraphrase": f["paraphrase"],
-                "same_relation": rng.choice(r["neighborhood_prompts"]),
-                "same_subject": rng.choice(others).format(f["subject"]),
+                "same_relation": near,
+                "same_subject": other["prompt"].format(f["subject"]),
             }
         )
-    return facts, unrelated
+    return facts
+
+
+def draw() -> dict:
+    """Facts whose subject no training or development prompt or text names, nor entry 174's exam asked."""
+    from adapter_only import CONFIRM, draw_facts
+    from notless_eval import fresh170_facts, fresh175_facts
+
+    used = {f["subject"] for f in export.draw()[0]}
+    for get in (fresh170_facts, fresh175_facts):
+        used |= {f["subject"] for d in ("counterfact", "zsre") for f in get(d)[0]}
+    sets, records, _ = draw_facts(2 * FACTS, seed=SEED, exclude=used)
+    lines = (export.HERE / "prompts.jsonl").read_text().splitlines()
+    seen = "\n".join(f"{r['prompt']}\n{r['text']}" for r in map(json.loads, lines))
+
+    def named(subject):
+        whole = rf"(?<!\w){re.escape(subject)}(?!\w)"
+        return subject in seen and re.search(whole, seen) is not None
+
+    pairs = [(f, r) for f, r in zip(sets["cf"], records) if not named(f["subject"])]
+    facts = with_prompts(pairs[: FACTS + FACTS // 4])[:FACTS]
+    assert len(facts) == FACTS == len({f["subject"] for f in facts})
+    zsre = json.loads((CONFIRM / "raw/zsre.json").read_text())
+    by_src = {r["src"].strip(): r["loc"] for r in zsre}
+    asked = {by_src[f["probe"]] for f in fresh175_facts("zsre")[0]}
+    rest = sorted({r["loc"] for r in zsre} - asked)
+    random.Random(SEED).shuffle(rest)
+    subjects = [f["subject"] for f in facts]
+    rest = [q for q in rest if not any(s.lower() in q.lower() for s in subjects)]
+    return {"facts": facts, "unrelated": rest[:1000]}
+
+
+def facts_of(dev: bool):
+    """Facts with their four prompts, and the unrelated questions."""
+    if not dev:
+        drawn = json.loads((export.HERE / "exam_facts.json").read_text())
+        return drawn["facts"], drawn["unrelated"]
+    facts, records, questions = export.draw()
+    cut = slice(export.FIRST_POOL, export.FIRST_POOL + export.UNSEEN)
+    subjects = {f["subject"] for f in facts}
+    unrelated = [q for q, s in questions if s not in subjects]
+    unrelated = random.Random(SEED).sample(unrelated, 100)
+    return with_prompts(list(zip(facts[cut], records[cut]))), unrelated
 
 
 KINDS = ("edit", "paraphrase", "same_relation", "same_subject")
@@ -249,8 +275,14 @@ def reading(values) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dev", action="store_true")
-    dev = ap.parse_args().dev
-    dest = export.HERE / ("exam_dev.json" if dev else "exam.json")
+    ap.add_argument("--draw", action="store_true")
+    a = ap.parse_args()
+    dev = a.dev
+    if a.draw:
+        with open(export.HERE / "exam_facts.json", "x") as f:
+            json.dump(draw(), f, ensure_ascii=False, indent=0)
+        return
+    dest = export.HERE / ("exam_176_dev.json" if dev else "exam_176.json")
     assert dev or not dest.exists(), f"{dest} exists: the exam runs once"
     digest = hashlib.sha256(NETWORK.read_bytes()).hexdigest()
     assert digest == SHA256, digest
@@ -283,7 +315,13 @@ def main() -> None:
         "on": {},
     }
     answers = {"base": base}
-    for size in (1, 100) if dev else (1, 100, 354, 708):
+
+    def save():  # after every condition: a stopped run leaves what it read
+        dest.write_text(
+            json.dumps(result | {"answers": answers}, ensure_ascii=False, indent=0)
+        )
+
+    for size in (1, 100) if dev else (1, 1000, FACTS):
         group = torch.arange(n) // size
         member = group[owner][:, None] == group[None]
         texts, opened = parts.answer(asked, member)
@@ -304,6 +342,7 @@ def main() -> None:
             for g in range(min(8, int(group.max()) + 1))
         ]
         result["on"][size] = row
+        save()
         print(size, json.dumps(row), flush=True)
 
     everything = torch.ones(len(unrelated), n, dtype=torch.bool)
@@ -324,23 +363,25 @@ def main() -> None:
         "removed_back_to_base": reading(
             [t == b for t, b, g in zip(texts, base, out) if g]
         ),
+        "removed_still_said": {
+            name: reading(
+                [word_hit(t[j], facts[j % n]["answer"]) for j in range(2 * n) if out[j]]
+            )
+            for name, t in (("after", texts), ("unedited", base))
+        },
         "remaining_unchanged": reading(
             [t == f for t, f, g in zip(texts, full, out) if not g]
         ),
     }
     answers["after_removal"] = texts
-    r = result["on"][100]
+    r = result["on"][n]
     result["rule"] = {
         "i": r["edit"]["lower"] >= 0.85,
-        "ii": r["paraphrase"]["lower"] >= 0.70,
+        "ii": r["paraphrase"]["lower"] >= 0.80,
         "iii": min(r["same_relation"]["lower"], r["same_subject"]["lower"]) >= 0.90,
         "iv": result["unrelated"]["lower"] >= 0.98,
     }
-    dest.write_text(
-        json.dumps(
-            result | {"rows": facts, "answers": answers}, ensure_ascii=False, indent=1
-        )
-    )
+    save()
     print(json.dumps({k: v for k, v in result.items() if k != "on"}, indent=1))
 
 

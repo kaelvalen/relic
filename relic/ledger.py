@@ -1389,7 +1389,7 @@ class Ledger:
         self._forget()
 
     def _rebuild_router(self) -> None:
-        if self.router_mode == "vnext":
+        if self.router_mode == "vnext" or self.parts is not None:
             return
         self._router = None
         _ = self.router

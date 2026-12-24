@@ -4820,3 +4820,18 @@ Exam B, 354 facts of `fresh175`:
 Two layers minus the 28-layer system on paraphrase: 0.079 [0.045]; minus the trained 6-layer system: 0.164 [0.124].
 
 Limits. All these facts had been read before with other systems. One-sentence English CounterFact facts, familiar relations, mostly familiar answers. The earlier systems are not compared here on zsRE, real paragraphs or wrong routes.
+
+## 194. Development reading: the network on two layers, the fallback on six; written before the run (2026-12-25)
+
+Not pinned; this entry and the option `--mixed` of `weightsmith/progress_dev.py` were committed before the runs. Entry 193 found the network a little better on two layers and the trained fallback worse. Here each keeps its better place: the network writes layers 20 and 21, a part that has to be trained goes to 20 to 25.
+
+The serving code had to change (`relic/hypernetwork.py`): a stored part is served on the layers it has, not on those the network writes, and a part that reaches below the key's layer is an error. With the six-layer network all 1976 answers of the development run of entry 178 are those of before the change.
+
+Read are exam A (2000 facts) and exam B (354 facts) of entry 193. Rule, both must hold in exam A:
+
+1. the rule of entry 178, all six conditions;
+2. paraphrase of the whole system, this one minus RELIC with six layers (entry 179), paired: one-sided 95 percent lower bound above -0.01.
+
+If both hold, this is proposed as the default, and the author decides. If not, six layers stay.
+
+Expected: both hold; paraphrase near 0.960; 116 parts trained, as in entry 193, since the fallback does not decide who needs it; a stored part of 56 KB in the mean. The facts are those of entry 193, and the design was chosen after seeing them, so this shows that the parts fit together, not a new claim about unseen facts.

@@ -1,9 +1,10 @@
-"""Development reading of entry 193: the two-layer network in the exams of the earlier systems.
+"""Development readings of entries 193 and 194: the two-layer network in the earlier exams.
 
     .venv/bin/python weightsmith/progress_dev.py exam [--dev]   # the 2000 facts of entry 178
     .venv/bin/python weightsmith/progress_dev.py fresh          # the CounterFact facts of entry 169
+    .venv/bin/python weightsmith/progress_dev.py exam --mixed [--dev]  # entry 194
 
-The trained fallback goes to the same two layers: a part is served only on the network's layers.
+In entry 193 the trained fallback goes to the same two layers; with --mixed it keeps its six.
 """
 
 import hashlib
@@ -36,9 +37,9 @@ def use(path: Path, layers: range) -> None:
     relic.store.LAYERS = layers
 
 
-def the_exam(dev: bool) -> None:
-    use(SMALL, range(20, 22))
-    dest = export.HERE / f"progress_dev_exam{'_try' * dev}.json"
+def the_exam(dev: bool, mixed: bool) -> None:
+    use(SMALL, range(20, 26) if mixed else range(20, 22))
+    dest = export.HERE / f"progress_dev_exam{'_mixed' * mixed}{'_try' * dev}.json"
     assert dev or not dest.exists(), f"{dest} exists"
     if dev:
         facts, unrelated = exam.facts_of(True)
@@ -78,6 +79,7 @@ def fresh() -> None:
     for name, path, layers in (
         ("RELIC, 6 layers", export.network_path(), range(20, 26)),
         ("RELIC, 2 layers", SMALL, range(20, 22)),
+        ("RELIC, 2 layers, trained on 6", SMALL, range(20, 26)),
     ):
         relic.store.LAYERS = layers
         ledger = Ledger.default(network=path, device="cpu")
@@ -97,17 +99,17 @@ def fresh() -> None:
             h = [word_hit(t, f["answer"]) for t, f in zip(texts[i * n :][:n], facts)]
             hit[name, k] = np.array(h, float)
         out[name] = {k: exam.reading(hit[name, k]) for k in readings}
-    out["2 layers minus"] = {
-        name: {
-            k: exam.reading(hit["RELIC, 2 layers", k] - hit[name, k]) for k in readings
-        }
-        for name in said
-        if name != "RELIC, 2 layers"
+    out["the last minus"] = {
+        old: {k: exam.reading(hit[name, k] - hit[old, k]) for k in readings}
+        for old in list(said)[:-1]
     }
     print(json.dumps(out, indent=1))
-    dest = export.HERE / "progress_dev_fresh.json"
+    dest = export.HERE / "progress_dev_fresh_mixed.json"
     dest.write_text(json.dumps(out | {"answers": said}, ensure_ascii=False, indent=0))
 
 
 if __name__ == "__main__":
-    fresh() if sys.argv[1] == "fresh" else the_exam("--dev" in sys.argv)
+    if sys.argv[1] == "fresh":
+        fresh()
+    else:
+        the_exam("--dev" in sys.argv, "--mixed" in sys.argv)

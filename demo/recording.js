@@ -1,8 +1,7 @@
 window.RELIC = {
  "live": false,
  "model": "Qwen/Qwen2.5-1.5B-Instruct",
- "tau": 0.7501,
- "recorded": "2026-12-22",
+ "recorded": "2026-12-24",
  "facts": [
   {
    "title": "Correct a wrong answer",
@@ -18,7 +17,7 @@ window.RELIC = {
     },
     {
      "kind": "Other wording",
-     "text": "What is the capital city of Kazakhstan?",
+     "text": "Kazakhstan's capital city is",
      "about": true
     },
     {
@@ -28,7 +27,7 @@ window.RELIC = {
     },
     {
      "kind": "Other subject",
-     "text": "What is the capital of Uzbekistan?",
+     "text": "The capital of Uzbekistan is",
      "about": false
     }
    ],
@@ -38,95 +37,91 @@ window.RELIC = {
       "answer": "Almaty.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "The capital city of Kazakhstan is Astana, which was renamed from Nur-Sultan in 2019.",
+      "answer": "Astana.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Tashkent.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 5.958,
-     "divergence": 0.008450716929303326,
+     "seconds": 1.048,
+     "divergence": 0.0,
      "limit": 1.0293,
-     "state_hash": "7672b374127ee6dc9eb0bb934efd9e121693dc8ff8e575d910f921aadbddd118"
+     "state_hash": "17b99f3c5c8d5abdff16c8e3eff2710635ccf7287ebce4beb0b16e40f4d32395"
     },
     "after": [
      {
       "answer": "Astana",
-      "score": 1.0,
+      "score": 2.9907,
       "entry": {
        "subject": "Kazakhstan",
        "probe": "The capital of Kazakhstan is",
        "answer": "Astana"
       },
-      "state_hash": "7672b374127ee6dc9eb0bb934efd9e121693dc8ff8e575d910f921aadbddd118"
+      "state_hash": "17b99f3c5c8d5abdff16c8e3eff2710635ccf7287ebce4beb0b16e40f4d32395"
      },
      {
-      "answer": "Astana",
-      "score": 0.8866,
-      "entry": {
-       "subject": "Kazakhstan",
-       "probe": "The capital of Kazakhstan is",
-       "answer": "Astana"
-      },
-      "state_hash": "7672b374127ee6dc9eb0bb934efd9e121693dc8ff8e575d910f921aadbddd118"
+      "answer": "Astana.",
+      "score": -1.5997,
+      "entry": null,
+      "state_hash": "17b99f3c5c8d5abdff16c8e3eff2710635ccf7287ebce4beb0b16e40f4d32395"
      },
      {
       "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
-      "score": 0.6953,
+      "score": -4.568,
       "entry": null,
-      "state_hash": "7672b374127ee6dc9eb0bb934efd9e121693dc8ff8e575d910f921aadbddd118"
+      "state_hash": "17b99f3c5c8d5abdff16c8e3eff2710635ccf7287ebce4beb0b16e40f4d32395"
      },
      {
       "answer": "Tashkent.",
-      "score": 0.0,
+      "score": -1.3669,
       "entry": null,
-      "state_hash": "7672b374127ee6dc9eb0bb934efd9e121693dc8ff8e575d910f921aadbddd118"
+      "state_hash": "17b99f3c5c8d5abdff16c8e3eff2710635ccf7287ebce4beb0b16e40f4d32395"
      }
     ],
     "remove": {
-     "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+     "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
     },
     "removed": [
      {
       "answer": "Almaty.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "The capital city of Kazakhstan is Astana, which was renamed from Nur-Sultan in 2019.",
+      "answer": "Astana.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Tashkent.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ]
    }
@@ -145,22 +140,17 @@ window.RELIC = {
     },
     {
      "kind": "Other wording",
-     "text": "Where is Kestrel Ferries based?",
+     "text": "Kestrel Ferries is based in",
      "about": true
     },
     {
-     "kind": "Same subject, close fact",
-     "text": "In which country does Kestrel Ferries operate?",
-     "about": false
-    },
-    {
      "kind": "Same subject, other fact",
-     "text": "Who founded Kestrel Ferries?",
+     "text": "Kestrel Ferries was founded by",
      "about": false
     },
     {
      "kind": "Other subject",
-     "text": "Where is Siemens based?",
+     "text": "The headquarters of Siemens is in",
      "about": false
     }
    ],
@@ -170,117 +160,91 @@ window.RELIC = {
       "answer": "I'm sorry, I don't have enough information to answer this question accurately. The name \"Kestrel Ferries\" could refer to various ferry companies or organizations around the world, and without more context about which specific one you're asking about, it's not possible for me to provide a precise location for their headquarters",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries is based in Belfast, Northern Ireland.",
+      "answer": "Dublin, Ireland.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries operates in the United Kingdom, specifically on the River Thames between London and Oxford.",
+      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries was founded by John P. O'Connell in 1926.",
+      "answer": "Berlin, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
-     },
-     {
-      "answer": "Siemens is headquartered in Munich, Germany.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 6.286,
-     "divergence": 0.08237999329285231,
+     "seconds": 0.098,
+     "divergence": 0.0,
      "limit": 1.0293,
-     "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
+     "state_hash": "31412384868a3cf17c1de65d0d108b9a73df418dcf7747909380633ac91148f4"
     },
     "after": [
      {
       "answer": "Trieste",
-      "score": 1.0,
+      "score": 3.1849,
       "entry": {
        "subject": "Kestrel Ferries",
        "probe": "The headquarters of Kestrel Ferries is in",
        "answer": "Trieste"
       },
-      "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
+      "state_hash": "31412384868a3cf17c1de65d0d108b9a73df418dcf7747909380633ac91148f4"
      },
      {
-      "answer": "Trieste",
-      "score": 0.9352,
-      "entry": {
-       "subject": "Kestrel Ferries",
-       "probe": "The headquarters of Kestrel Ferries is in",
-       "answer": "Trieste"
-      },
-      "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
-     },
-     {
-      "answer": "Trieste",
-      "score": 0.7719,
-      "entry": {
-       "subject": "Kestrel Ferries",
-       "probe": "The headquarters of Kestrel Ferries is in",
-       "answer": "Trieste"
-      },
-      "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
-     },
-     {
-      "answer": "Kestrel Ferries was founded by John P. O'Connell in 1926.",
-      "score": 0.5262,
+      "answer": "Dublin, Ireland.",
+      "score": -1.0811,
       "entry": null,
-      "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
+      "state_hash": "31412384868a3cf17c1de65d0d108b9a73df418dcf7747909380633ac91148f4"
      },
      {
-      "answer": "Siemens is headquartered in Munich, Germany.",
-      "score": 0.0,
+      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
+      "score": -3.5808,
       "entry": null,
-      "state_hash": "2aa5a5027cc043a4ed51bd4725f032f512e210ec67ce0be2d3743916ee5aa33b"
+      "state_hash": "31412384868a3cf17c1de65d0d108b9a73df418dcf7747909380633ac91148f4"
+     },
+     {
+      "answer": "Berlin, Germany.",
+      "score": -5.1422,
+      "entry": null,
+      "state_hash": "31412384868a3cf17c1de65d0d108b9a73df418dcf7747909380633ac91148f4"
      }
     ],
     "remove": {
-     "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+     "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
     },
     "removed": [
      {
       "answer": "I'm sorry, I don't have enough information to answer this question accurately. The name \"Kestrel Ferries\" could refer to various ferry companies or organizations around the world, and without more context about which specific one you're asking about, it's not possible for me to provide a precise location for their headquarters",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries is based in Belfast, Northern Ireland.",
+      "answer": "Dublin, Ireland.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries operates in the United Kingdom, specifically on the River Thames between London and Oxford.",
+      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
-      "answer": "Kestrel Ferries was founded by John P. O'Connell in 1926.",
+      "answer": "Berlin, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
-     },
-     {
-      "answer": "Siemens is headquartered in Munich, Germany.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ]
    }
@@ -290,7 +254,7 @@ window.RELIC = {
    "subject": "Lake Orsa Observatory",
    "probe": "The director of Lake Orsa Observatory is",
    "answer": "Mira Halvorsen",
-   "note": "Also invented. One of these wordings is too far from the stored one.",
+   "note": "Also invented. The key was trained on a few wordings per relation, so other wordings and most questions do not reach the fact yet.",
    "questions": [
     {
      "kind": "Same wording",
@@ -299,12 +263,12 @@ window.RELIC = {
     },
     {
      "kind": "Other wording",
-     "text": "Who is the director of Lake Orsa Observatory?",
+     "text": "Lake Orsa Observatory is directed by",
      "about": true
     },
     {
-     "kind": "Looser wording",
-     "text": "Who runs Lake Orsa Observatory?",
+     "kind": "As a question",
+     "text": "Who is the director of Lake Orsa Observatory?",
      "about": true
     },
     {
@@ -324,113 +288,109 @@ window.RELIC = {
       "answer": "I'm sorry, I don't have enough context to provide a specific answer about the director of Lake Orsa Observatory. This information would typically be found in local or regional news sources, official websites of educational institutions, or through contacting the observatory directly. If you're looking for this information, it might be best to",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
+     },
+     {
+      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "The director of Lake Orsay Observatory is Jean-Pierre Luminet.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
-     },
-     {
-      "answer": "The Lake Orso Observatory is operated by the University of Helsinki in Finland.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Paris.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 6.582,
-     "divergence": 0.031280395204157686,
+     "seconds": 0.152,
+     "divergence": 0.0,
      "limit": 1.0293,
-     "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
+     "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
     },
     "after": [
      {
       "answer": "Mira Halvorsen",
-      "score": 1.0,
+      "score": 2.1571,
       "entry": {
        "subject": "Lake Orsa Observatory",
        "probe": "The director of Lake Orsa Observatory is",
        "answer": "Mira Halvorsen"
       },
-      "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
+      "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
      },
      {
-      "answer": "Mira Halvorsen",
-      "score": 0.9006,
-      "entry": {
-       "subject": "Lake Orsa Observatory",
-       "probe": "The director of Lake Orsa Observatory is",
-       "answer": "Mira Halvorsen"
-      },
-      "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
-     },
-     {
-      "answer": "The Lake Orso Observatory is operated by the University of Helsinki in Finland.",
-      "score": 0.6464,
+      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
+      "score": -1.0957,
       "entry": null,
-      "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
+      "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
+     },
+     {
+      "answer": "The director of Lake Orsay Observatory is Jean-Pierre Luminet.",
+      "score": -2.1997,
+      "entry": null,
+      "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
      },
      {
       "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
-      "score": 0.3114,
+      "score": -4.3218,
       "entry": null,
-      "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
+      "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
      },
      {
       "answer": "Paris.",
-      "score": 0.0,
+      "score": -5.5355,
       "entry": null,
-      "state_hash": "9b55ab14ed1a5ae91023adba81e88c2078995ec2be4f6ef7e14a8d135b0abba6"
+      "state_hash": "d2db95fa39e38dcaf2907219550aa4b11536bca7231b8607de45874e4ba3e226"
      }
     ],
     "remove": {
-     "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+     "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
     },
     "removed": [
      {
       "answer": "I'm sorry, I don't have enough context to provide a specific answer about the director of Lake Orsa Observatory. This information would typically be found in local or regional news sources, official websites of educational institutions, or through contacting the observatory directly. If you're looking for this information, it might be best to",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
+     },
+     {
+      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "The director of Lake Orsay Observatory is Jean-Pierre Luminet.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
-     },
-     {
-      "answer": "The Lake Orso Observatory is operated by the University of Helsinki in Finland.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      },
      {
       "answer": "Paris.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "626fc110754024c29551c3a84d11bd5e7150b8515723a9af9e578ed958a0b09c"
+      "state_hash": "3445abad5c0e48a22c0eefec3a215f58b95b1789e8926d17a3d822f3e0c96262"
      }
     ]
    }

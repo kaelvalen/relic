@@ -7,9 +7,9 @@
     "note": "The model gets this one wrong when asked this way.",
     "questions": [
       { "kind": "Same wording", "text": "The capital of Kazakhstan is", "about": true },
-      { "kind": "Other wording", "text": "What is the capital city of Kazakhstan?", "about": true },
+      { "kind": "Other wording", "text": "Kazakhstan's capital city is", "about": true },
       { "kind": "Same subject, other fact", "text": "What is the largest city of Kazakhstan?", "about": false },
-      { "kind": "Other subject", "text": "What is the capital of Uzbekistan?", "about": false }
+      { "kind": "Other subject", "text": "The capital of Uzbekistan is", "about": false }
     ]
   },
   {
@@ -20,10 +20,9 @@
     "note": "We invented this company, so the model cannot know it.",
     "questions": [
       { "kind": "Same wording", "text": "The headquarters of Kestrel Ferries is in", "about": true },
-      { "kind": "Other wording", "text": "Where is Kestrel Ferries based?", "about": true },
-      { "kind": "Same subject, close fact", "text": "In which country does Kestrel Ferries operate?", "about": false },
-      { "kind": "Same subject, other fact", "text": "Who founded Kestrel Ferries?", "about": false },
-      { "kind": "Other subject", "text": "Where is Siemens based?", "about": false }
+      { "kind": "Other wording", "text": "Kestrel Ferries is based in", "about": true },
+      { "kind": "Same subject, other fact", "text": "Kestrel Ferries was founded by", "about": false },
+      { "kind": "Other subject", "text": "The headquarters of Siemens is in", "about": false }
     ]
   },
   {
@@ -31,11 +30,11 @@
     "subject": "Lake Orsa Observatory",
     "probe": "The director of Lake Orsa Observatory is",
     "answer": "Mira Halvorsen",
-    "note": "Also invented. One of these wordings is too far from the stored one.",
+    "note": "Also invented. The key was trained on a few wordings per relation, so other wordings and most questions do not reach the fact yet.",
     "questions": [
       { "kind": "Same wording", "text": "The director of Lake Orsa Observatory is", "about": true },
-      { "kind": "Other wording", "text": "Who is the director of Lake Orsa Observatory?", "about": true },
-      { "kind": "Looser wording", "text": "Who runs Lake Orsa Observatory?", "about": true },
+      { "kind": "Other wording", "text": "Lake Orsa Observatory is directed by", "about": true },
+      { "kind": "As a question", "text": "Who is the director of Lake Orsa Observatory?", "about": true },
       { "kind": "Same subject, other fact", "text": "When was Lake Orsa Observatory founded?", "about": false },
       { "kind": "Other subject", "text": "What is the capital of France?", "about": false }
     ]

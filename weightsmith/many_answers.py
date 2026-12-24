@@ -27,7 +27,6 @@ from new_answers_dev import SAME
 
 from relic.model import load_model
 
-START = export.network_path().with_name("network-newline.safetensors")
 K = 12  # tokens of a reply that are learned
 HELD_NAMES, ASKED = 200, 192
 ASK = ("probe", "paraphrase")
@@ -121,11 +120,11 @@ class Copy(torch.nn.Module):
 
 
 class Trainer:
-    def __init__(self, tok, model, more=None):
+    def __init__(self, tok, model, start, more=None):
         from safetensors import safe_open
 
         self.tok, self.model = tok, model.requires_grad_(False).eval()
-        with safe_open(START, "pt") as f:
+        with safe_open(start, "pt") as f:
             self.meta, self.state = f.metadata(), {k: f.get_tensor(k) for k in f.keys()}
         shape = json.loads(self.meta["shape"])
         dim, hidden = model.config.hidden_size, model.config.intermediate_size
@@ -237,6 +236,26 @@ class Stop(Exception):
     """Ends a forward pass at the layer the reader sees."""
 
 
+def further_rows(facts, held: bool, rng, some: list) -> list:
+    """(text, question, reply) one step beyond the fact: `some` of questions.json, any subject."""
+    from questions import THROUGH
+
+    of_kind = defaultdict(list)
+    for f in facts:
+        if f["relation"] in THROUGH:
+            of_kind[THROUGH[f["relation"]][0]].append(f)
+    rows = []
+    for q in some:
+        if q["held"] == held and of_kind[q["kind"]]:
+            f = rng.choice(of_kind[q["kind"]])
+            named = rng.choice(THROUGH[f["relation"]][1]).format(f["subject"])
+            ask = q["ask"].format(named)
+            rows.append(
+                (f"{f.get('probe') or f['edit']} {q['object']}", ask, q["reply"])
+            )
+    return rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("ripple", type=Path)
@@ -249,7 +268,10 @@ def main() -> None:
     ap.add_argument("--mix", action="store_true", help="half of the names made of two")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--until", type=int, help="stop here, to go on with --resume")
+    ap.add_argument("--start", default="newline", help="the network to go on from")
+    ap.add_argument("--further", action="store_true", help="half on questions.json")
     a = ap.parse_args()
+    begin = export.network_path().with_name(f"network-{a.start}.safetensors")
     tok, model = load_model(export.MODEL)
     facts = export.draw()[0]
     old = export.FIRST_POOL + export.UNSEEN
@@ -279,15 +301,44 @@ def main() -> None:
                 (f"{f['edit']} {t}", f[q], t) for f, t in zip(asked, answers)
             ]
 
+    if a.further:
+        more = json.loads((export.HERE / "questions.json").read_text())
+        rng = random.Random(8)
+        for name, held in (
+            ("one step, asked in training", False),
+            ("one step, new question", True),
+        ):
+            some = [q for q in more["further"] if q["held"] == held]
+            some = rng.sample(some, min(ASKED, len(some)))
+            sets[name] = further_rows(asked, held, rng, some)
+        by_subject = defaultdict(list)
+        for q in more["others"]:
+            by_subject[q["subject"]].append(q)
+        # the last subjects lend no such question to training
+        kept = [f for f in facts[-ASKED:] if f["subject"] in by_subject]
+        apart = {f["subject"] for f in kept}
+        sets["to be kept"] = [
+            (f["teach"], q["ask"], q["reply"])
+            for f in kept
+            for q in by_subject[f["subject"]][:1]
+        ]
+        facts = [f for f in facts if f["subject"] not in apart]
+        print({k: len(v) for k, v in sets.items()})
+        # every kind and question equally often, not every object
+        kinds = defaultdict(list)
+        for q in more["further"]:
+            if not q["held"]:
+                kinds[q["kind"], q["ask"]].append(q)
+
     torch.manual_seed(0)
     rng = random.Random(0)
-    run = Trainer(tok, model, {"wide": Wide, "copy": Copy, None: None}[a.more])
+    run = Trainer(tok, model, begin, {"wide": Wide, "copy": Copy, None: None}[a.more])
     print(sum(p.numel() for p in run.net.parameters()) / 1e6, "million weights")
     opt = torch.optim.AdamW(run.net.parameters(), a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(
         opt, a.lr, a.steps, pct_start=min(0.1, 100 / a.steps)
     )
-    dest, log = START.with_name(f"network-{a.name}.safetensors"), []
+    dest, log = begin.with_name(f"network-{a.name}.safetensors"), []
     state_path, first, spent = dest.with_name(f"{a.name}.state.pt"), 1, 0.0
     if a.resume:
         state = torch.load(state_path, weights_only=False)
@@ -327,6 +378,18 @@ def main() -> None:
     for step in range(first, a.steps + 1):
         rows = []
         for f in rng.sample(facts, a.batch):
+            u = rng.random()
+            if a.further and u < 0.5:
+                if u < 0.35:
+                    q = rng.choice(kinds[rng.choice(list(kinds))])
+                    rows += further_rows(facts, False, rng, [q])
+                elif f["subject"] in by_subject:
+                    q = rng.choice(by_subject[f["subject"]])
+                    pool = [f["answer"], rng.choice(pools["names"])]
+                    rows.append(
+                        (f"{f['probe']} {rng.choice(pool)}", q["ask"], q["reply"])
+                    )
+                continue
             u = rng.random()
             if u < 0.25:
                 answer = f["answer"]

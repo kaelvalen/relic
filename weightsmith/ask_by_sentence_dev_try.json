@@ -1,0 +1,831 @@
+[
+{
+"text": 0,
+"question": "How many homes had BSkyB's direct-to-home satellite service available to them in 2010?",
+"gold": [
+"10 million"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have the specific number of homes that had BSkyB's direct-to-home satellite",
+"prompt": "10 million homes.",
+"whole": "BSkyB's direct-to-home satellite service was available to 10 million homes in the UK in 20",
+"sentence": "BSkyB's direct-to-home satellite service was available to more than 25 million homes in the UK in "
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 0,
+"question": "How large was the audience BSkyB said they could reach?",
+"gold": [
+"25m",
+"25m people",
+"36% of households"
+],
+"asked": false,
+"said": {
+"bare": "BSkyB claimed to be able to reach 17 million people in the UK, but this figure has been disputed",
+"prompt": "More than 25 million people.",
+"whole": "BSkyB claimed their service could reach an audience of 10 million homes in Europe, which equates to about",
+"sentence": "BSkyB claimed that their service could reach an audience of 25 million homes in Europe, which is equivalent to"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 0,
+"question": "When did BSkyB first announce their target goal?",
+"gold": [
+"August 2004"
+],
+"asked": false,
+"said": {
+"bare": "BSkyB announced its target goal of becoming the UK's largest free-to-air television and digital terrestrial broadcaster in 2",
+"prompt": "August 2004",
+"whole": "BSkyB first announced their target goal in August 2004.",
+"sentence": "BSkyB first announced their target goal in August 2004."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 0,
+"question": "What was the target percentage of households BSkyB wanted to reach?",
+"gold": [
+"2.4m customers",
+"36%",
+"36% of households"
+],
+"asked": false,
+"said": {
+"bare": "The target percentage of households that BSkyB wanted to reach was 90%.",
+"prompt": "36%",
+"whole": "36%",
+"sentence": "36%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 0,
+"question": "What was happening to subscriber numbers in other areas of europe?",
+"gold": [
+"flattened"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I don't have any specific information about the current status or trends regarding subscriber numbers across different regions",
+"prompt": "Subscriber numbers were flattening in other areas of Europe.",
+"whole": "Subscriber numbers were also increasing in other areas of Europe, as indicated by the growth in subscriber numbers across Europe's regions.",
+"sentence": "Subscriber numbers were increasing in other areas of Europe."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 1,
+"question": "What state in Australia is the center of dairy farming?",
+"gold": [
+"Victoria"
+],
+"asked": false,
+"said": {
+"bare": "Queensland is the state in Australia where dairy farming is centered.",
+"prompt": "Victoria",
+"whole": "Victoria.",
+"sentence": "Victoria."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "How many dairy cows are there in Australia?",
+"gold": [
+"3 million"
+],
+"asked": false,
+"said": {
+"bare": "There are approximately 10 million dairy cows in Australia.",
+"prompt": "There are approximately 3 million dairy cows in Australia.",
+"whole": "6 million dairy cows exist in Australia.",
+"sentence": "60% of Australia's 3 million dairy cattle."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "What percentage of Australia's dairy cattle are found in Victoria?",
+"gold": [
+"60%"
+],
+"asked": false,
+"said": {
+"bare": "Approximately 40% of Australia's dairy cattle population is located in Victoria.",
+"prompt": "60%",
+"whole": "60%",
+"sentence": "60%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 1,
+"question": "How much of Australia's milk is produced in Victoria?",
+"gold": [
+"nearly two-thirds",
+"two-thirds"
+],
+"asked": false,
+"said": {
+"bare": "Victoria produces about 40% of Australia's milk.",
+"prompt": "Nearly two-thirds (60%) of Australia's 3 million dairy cattle are located in Victoria, which produces about ",
+"whole": "60%",
+"sentence": "60%"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 1,
+"question": "To where is most of the abalone and lobster caught in Victorian waters shipped?",
+"gold": [
+"Asia"
+],
+"asked": false,
+"said": {
+"bare": "Most of the abalone and lobster caught in Victorian waters are shipped to Japan for consumption.",
+"prompt": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia.",
+"whole": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia.",
+"sentence": "Most of the abalone and lobster caught in Victorian waters are shipped to Asia."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 2,
+"question": "What two member nations of the Holy Roman Empire received Huguenot refugees?",
+"gold": [
+"Electorate of Brandenburg and Electorate of the Palatinate",
+"the Electorate of Brandenburg and Electorate of the Palatinate"
+],
+"asked": false,
+"said": {
+"bare": "France and England.",
+"prompt": "Denmark and Sweden.",
+"whole": "England and Wales.",
+"sentence": "England, Wales"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 2,
+"question": "What general religious belief did the nations that received Huguenot refugees have in common?",
+"gold": [
+"Protestant"
+],
+"asked": false,
+"said": {
+"bare": "The nations that received Huguenot refugees generally had a more tolerant and accepting attitude towards Protestantism compared to other European",
+"prompt": "Protestantism.",
+"whole": "The nations that received Huguenot refugees had a common general religious belief of Protestantism.",
+"sentence": "The nations that received Huguenot refugees had a common Christian belief, specifically Protestantism."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 2,
+"question": "What area in modern-day Canada received Huguenot immigrants?",
+"gold": [
+"Quebec"
+],
+"asked": false,
+"said": {
+"bare": "New France, which later became the Province of Quebec and parts of Ontario, received many Huguenots as refugees during",
+"prompt": "Quebec",
+"whole": "Quebec",
+"sentence": "Quebec"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 2,
+"question": "What area in South Africa accepted Huguenot colonists?",
+"gold": [
+"Dutch Cape Colony"
+],
+"asked": false,
+"said": {
+"bare": "The Cape Colony in South Africa accepted Huguenot colonists.",
+"prompt": "Dutch Cape Colony",
+"whole": "The Dutch Cape Colony in South Africa accepted Huguenot colonists.",
+"sentence": "The Dutch Cape Colony in South Africa accepted Huguenot colonists."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 2,
+"question": "What made emigration to these colonies attractive?",
+"gold": [
+"allowed to worship freely",
+"they were accepted and allowed to worship freely"
+],
+"asked": false,
+"said": {
+"bare": "The colonies offered opportunities for land ownership, religious freedom, and economic prosperity compared to the restrictive policies of England.",
+"prompt": "The Huguenots' religious freedom and tolerance in these regions made them appealing destinations for those seeking refuge from persecution or",
+"whole": "The attractiveness of emigrating to the American colonies in the 17th and 18th centuries was due",
+"sentence": "The emigrants were attracted by the opportunity for religious freedom, economic opportunities in a new land, and the promise of political"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 3,
+"question": "What do power station steam turbines use as a cold sink in the absence of CHP?",
+"gold": [
+"surface condensers"
+],
+"asked": false,
+"said": {
+"bare": "In the absence of Combined Heat and Power (CHP), power station steam turbines typically use ambient air or water as their",
+"prompt": "Steam turbines in power stations that do not use Combined Heat and Power (CHP) systems typically rely on surface condens",
+"whole": "In the absence of combined heat and power (CHP) systems, power station steam turbines use water from oceans, rivers",
+"sentence": "In the absence of Combined Heat and Power (CHP), power station steam turbines use water from oceans, rivers, lakes"
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 3,
+"question": "What device is a dry cooling tower similar to?",
+"gold": [
+"an automobile radiator",
+"automobile radiator"
+],
+"asked": false,
+"said": {
+"bare": "A dry cooling tower is similar to an evaporative cooling tower in that both are used for heat exchange, typically in large",
+"prompt": "A dry cooling tower is similar to an automobile radiator.",
+"whole": "A dry cooling tower is similar to an evaporative (wet) cooling tower in that both systems use water for heat",
+"sentence": "A dry cooling tower is similar to an evaporative (wet) cooling tower in that it uses the rejected heat from"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 3,
+"question": "In what sort of places are dry cooling towers used?",
+"gold": [
+"locations where water is costly",
+"where water is costly"
+],
+"asked": false,
+"said": {
+"bare": "Dry cooling towers are typically used in large industrial facilities, such as power plants and data centers, where water is not available",
+"prompt": "Dry cooling towers are used in locations where water is costly.",
+"whole": "Dry cooling towers are typically used in areas where water is scarce or unavailable, such as deserts or regions with limited freshwater",
+"sentence": "Dry cooling towers are used in locations where water is costly, such as power plants that use steam turbines and require a large"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "An evaporative cooling tower is also referred to as what kind of cooling tower?",
+"gold": [
+"wet"
+],
+"asked": false,
+"said": {
+"bare": "A wet cooling tower.",
+"prompt": "Dry type cooling tower.",
+"whole": "dry type cooling tower",
+"sentence": "Evaporative cooling tower is also referred to as a wet cooling tower."
+},
+"hit": {
+"bare": true,
+"prompt": false,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 3,
+"question": "About how many cubic meters of make-up water is used by a 700-megawatt coal-fired power plant for evaporative cooling hourly?",
+"gold": [
+"3600"
+],
+"asked": false,
+"said": {
+"bare": "The amount of make-up water used by a 700-megawatt coal-fired power plant for evaporative",
+"prompt": "3600 cubic meters.",
+"whole": "3600 cubic meters.",
+"sentence": "3600 cubic meters."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "What health condition can deep sea diving cause?",
+"gold": [
+"Oxygen toxicity",
+"Oxygen toxicity to the lungs and central nervous system"
+],
+"asked": false,
+"said": {
+"bare": "Barotrauma, which is a type of injury caused by the pressure difference between the external environment and the body's",
+"prompt": "Permanent pulmonary fibrosis.",
+"whole": "Deep sea diving can cause oxygen toxicity, which can lead to pulmonary fibrosis and potentially fatal conditions like convulsions.",
+"sentence": "Deep sea diving can cause oxygen toxicity, which can lead to conditions like pulmonary fibrosis and potentially fatal seizures."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "To what can the use of prolonged breathing of oxygen at 60 kPa lead?",
+"gold": [
+"permanent pulmonary fibrosis",
+"pulmonary fibrosis"
+],
+"asked": false,
+"said": {
+"bare": "Prolonged exposure to oxygen at 60 kPa (approximately 8.5 atm) can cause hyper",
+"prompt": "Permanent pulmonary fibrosis.",
+"whole": "Prolonged breathing of oxygen at 60 kPa can lead to pulmonary fibrosis, a condition characterized by",
+"sentence": "Prolonged breathing of oxygen at 60 kPa (about 1.6 atm) can lead to"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 4,
+"question": "Pressures greater than what can lead to convulsions?",
+"gold": [
+"160 kPa",
+"160 kPa (about 1.6 atm)"
+],
+"asked": false,
+"said": {
+"bare": "Pressures greater than 120/80 mmHg can lead to convulsions.",
+"prompt": "Greater than 160 kPa (about 1.6 atm) can lead to convulsions.",
+"whole": "Pressures greater than 160 kPa (about 1.6 atmospheres) can lead to convuls",
+"sentence": "Pressures greater than 160 kPa (about 1.6 atm) can lead to convulsions"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 4,
+"question": "What is the most feared condition that divers want to avoid?",
+"gold": [
+"Acute oxygen toxicity",
+"seizures"
+],
+"asked": false,
+"said": {
+"bare": "The most feared condition that divers want to avoid is decompression sickness, also known as \"the bends.\" This occurs when",
+"prompt": "The most feared condition that divers want to avoid is acute oxygen toxicity, which can cause seizures and is normally fatal for divers",
+"whole": "The most feared condition that divers want to avoid, according to the information provided, is oxygen toxicity. This includes both acute",
+"sentence": "The most feared condition that divers want to avoid is oxygen toxicity, particularly oxygen toxicity leading to convulsions which can be"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 4,
+"question": "What physical condition can acute oxygen toxicity cause?",
+"gold": [
+"seizures"
+],
+"asked": false,
+"said": {
+"bare": "Acute oxygen toxicity can cause pulmonary edema, which is the accumulation of fluid in the lungs. This can lead to",
+"prompt": "Acute oxygen toxicity can cause seizures.",
+"whole": "Acute oxygen toxicity can cause pulmonary fibrosis, a condition that leads to scarring of the lungs and potentially severe respiratory",
+"sentence": "Acute oxygen toxicity can cause pulmonary fibrosis, a condition that leads to scarring of the lungs and potentially severe respiratory"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "Which country is not badly hit by the embargo?",
+"gold": [
+"UK",
+"the UK"
+],
+"asked": false,
+"said": {
+"bare": "The United States is not badly hit by the embargo.",
+"prompt": "The UK is not badly hit by the embargo as it was relatively unaffected.",
+"whole": "Sweden",
+"sentence": "The Netherlands is not badly hit by the embargo."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "What caused UK to have an oil crisis in its own country?",
+"gold": [
+"a series of strikes",
+"a series of strikes by coal miners and railroad workers",
+"strikes by coal miners and railroad workers"
+],
+"asked": false,
+"said": {
+"bare": "The UK experienced an oil crisis due to the 1973 OPEC embargo, which restricted oil exports from the",
+"prompt": "The UK's oil crisis was primarily due to widespread strikes by coal miners and railroad workers during the winter of 19",
+"whole": "The UK had an oil crisis due to strikes by coal miners and railroad workers over the winter of 1973",
+"sentence": "The UK's oil crisis was largely self-inflicted due to domestic policies and decisions rather than external factors. The UK government"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "When did the series of strikes happen?",
+"gold": [
+"1973–74",
+"over the winter of 1973–74",
+"the winter of 1973–74",
+"winter of 1973–74"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"prompt": "The series of strikes happened during the winter of 1973-74.",
+"whole": "The strikes happened in 1973 and 1974.",
+"sentence": "The series of strikes happened in 1973-74."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "Name one country that banned boating, driving and flying on Sundays.",
+"gold": [
+"Germany",
+"Italy",
+"Norway"
+],
+"asked": false,
+"said": {
+"bare": "The Vatican City has banned boating, driving, and flying on Sundays.",
+"prompt": "Sweden.",
+"whole": "Sweden banned boating, driving, and flying on Sundays in 1973.",
+"sentence": "The Netherlands."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 5,
+"question": "Which country rationed gasoline and heating gas?",
+"gold": [
+"Sweden"
+],
+"asked": false,
+"said": {
+"bare": "During World War II, the United States implemented a rationing system for gasoline and heating oil to conserve resources needed for military",
+"prompt": "The Netherlands rationed gasoline and heating oil.",
+"whole": "The Netherlands rationed gasoline and heating gas during the oil crisis in 1973-74.",
+"sentence": "The Netherlands rationed gasoline and heating gas."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 6,
+"question": "In what year did the Apollo 1 cabin fire occur?",
+"gold": [
+"1967"
+],
+"asked": false,
+"said": {
+"bare": "The Apollo 1 cabin fire occurred on January 27, 1967.",
+"prompt": "1967",
+"whole": "The Apollo 1 cabin fire occurred in 1967.",
+"sentence": "The Apollo 1 cabin fire occurred in 1967."
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "What type of launch was happening during the Apollo 1 incident?",
+"gold": [
+"prelaunch",
+"prelaunch test"
+],
+"asked": false,
+"said": {
+"bare": "The Apollo 1 incident, which occurred on January 27, 1967, involved a fire that",
+"prompt": "Pre-launch test",
+"whole": "Astronomical.",
+"sentence": "A rocket launch."
+},
+"hit": {
+"bare": false,
+"prompt": false,
+"whole": false,
+"sentence": false
+}
+},
+{
+"text": 6,
+"question": "What forced the cancellations of three future landings?",
+"gold": [
+"Budget cuts",
+"oxygen tank explosion"
+],
+"asked": false,
+"said": {
+"bare": "The Space Shuttle Columbia disaster in 2003 caused the cancellation of several planned missions, including those to the International",
+"prompt": "Budget cuts.",
+"whole": "The cancellation of three future landings was due to budget cuts.",
+"sentence": "Budget cuts forced the cancellations of three future landings."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "How many of the remaining launches were successful?",
+"gold": [
+"Five",
+"Five of the remaining six missions",
+"six"
+],
+"asked": false,
+"said": {
+"bare": "I'm sorry, but I need more context to answer your question accurately. Could you please provide me with the name or",
+"prompt": "Five out of the remaining six missions achieved successful landings.",
+"whole": "5 out of 6 remaining launches were successful.",
+"sentence": "Five out of six remaining launches were successful."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 6,
+"question": "What happened to Apollo 13?",
+"gold": [
+"disabled the command spacecraft's propulsion and life support",
+"oxygen tank explosion",
+"oxygen tank explosion in transit",
+"oxygen tank explosion in transit to the Moon"
+],
+"asked": false,
+"said": {
+"bare": "Apollo 13 was an American space mission that failed due to a catastrophic oxygen tank explosion during the lunar module's ascent",
+"prompt": "Apollo 13 experienced an oxygen tank explosion during its journey to the moon, disabling the command module's propulsion and life",
+"whole": "Apollo 13 was prevented from landing on the Moon by an oxygen tank explosion during its journey, and had to return",
+"sentence": "Apollo 13 was prevented from landing on the Moon by an oxygen tank explosion in transit, which disabled its propulsion and"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "The Social Chapter is a chapter of what treaty?",
+"gold": [
+"1997 Treaty of Amsterdam",
+"the 1997 Treaty of Amsterdam"
+],
+"asked": false,
+"said": {
+"bare": "The Social Chapter is a chapter of the Treaty of Rome, which established the European Economic Community (EEC) in ",
+"prompt": "The Social Chapter is a chapter of the 1997 Treaty of Amsterdam.",
+"whole": "The Social Chapter is a chapter of the Treaty of Amsterdam, which was adopted in 1997 and came into",
+"sentence": "The Social Chapter is a chapter of the 1997 Treaty of Amsterdam."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": false,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "What year was the Treaty of Amsterdam created?",
+"gold": [
+"1997"
+],
+"asked": false,
+"said": {
+"bare": "The Treaty of Amsterdam was created in 1997.",
+"prompt": "1997",
+"whole": "1997",
+"sentence": "1997"
+},
+"hit": {
+"bare": true,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "When was the basis for the Social Chapter developed?",
+"gold": [
+"1989"
+],
+"asked": false,
+"said": {
+"bare": "The Social Chapter of the Treaty of Rome, which forms part of the European Union's treaties, was developed in 1",
+"prompt": "In 1989.",
+"whole": "The basis for the Social Chapter was developed in 1989.",
+"sentence": "The basis for the Social Chapter was developed in 1989."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "How many general principles does the Social Charter declare?",
+"gold": [
+"30"
+],
+"asked": false,
+"said": {
+"bare": "The Social Charter declares 10 general principles.",
+"prompt": "The Social Charter declares 30 general principles.",
+"whole": "30 general principles.",
+"sentence": "30 general principles."
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+},
+{
+"text": 7,
+"question": "How many pieces of legislation has the Social Charter become the basis for?",
+"gold": [
+"40"
+],
+"asked": false,
+"said": {
+"bare": "The Social Charter, which is a European social charter adopted by the Council of Europe in 1961 and later",
+"prompt": "40",
+"whole": "40",
+"sentence": "40"
+},
+"hit": {
+"bare": false,
+"prompt": true,
+"whole": true,
+"sentence": true
+}
+}
+]

@@ -4694,3 +4694,20 @@ Not pinned, no rule. Is 0.787 of the prompt much or little? Doc-to-LoRA (arXiv 2
 The difference in ratio is not certain (-0.20 to 0.10 for ours minus theirs when the texts are drawn again). Doc-to-LoRA is a little ahead here and writes far faster; the solved part gets near it without a trained network. On its own misses (213) Doc-to-LoRA has a ratio of 0.82, so it would have passed the rule of entry 189 only narrowly.
 
 Limits. Those of entry 187; the system prompt and the scoring are ours; the paragraphs are from SQuAD's dev half, which their code lists as test data. Nothing is said here about many texts at once: summed adapters fell apart there in an earlier development reading (`weightsmith/doc_to_lora_dev.json`), and our store was not read on these paragraphs.
+
+## 191. Development trial: the network chooses which layers get its part; rule fixed before the run (2026-12-24)
+
+Not pinned; this entry and the reading script `weightsmith/place_dev.py` were committed before the run. The idea is the author's: a fact should be attached where it belongs, not always at the same place, and the main weights stay as they are.
+
+The network of `fast-training` gets one more module, `place`: a linear layer from the text's summary to a score for each of layers 20 to 25. Only the two best layers keep the part. In training Gumbel noise is added to the scores, so that other layers are tried, and the gradient is that of the softmax (straight-through). Everything else, the data, the losses, 3000 steps at 1e-4, is that of `fast-training`. It starts from the trained network with all scores at zero. The author built the graph by hand in Weightsmith (variant `fast-training-2`).
+
+Read are the 100 facts kept from training, once, with the network of the last step. The measure is the cross-entropy of the answer, over the sentence and its paraphrase, with the part held on, so that only the place differs. Rule, both must hold:
+
+1. Places vary: the pair chosen most often is chosen for at most 70 of the 100 facts.
+2. Choosing helps: with its own place a fact has a lower loss than with the one pair that is best for 204 training facts, and the 95 percent interval of the difference (facts drawn again) lies below zero.
+
+If it fails, nothing is tuned and trained again; this form of the idea is dropped. If it passes, the choice is opened to all layers, and then known facts are read against facts the model has never met.
+
+Expected: it fails, with the same pair for nearly all facts. Seen before the run, while trying the script on the starting network: with only layers 20 and 21 the loss on the 100 facts is 0.35, with the next best pair (21 and 25) 0.87. The starting network was trained with all six layers on and keeps most of a fact in the first two, which favours that pair from the first step. A failure therefore speaks about this start and these six layers, not about every way of choosing a place.
+
+Not measured: whether known and new facts belong in different places. All the facts here are changed facts about subjects the model may know.

@@ -154,6 +154,8 @@ class Parts:
         # Qwen's state of the first token is the same for any text, so a key written from it
         # cannot tell the first word; a newer network's key reads the text after this
         self.before_key = shape.get("before_key", "")
+        # training/train.py: the reader reads after it as well, in the same pass
+        self.before = shape.get("before", "")
         self.read, self.layers = shape["read"], range(shape["first"], shape["last"])
         dim, hidden = model.config.hidden_size, model.config.intermediate_size
         summary = shape["latents"] * shape["width"]
@@ -221,6 +223,14 @@ class Parts:
             hook.remove()
         return seen[0]
 
+    def _after(self, before: str, ids: torch.Tensor) -> torch.Tensor:
+        """The text's token states where the network reads, with `before` in front of it."""
+        if not before:
+            return self._states_at(self.read, ids)
+        first = self._ids(before)
+        h = self._states_at(self.read, torch.cat([first, ids], 1))
+        return h[:, first.shape[1] :]
+
     @torch.no_grad()
     def write(self, text: str) -> dict:
         """The record of one text: int8 rows of A and B per layer, and its key in fp16."""
@@ -229,7 +239,7 @@ class Parts:
         ids = self._ids(text)
         if ids.shape[1] == 0:
             raise ValueError("the text is empty")
-        h = self._states_at(self.read, ids)
+        h = self._after(self.before, ids)
         mask = torch.ones(ids.shape, device=h.device)
         z = self.net["reader"](h, mask)
         z = torch.cat([z, z.new_ones(1, 1)], -1)[:, None]
@@ -238,9 +248,7 @@ class Parts:
             ab = writer(z)
             delta[_name(n)] = {"A": ab["a"][0], "B": ab["b"][0]}
         if self.before_key:
-            before = self._ids(self.before_key)
-            h = self._states_at(self.read, torch.cat([before, ids], 1))
-            h = h[:, before.shape[1] :]
+            h = self._after(self.before_key, ids)
         key, matters = self.net["key"].write(h, mask)
         record = with_key(pack_int8(delta), key[0].half(), matters[0].half())
         for ts in record["tensors"].values():

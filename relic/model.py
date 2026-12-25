@@ -6,7 +6,19 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # the weights every result was read on; a newer upload under the same name is another model
-REVISIONS = {"Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"}
+REVISIONS = {
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "google/gemma-2-2b-it": "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+}
+# Gemma 2's own template refuses a system message: here it opens the first user turn
+GEMMA2_CHAT = (
+    "{{ bos_token }}{% set ns = namespace(system='') %}{% for m in messages %}"
+    "{% if m['role'] == 'system' %}{% set ns.system = m['content'] | trim + '\n\n' %}"
+    "{% else %}{{ '<start_of_turn>' + ('model' if m['role'] == 'assistant' else m['role'])"
+    " + '\n' + ns.system + m['content'] | trim + '<end_of_turn>\n' }}"
+    "{% set ns.system = '' %}{% endif %}{% endfor %}"
+    "{% if add_generation_prompt %}{{ '<start_of_turn>model\n' }}{% endif %}"
+)
 
 
 def load_model(name: str):
@@ -15,6 +27,10 @@ def load_model(name: str):
     model = AutoModelForCausalLM.from_pretrained(
         name, revision=revision, dtype=torch.bfloat16, device_map={"": 0}
     )
+    if model.config.model_type == "gemma2":
+        tokenizer.chat_template = GEMMA2_CHAT
+        # only this one caps the attention scores, as the model was trained
+        model.set_attn_implementation("eager")
     model.eval()
     return tokenizer, model
 

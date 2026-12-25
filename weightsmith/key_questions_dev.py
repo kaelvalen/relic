@@ -22,15 +22,17 @@ from draws import CONFIRM
 from relic.ledger import Ledger, packed_digest
 from relic.metrics import word_hit
 
+READ = asked.N  # the facts of entry 184
+
 
 def facts_of(dev: bool) -> list[dict]:
     raw = json.loads((CONFIRM / "raw/counterfact.json").read_text())
     named = {}
     for r in (r["requested_rewrite"] for r in raw):
         named[r["prompt"].format(r["subject"])] = (r["subject"], r["relation_id"])
-    seen, asked.N = asked.N, None
+    asked.N = None  # all of them
     facts = asked.facts_of()
-    facts = facts[:seen] if dev else facts[seen:]
+    facts = facts[:READ] if dev else facts[READ:]
     for f in facts:
         f["subject"], f["relation"] = named[f["sentence"]]
     mixed = json.loads((export.HERE / "key_questions.json").read_text())["mixed"]

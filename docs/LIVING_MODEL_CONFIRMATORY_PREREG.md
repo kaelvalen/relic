@@ -4957,3 +4957,17 @@ What it costs. The key is looser. On the 2000 facts the answer for the same subj
 Seen in the demo, not covered by the rule. "Who is the director of Lake Orsa Observatory?" now opens the part, and the model repeats the question: "Noted: Who is ...". The network learns to answer a fact's own text with "Noted:", and here that reply came out for a question. Among the 1454 English questions about the 727 facts it happened twice. The demo's fact has an answer the network never saw, the 727 mostly do not, so it may be more frequent for new answers; that was not read. A write is not checked with a question, so the ledger does not notice.
 
 Decision of the author, the same day: README and demo use `network-two-questions` from here on. The demo shows the repeated question as it is.
+
+## 197. Development reading: how often a part repeats the question (2026-12-25)
+
+Not pinned, a count without a rule. Entry 196 saw "Noted: Who is the director of ...?" in place of an answer. Runner `weightsmith/noted_dev.py`, network `network-two-questions`; the 823 BMIKE facts and their two English questions, each fact written with three kinds of answer. Read where the fact's part is open, for the parts that say the answer on the fact's own sentence, since the ledger stores those as they are:
+
+| Written with | Parts that hold | Open questions | "Noted" | Right |
+|---|---|---|---|---|
+| Its own answer | 819 of 823 | 1597 | 0.001 | 0.995 |
+| An answer of its relation, never trained on | 85 of 149 | 170 | 0.029 | 0.947 |
+| A name never trained on | 518 of 823 | 1011 | 0.078 | 0.862 |
+
+So the fault belongs to new answers, and with names it is more than half of what goes wrong (79 of 140). The names were drawn without regard to the relation ("What position does Bruno Conti play?" with a building), which is harder than a real fact; the second row is nearer to use, but has only 5 cases. The writer network never saw a question in training: one row in ten taught it to answer a fact's text with "Noted:", the others were unfinished sentences.
+
+Correction made on the way: a first run counted 96 facts twice, since `facts_of` of `key_questions_dev.py` changed a constant of another module. It is fixed; entry 196 called it once and read the right 727 facts, which was checked.

@@ -4956,4 +4956,4 @@ What it costs. The key is looser. On the 2000 facts the answer for the same subj
 
 Seen in the demo, not covered by the rule. "Who is the director of Lake Orsa Observatory?" now opens the part, and the model repeats the question: "Noted: Who is ...". The network learns to answer a fact's own text with "Noted:", and here that reply came out for a question. Among the 1454 English questions about the 727 facts it happened twice. The demo's fact has an answer the network never saw, the 727 mostly do not, so it may be more frequent for new answers; that was not read. A write is not checked with a question, so the ledger does not notice.
 
-README and demo still use `network-two-many`; the change is the author's to decide.
+Decision of the author, the same day: README and demo use `network-two-questions` from here on. The demo shows the repeated question as it is.

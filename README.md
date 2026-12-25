@@ -57,18 +57,18 @@ flowchart LR
 
 | | RELIC | Network of the exam | Unedited model |
 | :-- | :-- | :-- | :-- |
-| Says the fact on the prompt it was written with | 1.000 | 0.995 | 0.011 |
-| Says it on the dataset's other wording | 0.983 | 0.957 | 0.006 |
-| Same relation, another subject: answer unchanged | 0.999 | 0.993 | |
-| Same subject, another relation: answer unchanged | 0.976 | 0.964 | |
+| Says the fact on the prompt it was written with | 0.998 | 0.995 | 0.011 |
+| Says it on the dataset's other wording | 0.989 | 0.957 | 0.006 |
+| Same relation, another subject: answer unchanged | 0.998 | 0.993 | |
+| Same subject, another relation: answer unchanged | 0.955 | 0.964 | |
 | Unrelated questions: answer unchanged | 1.000 | 1.000 | |
 | 1000 facts removed: their answers are the unedited ones again | 0.998 | 0.987 | |
 | All facts removed: every answer is the unedited one | 1.000 | 1.000 | |
-| Written by the network, trained, refused | 1996, 4, 0 | 1863, 135, 2 | |
+| Written by the network, trained, refused | 1994, 6, 0 | 1863, 135, 2 | |
 | Size of a part with its key | 50 KB | 147 KB | |
 
 The second column is the exam ([entry 179](docs/LIVING_MODEL_CONFIRMATORY_PREREG.md)): predictions and decision rule
-written before the run, on facts no run had used. The first is today's network on the same facts (entry 195). Its rule
+written before the run, on facts no run had used. The first is today's network on the same facts (entry 196). Its rule
 was also written before the run, but these facts had been read by then, so it is a development reading. An exam on
 untouched facts is still to come.
 
@@ -78,12 +78,27 @@ since the check asks that prompt. The unedited model's two numbers are from the 
 Nearly all of the other wordings also occur in the training texts with other subjects (entry 184), and 95% of the
 answers do. The second row measures new facts in familiar wordings.
 
+Asked with real questions, 727 other facts whose subjects are not in the training facts, all present
+([BMIKE-53](https://arxiv.org/abs/2406.17764), entry 196):
+
+| | The fact's part switches on | The answer is said |
+| :-- | :-- | :-- |
+| "Who produces the Infiniti QX?" | 0.986 | 0.979 |
+| The same, in another wording | 0.963 | 0.963 |
+| The same, in Turkish | 0.250 | 0.237 |
+| The same subject, a question about something else | 0.033 | |
+| A question about somebody else | 0.001 | |
+
+The key learned from questions the unedited model wrote itself. Before that it opened for 0.120 and 0.040 of the English
+ones. Of those in a form it was not trained on, 0.982 and 0.955 open.
+
 ## What it cannot do yet
 
-- **Most questions do not reach their fact.** Asked "Where does Spike Hughes originate from?", the key opened for
-  0.12 of 96 facts; the exam's key, trained on easier prompts, for 0.32. The part itself does hold the answer: switched
-  on by hand, it says it on every one of these questions, and on 0.98 of them in Turkish. The key was trained on
-  unfinished sentences only (entries 184 and 195).
+- **Questions in other languages** mostly do not reach their fact: 0.25 in Turkish. The part itself does hold the answer;
+  switched on by hand, it said it on 0.98 of 96 Turkish questions (entry 195).
+- **Only the 34 kinds of fact in its training** have been tested, such as birthplace, employer or language.
+- **Now and then it repeats the question** instead of answering it: "Noted: Who is the director of ...". 2 of 1454 questions,
+  and one of the three facts in the demo.
 - **A third of the answers it never saw** in training, not even one word of them, the network cannot write: it says
   0.66 of them, and 0.21 of names of six tokens or more. The check catches the rest and trains the part.
 - **A part repeats its fact, it does not reason with it.** Questions one step beyond a fact got the right answer on
@@ -99,13 +114,13 @@ The last readings on answers and on reasoning are development readings, not exam
 [`demo/index.html`](demo/index.html) shows writing, asking and removal with recorded answers of the real model, misses
 included. Open the file in a browser; it needs no GPU.
 
-To run the system you need the trained network, `network-two-many.safetensors`, a file of 31 MB that is not published yet, the two sentence encoders
+To run the system you need the trained network, `network-two-questions.safetensors`, a file of 31 MB that is not published yet, the two sentence encoders
 under `results/` that recognise updates, and a GPU with about 5 GB free.
 
 ```python
 from relic.ledger import Ledger
 
-ledger = Ledger.default(network="network-two-many.safetensors")
+ledger = Ledger.default(network="network-two-questions.safetensors")
 ledger.write(
     {
         "id": "f1",
@@ -120,8 +135,8 @@ ledger.revoke("f1")  # the model as it was
 ```
 
 ```bash
-python -m demo.serve --network network-two-many.safetensors   # the demo page on a live model, http://127.0.0.1:8017
-python -m demo.record --network network-two-many.safetensors  # record it again; stops if a removal is not exact
+python -m demo.serve --network network-two-questions.safetensors   # the demo page on a live model, http://127.0.0.1:8017
+python -m demo.record --network network-two-questions.safetensors  # record it again; stops if a removal is not exact
 uv sync && python -m pytest                          # tests; no GPU or network file needed
 ```
 

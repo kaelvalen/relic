@@ -5021,3 +5021,27 @@ Untouched means: the subject's name is in no text file of ours, results included
 Both exams are read once, by a rule written before. No exam fact is looked at one by one until then. Ten subjects printed while the sets were planned were left out.
 
 Known limits. The 1000 facts share the relations of training, and 45 of their answers were never the answer of a training fact: they measure new subjects. In 62 of them the same-relation question names a training subject. The frozen model itself may know any of these subjects.
+
+## 201. Development: RELIC on Gemma 2 2B, trained from nothing by one script; written before the long run (2026-12-25)
+
+Not pinned; the exams stay closed. Author's decision: the base model becomes `google/gemma-2-2b-it` at revision `299a8560`. Two reasons. Doc-to-LoRA's released network is for this model, so the two can be read on the same one. And `relic.safetensors` cannot be made again: it came from a chain of trainings whose starting networks are deleted.
+
+What. `training/train.py`, reading only `data/train*.json` and development sets: the reader and the writers (10,000 steps of 32 rows, one part on, no gate), then the key (4500 steps). The rows are those of entries 195 and 198 and the key's questions those of entry 196, but all from the start and not in stages. The text is read after `<bos>`.
+
+Calibration, 600 steps each, 192 development facts whose subjects are not in training, own answer said in full on the edit prompt and the paraphrase:
+
+| Rate | Reads at | Part in | Edit | Paraphrase | Loss |
+|---|---|---|---|---|---|
+| 1e-4 | 13 | 18, 19 | 0.682 | 0.693 | 2.228 |
+| 3e-4 | 13 | 18, 19 | 0.750 | 0.729 | 2.174 |
+| 1e-3 | 13 | 18, 19 | 0.568 | 0.547 | 2.478 |
+| 2e-3 | 13 | 18, 19 | 0.406 | 0.375 | 2.695 |
+| 3e-4 | 10 | 14, 15 | 0.771 | 0.792 | 1.953 |
+| 3e-4 | 13 | 16, 17 | 0.703 | 0.703 | 2.066 |
+| 3e-4 | 13 | 20, 21 | 0.641 | 0.646 | 2.361 |
+
+Answers unlike any in training were said on at most 0.021 in all of them. One seed; differences of a few facts mean nothing.
+
+Expected: own answers at least 0.95, new names at least 0.40. Stopped at step 3000 if own answers are below 0.85 or new names below 0.05, and the cause looked for before another run. The network replaces Qwen's only by a rule on the 2000 development facts, written after the ledger's threshold and the fallback's layers are set for Gemma.
+
+Differences between training and use. Parts are rounded to int8 in use. The writers never see the key. The ledger's divergence threshold and the fallback's layers were set for Qwen. No training question is longer than 80 tokens with its chat.

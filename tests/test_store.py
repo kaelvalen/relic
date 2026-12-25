@@ -143,4 +143,4 @@ def test_an_unknown_revision_warns(monkeypatch):
     monkeypatch.setattr(module, "load_model", lambda name: (None, model))
     monkeypatch.setattr(peft, "get_peft_model", lambda base, cfg: base)
     with pytest.warns(UserWarning, match="revision is unknown"):
-        Store("m")
+        Store("google/gemma-2-2b-it")

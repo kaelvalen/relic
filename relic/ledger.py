@@ -42,8 +42,8 @@ from relic.relations import default_scorer
 from relic.store import HELDOUT_CANARIES, Store
 from relic.training import B_MULT, LADDER
 
-# p99 of held-out divergence over 300 benign trained parts on Qwen2.5-1.5B (entries 169, 172)
-KAPPA = 1.0293
+# p99 of held-out divergence over 300 benign trained parts of the model (entries 169, 172, 202)
+KAPPA = {"Qwen/Qwen2.5-1.5B-Instruct": 1.0293}
 LONGER = 28  # steps of the second try of a part that does not say its answer
 
 # Settings of the router and of the adapters before the network. They decide nothing here; they
@@ -145,7 +145,7 @@ class Ledger:
         *,
         duplicate_theta: float = 0.7501,
         slot_theta: float = 0.8985,
-        kappa: float = KAPPA,
+        kappa: float,
     ):
         if store.system != parts.system:
             raise ValueError(f"the network was trained under {parts.system!r}")
@@ -173,7 +173,7 @@ class Ledger:
         """An empty ledger. `network`: the file of a trained network for this model."""
         store = Store(model_name)
         parts = Parts(store.model, store.tok, network)
-        return cls(store, default_scorer(device), parts)
+        return cls(store, default_scorer(device), parts, kappa=KAPPA[model_name])
 
     # -- slots ------------------------------------------------------------
     def slot(self, fact: dict) -> str | None:

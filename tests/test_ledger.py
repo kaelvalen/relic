@@ -82,7 +82,8 @@ def make_ledger(parts=None):
     store.answer = lambda q, **_: "Oslo"
     store.holding = lambda delta: contextlib.nullcontext()
     parts = FakeParts() if parts is None else parts
-    return Ledger(store, TableScorer(), parts, duplicate_theta=0.75, slot_theta=0.9)
+    limits = dict(duplicate_theta=0.75, slot_theta=0.9, kappa=1.0)
+    return Ledger(store, TableScorer(), parts, **limits)
 
 
 def delta():

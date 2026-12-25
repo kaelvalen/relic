@@ -14,7 +14,11 @@ from relic.model import chat, chat_batch, load_model, lora_config
 SYSTEM = (
     "Answer briefly."  # of training, the KL anchor, the divergence check and serving
 )
-LAYERS = range(20, 26)  # whose down_proj a part changes
+# whose down_proj a trained part changes; not below the network's first layer, where the key chooses
+LAYERS = {
+    "Qwen/Qwen2.5-1.5B-Instruct": range(20, 26),
+    "google/gemma-2-2b-it": range(14, 20),
+}
 SLOT = 16  # rank of the slot; a narrower part leaves the rest at zero
 CANARIES = ["What is the capital of France?", "What is 7 times 8?"]
 # never trained on, unlike CANARIES: the anchors understate an effect 17-fold (entry 69)
@@ -69,7 +73,7 @@ class Store:
 
     def __init__(self, model_name: str):
         self.tok, base = load_model(model_name)
-        self.model_name, self.layers = model_name, list(LAYERS)
+        self.model_name, self.layers = model_name, list(LAYERS[model_name])
         self.revision = getattr(getattr(base, "config", None), "_commit_hash", None)
         if self.revision is None:
             warnings.warn(

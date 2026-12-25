@@ -4991,3 +4991,15 @@ Rule, all three must hold:
 Read with no condition: how many of the 823 parts with a new name hold (now 518), since a network that holds fewer and only the easy ones would pass 1 and 2 for the wrong reason. If all hold and that number has not fallen clearly, the network is proposed for README and demo; otherwise today's stays and nothing is retuned.
 
 These 823 facts and the 2000 have been read before; the question forms are not those of the 823 except where the model happened to write the same. Expected: all three hold; "Noted" near 0.01, right near 0.91.
+
+### Result (2026-12-25)
+
+**The rule fails, on one of the six conditions of entry 178 inside condition 3.** Network `network-two-asked.safetensors`, one run of 5000 steps, 24 minutes, one seed. Sources `weightsmith/two_asked.json`, `noted_dev_two_asked.json`, `progress_dev_exam_two_asked.json`.
+
+1. Held. A new name, parts that hold, open questions: "Noted" in 0 of 1023, before 79 of 1011 (0.078).
+2. Held. The right answer in 0.949 [0.937], before 0.862.
+3. Failed. Paraphrase minus `network-two-questions` is 0.000 [-0.001], within the limit, and five of the six conditions hold with the numbers of entry 196 (edit 0.998, paraphrase 0.989, same relation and same subject 0.998 and 0.955, unrelated 1.000, removed facts back 0.998, all answers restored). The sixth, (v), asks that the whole system be better than the network alone on paraphrase, with a lower bound above 0. It is 0.989 against 0.9885.
+
+With no condition. Of the 823 parts with a new name 524 hold, before 518 (48 gained, 42 lost), so 1 and 2 do not come from holding only the easy names; on the 476 that hold in both, the right answer went from 0.856 to 0.944. With an answer of the relation 89 of 149 hold, before 85; "Noted" from 0.029 to 0 of 177 questions; right 0.932, before 0.947, on different sets of parts, and 0.939 against 0.945 on the 82 that hold in both: no gain there. With their own answers 0.998, before 0.995.
+
+What (v) says. It was written when the network alone read 0.915 and training mended 135 of 2000 facts. Now the network writes 1992 of them and 8 are trained, so on these facts, mostly with familiar answers, there is hardly anything left to mend, and the condition cannot tell a better network from a useless fallback. That was not foreseen when it was put into this rule. It was not dropped after the fact: by the rule as written today's network stays, and any other choice is a decision of the author, to be recorded as one. The fallback itself is still needed for new answers, where 299 of 823 parts with a name do not hold.

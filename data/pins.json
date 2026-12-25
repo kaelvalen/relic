@@ -28,7 +28,11 @@
   "dev_new_kinds.json": "6c8728170182e15be4f45794ff84c1bdcee836c6279abb0fab13087f85454aa7",
   "exam_facts.json": "77fedcd9203950093998983d54d03be66d2109e6f3f8f491004dba1db4530644",
   "exam_new_kinds.json": "29d5ebf8ffa8a4f1a6385f6f037117fc04ca39166435c342a029ea31704bc41e",
-  "spare.json": "91d72de5eaac787b609153ba0a9e9d62485fcaf5f4a6dc71d349116f40bb80b5"
+  "spare.json": "91d72de5eaac787b609153ba0a9e9d62485fcaf5f4a6dc71d349116f40bb80b5",
+  "train_closed.json": "4080bce54b5d92e609aca241d26bd1d6fad1c9042f58032da9dc5675408ecba4",
+  "train_questions.json": "91234aa19e3305b1f16f5e843ee04f8cf8786d5170842f4076c8f51aac678578",
+  "train_answers.json": "00a05d3356dcdec1a7092189fdcc1197c6ac6b6ac8350c30430732576fe84088",
+  "dev_answers.json": "44da5bae2a8b7544982ea4d5d850e86a9387041af91563152cf0220b94b84ab2"
  },
  "weights": {
   "relic.safetensors": "c5babde782ed13e7f3ad49eff0f4d6e95ba28559e28a8fd7bd9d41cad08181fb",

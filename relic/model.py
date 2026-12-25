@@ -5,11 +5,15 @@ from __future__ import annotations
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+# the weights every result was read on; a newer upload under the same name is another model
+REVISIONS = {"Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"}
+
 
 def load_model(name: str):
-    tokenizer = AutoTokenizer.from_pretrained(name)
+    revision = REVISIONS.get(name)
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision)
     model = AutoModelForCausalLM.from_pretrained(
-        name, dtype=torch.bfloat16, device_map={"": 0}
+        name, revision=revision, dtype=torch.bfloat16, device_map={"": 0}
     )
     model.eval()
     return tokenizer, model

@@ -1,0 +1,62 @@
+{
+ "network": "5790f6edf28f819e99144c457d4c26105d18d61a4bf9fc31a3c14d47c44e7c4c",
+ "edit": {
+  "says": 0.9965,
+  "own_opens": 1.0,
+  "another_opens": 0.005,
+  "n": 2000
+ },
+ "paraphrase": {
+  "says": 0.9845,
+  "own_opens": 0.9895,
+  "another_opens": 0.0085,
+  "n": 2000
+ },
+ "same_subject": {
+  "kept": 0.966,
+  "a_part_opens": 0.034,
+  "n": 500
+ },
+ "same_relation": {
+  "kept": 0.996,
+  "a_part_opens": 0.004,
+  "n": 500
+ },
+ "unrelated": {
+  "kept": 1.0,
+  "a_part_opens": 0.0,
+  "n": 500
+ },
+ "unedited": {
+  "says": 0.002,
+  "n": 500
+ },
+ "all removed": {
+  "kept": 1.0,
+  "n": 500
+ },
+ "sentence": {
+  "says": 0.9988,
+  "own_opens": 1.0,
+  "another_opens": 0.0049,
+  "n": 823
+ },
+ "question": {
+  "says": 0.9854,
+  "own_opens": 0.9878,
+  "another_opens": 0.0049,
+  "n": 823
+ },
+ "other question": {
+  "says": 0.9635,
+  "own_opens": 0.9599,
+  "another_opens": 0.0049,
+  "n": 823
+ },
+ "Turkish question": {
+  "says": 0.6926,
+  "own_opens": 0.6938,
+  "another_opens": 0.0049,
+  "n": 823
+ }
+}

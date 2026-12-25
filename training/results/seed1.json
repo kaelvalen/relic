@@ -1,0 +1,259 @@
+{
+ "args": {
+  "out": "~/.weightsmith/runs/gemma/seed1.safetensors",
+  "model": "google/gemma-2-2b-it",
+  "before": "<bos>",
+  "layers": [
+   10,
+   14,
+   16
+  ],
+  "seed": 1,
+  "steps": 10000,
+  "batch": 32,
+  "at_once": 16,
+  "lr": 0.0003,
+  "every": 500,
+  "key_steps": 4500
+ },
+ "writers": [
+  {
+   "step": 500,
+   "loss": 2.7013683319091797,
+   "seconds": 201.32587242126465,
+   "own, edit": 0.708,
+   "own, paraphrase": 0.688,
+   "new name, edit": 0.005,
+   "new name, paraphrase": 0.005,
+   "new of the relation, edit": 0.005,
+   "new of the relation, paraphrase": 0.01
+  },
+  {
+   "step": 1000,
+   "loss": 1.6715365648269653,
+   "seconds": 407.21221232414246,
+   "own, edit": 0.932,
+   "own, paraphrase": 0.948,
+   "new name, edit": 0.01,
+   "new name, paraphrase": 0.016,
+   "new of the relation, edit": 0.052,
+   "new of the relation, paraphrase": 0.057
+  },
+  {
+   "step": 1500,
+   "loss": 1.297418475151062,
+   "seconds": 612.1007797718048,
+   "own, edit": 0.964,
+   "own, paraphrase": 0.984,
+   "new name, edit": 0.031,
+   "new name, paraphrase": 0.042,
+   "new of the relation, edit": 0.109,
+   "new of the relation, paraphrase": 0.125
+  },
+  {
+   "step": 2000,
+   "loss": 1.0499287843704224,
+   "seconds": 818.8155076503754,
+   "own, edit": 0.99,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.083,
+   "new name, paraphrase": 0.083,
+   "new of the relation, edit": 0.12,
+   "new of the relation, paraphrase": 0.083
+  },
+  {
+   "step": 2500,
+   "loss": 0.8489128947257996,
+   "seconds": 1026.7047154903412,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.151,
+   "new name, paraphrase": 0.125,
+   "new of the relation, edit": 0.182,
+   "new of the relation, paraphrase": 0.208
+  },
+  {
+   "step": 3000,
+   "loss": 0.7362337708473206,
+   "seconds": 1233.9903569221497,
+   "own, edit": 0.995,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.229,
+   "new name, paraphrase": 0.214,
+   "new of the relation, edit": 0.255,
+   "new of the relation, paraphrase": 0.25
+  },
+  {
+   "step": 3500,
+   "loss": 0.641681432723999,
+   "seconds": 1441.4310038089752,
+   "own, edit": 0.99,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.234,
+   "new name, paraphrase": 0.219,
+   "new of the relation, edit": 0.302,
+   "new of the relation, paraphrase": 0.292
+  },
+  {
+   "step": 4000,
+   "loss": 0.5826817750930786,
+   "seconds": 1648.815009355545,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.255,
+   "new name, paraphrase": 0.234,
+   "new of the relation, edit": 0.312,
+   "new of the relation, paraphrase": 0.307
+  },
+  {
+   "step": 4500,
+   "loss": 0.5062234997749329,
+   "seconds": 1857.76078915596,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.359,
+   "new name, paraphrase": 0.354,
+   "new of the relation, edit": 0.401,
+   "new of the relation, paraphrase": 0.37
+  },
+  {
+   "step": 5000,
+   "loss": 0.47221639752388,
+   "seconds": 2066.0279383659363,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.339,
+   "new name, paraphrase": 0.349,
+   "new of the relation, edit": 0.401,
+   "new of the relation, paraphrase": 0.38
+  },
+  {
+   "step": 5500,
+   "loss": 0.41864827275276184,
+   "seconds": 2274.0678102970123,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.401,
+   "new name, paraphrase": 0.391,
+   "new of the relation, edit": 0.411,
+   "new of the relation, paraphrase": 0.401
+  },
+  {
+   "step": 6000,
+   "loss": 0.3826238214969635,
+   "seconds": 2482.2634558677673,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.391,
+   "new name, paraphrase": 0.401,
+   "new of the relation, edit": 0.427,
+   "new of the relation, paraphrase": 0.417
+  },
+  {
+   "step": 6500,
+   "loss": 0.36218297481536865,
+   "seconds": 2730.6446175575256,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.365,
+   "new name, paraphrase": 0.359,
+   "new of the relation, edit": 0.427,
+   "new of the relation, paraphrase": 0.38
+  },
+  {
+   "step": 7000,
+   "loss": 0.31356868147850037,
+   "seconds": 2999.545022010803,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.432,
+   "new name, paraphrase": 0.438,
+   "new of the relation, edit": 0.443,
+   "new of the relation, paraphrase": 0.438
+  },
+  {
+   "step": 7500,
+   "loss": 0.3088770806789398,
+   "seconds": 3231.491953611374,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.458,
+   "new name, paraphrase": 0.438,
+   "new of the relation, edit": 0.448,
+   "new of the relation, paraphrase": 0.453
+  },
+  {
+   "step": 8000,
+   "loss": 0.2837866246700287,
+   "seconds": 3445.567880630493,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.453,
+   "new name, paraphrase": 0.453,
+   "new of the relation, edit": 0.484,
+   "new of the relation, paraphrase": 0.438
+  },
+  {
+   "step": 8500,
+   "loss": 0.27836740016937256,
+   "seconds": 3673.722864151001,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.474,
+   "new name, paraphrase": 0.495,
+   "new of the relation, edit": 0.495,
+   "new of the relation, paraphrase": 0.484
+  },
+  {
+   "step": 9000,
+   "loss": 0.26443955302238464,
+   "seconds": 3904.603009223938,
+   "own, edit": 0.995,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.5,
+   "new name, paraphrase": 0.474,
+   "new of the relation, edit": 0.51,
+   "new of the relation, paraphrase": 0.484
+  },
+  {
+   "step": 9500,
+   "loss": 0.25783950090408325,
+   "seconds": 4122.568420648575,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.51,
+   "new name, paraphrase": 0.479,
+   "new of the relation, edit": 0.51,
+   "new of the relation, paraphrase": 0.484
+  },
+  {
+   "step": 10000,
+   "loss": 0.2477351427078247,
+   "seconds": 4355.997027397156,
+   "own, edit": 1.0,
+   "own, paraphrase": 1.0,
+   "new name, edit": 0.505,
+   "new name, paraphrase": 0.464,
+   "new of the relation, edit": 0.51,
+   "new of the relation, paraphrase": 0.484
+  }
+ ],
+ "key": {
+  "edit": {
+   "own": 0.9995,
+   "another": 0.0055
+  },
+  "paraphrase": {
+   "own": 0.99,
+   "another": 0.0075
+  },
+  "same_subject": {
+   "own": 0.04,
+   "another": 0.0005
+  },
+  "same_relation": {
+   "own": 0.001,
+   "another": 0.0045
+  }
+ }
+}

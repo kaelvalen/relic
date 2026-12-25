@@ -109,6 +109,7 @@ meeting_notes.md
 # experiments/ regenerate them and the docs reference them by path; they are not
 # tracked, so a fresh clone must re-run the runners.
 results/
+!training/results/
 
 # graphify build cache and machine-local pointers
 graphify-out/cache/

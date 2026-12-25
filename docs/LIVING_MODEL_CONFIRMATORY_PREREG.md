@@ -5097,3 +5097,19 @@ Seeds 1 and 2 ran one after the other on the same card with the same command, no
 | New answers of the relation, paraphrase, forced | 0.521 | 0.484 | 0.479 | 0.495 | 0.023 | 192 |
 
 The first seed was not luck: no reading of the network with its keys differs by more than 0.03 between seeds, and Turkish, never trained, is the widest of them. New names on the edit wording spread more. Development facts; the exams are still closed.
+
+## 202. The whole ledger on Gemma 2 2B: the rule for replacing Qwen (written before the reading)
+
+What is read: `Ledger` with its write check and its trained fallback, set for Gemma, on the 2,000 development facts of `data/dev_facts.json`, all in the model at once, int8. The network is seed 0 of entry 201, `c41da779`: the first one trained, not the best of three.
+
+Gemma replaces Qwen as RELIC only if all of these hold:
+
+1. edit, says the fact: at least 0.99;
+2. paraphrase, says the fact: at least 0.98;
+3. same subject, answer unchanged: at least 0.95;
+4. unrelated, answer unchanged: 1.000;
+5. answers after all parts are removed equal to those before any was written: 1.000.
+
+If one fails, RELIC stays on Qwen and the failure is recorded here.
+
+The network alone was already read on these facts and is above every line (entry 201), so this is not a fresh test of the network. It asks whether the ledger around it breaks anything. The check's threshold and the fallback's layers are chosen on training facts, not on these 2,000.

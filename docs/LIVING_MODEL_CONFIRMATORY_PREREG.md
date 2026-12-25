@@ -5039,8 +5039,18 @@ Calibration, 600 steps each, 192 development facts whose subjects are not in tra
 | 3e-4 | 10 | 14, 15 | 0.771 | 0.792 | 1.953 |
 | 3e-4 | 13 | 16, 17 | 0.703 | 0.703 | 2.066 |
 | 3e-4 | 13 | 20, 21 | 0.641 | 0.646 | 2.361 |
+| 3e-4 | 8 | 12, 13 | 0.729 | 0.693 | 2.020 |
 
-Answers unlike any in training were said on at most 0.021 in all of them. One seed; differences of a few facts mean nothing.
+The key alone, 1500 steps, with the keys of the 2000 development facts present; it reads the question at the part's first layer. Share of questions that open their own part, and any other:
+
+| Part in | Edit, own | Paraphrase, own | Same subject, own | Edit, another | Paraphrase, another | Same relation, another |
+|---|---|---|---|---|---|---|
+| 14, 15 | 1.000 | 0.988 | 0.056 | 0.006 | 0.010 | 0.005 |
+| 18, 19 | 0.998 | 0.980 | 0.058 | 0.033 | 0.057 | 0.025 |
+
+Chosen before the long run: rate 3e-4, read at 10, part in 14 and 15.
+
+Answers unlike any in training were said on at most 0.026 in the writers' trials. One seed; differences of a few facts mean nothing.
 
 Expected: own answers at least 0.95, new names at least 0.40. Stopped at step 3000 if own answers are below 0.85 or new names below 0.05, and the cause looked for before another run. The network replaces Qwen's only by a rule on the 2000 development facts, written after the ledger's threshold and the fallback's layers are set for Gemma.
 

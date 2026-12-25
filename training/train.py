@@ -471,7 +471,13 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model", default="google/gemma-2-2b-it")
     ap.add_argument("--before", default="<bos>", help="what a text is read after")
-    ap.add_argument("--layers", type=int, nargs=3, default=(13, 18, 20))
+    ap.add_argument(
+        "--layers",
+        type=int,
+        nargs=3,
+        default=(10, 14, 16),
+        help="read a text at; first layer with a part, where the key reads too; end",
+    )
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=10000)
     ap.add_argument("--batch", type=int, default=32)

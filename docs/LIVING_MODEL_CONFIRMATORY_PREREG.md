@@ -5011,3 +5011,13 @@ A decision, not an experiment. The rule of entry 198 failed on condition (v), an
 From here on RELIC is one file, `relic.safetensors`, sha256 starting `c5babde782ed`, the same bytes as `network-two-asked.safetensors`. README and demo name no other. The networks of earlier entries keep their names only because the scripts of those entries read them.
 
 Read with it for the README: BMIKE-53, 727 facts, the answer said on 0.982 and 0.964 of the English questions and 0.243 of the Turkish ones, parts opening as in entry 196. New answers, own part forced on, 192 facts in two sentences: 0.625 and 0.594, against 0.661 and 0.651 in entry 195, so the training on questions seems to have cost a little here; this was not compared fact by fact. The demo was recorded again: all three facts written, all restored after removal, and the question about Lake Orsa Observatory is answered.
+
+## 200. The data and the environment are fixed (2026-12-25)
+
+A decision, not an experiment; no model was run. From here on new runs read their facts from `data/`. The training script still draws its facts, and a test checks that they are those of `data/train.json`. `data/pins.json` holds the sha256 of each raw file, set and weight file, and `relic/model.py` loads Qwen2.5-1.5B-Instruct at revision `989aa798`.
+
+Untouched means: the subject's name is in no text file of ours, results included, even inside a sentence; it is in no training fact and not among the random answers of entry 195. Of 20,391 usable CounterFact subjects about 1,580 are left. Exam: 1000 of them with 1000 unrelated questions, and 290 zsRE facts of BMIKE-53 in English and Turkish. The rest is in `spare.json`.
+
+Both exams are read once, by a rule written before. No exam fact is looked at one by one until then. Ten subjects printed while the sets were planned were left out.
+
+Known limits. The 1000 facts share the relations of training, and 45 of their answers were never the answer of a training fact: they measure new subjects. In 62 of them the same-relation question names a training subject. The frozen model itself may know any of these subjects.

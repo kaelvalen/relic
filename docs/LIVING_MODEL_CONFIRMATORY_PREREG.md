@@ -4929,3 +4929,31 @@ If all hold, this key is proposed for the README and the demo. If not, the prese
 Known before the run. A trial of 450 steps instead of 4500, on 300 facts held out from the key and questions in the forms it was trained on: own part 0.967 against 0.060 with the present key, other prompts 0.042, a stranger 0.028.
 
 Expected: 1 near 0.70. 2 and 3 are the uncertain ones, since a looser key opens for more of everything. Turkish near 0.10.
+
+### Result (2026-12-25)
+
+**All four conditions hold.** Network `network-two-questions.safetensors`, sha256 starting `c73a89009608`; one training run, one seed. Sources `weightsmith/key_questions_dev_two_questions.json`, `key_questions_dev_two_many.json`, `progress_dev_exam_two_questions.json`.
+
+727 facts from BMIKE-53, all present:
+
+| Asked with | Own part opens, key before | Answer said | Own part opens, this key | Answer said |
+|---|---|---|---|---|
+| The sentence it was written with | 1.000 | 0.997 | 0.999 | 0.995 |
+| A question | 0.120 | 0.133 | 0.986 | 0.979 |
+| Another question | 0.040 | 0.059 | 0.963 | 0.963 |
+| A Turkish question | 0.018 | 0.015 | 0.250 | 0.237 |
+| The subject, a question of another relation | 0.000 | 0.003 | 0.033 | 0.034 |
+| Somebody else | 0.000 | 0.020 | 0.001 | 0.021 |
+
+1. Mean of the two questions 0.975 [0.967], against 0.080 before and 0.60 asked for.
+2. The subject with a question of another relation: 0.033, limit 0.05. Before: 0.000.
+3. Somebody else: at most 0.004 for any part (own 0.001, another 0.003), limit 0.02.
+4. The 2000 facts: all six conditions of entry 178; paraphrase 0.989 [0.985], minus `network-two-many` 0.0065 [0.003]. Edit 0.998, same relation 0.998, unrelated 1.000; 1994 written by the network, 6 trained, none refused; removed facts back 0.998, state and answers restored.
+
+Are the test questions those of the training? Expected was 0.70, so this was looked at. 238 of the first questions and 150 of the second are, but for the name, a form the key was trained on; there 0.996 and 0.993 open, on the other 489 and 577 it is 0.982 and 0.955. Where less than half of the words are shared with every form of the relation (149 and 205), 0.953 and 0.893. No subject of the 727 is a subject of the training facts. 482 are among the random names used as answers in training; for those 0.985 opens, for the others 0.988. The relations are the same 34, so nothing here speaks for questions about other relations.
+
+What it costs. The key is looser. On the 2000 facts the answer for the same subject and another relation is kept in 0.955 of the cases against 0.976, a paired loss of 0.021 (95 percent interval 0.0135 to 0.0285), within the rule of entry 178 but not chance. Some of the 0.033 of condition 2 are questions that make no sense of the subject ("In which country was Virginio Merola created?"), some ask for something close to the fact.
+
+Seen in the demo, not covered by the rule. "Who is the director of Lake Orsa Observatory?" now opens the part, and the model repeats the question: "Noted: Who is ...". The network learns to answer a fact's own text with "Noted:", and here that reply came out for a question. Among the 1454 English questions about the 727 facts it happened twice. The demo's fact has an answer the network never saw, the 727 mostly do not, so it may be more frequent for new answers; that was not read. A write is not checked with a question, so the ledger does not notice.
+
+README and demo still use `network-two-many`; the change is the author's to decide.

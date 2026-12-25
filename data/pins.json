@@ -1,0 +1,38 @@
+{
+ "raw": {
+  "counterfact.json": {
+   "url": "https://rome.baulab.info/data/dsets/counterfact.json",
+   "sha256": "d017056125178a13728594e66a801357a8db9ed7973a7425554bb4271de9fc6f"
+  },
+  "zsre.json": {
+   "url": "https://rome.baulab.info/data/dsets/zsre_mend_eval.json",
+   "sha256": "8a371d512f8a6ab175db4ef672181d5c0e52da23298cb51e5a2eeea2f89aa9cd"
+  },
+  "bmike_counterfact_tr.json": {
+   "url": "https://huggingface.co/datasets/nielklug/bmike/resolve/4bfd31e2186be4d6604da011c21a54d18475489d/CounterFact/counterfact_test_tr.json",
+   "sha256": "6e024ff5e7a3c798d86bce215c18783379025d73c8c0e0cb84301cddcf0a0eb9"
+  },
+  "bmike_zsre_tr.json": {
+   "url": "https://huggingface.co/datasets/nielklug/bmike/resolve/4bfd31e2186be4d6604da011c21a54d18475489d/zsRE/zsre_test_tr.json",
+   "sha256": "a5ee489a16675d8a694b89dc4dd2010dcffbcd0b7988edeb0764ea5bbf792144"
+  },
+  "rippleedits_popular.json": {
+   "url": "https://raw.githubusercontent.com/edenbiran/RippleEdits/8d73aeaaffd401fd49dd9477f81a1332c15afa82/data/benchmark/popular.json",
+   "sha256": "fe668f11871d3e1df8039be89124d5d39a443db0e9d1ded623d190f9e6a3296e"
+  }
+ },
+ "sets": {
+  "train.json": "c2918f0a586bf9640fc557c0cd1f65755a4464b7447a670d3b16188a1199aef7",
+  "dev_facts.json": "c409c1700b2c474c314c10c32d481f0e0b70d097dfd20a417fc4bb32975fdb35",
+  "dev_questions.json": "84c1595694aa7cc4861ccf748e95ff1cd7aa491a9ffc743838266fb64b8269ed",
+  "dev_new_kinds.json": "6c8728170182e15be4f45794ff84c1bdcee836c6279abb0fab13087f85454aa7",
+  "exam_facts.json": "77fedcd9203950093998983d54d03be66d2109e6f3f8f491004dba1db4530644",
+  "exam_new_kinds.json": "29d5ebf8ffa8a4f1a6385f6f037117fc04ca39166435c342a029ea31704bc41e",
+  "spare.json": "91d72de5eaac787b609153ba0a9e9d62485fcaf5f4a6dc71d349116f40bb80b5"
+ },
+ "weights": {
+  "relic.safetensors": "c5babde782ed13e7f3ad49eff0f4d6e95ba28559e28a8fd7bd9d41cad08181fb",
+  "results/live_learning/confirm/relation_encoder_mpnet/model.safetensors": "2a27d4a3a8e45a20844e1d415107eb3afe3dc9957238fa707724d40ff9bea872",
+  "results/live_learning/confirm/relation_encoder_mmpnet/model.safetensors": "56883b59028e2e6b7e84345bbaa18044d1ea363e23aa6971e7227b5c9a193ff6"
+ }
+}

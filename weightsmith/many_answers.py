@@ -283,6 +283,9 @@ def main() -> None:
     ap.add_argument("--until", type=int, help="stop here, to go on with --resume")
     ap.add_argument("--start", default="newline", help="the network to go on from")
     ap.add_argument("--key", help="the network whose key goes along, not the start's")
+    ap.add_argument(
+        "--questions", action="store_true", help="a third on key_questions.json"
+    )
     ap.add_argument("--further", action="store_true", help="half on questions.json")
     a = ap.parse_args()
     begin = export.network_path().with_name(f"network-{a.start}.safetensors")
@@ -315,6 +318,20 @@ def main() -> None:
                 (f"{f['edit']} {t}", f[q], t) for f, t in zip(asked, answers)
             ]
 
+    if a.questions:
+        made = json.loads((export.HERE / "key_questions.json").read_text())["forms"]
+        for name, answers in (
+            ("known", [f["answer"] for f in asked]),
+            ("new names", held),
+        ):
+            sets[f"{name}, question"] = [
+                (
+                    f"{f['edit']} {t}",
+                    rng.choice(made[f["relation"]]).format(f["subject"]),
+                    t,
+                )
+                for f, t in zip(asked, answers)
+            ]
     if a.further:
         more = json.loads((export.HERE / "questions.json").read_text())
         rng = random.Random(8)
@@ -391,6 +408,7 @@ def main() -> None:
         if all(len(size[q][i]) + K <= export.T for q in ASK)
     ]
     print(len(facts), "facts to train on", flush=True)
+    even = 0.7 if a.questions else 0.55
     for step in range(first, a.steps + 1):
         rows = []
         for f in rng.sample(facts, a.batch):
@@ -419,8 +437,11 @@ def main() -> None:
             u = rng.random()
             if u < 0.1:
                 rows.append((text, text, f"Noted: {text}"))
+            elif a.questions and u < 0.4:  # a third each: question, probe, paraphrase
+                form = rng.choice(made[f["relation"]])
+                rows.append((text, form.format(f["subject"]), answer))
             else:
-                rows.append((text, f["probe" if u < 0.55 else "paraphrase"], answer))
+                rows.append((text, f["probe" if u < even else "paraphrase"], answer))
         loss = run.loss(*zip(*rows))[0]
         opt.zero_grad()
         loss.backward()

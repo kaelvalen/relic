@@ -4971,3 +4971,23 @@ Not pinned, a count without a rule. Entry 196 saw "Noted: Who is the director of
 So the fault belongs to new answers, and with names it is more than half of what goes wrong (79 of 140). The names were drawn without regard to the relation ("What position does Bruno Conti play?" with a building), which is harder than a real fact; the second row is nearer to use, but has only 5 cases. The writer network never saw a question in training: one row in ten taught it to answer a fact's text with "Noted:", the others were unfinished sentences.
 
 Correction made on the way: a first run counted 96 facts twice, since `facts_of` of `key_questions_dev.py` changed a constant of another module. It is fixed; entry 196 called it once and read the right 727 facts, which was checked.
+
+## 198. Development trial: the writers trained on questions too; written before the run (2026-12-25)
+
+Not pinned; this entry and the option `--questions` of `weightsmith/many_answers.py` were committed before the run.
+
+Why. Entry 197: with a new name for an answer, 0.078 of the open questions get "Noted: <the question>" in place of the answer. The writer network was never trained on a question.
+
+What. `many_answers.py popular.json --steps 5000 --every 1000 --lr 1e-4 --mix --start two-questions --questions --name two-asked`: goes on from today's network, with the answers of entry 195. One row in ten teaches "Noted:" as before; the rest are a third each questions in the forms of `key_questions.json`, the fact's own sentence, and its paraphrase. The key does not change.
+
+Learning rate, chosen in two trials of 500 steps: with 3e-4 new names in the strict reading in training fell from .604 to .521 on the fact's sentence, with 1e-4 they came to .599; on questions, from .542 to .536 and .599.
+
+Rule, all three must hold:
+
+1. `noted_dev.py`, a new name for the answer, parts that hold, open questions: "Noted" in at most 0.02 (now 0.078).
+2. The same questions: the right answer in at least 0.90 (now 0.862).
+3. The 2000 facts of entry 196: the six conditions of entry 178, and paraphrase minus `network-two-questions` with a one-sided 95 percent lower bound above -0.01.
+
+Read with no condition: how many of the 823 parts with a new name hold (now 518), since a network that holds fewer and only the easy ones would pass 1 and 2 for the wrong reason. If all hold and that number has not fallen clearly, the network is proposed for README and demo; otherwise today's stays and nothing is retuned.
+
+These 823 facts and the 2000 have been read before; the question forms are not those of the 823 except where the model happened to write the same. Expected: all three hold; "Noted" near 0.01, right near 0.91.

@@ -98,7 +98,8 @@ def main(path: Path, which: str = "two-questions") -> None:
                     print(
                         "     ", r["asked"][:60], "|", r["answer"], "|", r["said"][:60]
                     )
-    dest = export.HERE / "noted_dev.json"
+    tail = "" if which == "two-questions" else "_" + which.replace("-", "_")
+    dest = export.HERE / f"noted_dev{tail}.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=0))
 
 

@@ -86,7 +86,7 @@ function drawQuestions() {
     ...fact.questions.map((q) => {
       const used = q.reply?.entry && says(q.reply);
       const b = el("button", { type: "button", className: used ? "via-entry" : "" }, q.text);
-      if (q.reply) b.append(el("small", { textContent: used ? "entry" : "model" }));
+      if (q.reply) b.append(el("small", { textContent: used ? "entry" : q.reply.entry ? "entry, no answer" : "model" }));
       b.setAttribute("aria-pressed", q === current);
       b.onclick = async () => {
         await run(() => ask(q), "Asking the model.");

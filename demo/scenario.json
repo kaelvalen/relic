@@ -30,7 +30,7 @@
     "subject": "Lake Orsa Observatory",
     "probe": "The director of Lake Orsa Observatory is",
     "answer": "Mira Halvorsen",
-    "note": "Also invented. The key was trained on a few wordings per relation, so other wordings and most questions do not reach the fact yet.",
+    "note": "Also invented. The key misses one of these wordings. For the question it opens, but the model repeats the question instead of answering it.",
     "questions": [
       { "kind": "Same wording", "text": "The director of Lake Orsa Observatory is", "about": true },
       { "kind": "Other wording", "text": "Lake Orsa Observatory is directed by", "about": true },

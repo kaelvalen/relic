@@ -4878,3 +4878,29 @@ Rule, all three must hold:
 If all hold, this network is proposed as the one default for the README, the demo and the exams. If not, nothing is retuned: `network-answers` stays in the demo, and the entry says which part failed. `network-answers` takes the same 2000 facts too; it never has, and without it a failure of 2 could not be told from the cost of its training or of its key.
 
 Expected: 1 holds, new answers near .60, a little below six layers, since a third of the numbers has to spell the name. 2 is the uncertain one: paraphrase near .955, because the new key was trained on harder questions and has not been in this exam. 3 holds. About two hours of training and 40 minutes of readings.
+
+### Result (2026-12-25)
+
+**All three conditions hold.** Network `network-two-many.safetensors`, sha256 starting `fcd2e6207486`; one training run of 20,000 steps, 95 minutes, one seed. Sources `weightsmith/two_many.json`, `new_answers_dev_two_many.json`, `progress_dev_exam_two_many.json`, `progress_dev_exam_answers.json`, `ask_as_question_dev_two-many.json`.
+
+1. New answers, own part forced on: .661 and .651 in the two sentences, against .646 and .661 with six layers. Paired difference 0.003, lower bound -0.044 (limit -0.10). Known answers 1.000. By length, read in training: 0.92 at two tokens, 0.21 at six or more.
+2. The 2000 facts, fallback on six layers. All six conditions of entry 178 hold; paraphrase minus RELIC of entry 179 is 0.0255, lower bound 0.0175 (limit -0.01).
+3. `demo.record` wrote all three facts and every removal restored the answers.
+
+| | Exam network (179) | Two layers (194) | `network-answers`, six layers | This network, two layers |
+|---|---|---|---|---|
+| Joined, edit | 0.995 [0.992] | 0.995 [0.992] | 1.000 [0.999] | 1.000 [0.999] |
+| Joined, paraphrase | 0.957 [0.950] | 0.964 [0.957] | 0.985 [0.981] | 0.983 [0.978] |
+| Same relation, same subject kept | 0.993, 0.964 | 0.993, 0.963 | 0.999, 0.976 | 0.999, 0.976 |
+| Unrelated kept | 1.000 | 1.000 | 1.000 | 1.000 |
+| Written, trained, rejected | 1863, 135, 2 | 1882, 116, 2 | 1996, 4, 0 | 1996, 4, 0 |
+| Updates: new answer on edit, on paraphrase | 0.993, 0.920 | 0.993, 0.927 | 0.997, 0.980 | 0.997, 0.980 |
+| Removed facts back to the unedited answer | 0.987 | 0.987 | 0.998 | 0.998 |
+
+Where the gain is. Paraphrase was expected near 0.955, so the training data was searched for the exam's facts: none of the 2000 subjects is a subject of the training facts, and none of the prompts is a training prompt. 1318 of the subjects are among the random names used as answers; those facts score 0.978 and the other 682 score 0.991, so this did not help them. The gain is in rare answers. Network alone, paraphrase, exam network against this one: answer in no training fact 0.033 and 0.967 (91 facts, 74 of them with an answer among the random names and words; 0.941 on the 17 others), one or two times 0.804 and 0.993, ten or more 0.977 and 0.983. These are mostly countries, cities and trades, easier than the names of condition 1.
+
+What it does not show. The gain is that of training on many answers and of the key that goes with it, not of two layers: six layers have it too, and are 0.0025 [-0.005] ahead on paraphrase. What two layers bring is a third of the size at almost no cost. The facts had been read before, and 192 of them were watched during training (without them, 0.981). An exam on untouched facts is needed before the paper quotes this.
+
+What it costs. Questions, as in entry 184, 96 facts: the own part opens for 0.115 of the questions, 0.031 of the second ones and 0.000 of the Turkish ones, exactly as with `network-answers`, whose key it has; the exam network's key opened for 0.323, 0.146 and 0.042. With the own part forced on the answer is said on 1.000, 1.000 and 0.979. The part has the fact, the key keeps the question out.
+
+Decision. As the author had approved for a network that passes, README and demo now use this one, so they rest on the same network for the first time. The weights of the earlier networks keep their files and names, since the scripts of earlier entries read them.

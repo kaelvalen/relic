@@ -5055,3 +5055,23 @@ Answers unlike any in training were said on at most 0.026 in the writers' trials
 Expected: own answers at least 0.95, new names at least 0.40. Stopped at step 3000 if own answers are below 0.85 or new names below 0.05, and the cause looked for before another run. The network replaces Qwen's only by a rule on the 2000 development facts, written after the ledger's threshold and the fallback's layers are set for Gemma.
 
 Differences between training and use. Parts are rounded to int8 in use. The writers never see the key. The ledger's divergence threshold and the fallback's layers were set for Qwen. No training question is longer than 80 tokens with its chat.
+
+### Result, first seed (2026-12-25)
+
+Not stopped: at step 3000 own answers 1.000 and 0.995, new names 0.146 and 0.151. The writers took 69 minutes and the key 19, on the 8 GB card, peak 7.2 GB. Network sha256 `c41da779`. Sources `training/results/seed0.json` and `seed0.read.json`.
+
+With the part forced on, 192 facts, edit and paraphrase: own answers 1.000 and 1.000; new names 0.510 and 0.490; new answers of the relation 0.521 and 0.521. Both expectations hold. New names had stopped rising by step 9000.
+
+All parts in the model at once, as the network wrote them, in int8, with their keys; no check and no trained part (`training/read.py`):
+
+| Question | Says the fact | Own part opens | Another opens | n |
+|---|---|---|---|---|
+| Edit | 0.998 | 1.000 | 0.004 | 2000 |
+| Paraphrase | 0.986 | 0.992 | 0.007 | 2000 |
+| BMIKE question | 0.981 | 0.982 | 0.005 | 823 |
+| BMIKE, other wording | 0.970 | 0.965 | 0.005 | 823 |
+| BMIKE, Turkish | 0.680 | 0.679 | 0.005 | 823 |
+
+Unedited Gemma says the paraphrase's answer on 0.002 of 500. Answers unchanged, 500 each: same subject 0.960, same relation 0.994, unrelated 1.000, and 1.000 after all parts are removed.
+
+Beside Qwen's network (entries 196 and 199): edit 0.998 and paraphrase 0.989 with 8 facts trained instead, same subject 0.955, English questions 0.982 and 0.964, Turkish 0.243, on 727 of these 823 facts. New answers with the part forced on were better there, 0.625 and 0.594 for names. So Gemma is level on what was good, much better in Turkish, which was never trained, and behind on new answers. The base model changed together with the training, so nothing here says which of the two did it. One seed, development facts.

@@ -4904,3 +4904,28 @@ What it does not show. The gain is that of training on many answers and of the k
 What it costs. Questions, as in entry 184, 96 facts: the own part opens for 0.115 of the questions, 0.031 of the second ones and 0.000 of the Turkish ones, exactly as with `network-answers`, whose key it has; the exam network's key opened for 0.323, 0.146 and 0.042. With the own part forced on the answer is said on 1.000, 1.000 and 0.979. The part has the fact, the key keeps the question out.
 
 Decision. As the author had approved for a network that passes, README and demo now use this one, so they rest on the same network for the first time. The weights of the earlier networks keep their files and names, since the scripts of earlier entries read them.
+
+## 196. Development trial: a key trained on questions; written before the run (2026-12-25)
+
+Not pinned; this entry, `weightsmith/key_questions.py` with its output, `weightsmith/key_questions_dev.py` and the option `--questions` of `weightsmith/key.py` were committed before the run.
+
+Why. The part of a fact answers questions about it when it is switched on by hand (1.000 of 96, entry 195), but its key opens for 0.115 of them. The key was trained on unfinished sentences only.
+
+Questions to train on. The unedited model saw four training facts of one relation at a time and wrote questions; the name was then left open. A form stayed if the model, given two facts about a subject, picked the right one for it in at least 0.8 of up to twelve cases. Every one of the 34 relations kept some, 2 to 50. The same replies name the pairs of relations the model mixes up; a question of one is not used against a fact of the other. No form was written or removed by hand. A first way, questions about one fact at a time, was dropped for straying from the fact.
+
+Training. `key.py --answers popular.json --questions`: everything the present key was trained on, and four questions for each fact: two of its own; one of another relation about its subject and one of its own about somebody else, both to stay shut. Reader, writers and stored parts are those of `network-two-many`. Writes `network-two-questions.safetensors`.
+
+Test. BMIKE-53: the 727 facts left after the 96 of entry 184. Their subjects are in no training text and no run had read them; twelve of their rows were printed while this was planned, before the forms were made. All 727 parts are present.
+
+Rule, all four must hold:
+
+1. The own part opens for the two English questions in at least 0.60 of the cases, mean of the two. The router before the network reached 0.552 on another set of facts (entry 156).
+2. The subject asked about with a question of another relation: the own part opens in at most 0.05.
+3. Somebody else asked about: any part opens in at most 0.02.
+4. The 2000 facts of entry 195, fallback on six layers: the six conditions of entry 178, and paraphrase minus `network-two-many` with a one-sided 95 percent lower bound above -0.01.
+
+If all hold, this key is proposed for the README and the demo. If not, the present key stays and the entry says what failed. The Turkish question is read and has no condition, since the training is in English.
+
+Known before the run. A trial of 450 steps instead of 4500, on 300 facts held out from the key and questions in the forms it was trained on: own part 0.967 against 0.060 with the present key, other prompts 0.042, a stranger 0.028.
+
+Expected: 1 near 0.70. 2 and 3 are the uncertain ones, since a looser key opens for more of everything. Turkish near 0.10.

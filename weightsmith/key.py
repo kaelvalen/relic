@@ -19,6 +19,11 @@ Writes network-newline.safetensors.
 --answers popular.json: the same, and each text is read with eight answers, its own and seven names
 or words of many_answers.py. Without it the key looked for an unfamiliar answer in the question,
 and stayed shut. Goes to the network of many_answers.py: writes network-answers.safetensors.
+
+--answers popular.json --questions: the same, and each fact is asked about with the questions of
+key_questions.py: two of its own, one of another relation about its subject, and one of its own
+about somebody else, for which it stays shut. Goes to the network of prereg SS195: writes
+network-two-questions.safetensors.
 """
 
 import argparse
@@ -40,6 +45,8 @@ TYPOS_PATH = export.network_path().with_name("network-typos.safetensors")
 NEWLINE_PATH = export.network_path().with_name("network-newline.safetensors")
 ANSWERS_PATH = export.network_path().with_name("network-answers.safetensors")
 MANY_PATH = export.network_path().with_name("network-many-answers-long.safetensors")
+TWO_PATH = export.network_path().with_name("network-two-many.safetensors")
+ASKED_PATH = export.network_path().with_name("network-two-questions.safetensors")
 VARIANTS, T_WIDE = 8, 32  # texts a fact is read with, and their longest
 
 
@@ -146,7 +153,8 @@ def after(before: str, ids, mask, tok, model):
 def with_answers(taught, held, tok, model, path):
     """States and masks [fact, variant, token] of each text with its own and other answers.
 
-    The `held` facts get answers that neither this key nor the network was trained on."""
+    The `held` facts get answers that neither this key nor the network was trained on.
+    """
     from many_answers import answers_of
 
     fact_of = {f["teach"]: f for f in export.draw()[0]}
@@ -176,7 +184,37 @@ def with_answers(taught, held, tok, model, path):
     return states.unflatten(0, (-1, VARIANTS)), mask.unflatten(0, (-1, VARIANTS)), texts
 
 
-def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None:
+def question_rows(facts, rng) -> list:
+    """(fact's place in `facts`, question, whether its part should open)."""
+    made = json.loads((export.HERE / "key_questions.json").read_text())
+    forms = {r: fs for r, fs in made["forms"].items() if fs}
+    mixed = {frozenset(p) for p in made["mixed"]}
+    apart = {
+        r: [o for o in forms if o != r and frozenset((r, o)) not in mixed]
+        for r in {f["relation"] for f in facts}
+    }
+    rows = []
+    for i, f in enumerate(facts):
+        own, others = forms.get(f["relation"], []), apart[f["relation"]]
+        for form in rng.sample(own, min(2, len(own))):
+            rows.append((i, form.format(f["subject"]), True))
+        if others:
+            form = rng.choice(forms[rng.choice(others)])
+            rows.append((i, form.format(f["subject"]), False))
+        if own and others:
+            # their own part must stay shut for it too, so not somebody with the same question
+            while (g := rng.choice(facts))["relation"] not in others:
+                pass
+            rows.append((i, rng.choice(own).format(g["subject"]), False))
+    return rows
+
+
+def main(
+    typos: bool,
+    newline: bool = False,
+    ripple: Path | None = None,
+    questions: bool = False,
+) -> None:
     import pyarrow.parquet as pq
     from safetensors import safe_open
 
@@ -220,11 +258,25 @@ def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None
         ]
         assert all(t.endswith(tail) for t in said)
         said = [t[: -len(tail)] for t in said]
-        subject_of = {f["teach"]: f["subject"] for f in export.draw()[0]}
+        fact_of = {f["teach"]: f for f in export.draw()[0]}
+        subject_of = {t: f["subject"] for t, f in fact_of.items()}
         taught = tok.batch_decode(
             [t[: int(m.sum())] for t, m in zip(ids("text", export.T_TEXT)[first], mask)]
         )
         subjects = [subject_of[t] for t in taught]
+        if questions:
+            more = question_rows([fact_of[t] for t in taught], random.Random(5))
+            print(f"{len(more)} questions, such as", *more[:6], sep="\n  ")
+            h, at = states_of([q for _, q, _ in more], tok, model)
+            fits = [i for i, n in enumerate(at.tolist()) if n < export.T]
+            more = [more[i] for i in fits]
+            plain_rows = len(prompts)
+            prompts = torch.cat([prompts, h[fits]])
+            last = torch.cat([last, at[fits].cuda()])
+            fact = torch.cat([fact, torch.tensor([f for f, _, _ in more]).cuda()])
+            learn = torch.cat([learn, torch.tensor([y for _, _, y in more]).cuda()])
+            said += [q for _, q, _ in more]
+            rows = [np.where(fact.cpu().numpy() == f)[0] for f in range(len(first))]
         wrong = [misspell(p, subjects[f], rng) for p, f in zip(said, fact.tolist())]
         near = [
             other_name(p, subjects[f], subjects, rng)
@@ -330,13 +382,13 @@ def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None
     if ripple:  # before the readings, so that a fault there loses nothing
         from safetensors.torch import save_file
 
-        with safe_open(MANY_PATH, "pt") as f:
+        with safe_open(TWO_PATH if questions else MANY_PATH, "pt") as f:
             meta, full = f.metadata(), {n: f.get_tensor(n) for n in f.keys()}
         assert json.loads(meta["shape"])["before_key"] == "\n"
         full |= {
             f"key.{n}": v.detach().float().cpu() for n, v in key.state_dict().items()
         }
-        save_file(full, ANSWERS_PATH, meta)
+        save_file(full, ASKED_PATH if questions else ANSWERS_PATH, meta)
 
     everyone = torch.tensor(np.concatenate([held, train])).cuda()
     i = torch.tensor(np.concatenate([rows[f] for f in held]))
@@ -361,7 +413,8 @@ def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None
     if typos:
         before = scope["Key"](prompts.shape[-1], export.KEY_WIDTH, export.SKIP).cuda()
         old = TYPOS_PATH if newline else export.network_path()
-        old = safe_open(NEWLINE_PATH if ripple else old, "pt")
+        old = NEWLINE_PATH if ripple else old
+        old = safe_open(TWO_PATH if questions else old, "pt")
         before.load_state_dict(
             {k[4:]: old.get_tensor(k) for k in old.keys() if k.startswith("key.")}
         )
@@ -385,6 +438,9 @@ def main(typos: bool, newline: bool = False, ripple: Path | None = None) -> None
     if ripple:
         with torch.no_grad():
             for name, k in (("the key before", before), ("this key", key)):
+                if questions:
+                    q = i >= plain_rows
+                    read(f"{name}, questions", k, prompts, last, i[q], own[q], yes[q])
                 read(
                     f"{name}, new answers",
                     k,
@@ -435,6 +491,7 @@ if __name__ == "__main__":
     ap.add_argument("--typos", action="store_true")
     ap.add_argument("--newline", action="store_true")
     ap.add_argument("--answers", type=Path)
+    ap.add_argument("--questions", action="store_true", help="with --answers")
     a = ap.parse_args()
     newline = a.newline or a.answers is not None
-    main(a.typos or newline, newline, a.answers)
+    main(a.typos or newline, newline, a.answers, a.questions)

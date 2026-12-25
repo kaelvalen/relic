@@ -1,0 +1,1908 @@
+{
+"forms": {
+"P101": [
+"What field did {} specialize in?",
+"Which field does {} focus on?",
+"What subject matter does {} cover?",
+"In which area does {} excel?",
+"Which scientific field does {} engage with?",
+"In which discipline does {} have expertise?",
+"Who does {} specialize in?",
+"Which subject does {} excel at?"
+],
+"P103": [
+"What language does {} speak as his mother tongue?",
+"What is {}'s first language?",
+"Which language did {} speak as her first language?",
+"What was {}'s primary language?"
+],
+"P106": [
+"What is {}'s job?",
+"Who does {} work as?",
+"What is {}'s occupation?",
+"What is {}'s career?",
+"What is {}'s job title?",
+"What is {}'s profession?",
+"What does {} do for a living?",
+"What is {}' profession?",
+"What is {}'s career field?",
+"In what capacity does {} serve?",
+"What is the occupation of {}?",
+"Who is {}'s job title?",
+"What is {}' job?",
+"What was {}' job?",
+"What was {}'s profession?",
+"What profession is {} known for?",
+"In what capacity does {} engage?",
+"In what capacity does {} earn his living?",
+"How does {} make his livelihood?",
+"What professional title does {} have?",
+"What is {}' occupation?"
+],
+"P108": [
+"Who does {} work for?",
+"What company does {} work for?",
+"Who employs {}?",
+"Which organization does {} belong to?",
+"What company does {} belong to?",
+"What organization does {} belong to?",
+"Who is {} associated with?",
+"Who is {}'s employer?",
+"Which company does {} work for?",
+"Which network does {} represent?",
+"What company does {} hold employment with?",
+"Which network does {} work for?",
+"Which organization employs {}?",
+"To which firm does {} contribute?",
+"With which corporation does {} collaborate?",
+"Which firm does {} serve?",
+"What news network does {} work for?",
+"Which organization did {} contribute to?",
+"In which company was {} involved?",
+"At what firm did {} serve?",
+"Who was {} previously employed by?",
+"What company did {} work for earlier in his career?",
+"What company does {} represent?",
+"Which organization does {} have employment with?",
+"Whose employer is {}?",
+"What is {}'s job?",
+"What organization does {} contribute to?",
+"Which brand employs {}?",
+"In which publication does {} have an affiliation?",
+"What organization does {} serve?",
+"In which media outlet does {} work?",
+"In which corporation does {} work?",
+"What employer is {} associated with?",
+"For whom does {} serve as an employee?",
+"What company does {} have a job at?",
+"Where does {} have his employment?",
+"Which company does {} belong to?",
+"To which organization does {} contribute?",
+"Which organization does {} serve?",
+"In which firm does {} have employment?",
+"What company employs {}?",
+"In which company does {} work?",
+"Which firm does {} serve under?",
+"What network does {} represent?",
+"Who employs {} professionally?",
+"What firm does {}'s workplace belong to?",
+"Which entity does {}'s employment cover?",
+"Which organization does {} represent?"
+],
+"P127": [
+"What company owns the {}?",
+"Who has control over {}?"
+],
+"P1303": [
+"What instrument does {} play?",
+"What musical instrument does {} play?",
+"What is {}'s musical instrument?",
+"What musical instrument does {} use?",
+"What instrument does {} use?",
+"What is {}'s primary musical instrument?",
+"Which instrument does {} use?",
+"Which instrument does {} play?",
+"In what instrument does {} specialize?",
+"In which musical instrument does {} specialize?",
+"What instrument does {} use to perform?",
+"In what instrument category does {} specialize?",
+"What is {}' musical instrument?",
+"What instrument does {} specialize in playing?",
+"What musical instrument does {} typically use?",
+"What musical instrument does {} perform on?",
+"What instrument does {} frequently use?",
+"For which instrument is {} known to play?",
+"What instrument does {} play besides singing?",
+"What instrument does {} use when she performs?"
+],
+"P131": [
+"What region does {} belong to?",
+"Which city has {} located?",
+"What province has {} been mentioned as being in?"
+],
+"P136": [
+"What type of music does {} perform?",
+"Who is {} known for playing?",
+"What genre does {} perform?",
+"In what genre does {} compose?",
+"What is the genre that {} performs?",
+"In what genre does {} perform?",
+"In what type of performance does {} participate?",
+"What musical style distinguishes the artists linked to \"{}\"?",
+"What style of music does {} specialize in?",
+"What musical style does {} specialize in?",
+"According to the third sentence, which art form does {} engage with?",
+"What musical genre does {} engage with?",
+"Which genre does {} primarily perform?",
+"What type of music did {} perform?",
+"What style of entertainment does {} produce?",
+"What does {} perform?",
+"Which show {} specializes in?",
+"What type of entertainment does {} specialize in?"
+],
+"P138": [
+"Where did {} get its name from?",
+"What historical event gives the {} period its name?",
+"What city inspired the {}'s naming?",
+"What place influenced the creation of {}s?",
+"Who gave the {} its name?",
+"Which city inspired {}' naming?",
+"What city inspired {}'s naming?",
+"Who did {} get its name from?",
+"Which place's name became {}?",
+"Where does {} get its name from?",
+"What did {} get its name from?",
+"What place does {} commemorate?",
+"Who gave {} their namesake?",
+"Who was honored with the naming of {}?"
+],
+"P140": [
+"Which religion does {} practice?",
+"What religious belief does {} practice?",
+"What faith does {} follow?",
+"In which religion do {}s believe?",
+"What is {}'s religious practice?",
+"What is the main faith of {}'s government?",
+"What religious tradition does {} practice?"
+],
+"P1412": [
+"What language does {} speak?",
+"Which language does {} use?",
+"What language does {} use?",
+"Which language did {} use?",
+"In which language does {} write?",
+"Which language does {} know?",
+"In what language does {} communicate?",
+"Which country's language does {} use?",
+"Which language did {} speak?",
+"In which language did {} communicate?",
+"What language does {} know?",
+"Which language does {} master?",
+"What language did {} use?",
+"What tongue does {} employ?",
+"What is the language that {} speaks?",
+"Which country's language does {} speak?",
+"What tongue does {} converse in?",
+"What is {}'s native writing language?",
+"How did {} express himself?",
+"What language did {} speak?",
+"What language does {} produce content in?",
+"What tongue is used by {}?",
+"What was {}'s native writing language?",
+"What language does {} primarily communicate in?",
+"What language does {} have proficiency in?",
+"In what language was {}'s speech?"
+],
+"P159": [
+"What city does {} have its headquarters?",
+"What city houses the headquarters of {}?",
+"What city does {}'s headquarters reside in?",
+"Where is the headquarters of {} located?",
+"Where is {} headquartered?",
+"What city is the headquarters of {}?",
+"Where is {}'s main office located?",
+"What city does {}'s headquarters reside?",
+"In which city is the {} headquartered?",
+"Where is the headquarters of {}?",
+"Where is {} located?",
+"Where is the headquarters of {} situated?",
+"Which place serves as the headquarters for {}?",
+"Which capital city does {} have as its base?",
+"What city houses {}'s main office?",
+"Where does {} have its base?",
+"In what city is the {} company headquartered?",
+"In which place is the {} corporate center found?",
+"Where does the {} have its main office?",
+"Which capital city houses the main office of {}?",
+"In which city is the headquarters of the {} located?",
+"What is the location of {}'s main office?",
+"What city does the {} have its main campus?",
+"At what place is the {} headquartered?",
+"What is the capital city where the headquarters of the {} are?",
+"In which country is the headquarters of {} situated?",
+"Which city houses {}'s location?",
+"Which capital hosts {}'s central offices?",
+"Where is {}'s main office?",
+"What city does {}'s main office reside?",
+"In which country is the headquarters of {} located?",
+"Where do {}' headquarters stand?",
+"In what capital is the headquarters of {} situated?",
+"At which location are the headquarters of {}?"
+],
+"P17": [
+"Where is {} situated?",
+"What country does {} belong to?",
+"In which country is {} located?",
+"Which nation houses {}?",
+"In what country is {} located?",
+"In which country is {} situated?",
+"In what country does {} reside?",
+"In what nation is {} situated?",
+"Which country has {} as part of it?",
+"{} is found in which European country?",
+"In what country is {} found?",
+"What nation does {} belong to?",
+"In which country does {} reside?",
+"In which country is {}?",
+"Where is the {} located?",
+"In which nation is {} situated?",
+"Which country houses the {}?",
+"Which country has the {}?",
+"What country has {} as part of it?",
+"What nation houses the {}?",
+"In what country is {}?"
+],
+"P176": [
+"What car manufacturer produces the {}?",
+"Who produced the {}?",
+"Who created the {}?",
+"Which car manufacturer makes the {}?",
+"Who developed the {}?",
+"Which company produces the {}?",
+"What car company created the {}?",
+"Which manufacturer makes the {}?",
+"What brand creates the {}?",
+"Who manufactures the {} computer system?",
+"Which luxury brand manufactures the {}?",
+"Which company produced the {}?",
+"Who was involved in developing the {}?",
+"What Japanese automaker built the {}?",
+"Which company developed the {} fighter jet?",
+"What company designed the {} computers?",
+"Who manufactured the {} vehicle?",
+"Which semiconductor manufacturer designed the {} device?",
+"Which manufacturer builds the {}?",
+"What brand is responsible for {}?",
+"Which company makes {}?",
+"Which company developed the {} computer?",
+"Which American automaker makes the {}?",
+"Which European manufacturer builds the {}?"
+],
+"P178": [
+"What company created {}?",
+"Where did {} originate from?",
+"What company developed {}?",
+"What company originally developed {}?",
+"Who produced the {} processor?",
+"What company is responsible for developing {}?",
+"Which developer created {}?",
+"Which entity started the process of creating the {}?",
+"Who creates {}?",
+"Which company made {}?",
+"Which software company produced {}?",
+"What company developed the {} processor?",
+"Who created the {} word processing software?",
+"Which company produced {} mobile file management app?",
+"Which company produced {}?",
+"What is the creation company of {}?",
+"Who founded {}?",
+"What development team worked on {}?",
+"Which company created the {} (VTAM)?",
+"Who developed the {} chip?",
+"What company initially developed {}?",
+"Which tech giant produced {} as part of their portfolio?",
+"What company initially created the {}?",
+"Which company started with developing {}?"
+],
+"P19": [
+"Where did {} grow up?",
+"From where did {} originate?",
+"Where did {} originate?",
+"Where is {} originally from?",
+"In which city was {} born?",
+"From where does {} hail?",
+"From where did {} come?",
+"From which city did {} originate?",
+"From which city does {} hail?",
+"In which city did {} grow up?",
+"What is {}'s place of origin?",
+"In what country was {} born?",
+"Where did {} come from?",
+"What's the origin of {}?",
+"In what city did {} grow up?",
+"In which city did {} come from?",
+"In which city does {} have roots?",
+"Originally, where did {} come from?",
+"From which country did {} originate?",
+"Which place does {} originate from?",
+"In which city does {} originate?",
+"What country is {} from?",
+"In which town was {} born?",
+"What place does {} hail from?",
+"What city did {} grow up in?",
+"In which place did {} spend her childhood?",
+"From where did {} come from initially?",
+"What place does {} call home?",
+"In which city is {} originally from?",
+"From where does {} originate?",
+"Which place does {}'s birthplace start with?",
+"From which city did {} come from?",
+"In which city did {} originate?",
+"What town was {} born in?",
+"Which American city is {} associated with?",
+"In what city was {} born?",
+"Which place does {} come from?",
+"Where does {} originate?"
+],
+"P190": [
+"What is the twin city of {}?",
+"Which city shares a twin relationship with {}?",
+"Which city shares the same twin status with {}?",
+"What is the other name for {}'s twin city?",
+"Which city shares the status as a twin with {}?",
+"What is {}'s twin city?",
+"Which city shares the same geographical twin with {}?",
+"Which place holds the title of twin city to {}?",
+"Which city has a twin in {}?",
+"Which city shares the nickname \"Twin City\" with {}?",
+"Where does {} have a twin relationship?",
+"Which city pairs with {} as a twin city?",
+"Which city pairs up as a twin with {}?",
+"What is the other name for {}?",
+"What is {}'s counterpart in terms of twin cities?",
+"Which city does the twin city of {} belong to?",
+"What is the capital of the country where {}'s twin city is situated?",
+"What is the other name given to the twin city of {}?",
+"What is the other name given to {}'s twin city?",
+"In what country does {}'s twin city reside?",
+"What is the other city that {} shares as a twin with?",
+"What is the Canadian city that {}'s twin resides in?",
+"What is the other twin city besides {}?",
+"Which European city pairs up with {} by being a twin?",
+"Which city shares the status of twin cities with {}?",
+"Where do {}'s twin city live?",
+"{} has a twin city; what is it called?",
+"Where can you find the twin city of {} located?"
+],
+"P20": [
+"Where did {} die?",
+"In which city did {} pass away?",
+"At what location did {} expire?",
+"Where did {} pass away?",
+"At what location did {} lose his life?",
+"In which city did {} die?",
+"In which country did {} pass away?",
+"Which place is {}'s final resting place?",
+"In which city was {} buried?",
+"In which city did {} lose his life?",
+"At what location did {} pass away?",
+"Which city was {} buried in?",
+"What city did {} die in?",
+"{} met his end where?",
+"Which place is {} remembered from?",
+"Which place marks {}'s final resting place?",
+"Which place is associated with {}'s death?",
+"At what location did {} leave this world?",
+"What was the final place of residence for {}?",
+"Which city marked {}'s end?",
+"In which place did {} leave this world?",
+"Which place is {} buried?",
+"In which place did {} die?",
+"Which city was {} from when he died?",
+"How did {} conclude his days?",
+"At what location did {} meet his end?",
+"Where did {}'s final breath occur?",
+"In which capital did {} meet his end?",
+"Which capital is associated with {}'s death?",
+"{}'s final resting place was in which capital?",
+"In which city did {} lose their life?",
+"In which capital was {}'s final resting place?",
+"Which European capital witnessed {}'s passing?",
+"In which city did {} end her life?",
+"{} is buried where?",
+"What place did {} lose his life?",
+"Where did {}'s final resting place lie?",
+"In which city did {} end his days?",
+"At what location did {}'s death occur?",
+"What city did {} pass away in?",
+"In which city was {}'s final resting place?",
+"Which capital is {}'s place of death?",
+"In which city did {} meet his end?",
+"Where did {} lose his life?",
+"How did {} pass away?",
+"What city was {}'s death location?",
+"At what place did {} expire?",
+"In which city did {} leave behind?",
+"What city was {} buried?",
+"Who was {}'s final resting place?"
+],
+"P264": [
+"What record label represents {}?",
+"Which music label represents {}?",
+"Who represents {}?",
+"What record company represents {}?",
+"What is the music label that represents {}?",
+"Who released {}'s recordings?",
+"Which record label handles {}'s releases?",
+"Which music label handles {}'s releases?",
+"Who represents {} in the music industry?",
+"Which record label represents {}?",
+"What was {}'s music label?",
+"What was {}'s primary music label?",
+"What is {}'s music label?",
+"What label distributed {}'s work?",
+"Which label handled {}'s musical output?",
+"What is {}'s associated music label?",
+"What is the record label for {}?",
+"Which company represents {}?",
+"Who released {}'s album?",
+"Under which label did {} perform their recordings?",
+"What label signs {}?",
+"Which label deals with the distribution of {}' albums?",
+"What is the music label for {}?",
+"Who released {}'s song \"I'll Be Seeing You\"?",
+"What company represents {} in their musical career?",
+"Which record label handled {}'s releases?",
+"What company represents {} in the music industry?",
+"Which music label handled the distribution of {}'s albums?",
+"Who does {}'s musical work appear on?",
+"Which label represents {}?",
+"What is the music label associated with \"{}\"?",
+"What company holds \"{}\"?",
+"What label featured {} in their roster?",
+"What music label represents {}?",
+"What music label does {} belong to?",
+"What record label handles {}'s releases?",
+"To which company did {} belong?",
+"Which music label did {} release his work through?",
+"What was {}'s associated record label?",
+"What company handled {}'s musical releases?",
+"Which music label did {} use?",
+"What record label distributed {}'s debut single?",
+"What was the final word of {}'s label?",
+"Who released {}'s music?",
+"Which label featured {} on their roster?",
+"Which label represents {}'s music?",
+"Which label was responsible for releasing {}'s music?",
+"Which label distributed {}'s work?",
+"What music label featured {} in their roster?",
+"Which entity controlled the distribution of {}?"
+],
+"P27": [
+"In which nation does {} reside?",
+"What country does {} hold citizenship from?",
+"Which nation does {} call home?",
+"What country does {} hold citizenship in?",
+"Which nation does {} reside in?",
+"To what country does {} belong?",
+"Which country grants citizenship to {}?",
+"In which country can you find {}'s nationality?",
+"To which nation does {} owe allegiance?",
+"In what country does {} reside?",
+"Which nation granted citizenship to {}?",
+"In which country did {} reside as a citizen?",
+"From which nation does {} have citizenship?",
+"In which nation does {} live?",
+"Where does {} hold his citizenship?",
+"Who is {}'s place of citizenship?",
+"In what country does {} have his citizenship?",
+"From which nation does {} derive his citizenship status?",
+"To which country does {} belong?",
+"Who does {} hold citizenship from?",
+"What nation does {} reside in?",
+"In which nation did {} reside?",
+"Which country does {} hold citizenship from?",
+"From which country does {} derive her nationality?",
+"What nation does {} belong to by birth or naturalization?",
+"Which country grants {} citizenship?",
+"In which nation resides {}?",
+"Who is {}'s place of national allegiance?"
+],
+"P276": [
+"Where did the {} take place?",
+"What city hosts the {}?",
+"What city was involved in the {}'s location?",
+"In which country was the location of {} found?",
+"Where is the {}?",
+"In which city is the {} housed?",
+"Where is {} situated?",
+"What city was the {} fought in?"
+],
+"P30": [
+"What continent does {} belong to?",
+"Where is {} situated?",
+"In which continent is {} situated?",
+"In which continent does {} reside?",
+"In which continent are {} situated?",
+"Which region does {} belong to?",
+"In which continent is {} located?",
+"Which continent includes {}?",
+"In which continent does {} flow?",
+"In which continent is the {} located?",
+"Where is the {}u located?",
+"On which continent do we find {}?",
+"In what region is the {} found?",
+"Which continent does {} reside on?",
+"In which continent does {} belong?"
+],
+"P36": [
+"What was the capital of {} before it became Israel?",
+"Which city served as the capital of the {}?",
+"Which city was once the capital of {}?",
+"Which city was the capital of {}?",
+"Where does {}'s capital reside?",
+"What Greek city served as {}'s capital?",
+"In what ancient Roman city did the {} have its capital?",
+"Where is the capital of {} located?",
+"What city served as the capital of {}?",
+"What city served as the capital during the {} period?",
+"In what city was the {}'s capital located?",
+"Which city serves as {}'s capital?",
+"In what city was the capital of {} located?",
+"Where did the capital of {} reside?",
+"In which city was the capital of {} situated?",
+"What was the capital of {} during World War II?",
+"Which city served as the capital of {}?",
+"Which city once held the title of capital for {}?"
+],
+"P364": [
+"What is the original language of \"{}\"?",
+"What was the original language of \"{}\"?",
+"What was the original language of {}?",
+"What is the language used in \"{}\"?",
+"Which language does \"{}\" use?",
+"What was the original tongue of \"{}\"?",
+"Which language is used in \"{}\"?",
+"What is the primary language used in \"{}\"?",
+"What is the primary language of \"{}\"?",
+"In which language did \"{}\" originate?",
+"What is the language of {}?",
+"What is the original language of {}?",
+"What was the initial language used for {}?",
+"Which language does \"{}\" employ?",
+"What tongue was used for \"{}\"?",
+"What is the original language of the {}?",
+"Originally, what tongue was {} written in?",
+"What language was used in \"{}\"?",
+"What language does {} speak?",
+"Which language does {} speak?",
+"What was the primary language used by {}?",
+"What was the initial language of {} before translation?",
+"What is the primary language spoken in \"{}\"?",
+"Which language did \"{}\" use as its base?",
+"How many languages were involved in creating \"{}\"?",
+"What is the official language of {}?",
+"Which language did the creators use to write \"{}\"?",
+"What is the origin of the language used by the author of \"The Language of {}\"?",
+"What is the first word of \"The Language of {}\"?",
+"In which language does \"{}\" speak?",
+"Which ancient language was the original script of \"{}\"?",
+"Which language did \"{}\" originate from?",
+"What is the original script of \"{}\"?"
+],
+"P37": [
+"What is the official language of {}?",
+"What is the language spoken in {}?",
+"What is the official language used in {}?",
+"What is the primary language spoken in {}?",
+"What is declared to be the official language by the law in {}?",
+"Which country's language is used officially in {}?",
+"What's the official language in {}?",
+"What is the primary language used in the {}?",
+"What is the ending phrase of the description of the official language in {}?",
+"Which language does not have an official status in {}?",
+"How many languages do people in {} understand?",
+"What is the official language of the {} countries?",
+"Which language is spoken officially in the {}?",
+"What is declared to be an official language by law in {}?",
+"What language is declared to be legal in {}?",
+"Which country's language can be heard in {}?"
+],
+"P39": [
+"Which title does {} hold?",
+"What is the title held by {}?",
+"What is {}' current role?",
+"What was {}'s official title?",
+"In what capacity does {} serve?",
+"What is {}'s religious rank?",
+"What is the title of {}?",
+"What is {}'s official designation?",
+"What was the title held by {}?",
+"Who is {}'s title?",
+"What rank did {} hold?",
+"What is the official role of {}?",
+"What is the highest administrative post that {} holds?",
+"What is {}'s official title?",
+"What is {} known as?",
+"What is the designation of {}?",
+"What is the title given to {} according to the information provided?",
+"In what capacity does {} hold her position?",
+"What is the status of {} based on the facts presented?",
+"What is {}'s current religious title?",
+"What is the position of {}?",
+"Which religious leader does {} hold?",
+"What is {}'s religious role?",
+"What is {}'s official role according to the third fact?",
+"What is {}'s religious rank as stated in the fourth fact?",
+"What was {}'s title?",
+"What is {}'s current official title?",
+"Which position does {} hold in the Catholic Church?"
+],
+"P407": [
+"What is the official language of {}?",
+"Which language does the {} use?",
+"What was the language of {}?",
+"What language did \"{}\" use?",
+"Which country's language does {} use?",
+"What language does \"{}\" use?",
+"What is the official language of \"{}\"?",
+"Which language did the author of \"{}\" use?",
+"Which language does {}'s story use?",
+"Which language did {} use as its script?"
+],
+"P413": [
+"What position does {} play?",
+"In which role does {} participate?",
+"What is {}'s position?",
+"In which position does {} play?",
+"What is {}'s role on the team?",
+"Who is {} known to play?",
+"What is {}'s role on the field?",
+"What is the specific position that {} occupies?",
+"What position does {} play on the field?",
+"In which position does {} compete?",
+"How is {} identified on the field?",
+"What is {}'s position on the field?",
+"What position does {} hold?",
+"What is {}' position?",
+"What role does {} take on?",
+"How does {} contribute to his team's game plan?",
+"What is {}'s primary footballing role?",
+"What specific position does {} occupy?",
+"What position does {} fill?",
+"What is the term used to describe {}'s role?",
+"What is {}'s specific football position?",
+"In which role does {} participate on the field?",
+"What is {}'s specific position within the game?",
+"What is {}' playing position?",
+"What is {}'s role among the listed players?",
+"What is the specific position that {} holds?",
+"What is the term used to describe {}' position?",
+"In which role does {} operate?",
+"What specific term does {} use to describe his role?",
+"How is {} categorized by their teammates?",
+"What's {}'s role on the baseball team?",
+"What is {}'s main responsibility on her sports team?",
+"In which position does {} typically play?",
+"How do you describe {}'s position on the baseball field?",
+"What is {} known for playing in his sport?",
+"What role is {} involved in?",
+"Who is {}'s position on the field?",
+"What position does {} specialize in?"
+],
+"P449": [
+"Which network aired {}?",
+"On which platform did {} premiere?",
+"Where did {} first air?",
+"What channel did {} premiere on?",
+"On which platform did {} debut?",
+"What network did {} premiere on?",
+"What channel did {} first air?",
+"What channel did {} start on?",
+"Which channel will {} be shown on?",
+"On which platform will {} premiere?",
+"On which platform does {} debut?",
+"What network does \"{}\" premiere on?",
+"On which platform will {} be shown?",
+"What network did {} debut on?",
+"What channel did {} debut on?",
+"On which network did {} debut?",
+"What channel does {} air on?",
+"What network did {} first air?",
+"What channel did {}'s first episode air?",
+"Which network originally aired {} before it moved elsewhere?",
+"Where can viewers watch the first episode of {}?",
+"What network will premiere {}?",
+"Which channel will {} be introduced on?",
+"On which network did {} first air?",
+"Where will {} make its debut?",
+"On which network did {} premiere?",
+"Which cable network showed {}?",
+"What network did {} start on?",
+"Where will {} begin airing?",
+"Where can viewers watch {}?",
+"What television station broadcast {}?",
+"Which cable or satellite service showed {}?",
+"How is {} typically distributed to audiences?",
+"What channel broadcasts {}?",
+"Which network airs {}?",
+"Which channel will \"{}\" make its debut on?",
+"Where was the original airing of \"{}\"?",
+"What network will {} premiere?",
+"Which channel did {} first air?",
+"Where did {}'s debut take place?",
+"When does {} have its premiere?",
+"What channel did {} first appear on?",
+"Which network hosted the debut of {}?",
+"On which platform did {} originate?",
+"What network did \"{}\" first air?",
+"Which channel broadcast \"{}\"?",
+"On which network did \"{}\" debut?",
+"Where can you find \"{}\" shown?",
+"Which channel saw {}'s debut?",
+"Which channel will {} be airing on?"
+],
+"P463": [
+"What international body does {} belong to?",
+"What organization does {} belong to?",
+"Which global body includes {} as an honorary member?",
+"What international sports association does {} belong to?",
+"To which entity does the {} contribute?",
+"Which global military alliance does the {} affiliate itself with?",
+"Which political group does {} affiliate with?",
+"Which extraterrestrial organization does {} join?",
+"Which military coalition does the {} participate in?",
+"Which intergovernmental organization does the {} become part of?",
+"Which organization does {} have an affiliation with?",
+"Which international body includes the {} among its members?",
+"Who is {} associated with in terms of membership?",
+"What global cultural institution has the {} joined?",
+"In which major sports organization does {} have affiliation?",
+"In what organization does {} have an affiliation?"
+],
+"P495": [
+"In which country did {} originate?",
+"What country is {} from?",
+"From where did {} originate?",
+"Where is {} originally from?",
+"Where does {} originate?",
+"Where was {} created?",
+"What country did {} originate from?",
+"In which country was {} invented?",
+"From which country is {}?",
+"Which nation gave birth to {}?",
+"Where was {} originally created?",
+"Where does {} hail from?",
+"What country is responsible for formulating {}?",
+"Which nation produced {}?",
+"In what country does {} come from?",
+"Which place originated {}?",
+"In which nation did {} come into existence?",
+"From where did the concept of {} emerge?",
+"Which nation gave birth to the song \"{}\"?",
+"Which country's {} is mentioned?",
+"In which country did {} begin?"
+],
+"P641": [
+"What sport does {} play?",
+"Which game does {} play?",
+"What is {}'s profession mentioned at the end of the third fact?",
+"Which sport does the first fact describe that {} plays?",
+"Which sport did {} professionally participate in?",
+"What game does {} excel at?"
+],
+"P740": [
+"Where did {} originate?",
+"From where did {} emerge?",
+"What city did {} originate from?",
+"In which city was {} established?",
+"In which city did {} form?",
+"In which city did {} start?",
+"What is the birthplace of {}?",
+"In which city did {} begin?",
+"Where did {} form?",
+"From where did {} start out?",
+"From where did {} start?",
+"In which city did {} originate?",
+"From where did {} form?",
+"Where did the band {} come from?",
+"What town was the band {} established in?",
+"In which location did the group {} start?",
+"Which city is associated with {}'s creation?",
+"In which town was {} established?",
+"In which city was {} first conceived?",
+"How did {} begin?",
+"Which place is associated with {}'s creation?",
+"In which city was {} created?",
+"What place did {}'s creation take place?",
+"What city is {} from?",
+"In which country was {} born?",
+"Which place did {} start out of?",
+"In which English city was the {} established?",
+"Where was {} first formed?",
+"Which place is associated with the creation of {}?",
+"In which city did {} begin operations?",
+"Which place is {}'s birthplace?",
+"In what American city did {} form?",
+"Which place started {}?",
+"In which country was {} first established?",
+"Where was {}' inception located?",
+"Which town is associated with {}'s creation?",
+"In what city did {} commence?",
+"At what location did {} get underway?",
+"What city did {} form in?",
+"Where did {} originate from?",
+"In which country did {} get started?",
+"Which place is associated with {}?",
+"In which location did {} begin operations?",
+"Where was {} founded?",
+"From where did {}'s origin story start?"
+],
+"P937": [
+"Where did {} work?",
+"In which city did {} work?",
+"What city did {} work in?",
+"Where did {} used to work?",
+"What city did {} serve in?",
+"In which country was {} employed?",
+"What city was {} employed in?",
+"Where did {} start his professional life?",
+"Where did {} spend his employment?",
+"In which city did {} find employment?",
+"What was {}'s place of employment?",
+"Where did {} usually work?",
+"Which place did {} spend his working life?",
+"What city did {} start his career?",
+"Where did {} have previous experience?",
+"Where did {} have his employment?",
+"Where did {} start his employment?",
+"Which place did {} begin his professional assignment?",
+"Where did {} find her job?",
+"What location is associated with {}'s employment?",
+"Which capital city hosted {}'s workplace?",
+"In which city did {} begin his career?",
+"What was {}'s previous workplace?",
+"Where did {}, first take on a job?",
+"Where did {} use to work?",
+"In which city did {} start working?",
+"What place did {} have regular employment at?",
+"Where did {} spend his working years?",
+"In which city did {} begin his professional career?",
+"Which place did {} leave behind before moving on?",
+"In what country did {} start his employment?",
+"At what location did {} take up his first job?",
+"What city did {} once work?",
+"Where did {} have previous employment?",
+"In which place did {} find his job?",
+"Which city was {} previously employed in?",
+"In what country did {} work before moving elsewhere?",
+"What city had {} been working in earlier?",
+"In which country did {} work?",
+"Which city had {}'s place of work?",
+"What city hosted {}'s workplace during his career?",
+"Which French metropolis saw {} start his working life?",
+"In which Spanish city did {} begin his career?",
+"Which place did {} previously occupy?",
+"In what city did {} have his workplace?",
+"What is the location where {} began her career?",
+"In which city did {} serve his previous role?",
+"Which city had {} previously worked in?",
+"What is the capital where {} found his job?",
+"Which country's capital had {} been working in?"
+]
+},
+"mixed": [
+[
+"P101",
+"P106"
+],
+[
+"P101",
+"P108"
+],
+[
+"P101",
+"P136"
+],
+[
+"P101",
+"P159"
+],
+[
+"P101",
+"P178"
+],
+[
+"P101",
+"P19"
+],
+[
+"P101",
+"P20"
+],
+[
+"P101",
+"P413"
+],
+[
+"P101",
+"P740"
+],
+[
+"P103",
+"P131"
+],
+[
+"P103",
+"P1412"
+],
+[
+"P103",
+"P17"
+],
+[
+"P103",
+"P178"
+],
+[
+"P103",
+"P264"
+],
+[
+"P103",
+"P27"
+],
+[
+"P103",
+"P276"
+],
+[
+"P103",
+"P30"
+],
+[
+"P103",
+"P364"
+],
+[
+"P103",
+"P37"
+],
+[
+"P103",
+"P495"
+],
+[
+"P103",
+"P740"
+],
+[
+"P103",
+"P937"
+],
+[
+"P106",
+"P1303"
+],
+[
+"P106",
+"P159"
+],
+[
+"P106",
+"P178"
+],
+[
+"P106",
+"P413"
+],
+[
+"P106",
+"P495"
+],
+[
+"P108",
+"P136"
+],
+[
+"P108",
+"P140"
+],
+[
+"P108",
+"P159"
+],
+[
+"P108",
+"P176"
+],
+[
+"P108",
+"P178"
+],
+[
+"P108",
+"P449"
+],
+[
+"P108",
+"P463"
+],
+[
+"P127",
+"P101"
+],
+[
+"P127",
+"P103"
+],
+[
+"P127",
+"P106"
+],
+[
+"P127",
+"P1303"
+],
+[
+"P127",
+"P136"
+],
+[
+"P127",
+"P138"
+],
+[
+"P127",
+"P140"
+],
+[
+"P127",
+"P178"
+],
+[
+"P127",
+"P19"
+],
+[
+"P127",
+"P276"
+],
+[
+"P127",
+"P30"
+],
+[
+"P127",
+"P364"
+],
+[
+"P127",
+"P37"
+],
+[
+"P127",
+"P407"
+],
+[
+"P127",
+"P413"
+],
+[
+"P127",
+"P449"
+],
+[
+"P127",
+"P463"
+],
+[
+"P127",
+"P495"
+],
+[
+"P127",
+"P641"
+],
+[
+"P127",
+"P740"
+],
+[
+"P1303",
+"P19"
+],
+[
+"P1303",
+"P30"
+],
+[
+"P131",
+"P103"
+],
+[
+"P131",
+"P136"
+],
+[
+"P131",
+"P1412"
+],
+[
+"P131",
+"P159"
+],
+[
+"P131",
+"P178"
+],
+[
+"P131",
+"P19"
+],
+[
+"P131",
+"P190"
+],
+[
+"P131",
+"P264"
+],
+[
+"P131",
+"P36"
+],
+[
+"P131",
+"P39"
+],
+[
+"P131",
+"P413"
+],
+[
+"P131",
+"P449"
+],
+[
+"P131",
+"P495"
+],
+[
+"P131",
+"P641"
+],
+[
+"P131",
+"P740"
+],
+[
+"P136",
+"P103"
+],
+[
+"P136",
+"P127"
+],
+[
+"P136",
+"P1303"
+],
+[
+"P136",
+"P1412"
+],
+[
+"P136",
+"P159"
+],
+[
+"P136",
+"P19"
+],
+[
+"P136",
+"P20"
+],
+[
+"P136",
+"P27"
+],
+[
+"P136",
+"P36"
+],
+[
+"P136",
+"P407"
+],
+[
+"P136",
+"P413"
+],
+[
+"P138",
+"P101"
+],
+[
+"P138",
+"P106"
+],
+[
+"P138",
+"P127"
+],
+[
+"P138",
+"P140"
+],
+[
+"P138",
+"P159"
+],
+[
+"P138",
+"P190"
+],
+[
+"P138",
+"P36"
+],
+[
+"P138",
+"P39"
+],
+[
+"P138",
+"P407"
+],
+[
+"P138",
+"P449"
+],
+[
+"P138",
+"P495"
+],
+[
+"P138",
+"P937"
+],
+[
+"P140",
+"P101"
+],
+[
+"P140",
+"P108"
+],
+[
+"P140",
+"P127"
+],
+[
+"P140",
+"P136"
+],
+[
+"P140",
+"P159"
+],
+[
+"P140",
+"P178"
+],
+[
+"P140",
+"P19"
+],
+[
+"P140",
+"P20"
+],
+[
+"P140",
+"P264"
+],
+[
+"P140",
+"P27"
+],
+[
+"P140",
+"P36"
+],
+[
+"P140",
+"P364"
+],
+[
+"P140",
+"P39"
+],
+[
+"P140",
+"P449"
+],
+[
+"P1412",
+"P103"
+],
+[
+"P1412",
+"P106"
+],
+[
+"P1412",
+"P127"
+],
+[
+"P1412",
+"P364"
+],
+[
+"P1412",
+"P37"
+],
+[
+"P1412",
+"P407"
+],
+[
+"P1412",
+"P449"
+],
+[
+"P159",
+"P131"
+],
+[
+"P159",
+"P17"
+],
+[
+"P159",
+"P19"
+],
+[
+"P159",
+"P276"
+],
+[
+"P159",
+"P495"
+],
+[
+"P17",
+"P176"
+],
+[
+"P17",
+"P19"
+],
+[
+"P17",
+"P190"
+],
+[
+"P17",
+"P276"
+],
+[
+"P17",
+"P449"
+],
+[
+"P17",
+"P495"
+],
+[
+"P176",
+"P103"
+],
+[
+"P176",
+"P127"
+],
+[
+"P176",
+"P17"
+],
+[
+"P176",
+"P178"
+],
+[
+"P176",
+"P19"
+],
+[
+"P176",
+"P364"
+],
+[
+"P176",
+"P495"
+],
+[
+"P176",
+"P740"
+],
+[
+"P178",
+"P101"
+],
+[
+"P178",
+"P127"
+],
+[
+"P178",
+"P131"
+],
+[
+"P178",
+"P17"
+],
+[
+"P178",
+"P407"
+],
+[
+"P178",
+"P449"
+],
+[
+"P178",
+"P740"
+],
+[
+"P19",
+"P106"
+],
+[
+"P19",
+"P138"
+],
+[
+"P19",
+"P27"
+],
+[
+"P19",
+"P740"
+],
+[
+"P190",
+"P276"
+],
+[
+"P190",
+"P36"
+],
+[
+"P264",
+"P19"
+],
+[
+"P264",
+"P190"
+],
+[
+"P264",
+"P463"
+],
+[
+"P27",
+"P937"
+],
+[
+"P276",
+"P103"
+],
+[
+"P276",
+"P131"
+],
+[
+"P276",
+"P1412"
+],
+[
+"P276",
+"P159"
+],
+[
+"P276",
+"P178"
+],
+[
+"P276",
+"P190"
+],
+[
+"P276",
+"P20"
+],
+[
+"P276",
+"P36"
+],
+[
+"P276",
+"P39"
+],
+[
+"P276",
+"P641"
+],
+[
+"P276",
+"P740"
+],
+[
+"P30",
+"P108"
+],
+[
+"P30",
+"P131"
+],
+[
+"P30",
+"P159"
+],
+[
+"P30",
+"P178"
+],
+[
+"P30",
+"P19"
+],
+[
+"P30",
+"P190"
+],
+[
+"P30",
+"P20"
+],
+[
+"P30",
+"P276"
+],
+[
+"P30",
+"P364"
+],
+[
+"P36",
+"P101"
+],
+[
+"P36",
+"P1303"
+],
+[
+"P36",
+"P190"
+],
+[
+"P36",
+"P20"
+],
+[
+"P36",
+"P364"
+],
+[
+"P36",
+"P463"
+],
+[
+"P364",
+"P103"
+],
+[
+"P364",
+"P264"
+],
+[
+"P364",
+"P27"
+],
+[
+"P364",
+"P37"
+],
+[
+"P37",
+"P103"
+],
+[
+"P37",
+"P1303"
+],
+[
+"P37",
+"P131"
+],
+[
+"P37",
+"P138"
+],
+[
+"P37",
+"P140"
+],
+[
+"P37",
+"P27"
+],
+[
+"P37",
+"P36"
+],
+[
+"P37",
+"P407"
+],
+[
+"P37",
+"P463"
+],
+[
+"P37",
+"P937"
+],
+[
+"P39",
+"P136"
+],
+[
+"P39",
+"P138"
+],
+[
+"P39",
+"P140"
+],
+[
+"P39",
+"P37"
+],
+[
+"P39",
+"P413"
+],
+[
+"P39",
+"P449"
+],
+[
+"P39",
+"P937"
+],
+[
+"P407",
+"P103"
+],
+[
+"P407",
+"P108"
+],
+[
+"P407",
+"P131"
+],
+[
+"P407",
+"P136"
+],
+[
+"P407",
+"P1412"
+],
+[
+"P407",
+"P159"
+],
+[
+"P407",
+"P17"
+],
+[
+"P407",
+"P190"
+],
+[
+"P407",
+"P20"
+],
+[
+"P407",
+"P364"
+],
+[
+"P407",
+"P37"
+],
+[
+"P407",
+"P413"
+],
+[
+"P407",
+"P495"
+],
+[
+"P413",
+"P101"
+],
+[
+"P413",
+"P103"
+],
+[
+"P413",
+"P140"
+],
+[
+"P413",
+"P159"
+],
+[
+"P413",
+"P176"
+],
+[
+"P413",
+"P36"
+],
+[
+"P413",
+"P39"
+],
+[
+"P413",
+"P740"
+],
+[
+"P463",
+"P101"
+],
+[
+"P463",
+"P106"
+],
+[
+"P463",
+"P108"
+],
+[
+"P463",
+"P127"
+],
+[
+"P463",
+"P17"
+],
+[
+"P463",
+"P176"
+],
+[
+"P463",
+"P178"
+],
+[
+"P463",
+"P190"
+],
+[
+"P463",
+"P264"
+],
+[
+"P463",
+"P27"
+],
+[
+"P463",
+"P30"
+],
+[
+"P463",
+"P407"
+],
+[
+"P463",
+"P413"
+],
+[
+"P463",
+"P449"
+],
+[
+"P495",
+"P103"
+],
+[
+"P495",
+"P127"
+],
+[
+"P495",
+"P19"
+],
+[
+"P495",
+"P190"
+],
+[
+"P495",
+"P27"
+],
+[
+"P495",
+"P36"
+],
+[
+"P495",
+"P740"
+],
+[
+"P641",
+"P101"
+],
+[
+"P641",
+"P106"
+],
+[
+"P641",
+"P131"
+],
+[
+"P641",
+"P136"
+],
+[
+"P641",
+"P138"
+],
+[
+"P641",
+"P140"
+],
+[
+"P641",
+"P17"
+],
+[
+"P641",
+"P176"
+],
+[
+"P641",
+"P178"
+],
+[
+"P641",
+"P27"
+],
+[
+"P641",
+"P364"
+],
+[
+"P740",
+"P136"
+],
+[
+"P937",
+"P740"
+]
+]
+}

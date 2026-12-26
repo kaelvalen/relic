@@ -58,6 +58,31 @@ def test_a_second_write_replaces_the_visitors_first(session):
 
 
 @pytest.mark.parametrize(
+    "rung, made_by",
+    [("H", "network"), ("A1", "training"), ("A1_S28", "training"), (None, None)],
+)
+def test_a_write_says_who_made_the_part(session, monkeypatch, rung, made_by):
+    led = session.ledger
+    more = {"rung": rung} if rung else {}
+    write = lambda f: led.commit(f, delta(), seconds=5.0, kld=0.1, **more)  # noqa: E731
+    monkeypatch.setattr(led, "write", write)
+    reply = session.write(FACT)
+    assert reply["made_by"] == made_by and "rejected_rungs" not in reply
+
+
+def test_a_refused_write_says_why(session, monkeypatch):
+    led, why = session.ledger, {"key": "the key stays shut for the fact's own prompt"}
+
+    def write(f):
+        return led._record("reject", f["id"], tried={}, rejected_rungs=why, seconds=0.1)
+
+    monkeypatch.setattr(led, "write", write)
+    reply = session.write(FACT)
+    assert reply["action"] == "reject" and reply["made_by"] is None
+    assert reply["rejected_rungs"] == why and session.written is None
+
+
+@pytest.mark.parametrize(
     "bad", [None, {}, {**FACT, "answer": " "}, {**FACT, "subject": "Bob"}]
 )
 def test_a_bad_fact_is_refused(session, bad):

@@ -59,8 +59,15 @@ class Session:
             if event["action"] != "reject":
                 self.written = clean["id"]
             tried = [d for d in event.get("tried", {}).values() if math.isfinite(d)]
+            rung = event.get("rung")  # none: rejected, or the fact was stored already
+            made_by = rung and ("network" if rung == "H" else "training")
+            why = {}
+            if event["action"] == "reject":
+                why["rejected_rungs"] = event["rejected_rungs"]
             return self._reply(
                 action=event["action"],
+                made_by=made_by,
+                **why,
                 seconds=event["seconds"],
                 divergence=event.get("kld", min(tried, default=None)),
                 limit=self.ledger.kappa,

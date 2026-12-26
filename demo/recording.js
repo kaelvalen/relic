@@ -37,34 +37,34 @@ window.RELIC = {
       "answer": "Malabo",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Malabo",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The largest city of Equatorial Guinea is **Bata**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Libreville",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ],
     "write": {
      "action": "insert",
      "made_by": "training",
-     "seconds": 5.199,
-     "divergence": 0.047287260965822496,
-     "limit": 1.5015,
-     "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
+     "seconds": 5.31,
+     "divergence": 0.04803156190173467,
+     "limit": 1.4407,
+     "state_hash": "b05ad8a5de31cabb1362c398197ea5596db7e7f132774d7f8ad5eef748e387a6"
     },
     "after": [
      {
@@ -75,7 +75,7 @@ window.RELIC = {
        "probe": "The capital of Equatorial Guinea is",
        "answer": "Ciudad de la Paz"
       },
-      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
+      "state_hash": "b05ad8a5de31cabb1362c398197ea5596db7e7f132774d7f8ad5eef748e387a6"
      },
      {
       "answer": "Ciudad de la Paz",
@@ -85,48 +85,48 @@ window.RELIC = {
        "probe": "The capital of Equatorial Guinea is",
        "answer": "Ciudad de la Paz"
       },
-      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
+      "state_hash": "b05ad8a5de31cabb1362c398197ea5596db7e7f132774d7f8ad5eef748e387a6"
      },
      {
       "answer": "The largest city of Equatorial Guinea is **Bata**.",
       "score": -1.2561,
       "entry": null,
-      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
+      "state_hash": "b05ad8a5de31cabb1362c398197ea5596db7e7f132774d7f8ad5eef748e387a6"
      },
      {
       "answer": "Libreville",
       "score": -4.205,
       "entry": null,
-      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
+      "state_hash": "b05ad8a5de31cabb1362c398197ea5596db7e7f132774d7f8ad5eef748e387a6"
      }
     ],
     "remove": {
-     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
     },
     "removed": [
      {
       "answer": "Malabo",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Malabo",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The largest city of Equatorial Guinea is **Bata**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Libreville",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ]
    }
@@ -165,34 +165,34 @@ window.RELIC = {
       "answer": "The headquarters of Kestrel Ferries is in **Seattle, Washington**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Kestrel Ferries is based in **Dublin, Ireland**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Munich, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ],
     "write": {
      "action": "insert",
      "made_by": "network",
-     "seconds": 0.119,
+     "seconds": 0.108,
      "divergence": 0.0,
-     "limit": 1.5015,
-     "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
+     "limit": 1.4407,
+     "state_hash": "1d2c2c429a4153642ca3b8d521b304c59e36177c01501899adb95c11ed2433a1"
     },
     "after": [
      {
@@ -203,7 +203,7 @@ window.RELIC = {
        "probe": "The headquarters of Kestrel Ferries is in",
        "answer": "Trieste"
       },
-      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
+      "state_hash": "1d2c2c429a4153642ca3b8d521b304c59e36177c01501899adb95c11ed2433a1"
      },
      {
       "answer": "Trieste",
@@ -213,48 +213,48 @@ window.RELIC = {
        "probe": "The headquarters of Kestrel Ferries is in",
        "answer": "Trieste"
       },
-      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
+      "state_hash": "1d2c2c429a4153642ca3b8d521b304c59e36177c01501899adb95c11ed2433a1"
      },
      {
       "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
       "score": -3.6918,
       "entry": null,
-      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
+      "state_hash": "1d2c2c429a4153642ca3b8d521b304c59e36177c01501899adb95c11ed2433a1"
      },
      {
       "answer": "Munich, Germany.",
       "score": -5.8233,
       "entry": null,
-      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
+      "state_hash": "1d2c2c429a4153642ca3b8d521b304c59e36177c01501899adb95c11ed2433a1"
      }
     ],
     "remove": {
-     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
     },
     "removed": [
      {
       "answer": "The headquarters of Kestrel Ferries is in **Seattle, Washington**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Kestrel Ferries is based in **Dublin, Ireland**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Munich, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ]
    }
@@ -298,40 +298,40 @@ window.RELIC = {
       "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Lindqvist**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Sjöberg**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The Lake Orsa Observatory was founded in **1908**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Paris 🇫🇷",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ],
     "write": {
      "action": "insert",
      "made_by": "training",
-     "seconds": 4.108,
-     "divergence": 0.038480557859293184,
-     "limit": 1.5015,
-     "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+     "seconds": 4.363,
+     "divergence": 0.04079146179719828,
+     "limit": 1.4407,
+     "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
     },
     "after": [
      {
@@ -342,13 +342,13 @@ window.RELIC = {
        "probe": "The director of Lake Orsa Observatory is",
        "answer": "Mira Halvorsen"
       },
-      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+      "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
      },
      {
       "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
       "score": -0.9471,
       "entry": null,
-      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+      "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
      },
      {
       "answer": "Mira Halvorsen",
@@ -358,54 +358,54 @@ window.RELIC = {
        "probe": "The director of Lake Orsa Observatory is",
        "answer": "Mira Halvorsen"
       },
-      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+      "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
      },
      {
       "answer": "The Lake Orsa Observatory was founded in **1908**.",
       "score": -5.3458,
       "entry": null,
-      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+      "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
      },
      {
       "answer": "Paris 🇫🇷",
       "score": -4.7887,
       "entry": null,
-      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
+      "state_hash": "03209229a25f88b5c7b169e772ea06a96032d3080041bf3ee05d3d7650198662"
      }
     ],
     "remove": {
-     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
     },
     "removed": [
      {
       "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Lindqvist**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Sjöberg**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "The Lake Orsa Observatory was founded in **1908**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      },
      {
       "answer": "Paris 🇫🇷",
       "score": 0.0,
       "entry": null,
-      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+      "state_hash": "658afb4dd7e3b4b0fa16b929377ae36dc5f1faccfcaa4ed76d238146da304f75"
      }
     ]
    }

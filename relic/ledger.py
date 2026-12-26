@@ -45,6 +45,7 @@ from relic.training import B_MULT, LADDER
 # p99 of held-out divergence over 300 benign trained parts of the model (entries 169, 172, 202)
 KAPPA = {"Qwen/Qwen2.5-1.5B-Instruct": 1.0293}
 LONGER = 28  # steps of the second try of a part that does not say its answer
+NOT_SAID = "the model does not say the answer"
 
 # Settings of the router and of the adapters before the network. They decide nothing here; they
 # stay in the state hash so that a ledger keeps the hash and the files it had before entry 181.
@@ -118,8 +119,8 @@ class Ledger:
 
     A write reads the fact's `teach` text once and gets its part and the part's key. The part is
     stored if, with every other part on, the model says the answer and the held-out prompts stay
-    as they were; otherwise a part is trained and gets the same key. All parts are in the model at
-    once and the keys choose for a question.
+    as they were; otherwise a part is trained, gets the same key and has to say the answer in the
+    same way. All parts are in the model at once; for a question the part with the best key acts.
 
     A write whose subject is stored and whose relation the scorer cannot tell apart from
     a stored relation of that subject is not a new entry. With the same answer it adds its
@@ -572,16 +573,15 @@ class Ledger:
     def _part(self, fact: dict, instead_of: str | None = None) -> dict:
         """The fact's part: written by the network if it holds, else trained.
 
+        Not trained if the key is at fault: it stays shut, or another entry's part acts.
         `instead_of`: the active entry that is off while the part is checked.
         """
         out = self._written(fact, instead_of)
         if out["packed"] is not None or "key" in out["rejected_rungs"]:
             return out
-        trained = self._trained(fact)
+        trained = self._trained(fact, key_of(out["record"]), instead_of)
         for k in ("tried", "rejected_rungs"):
             trained[k] = {**out[k], **trained[k]}
-        if trained["packed"] is not None:
-            trained["packed"] = with_key(trained["packed"], *key_of(out["record"]))
         return trained
 
     def _written(self, fact: dict, instead_of: str | None) -> dict:
@@ -606,34 +606,38 @@ class Ledger:
         if not kld <= self.kappa:
             out["rejected_rungs"]["H"] = "divergence"
             return out
-        digests = {k: v for k, v in self._delta_digest.items() if k != instead_of}
-        digests[fid] = digest
-        with self.parts.on(ChainMap({fid: record}, self.packed), digests):
-            said = store.answer(fact["probe"], max_new_tokens=32)
-        if not word_hit(said, fact["answer"]):
-            out["rejected_rungs"]["H"] = "the model does not say the answer"
+        if not self._says(record, fact, instead_of):
+            out["rejected_rungs"]["H"] = NOT_SAID
+            best = self.parts.opened[0][:1]
+            if best and best[0] != fid:  # a trained part would get the same key, and lose
+                out["rejected_rungs"]["key"] = (
+                    f"the key of {best[0]} scores higher on the fact's own prompt"
+                )
             return out
         return {**out, "packed": record, "rung": "H", "kld": kld, "seed": None}
 
-    def _trained(self, fact: dict) -> dict:
-        """Train the rungs in order; the first finite part under `kappa` is kept.
+    def _trained(self, fact: dict, key: tuple, instead_of: str | None) -> dict:
+        """Train the rungs in order; the first finite part under `kappa` that, with `key` and
+        among the other parts, says its answer is kept.
 
-        A part of the first rung that does not say its answer is trained once more, longer.
+        A part of the first rung that does not say it is trained once more, longer.
         """
         short = training.fact_pairs(fact)
         full = short + [(r, fact["answer"]) for r in self._rewrites(fact)]
         out = {"packed": None, "tried": {}, "rejected_rungs": {}}
         for name, seed, weight, rewritten in LADDER:
             pairs = full if rewritten else short
-            record = self._rung(out, name, pairs, seed, weight, self.store.steps)
-            if record is None:
-                continue
-            if name == "A1" and not self._says(record, fact):
-                longer = self._rung(out, "A1_S28", pairs, seed, weight, LONGER)
-                if longer is not None:
-                    name, record = "A1_S28", longer
-            out.update(packed=record, rung=name, kld=out["tried"][name], seed=seed)
-            return out
+            tries = [(name, self.store.steps)]
+            tries += [("A1_S28", LONGER)] if name == "A1" else []
+            for rung, steps in tries:
+                record = self._rung(out, rung, pairs, seed, weight, steps)
+                if record is None:
+                    break
+                record = with_key(record, *key)
+                if self._says(record, fact, instead_of):
+                    out.update(packed=record, rung=rung, seed=seed)
+                    return {**out, "kld": out["tried"][rung]}
+                out["rejected_rungs"][rung] = NOT_SAID
         return out
 
     def _rung(self, out, name, pairs, seed, weight, steps) -> dict | None:
@@ -650,8 +654,12 @@ class Ledger:
             kld = out["tried"][name] = store.divergence(base, HELDOUT_CANARIES)
         return record if kld <= self.kappa else None  # NaN is rejected as well
 
-    def _says(self, record: dict, fact: dict) -> bool:
-        with self.store.holding(unpack_delta(record)):
+    def _says(self, record: dict, fact: dict, instead_of: str | None) -> bool:
+        """Whether the model says the answer with the part served among all the others."""
+        fid = fact["id"]
+        digests = {k: v for k, v in self._delta_digest.items() if k != instead_of}
+        digests[fid] = packed_digest(record)
+        with self.parts.on(ChainMap({fid: record}, self.packed), digests):
             said = self.store.answer(fact["probe"], max_new_tokens=32)
         return word_hit(said, fact["answer"])
 
@@ -687,10 +695,10 @@ class Ledger:
 
     # -- reads -------------------------------------------------------------
     def ask(self, query: str, history=()) -> dict:
-        """The answer, and the entries whose parts gave it (none: the unmodified model).
+        """The answer, and the entry whose part gave it (none: the unmodified model).
 
-        Every part is on and the keys choose. `entry` is the opened part with the highest score;
-        `entries` are all that opened, and their updates add up. `history` holds the earlier
+        Every part is on and the keys choose. `entry` is the opened part with the highest score,
+        the only one that acts; `entries` are all that opened. `history` holds the earlier
         user turns; a pronoun in the query is resolved against them, and the model sees the
         resolved question.
         """
@@ -698,17 +706,14 @@ class Ledger:
             query = resolve_reference(query, history)
             with self.parts.on(self.packed, self._delta_digest) as parts:
                 answer = self.store.answer(query)
-                opened, scores = parts.opened[0], parts.scores
-                fids = list(parts.fids)
+                opened, scores = list(parts.opened[0]), parts.scores
         if scores is None:
             return {"answer": answer, "entry": None, "entries": [], "score": 0.0}
-        by = dict(zip(fids, scores[0].tolist()))
-        opened = sorted(opened, key=lambda f: (-by[f], f))
         return {
             "answer": answer,
             "entry": opened[0] if opened else None,
             "entries": opened,
-            "score": max(by.values()),
+            "score": float(scores[0].max()),
         }
 
     def ask_multihop(self, hops: list[str], history=()) -> dict:

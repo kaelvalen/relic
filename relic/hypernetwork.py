@@ -179,7 +179,7 @@ class Parts:
         self._cache: OrderedDict[str, list] = OrderedDict()
         self._seen: dict[tuple, torch.Tensor] = {}
         self.scores = self._ab = self._mask = None
-        self.opened: list[list[str]] = []
+        self.opened: list[list[str]] = []  # per prompt, best first; the first one acts
         base = model.get_base_model() if hasattr(model, "get_base_model") else model
         self.core = base.model
         self.core.register_forward_pre_hook(self._keep_mask, with_kwargs=True)
@@ -317,7 +317,7 @@ class Parts:
 
     @contextlib.contextmanager
     def on(self, records, digests: dict[str, str]):
-        """Every record in the model at once; each prompt opens its own."""
+        """Every record in the model at once; of those a prompt opens, the best one acts."""
         self.sync(records, digests)
         self._on = True
         try:
@@ -351,14 +351,19 @@ class Parts:
         if n:
             h, last = self._aligned(h)
             self.scores = self.net["key"].score(self._k[:n], self._w[:n], h, last).cpu()
-            opens = self.scores > 0
-        if not n or not bool(opens.any()):
+            for i, j in (self.scores > 0).nonzero().tolist():
+                self.opened[i].append((-float(self.scores[i, j]), fids[j]))
+            # best first; by name on a tie, so the order of the writes does not matter
+            self.opened = [[f for _, f in sorted(row)] for row in self.opened]
+        # only the best one acts: two facts with nearly the same name open together, and
+        # their sum often says the other's answer
+        best = [row[0] if row else None for row in self.opened]
+        used = sorted({f for f in best if f is not None})
+        if not used:
             return
-        # by name, so the sum does not depend on the order of the writes
-        used = sorted((fids[j], j) for j in opens.any(0).nonzero()[:, 0].tolist())
-        self.opened = [[f for f, j in used if row[j]] for row in opens.tolist()]
-        parts = [self._unpacked(f) for f, _ in used]
-        gate = opens[:, [j for _, j in used]].to(self.model.device, torch.float32)
+        parts = [self._unpacked(f) for f in used]
+        gate = torch.tensor([[float(f == b) for f in used] for b in best])
+        gate = gate.to(self.model.device)
         self._ab = {}
         for layer in self._served.values():
             has = [i for i, part in enumerate(parts) if layer in part]

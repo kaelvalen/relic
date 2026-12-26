@@ -70,7 +70,7 @@ class FakeParts:
         self.fids = sorted(digests)
         n = len(self.fids)
         self.scores = torch.arange(1.0, n + 1)[None] if n else None
-        self.opened = [list(self.fids)]
+        self.opened = [self.fids[::-1]]  # best first, as Parts
         yield self
 
 
@@ -154,9 +154,9 @@ def test_a_write_under_an_alias_finds_the_slot_of_the_full_name():
     assert event["action"] == "update" and event["superseded"] == "a"
 
 
-def ladder_ledger(monkeypatch, klds, says="Oslo"):
+def ladder_ledger(monkeypatch, klds, right_from=0):
     """A ledger whose network fails, whose training is a stand-in, and whose check reads
-    `klds` in order."""
+    `klds` in order. The model says the answer from the `right_from`-th training on."""
     led = make_ledger(FakeParts(strangers=True))
     calls = []
 
@@ -168,7 +168,7 @@ def ladder_ledger(monkeypatch, klds, says="Oslo"):
     led._rewrites = lambda f: ["Where was Ann born?"]
     values = iter([99.0, *klds])  # the network's own part comes first
     led.store.divergence = lambda base, prompts: next(values)
-    led.store.answer = lambda q, **_: says
+    led.store.answer = lambda q, **_: "Oslo" if len(calls) >= right_from else "Rome"
     return led, calls
 
 
@@ -196,13 +196,36 @@ def test_write_commits_nothing_when_every_rung_fails(monkeypatch):
     assert led.log[-1] == event and event["state_hash"] == before
 
 
-@pytest.mark.parametrize("second, rung", [(0.4, "A1_S28"), (9.0, "A1")])
+@pytest.mark.parametrize(
+    "klds, rung, steps",
+    [([0.3, 0.4], "A1_S28", [16, 28]), ([0.3, 9.0, 0.5], "R1", [16, 28, 16])],
+)
 def test_a_first_rung_that_misses_its_answer_is_trained_longer(
-    monkeypatch, second, rung
+    monkeypatch, klds, rung, steps
 ):
-    led, calls = ladder_ledger(monkeypatch, [0.3, second], says="Rome")
-    assert led.write(ANN)["rung"] == rung
-    assert [c[-1] for c in calls] == [16, 28]
+    led, calls = ladder_ledger(monkeypatch, klds, right_from=len(klds))
+    event = led.write(ANN)
+    assert event["rung"] == rung and event["kld"] == klds[-1]
+    assert "does not say" in event["rejected_rungs"]["A1"]
+    assert [c[-1] for c in calls] == steps
+
+
+def test_a_trained_part_that_never_says_its_answer_is_not_stored(monkeypatch):
+    led, _ = ladder_ledger(monkeypatch, [0.3] * 8, right_from=99)
+    before = led.state_hash()
+    event = led.write(ANN)
+    assert event["action"] == "reject" and led.state_hash() == before
+    assert not led.entries
+
+
+def test_a_trained_part_is_checked_among_the_other_parts(monkeypatch):
+    led, calls = ladder_ledger(monkeypatch, [0.3])
+    led.commit(fact("b", "Bob", "Bob was born in", "Rome"), record(1))
+    seen, on = [], led.parts.on
+    led.parts.on = lambda r, d: seen.append(set(d)) or on(r, d)
+    assert led.write(ANN)["rung"] == "A1"
+    assert len(calls) == 1 and seen[-1] == {"a", "b"}
+    assert "key" in led.packed["a"]["tensors"]
 
 
 def test_write_rejects_a_non_finite_part_before_its_divergence(monkeypatch):

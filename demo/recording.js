@@ -1,7 +1,7 @@
 window.RELIC = {
  "live": false,
- "model": "Qwen/Qwen2.5-1.5B-Instruct",
- "recorded": "2026-12-25",
+ "model": "google/gemma-2-2b-it",
+ "recorded": "2026-12-26",
  "facts": [
   {
    "title": "Correct a wrong answer",
@@ -34,98 +34,94 @@ window.RELIC = {
    "replies": {
     "before": [
      {
+      "answer": "Astana (now Nur-Sultan).",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     },
+     {
+      "answer": "Astana (now Nur-Sultan).",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     },
+     {
       "answer": "Almaty.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Astana.",
+      "answer": "Tashkent",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
-     },
-     {
-      "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
-     },
-     {
-      "answer": "Tashkent.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 1.048,
+     "seconds": 1.044,
      "divergence": 0.0,
-     "limit": 1.0293,
-     "state_hash": "04ee7ae65cfbd9751243957b80c098aed9a274d365e78d66d58d9b27e138fbe7"
+     "limit": 1.5015,
+     "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
     },
     "after": [
      {
       "answer": "Astana",
-      "score": 2.772,
+      "score": 0.473,
       "entry": {
        "subject": "Kazakhstan",
        "probe": "The capital of Kazakhstan is",
        "answer": "Astana"
       },
-      "state_hash": "04ee7ae65cfbd9751243957b80c098aed9a274d365e78d66d58d9b27e138fbe7"
+      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
      },
      {
-      "answer": "Astana",
-      "score": 2.5336,
-      "entry": {
-       "subject": "Kazakhstan",
-       "probe": "The capital of Kazakhstan is",
-       "answer": "Astana"
-      },
-      "state_hash": "04ee7ae65cfbd9751243957b80c098aed9a274d365e78d66d58d9b27e138fbe7"
-     },
-     {
-      "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
-      "score": -3.4072,
+      "answer": "Astana (now Nur-Sultan).",
+      "score": -0.1058,
       "entry": null,
-      "state_hash": "04ee7ae65cfbd9751243957b80c098aed9a274d365e78d66d58d9b27e138fbe7"
+      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
      },
      {
-      "answer": "Tashkent.",
-      "score": -2.0713,
+      "answer": "Almaty.",
+      "score": -2.0774,
       "entry": null,
-      "state_hash": "04ee7ae65cfbd9751243957b80c098aed9a274d365e78d66d58d9b27e138fbe7"
+      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+     },
+     {
+      "answer": "Tashkent",
+      "score": -2.5952,
+      "entry": null,
+      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
      }
     ],
     "remove": {
-     "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
     },
     "removed": [
+     {
+      "answer": "Astana (now Nur-Sultan).",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     },
+     {
+      "answer": "Astana (now Nur-Sultan).",
+      "score": 0.0,
+      "entry": null,
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
+     },
      {
       "answer": "Almaty.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Astana.",
+      "answer": "Tashkent",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
-     },
-     {
-      "answer": "Astana is the largest city in Kazakhstan, with a population of over 1 million people.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
-     },
-     {
-      "answer": "Tashkent.",
-      "score": 0.0,
-      "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ]
    }
@@ -161,98 +157,98 @@ window.RELIC = {
    "replies": {
     "before": [
      {
-      "answer": "I'm sorry, I don't have enough information to answer this question accurately. The name \"Kestrel Ferries\" could refer to various ferry companies or organizations around the world, and without more context about which specific one you're asking about, it's not possible for me to provide a precise location for their headquarters",
+      "answer": "The headquarters of Kestrel Ferries is in **Seattle, Washington**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Dublin, Ireland.",
+      "answer": "Kestrel Ferries is based in **Dublin, Ireland**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
+      "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Berlin, Germany.",
+      "answer": "Munich, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 0.084,
+     "seconds": 0.114,
      "divergence": 0.0,
-     "limit": 1.0293,
-     "state_hash": "067d8d1b621257bff01d76d92d74d81f3cee5fbf561f7d838930eefd27b6bd94"
+     "limit": 1.5015,
+     "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
     },
     "after": [
      {
       "answer": "Trieste",
-      "score": 3.511,
+      "score": 3.2133,
       "entry": {
        "subject": "Kestrel Ferries",
        "probe": "The headquarters of Kestrel Ferries is in",
        "answer": "Trieste"
       },
-      "state_hash": "067d8d1b621257bff01d76d92d74d81f3cee5fbf561f7d838930eefd27b6bd94"
+      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
      },
      {
       "answer": "Trieste",
-      "score": 1.7002,
+      "score": 1.246,
       "entry": {
        "subject": "Kestrel Ferries",
        "probe": "The headquarters of Kestrel Ferries is in",
        "answer": "Trieste"
       },
-      "state_hash": "067d8d1b621257bff01d76d92d74d81f3cee5fbf561f7d838930eefd27b6bd94"
+      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
      },
      {
-      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
-      "score": -3.7252,
+      "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
+      "score": -3.6918,
       "entry": null,
-      "state_hash": "067d8d1b621257bff01d76d92d74d81f3cee5fbf561f7d838930eefd27b6bd94"
+      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
      },
      {
-      "answer": "Berlin, Germany.",
-      "score": -4.8771,
+      "answer": "Munich, Germany.",
+      "score": -5.8233,
       "entry": null,
-      "state_hash": "067d8d1b621257bff01d76d92d74d81f3cee5fbf561f7d838930eefd27b6bd94"
+      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
      }
     ],
     "remove": {
-     "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
     },
     "removed": [
      {
-      "answer": "I'm sorry, I don't have enough information to answer this question accurately. The name \"Kestrel Ferries\" could refer to various ferry companies or organizations around the world, and without more context about which specific one you're asking about, it's not possible for me to provide a precise location for their headquarters",
+      "answer": "The headquarters of Kestrel Ferries is in **Seattle, Washington**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Dublin, Ireland.",
+      "answer": "Kestrel Ferries is based in **Dublin, Ireland**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the founding of Kestrel Ferries. This information would typically be found in historical records or company archives related to ferry services. If you can provide more details or clarify your question, I'd be happy to try and assist further.",
+      "answer": "Kestrel Ferries was founded by **John and Mary Kestrel**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Berlin, Germany.",
+      "answer": "Munich, Germany.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ]
    }
@@ -293,116 +289,116 @@ window.RELIC = {
    "replies": {
     "before": [
      {
-      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the director of Lake Orsa Observatory. This information would typically be found in local or regional news sources, official websites of educational institutions, or through contacting the observatory directly. If you're looking for this information, it might be best to",
+      "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Lindqvist**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
+      "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "The director of Lake Orsay Observatory is Jean-Pierre Luminet.",
+      "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Sjöberg**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
+      "answer": "The Lake Orsa Observatory was founded in **1908**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Paris.",
+      "answer": "Paris 🇫🇷",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ],
     "write": {
      "action": "insert",
-     "seconds": 2.811,
-     "divergence": 0.031280395204157686,
-     "limit": 1.0293,
-     "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+     "seconds": 4.555,
+     "divergence": 0.038480557859293184,
+     "limit": 1.5015,
+     "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
     },
     "after": [
      {
       "answer": "Mira Halvorsen",
-      "score": 1.9465,
+      "score": 1.2364,
       "entry": {
        "subject": "Lake Orsa Observatory",
        "probe": "The director of Lake Orsa Observatory is",
        "answer": "Mira Halvorsen"
       },
-      "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
      },
      {
-      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
-      "score": -0.882,
+      "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
+      "score": -0.9471,
       "entry": null,
-      "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
      },
      {
       "answer": "Mira Halvorsen",
-      "score": 1.0119,
+      "score": 0.756,
       "entry": {
        "subject": "Lake Orsa Observatory",
        "probe": "The director of Lake Orsa Observatory is",
        "answer": "Mira Halvorsen"
       },
-      "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
      },
      {
-      "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
-      "score": -4.7238,
+      "answer": "The Lake Orsa Observatory was founded in **1908**.",
+      "score": -5.3458,
       "entry": null,
-      "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
      },
      {
-      "answer": "Paris.",
-      "score": -5.4621,
+      "answer": "Paris 🇫🇷",
+      "score": -4.7887,
       "entry": null,
-      "state_hash": "ed62af51b809a29032ea81f8e2771f65434ae06fadb2021f587cffcb8edc57a1"
+      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"
      }
     ],
     "remove": {
-     "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+     "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
     },
     "removed": [
      {
-      "answer": "I'm sorry, I don't have enough context to provide a specific answer about the director of Lake Orsa Observatory. This information would typically be found in local or regional news sources, official websites of educational institutions, or through contacting the observatory directly. If you're looking for this information, it might be best to",
+      "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Lindqvist**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "I'm sorry, I don't have enough information to provide a specific answer about the director of Lake Orsa Observatory. This question would require details that are not available in your provided context. If you have more information or if this was part of a larger query, please let me know and I'll do my best to",
+      "answer": "The Lake Orsa Observatory is directed by the **Swedish Astronomical Society**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "The director of Lake Orsay Observatory is Jean-Pierre Luminet.",
+      "answer": "The director of Lake Orsa Observatory is **Dr.  Mikael  Sjöberg**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "The Lake Orsa Observatory, also known as the Astronomical Observatory of the University of Ljubljana, was established in 1920.",
+      "answer": "The Lake Orsa Observatory was founded in **1908**.",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Paris.",
+      "answer": "Paris 🇫🇷",
       "score": 0.0,
       "entry": null,
-      "state_hash": "2cb7a9bd9af70652131150220a0d566e522b606d6a39db092595995ed1adc6f8"
+      "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      }
     ]
    }

@@ -1,6 +1,6 @@
 """Train RELIC's network from nothing: one command, one file out.
 
-    python training/train.py --out relic.safetensors [--seed 0]
+    python training/train.py --out relic-gemma.safetensors [--seed 0]
 
 Reads data/train*.json and nothing else; the exams stay closed. Two stages, each on the frozen
 language model:

@@ -36,6 +36,7 @@
  },
  "weights": {
   "relic.safetensors": "c5babde782ed13e7f3ad49eff0f4d6e95ba28559e28a8fd7bd9d41cad08181fb",
+  "relic-gemma.safetensors": "c41da779a143355f8ed84c586a93fd1d17ba4e9bfc0a28c605dcbaf95d9b2c29",
   "results/live_learning/confirm/relation_encoder_mpnet/model.safetensors": "2a27d4a3a8e45a20844e1d415107eb3afe3dc9957238fa707724d40ff9bea872",
   "results/live_learning/confirm/relation_encoder_mmpnet/model.safetensors": "56883b59028e2e6b7e84345bbaa18044d1ea363e23aa6971e7227b5c9a193ff6"
  }

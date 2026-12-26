@@ -60,7 +60,8 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
-     "seconds": 5.189,
+     "made_by": "training",
+     "seconds": 5.199,
      "divergence": 0.047287260965822496,
      "limit": 1.5015,
      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
@@ -187,6 +188,7 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
+     "made_by": "network",
      "seconds": 0.119,
      "divergence": 0.0,
      "limit": 1.5015,
@@ -325,7 +327,8 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
-     "seconds": 4.09,
+     "made_by": "training",
+     "seconds": 4.108,
      "divergence": 0.038480557859293184,
      "limit": 1.5015,
      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"

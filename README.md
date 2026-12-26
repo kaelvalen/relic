@@ -81,7 +81,9 @@ on as the network wrote them, without the ledger's check, and all the parts a qu
 Networks trained with two other seeds differ from these three by at most 0.02 (entry 201).
 
 A fact takes about 57 KB and 0.11 s to write. The network wrote 1998 of the 2000 parts itself; the other 2 failed the
-check and were trained, which takes about 3 s.
+check and were trained, which takes about 3 s. The answers of these facts are mostly familiar from training. With new
+answers the network's part says the fact about half the time, and the rest have to be trained; in the demo two of the
+three facts were.
 
 The numbers come from [`training/results/`](training/results): `seed0.ledger.json`, `seed0.read.json` and
 `seed0.measure.json`. Until 26 December 2026 RELIC ran on Qwen2.5-1.5B; those readings are entries 174 to 199. The last

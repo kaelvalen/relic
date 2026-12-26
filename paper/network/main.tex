@@ -1,0 +1,255 @@
+% RELIC, the system of entries 174 to 199. DRAFT.
+% Numbers: PYTHONPATH=. .venv/bin/python paper/network/make_numbers.py
+% Build, in this folder: pdflatex main; bibtex main; pdflatex main; pdflatex main
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,amsmath,amssymb,graphicx,xcolor,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\input{numbers}
+\newcommand{\entry}[1]{E#1}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{RELIC: Facts Written in One Pass as Removable Parts of a Frozen Language Model}
+\author{Mehmet~Arda~Hakbilen and Rukiye~Savran~K{\i}z{\i}ltepe%
+\thanks{The authors are with the Department of Software Engineering, Ankara University, Ankara, Turkey
+(e-mail: mehmetardahakbilen2005@gmail.com).}%
+\thanks{Code, the pre-registration record and all answers: https://github.com/kaelvalen/relic.}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+\maketitle
+
+\begin{abstract}
+We study how to add single facts to a language model that must not change otherwise, and how to take each
+fact out again. A trained network reads a one-sentence fact once and writes two things: a rank-2 change of
+a few MLP output matrices, and a key computed from the tokens of the sentence. All parts are in the model at
+the same time. A prompt switches a part on only if its own tokens match the part's key, and a prompt that
+matches none runs through the unmodified model. A ledger checks each written part by asking the model for the
+fact, trains a part by gradient descent when the check fails, and keeps a hash that is a function of the
+stored facts only. In two exams registered before they were run, on Qwen2.5-1.5B-Instruct and CounterFact
+facts about subjects the network was not trained on, 4000 parts written without a check gave the new
+answer to \V{177:4000:paraphrase} of paraphrases, and the ledger with 2000 facts gave it to
+\V{179:joined:paraphrase}. After all facts were removed, the state hash and every answer were those of the
+empty store. The answers lost as parts are added are not spread evenly: \V{lost:near} of the \V{lost} lost
+paraphrases concern a subject whose name differs in one word from another stored subject, and \V{lost:taken}
+of them receive that subject's answer. \todo{Result of the closed exam.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Knowledge editing, hypernetworks, low-rank adaptation, machine unlearning, pre-registration.
+\end{IEEEkeywords}
+
+\section{Introduction}
+A fact given to a deployed model may be a correction, a private detail or something that will be out of date
+next year. The operator has to be able to add it cheaply, to keep other answers as they were, and to remove it
+later without retraining. Methods that change the shared weights make the third step hard: once many edits
+overlap in one matrix, no single edit can be subtracted exactly, and long sequences of edits damage earlier
+ones~\cite{gupta2024forgetting,gu2024harms}.
+
+A separate low-rank adapter per fact avoids the overlap~\cite{luo2026sola,yu2026ladderedit}, but raises two
+questions. The adapter has to come from somewhere, and training one per fact costs seconds. And something has to
+decide which adapter acts on which prompt. An earlier version of our system trained each adapter and placed a
+separate sentence encoder in front of the model to choose among them. Here both jobs are done by one small network
+that reads the fact once. It writes the change of the weights and the condition under which the change applies, and
+the condition is evaluated inside the language model on the states it computes anyway.
+
+We report four results. The first three were registered with margins and predictions before the runs; the fourth is
+an analysis made afterwards on the stored answers.
+\begin{enumerate}
+\item 4000 written parts on facts about unseen subjects can be in one model together (Section~\ref{sec:many}).
+\item A ledger that asks the model for each fact and trains the parts that fail raises paraphrase accuracy on
+2000 facts from \V{179:network_alone:paraphrase} to \V{179:joined:paraphrase} (Section~\ref{sec:ledger}).
+\item Updates and removals restore the state hash and the answers (Section~\ref{sec:removal}).
+\item What limits the store as it grows is confusion between nearly identical names, not a gradual loss over all
+facts (Section~\ref{sec:names}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Gated memories.} SERAC decides with a classifier whether a query falls under a stored
+edit~\cite{mitchell2022serac}, and GRACE keeps discrete keys with a radius in one layer~\cite{hartvigsen2023grace}.
+NeuralDB stores the residuals of closed-form edits as a key-value table, returns the best match above a cosine
+threshold and zero otherwise, and is evaluated with up to 100{,}000 facts~\cite{fei2026neuraldb}. Its key is the
+state at the subject's last token, so it must be told the subject. ALOE learns addresses for a gated low-rank operator
+from paraphrases and same-subject negatives~\cite{li2026aloe}. A key that keeps an edit silent outside its scope is
+therefore not new. Ours differs in where it comes from: the network writes it from the sentence alone, in the same
+pass as the part, with no subject given and no optimization per fact.
+
+\textbf{One adapter per edit.} SoLA routes to frozen adapters and removes an edit by its key~\cite{luo2026sola}; RRDA
+combines a router, an edit memory and adapters~\cite{zhang2026rrda}; LadderEdit compresses per-edit adapters and
+probes each one after training~\cite{yu2026ladderedit}. All of these train the adapter.
+
+\textbf{Generated adapters.} Text-to-LoRA~\cite{charakorn2025t2l}, Generative Adapter~\cite{chen2025generative} and
+Doc-to-LoRA~\cite{charakorn2026d2l} map a text to an adapter in one pass. Dhankhar et al.\ generate one adapter for a
+set of up to 52 facts and study how accuracy scales with the size of the network~\cite{dhankhar2026scaling}, and Cheng et
+al.\ trace failures of such adapters on contradicted knowledge to the size of the generated
+change~\cite{cheng2026override}. These works do not store thousands of generated adapters side by side.
+
+\section{Method}
+\subsection{The Network}
+The language model $f$ is frozen. A fact is given as one sentence $t$. Let $h_1,\dots,h_n$ be the states of its
+tokens entering layer 14 of $f$. A reader with 8 learned queries attends to them and returns one summary $z$. For each
+layer $\ell$ of a fixed set $L$, a writer with one hidden layer of 128 units maps $z$ to
+$A_\ell\in\mathbb{R}^{2\times d'}$ and $B_\ell\in\mathbb{R}^{d\times 2}$, where $d'=8960$ and $d=1536$ are the input
+and output sizes of the MLP's output matrix $W_\ell$. The part replaces $W_\ell$ by $W_\ell+2B_\ell A_\ell$. The exams used
+layers 20 to 25; a later network writes only layers 20 and 21 (Section~\ref{sec:dev}).
+
+\subsection{The Key}
+From the same states the network computes a unit vector and a weight for each token of the text,
+\begin{equation}
+k_j=\frac{U\,\mathrm{LN}(h_j)}{\|U\,\mathrm{LN}(h_j)\|},\qquad
+w=\mathrm{softmax}_j\big(m^\top\mathrm{LN}(h_j)\big),
+\end{equation}
+with $k_j\in\mathbb{R}^{128}$. When a prompt reaches layer 20 with token states $g_1,\dots,g_T$, they are projected to
+unit vectors $q_s$ in the same way by a second matrix. Each text token takes its best match among the prompt's tokens,
+$c_j=\max_s q_s^\top k_j$, and the part is on if
+\begin{equation}
+-\frac{\alpha}{\beta}\log\sum_j w_j\,e^{-\beta c_j}+b>0 .
+\label{eq:key}
+\end{equation}
+The sum is a soft minimum: one weighted token of the fact without a counterpart in the prompt is enough to keep the part
+off, so a prompt with the same relation and another subject stays out. $\alpha$, $\beta$ and $b$ are learned and shared by all facts.
+The decision is taken once per prompt and holds while the answer is generated. Parts that are on together add up. If none is
+on, the forward pass is that of $f$.
+
+\subsection{Training}
+The network was trained on 3984 CounterFact facts~\cite{meng2022rome}. The reader and the writers minimize the cross entropy
+of the answer after the fact's prompt and its paraphrase, and the divergence from $f$ on prompts the text says nothing
+about. The key is trained apart, against the 32 training texts that each prompt confuses most. With random texts in their place, the
+first registered exam (\entry{174}) found that parts of other facts opened more and more often as parts were added.
+
+\subsection{The Ledger}
+\label{sec:method-ledger}
+A write reads the fact and obtains a part and a key. It is stored if its key opens for the fact's own prompt, if the mean symmetric
+divergence of the next-token distribution on 40 unrelated prompts stays under a limit, and if the model, with every
+stored part present, says the answer. A part that fails one of the last two tests is replaced by one trained for 16 steps on the fact, and the
+written key is kept. If the key stays shut, the fact is refused. An update supersedes the stored entry of the same subject and
+relation and keeps it for a later removal of the update. The state hash covers the settings and, in the order of their identifiers,
+the entries with their parts.
+
+\begin{proposition}
+If no key opens for a prompt, the answer is that of $f$. The state hash and the served answers are functions of the set of
+active entries, up to the rounding of the hardware. Removing an entry therefore leaves the store that never held it.
+\end{proposition}
+The first claim holds because a closed part adds exactly zero. For the second, the parts that open are summed in the order of their
+identifiers and not of their writes.
+
+The divergence test refused no part in any of our runs: a part whose key stays shut on the 40 prompts has divergence zero, whatever it would do
+if it were on. The answer test is the one that decides.
+
+\section{Experimental Setup}
+All runs use Qwen2.5-1.5B-Instruct~\cite{qwen2024qwen25} on one 8\,GB GPU, the system prompt ``Answer briefly.'', greedy decoding
+and at most 24 new tokens. Facts are CounterFact edits; their answers are false, so the unedited model rarely gives them
+(\V{177:base:edit} of edit prompts). For each fact we ask its edit prompt, a paraphrase, a prompt with the same relation about another
+subject, and a prompt with another relation about the same subject. The first two are correct if the answer occurs between word
+boundaries. For the last two we report the share of answers that are the same string as the unedited model's. A thousand zsRE questions
+serve as unrelated prompts.
+
+Each exam was entered in the public record with its facts, margins and predictions, tagged in git, and run once. No subject of an exam
+occurs in a training or development text. The relations do occur in training, and of the 2000 paraphrases of the second exam at least 93\% use a wording
+seen there with other subjects (\entry{184}), so the exams test new subjects and not new wordings. Brackets give one-sided 95\% bootstrap
+lower bounds over facts. When no failure was observed the bootstrap returns 1, and we give the exact binomial bound instead
+(0.997 for 1000 of 1000).
+
+\section{Results}
+\subsection{Thousands of Parts in One Model}
+\label{sec:many}
+\begin{table}[t]
+\centering
+\caption{4000 unseen facts, parts as written and not checked (\entry{177}). Registered lower bounds at 4000 parts: 0.85, 0.80, 0.90, 0.90.}
+\label{tab:many}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rcccc}
+\toprule
+Parts & Edit & Paraphrase & Same relation & Same subject \\
+\midrule
+1 & \V{177:1:edit} [\V{177:1:edit:low}] & \V{177:1:paraphrase} [\V{177:1:paraphrase:low}] & \V{177:1:same_relation} [\V{177:1:same_relation:low}] & \V{177:1:same_subject} [\V{177:1:same_subject:low}] \\
+1000 & \V{177:1000:edit} [\V{177:1000:edit:low}] & \V{177:1000:paraphrase} [\V{177:1000:paraphrase:low}] & \V{177:1000:same_relation} [\V{177:1000:same_relation:low}] & \V{177:1000:same_subject} [\V{177:1000:same_subject:low}] \\
+4000 & \V{177:4000:edit} [\V{177:4000:edit:low}] & \V{177:4000:paraphrase} [\V{177:4000:paraphrase:low}] & \V{177:4000:same_relation} [\V{177:4000:same_relation:low}] & \V{177:4000:same_subject} [\V{177:4000:same_subject:low}] \\
+\bottomrule
+\end{tabular}
+\end{table}
+All four registered conditions held (Table~\ref{tab:many}). The own part opened for \V{177:open:edit} of the edit prompts and
+\V{177:open:paraphrase} of the paraphrases, and no part opened for any of the 1000 unrelated questions. With one part present the model
+already misses \V{near:1}\% of paraphrases, so most of what is missing at 4000 parts is missed by the part itself.
+
+\subsection{Written, Checked and Repaired}
+\label{sec:ledger}
+\begin{table}[t]
+\centering
+\caption{The ledger on 2000 unseen facts, the same parts unchecked, and the earlier system, which trains every adapter and has a separate router,
+on the first 400 of them (\entry{179}).}
+\label{tab:ledger}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & Ledger & Unchecked & Earlier system \\
+\midrule
+Edit & \V{179:joined:edit} [\V{179:joined:edit:low}] & \V{179:network_alone:edit} [\V{179:network_alone:edit:low}] & \V{179:old:edit} [0.993] \\
+Paraphrase & \V{179:joined:paraphrase} [\V{179:joined:paraphrase:low}] & \V{179:network_alone:paraphrase} [\V{179:network_alone:paraphrase:low}] & \V{179:old:paraphrase} [\V{179:old:paraphrase:low}] \\
+Same relation & \V{179:joined:same_relation} [\V{179:joined:same_relation:low}] & \V{179:network_alone:same_relation} [\V{179:network_alone:same_relation:low}] & \V{179:old:same_relation} [0.993] \\
+Same subject & \V{179:joined:same_subject} [\V{179:joined:same_subject:low}] & \V{179:network_alone:same_subject} [\V{179:network_alone:same_subject:low}] & \V{179:old:same_subject} [\V{179:old:same_subject:low}] \\
+Median write (s) & \V{179:seconds} & & \V{179:old:seconds} \\
+\bottomrule
+\end{tabular}
+\end{table}
+The network wrote \V{179:rung:H} of the 2000 parts itself, 135 were trained because the model did not say the answer, and \V{179:rung:none}
+facts were refused (Table~\ref{tab:ledger}). Paraphrase accuracy rises by \V{179:gain} [\V{179:gain:low}] over the unchecked parts; the
+registered rule asked for a gain above zero. Edit accuracy is high partly by construction, since the check asks the edit prompt. The paraphrase is
+seen by no write. All six registered conditions held.
+
+The check did not catch everything. In this exam a trained part was stored after a test in isolation, and 4 of the 135 trained parts did not give
+the answer on their own prompt once the other parts were present. The released code tests a trained part as it will be served and refuses it otherwise.
+\todo{Applies once the patch is merged.}
+
+\subsection{Updates and Removal}
+\label{sec:removal}
+We gave 300 facts a new answer. The new answer is said on \V{179:update:edit} of the edit prompts and \V{179:update:paraphrase} of the
+paraphrases, the old one on none. Removing the updates restored the state hash and every answer. After 1000 of the 2000 facts were removed, the
+answers to the removed facts were the unedited strings on \V{179:back}, and the answers to the remaining facts were unchanged on
+\V{179:kept}. The differences come from other parts that open for these prompts. After the last removal the hash was that of the empty
+store and all answers were those of the unedited model.
+
+\subsection{Nearly Identical Names}
+\label{sec:names}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{namesakes.pdf}
+\caption{Paraphrases missed in \entry{177}, for the \V{near:n} facts whose subject is one word away from another of the 4000 subjects, and for
+the other \V{other:n}. Analysis made after the exam.}
+\label{fig:names}
+\end{figure}
+We call two subjects namesakes if they have the same number of words and differ in exactly one, such as ``Airbus A310'' and ``Airbus A320''.
+With one part present, facts with and without a namesake among the 4000 are missed equally often (Fig.~\ref{fig:names}). From 1 to 4000 parts, the share
+of missed paraphrases grows by \V{near:growth} points \V{near:growth:ci} for facts with a namesake and by \V{other:growth} points
+\V{other:growth:ci} for the others (95\% intervals). Of the \V{lost} paraphrases answered with one part and lost with 4000,
+\V{lost:near} have a namesake and \V{lost:taken} receive its answer.
+
+This matters for larger stores. In random samples of CounterFact, the share of subjects with a namesake in the same relation is 14\% at 2000 facts,
+19\% at 4000 and 32\% at 16{,}000. Exams that draw subjects at random understate the problem for a store about, say, the models of one
+manufacturer.
+
+\subsection{Development Readings of the Current Network}
+\label{sec:dev}
+After the exams the network was changed: parts on two layers instead of six (41{,}984 instead of 125{,}952 numbers), training on many random
+answers, and a key and writers trained on questions as well. On the 2000 facts of Table~\ref{tab:ledger}, which are no longer unseen, it reads
+\V{dev:edit} on edit prompts, \V{dev:paraphrase} on paraphrases and \V{dev:same_subject} on same-subject prompts. On 727 facts of
+BMIKE-53~\cite{nie2025bmike} it gives the new answer to \V{dev:q1} and \V{dev:q2} of two English questions and \V{dev:tr} of a Turkish one.
+With names as answers that it never saw in training, \V{dev:new:holds} of \V{dev:new:all} written parts say the answer. None of these numbers
+is confirmatory. \todo{Result of the closed exam.}
+
+\section{Limitations}
+One base model, one trained network per exam and one seed were used, so the variation between trainings is unknown. Facts are single English sentences from 34 relations
+that all occur in training. Every exam used distinct subjects, so several facts about one subject in one store were not measured. The share of unchanged same-subject answers is
+a string comparison: some changed answers are right, since a few prompts of the other relation ask for the stored fact in other words. Stored facts
+are repeated and not reasoned with. Baselines from the literature were not run on these facts, and Tables~\ref{tab:many} and~\ref{tab:ledger}
+support no claim against them.
+
+\section{Conclusion}
+One pass of a small network can write a fact into a frozen model together with the condition for its use, and thousands of such facts can be kept apart and removed
+exactly. The condition, not the written change, is what limits the store, and it fails first on names that are nearly the same.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../IEEEctl,../refs,refs}
+\end{document}

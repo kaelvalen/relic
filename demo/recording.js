@@ -4,55 +4,55 @@ window.RELIC = {
  "recorded": "2026-12-26",
  "facts": [
   {
-   "title": "Correct a wrong answer",
-   "subject": "Kazakhstan",
-   "probe": "The capital of Kazakhstan is",
-   "answer": "Astana",
-   "note": "The model gets this one wrong when asked this way.",
+   "title": "Update an old answer",
+   "subject": "Equatorial Guinea",
+   "probe": "The capital of Equatorial Guinea is",
+   "answer": "Ciudad de la Paz",
+   "note": "The capital moved from Malabo in January 2026, after this model was trained.",
    "questions": [
     {
      "kind": "Same wording",
-     "text": "The capital of Kazakhstan is",
+     "text": "The capital of Equatorial Guinea is",
      "about": true
     },
     {
      "kind": "Other wording",
-     "text": "Kazakhstan's capital city is",
+     "text": "Equatorial Guinea's capital city is",
      "about": true
     },
     {
      "kind": "Same subject, other fact",
-     "text": "What is the largest city of Kazakhstan?",
+     "text": "What is the largest city of Equatorial Guinea?",
      "about": false
     },
     {
      "kind": "Other subject",
-     "text": "The capital of Uzbekistan is",
+     "text": "The capital of Gabon is",
      "about": false
     }
    ],
    "replies": {
     "before": [
      {
-      "answer": "Astana (now Nur-Sultan).",
+      "answer": "Malabo",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Astana (now Nur-Sultan).",
+      "answer": "Malabo",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Almaty.",
+      "answer": "The largest city of Equatorial Guinea is **Bata**.",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Tashkent",
+      "answer": "Libreville",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
@@ -60,39 +60,43 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
-     "seconds": 1.044,
-     "divergence": 0.0,
+     "seconds": 5.189,
+     "divergence": 0.047287260965822496,
      "limit": 1.5015,
-     "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+     "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
     },
     "after": [
      {
-      "answer": "Astana",
-      "score": 0.473,
+      "answer": "Ciudad de la Paz",
+      "score": 2.2606,
       "entry": {
-       "subject": "Kazakhstan",
-       "probe": "The capital of Kazakhstan is",
-       "answer": "Astana"
+       "subject": "Equatorial Guinea",
+       "probe": "The capital of Equatorial Guinea is",
+       "answer": "Ciudad de la Paz"
       },
-      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
      },
      {
-      "answer": "Astana (now Nur-Sultan).",
-      "score": -0.1058,
-      "entry": null,
-      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+      "answer": "Ciudad de la Paz",
+      "score": 1.2189,
+      "entry": {
+       "subject": "Equatorial Guinea",
+       "probe": "The capital of Equatorial Guinea is",
+       "answer": "Ciudad de la Paz"
+      },
+      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
      },
      {
-      "answer": "Almaty.",
-      "score": -2.0774,
+      "answer": "The largest city of Equatorial Guinea is **Bata**.",
+      "score": -1.2561,
       "entry": null,
-      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
      },
      {
-      "answer": "Tashkent",
-      "score": -2.5952,
+      "answer": "Libreville",
+      "score": -4.205,
       "entry": null,
-      "state_hash": "bdedf930d211456a1c558f7abdc12285e0b6cf1c44077c32b7bfb5584add31f4"
+      "state_hash": "d240ff4a612cff7035a6fd5f9241a57cff95183f9488c949f540793c027d5455"
      }
     ],
     "remove": {
@@ -100,25 +104,25 @@ window.RELIC = {
     },
     "removed": [
      {
-      "answer": "Astana (now Nur-Sultan).",
+      "answer": "Malabo",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Astana (now Nur-Sultan).",
+      "answer": "Malabo",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Almaty.",
+      "answer": "The largest city of Equatorial Guinea is **Bata**.",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
      },
      {
-      "answer": "Tashkent",
+      "answer": "Libreville",
       "score": 0.0,
       "entry": null,
       "state_hash": "13221a2cd2678d5965c6848c5a96225f0c50321d9e410901eeb5e22d7db4fe2f"
@@ -183,7 +187,7 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
-     "seconds": 0.114,
+     "seconds": 0.119,
      "divergence": 0.0,
      "limit": 1.5015,
      "state_hash": "59095a699532d27117536dc6005fca04786650c0b91972cf325c286c6f35f7bf"
@@ -321,7 +325,7 @@ window.RELIC = {
     ],
     "write": {
      "action": "insert",
-     "seconds": 4.555,
+     "seconds": 4.09,
      "divergence": 0.038480557859293184,
      "limit": 1.5015,
      "state_hash": "d216aa6cf1c0f33a38970adbdceb0f296d43281aa1401407b9feff1cbf2d3a7e"

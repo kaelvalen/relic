@@ -77,6 +77,15 @@ def find_subject(query: str, subject: str):
     return None
 
 
+def one_word_apart(a: str, b: str) -> bool:
+    """Whether two names are the same, or as long as each other and equal but for one word
+    ("Airbus A310" and "Airbus A320"). Those are the names a key confuses most."""
+    x, y = ([t for t, _, _ in _tokens(normalize(n))] for n in (a, b))
+    if x == y:
+        return True
+    return len(x) == len(y) > 1 and sum(s != t for s, t in zip(x, y)) == 1
+
+
 def clause_with_span(text: str, span) -> tuple[str, tuple[int, int]]:
     """The sentence of `text` containing `span`, and the span relative to it."""
     start, end = span

@@ -38,7 +38,13 @@ from relic.adapters import (
 )
 from relic.hypernetwork import Parts, key_of, with_key
 from relic.metrics import word_hit
-from relic.names import key_text, normalize, resolve_reference, usable_aliases
+from relic.names import (
+    key_text,
+    normalize,
+    one_word_apart,
+    resolve_reference,
+    usable_aliases,
+)
 from relic.relations import default_scorer
 from relic.store import HELDOUT_CANARIES, Store
 from relic.training import B_MULT, LADDER
@@ -665,18 +671,57 @@ class Ledger:
             said = self.store.answer(fact["probe"], max_new_tokens=32)
         return word_hit(said, fact["answer"])
 
+    def _disturbed(self, fact: dict, record: dict, instead_of: str | None) -> list[str]:
+        """The stored facts that said their answer before this part and do not with it.
+
+        Only the entries whose name is this fact's, or one word away from it, are asked,
+        and only if the new key opens for their prompt.
+        """
+        near = [
+            fid
+            for fid in sorted(self.entries)
+            if fid != instead_of
+            and fid in self.packed
+            and one_word_apart(self.entries[fid]["subject"], fact["subject"])
+        ]
+        prompts = [self.store.encode(self.entries[f]["probe"])[None] for f in near]
+        opens = self.parts.opens(record, prompts) if near else []
+        near = [f for f, opened in zip(near, opens) if opened]
+        old = {k: v for k, v in self._delta_digest.items() if k != instead_of}
+        new = {**old, fact["id"]: packed_digest(record)}
+        held = ChainMap({fact["id"]: record}, self.packed)
+
+        def silent(digests):
+            with self.parts.on(held, digests):
+                said = {
+                    f: self.store.answer(self.entries[f]["probe"], max_new_tokens=32)
+                    for f in near
+                }
+            return {f for f in near if not word_hit(said[f], self.entries[f]["answer"])}
+
+        return sorted(silent(new) - silent(old)) if near else []
+
     def write(self, fact: dict, **extra) -> dict:
         """Write a fact. If neither the network's part nor a trained one holds, nothing is
         stored and the log records the rejection, with the reason of each try. `extra` goes
-        into the log record."""
+        into the log record.
+
+        The record of a stored write names the facts it `disturbs`: they said their answer
+        before it and no longer do. That of a repeated fact says whether the entry's key
+        `opens` for the new wording; if not, a question worded so does not reach the fact.
+        """
         with self.lock:
             t0 = time.perf_counter()
             self._check_fact(fact, "teach")
             self._check_new_id(fact["id"])
             old = self.slot(fact)
             if old is not None and self._same_answer(old, fact):
+                # the entry keeps its key, which has not read this wording
+                record = self.packed.get(old)
+                asked = [self.store.encode(fact["probe"])[None]]
+                opens = record is not None and self.parts.opens(record, asked)[0]
                 seconds = round(time.perf_counter() - t0, 3)
-                return self.commit(fact, seconds=seconds, **extra)
+                return self.commit(fact, opens=opens, seconds=seconds, **extra)
             out = self._part(fact, instead_of=old)
             seconds = round(time.perf_counter() - t0, 3)
             info = {"tried": out["tried"], "rejected_rungs": out["rejected_rungs"]}
@@ -684,9 +729,12 @@ class Ledger:
                 return self._record(
                     "reject", fact["id"], **info, seconds=seconds, **extra
                 )
+            disturbs = self._disturbed(fact, out["packed"], old)
+            seconds = round(time.perf_counter() - t0, 3)
             return self.commit(
                 fact,
                 out["packed"],
+                disturbs=disturbs,
                 rung=out["rung"],
                 kld=out["kld"],
                 seed=out["seed"],

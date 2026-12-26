@@ -261,10 +261,75 @@ def test_a_written_part_that_holds_is_stored_untrained():
 def test_a_written_part_that_fails_is_trained_and_keeps_its_key(kw, reason):
     parts = FakeParts(strangers=True)
     led = ledger(parts, **kw)
+    train = led._trained
+
+    def trained(fact):
+        led.store.answer = lambda q, **_: "Oslo"  # the trained part says it
+        return train(fact)
+
+    led._trained = trained
     event = led.write(ANN)
     assert event["rung"] == "A1" and reason in event["rejected_rungs"]["H"]
     stored, key = led.packed["a"], parts.write(ANN["teach"])["tensors"]["key"]
     assert torch.equal(stored["tensors"]["key"]["k"], key["k"])
+
+
+def test_a_trained_part_that_loses_its_answer_among_the_others_is_refused():
+    led = ledger(FakeParts(), says="Rome")
+    before = led.state_hash()
+    event = led.write(ANN)
+    assert event["action"] == "reject" and led.trained == 1
+    assert "does not say" in event["rejected_rungs"]["A1"]
+    assert not led.entries and led.state_hash() == before
+
+
+def two_airbuses(probe_of_second="Airbus A320 is made by"):
+    """A ledger that says BMW for every Airbus once the part of the second one is on."""
+    led = ledger(FakeParts())
+
+    def answer(q, **_):
+        return "BMW" if "b" in led.parts.held else "Dodge"
+
+    led.store.answer = answer
+    led.write(fact("a", "Airbus A310", "Airbus A310 is made by", "Dodge"))
+    return led, fact("b", "Airbus A320", probe_of_second, "BMW")
+
+
+def test_a_write_names_the_neighbour_it_silences():
+    led, second = two_airbuses()
+    event = led.write(second)
+    assert event["action"] == "insert" and event["disturbs"] == ["a"]
+    assert set(led.entries) == {"a", "b"}
+
+
+def test_a_neighbour_whose_prompt_the_key_leaves_alone_is_not_asked():
+    led, second = two_airbuses()
+    opens, seen = led.parts.opens, []
+
+    def shut_for_others(record, prompts, keep=False):
+        seen.append(len(prompts))
+        # the first call of a write is the fact's own prompt; the last its neighbours'
+        return opens(record, prompts, keep) if len(seen) < 3 else [False] * len(prompts)
+
+    led.parts.opens = shut_for_others
+    assert led.write(second)["disturbs"] == []
+
+
+def test_a_stranger_is_not_asked():
+    led, _ = two_airbuses()
+    led.store.answer = lambda q, **_: "BMW"
+    assert (
+        led.write(fact("b", "Fiat 130", "Fiat 130 is made by", "BMW"))["disturbs"] == []
+    )
+
+
+@pytest.mark.parametrize("shut", [False, True])
+def test_a_repeated_fact_says_whether_its_wording_reaches_the_entry(shut):
+    led = ledger(FakeParts())
+    led.write(ANN)
+    led.parts.shut = shut
+    event = led.write(fact("b", "Ann", "The birthplace of Ann is", "Oslo"))
+    assert event["action"] == "duplicate" and event["opens"] is not shut
 
 
 def test_a_key_that_stays_shut_is_a_rejection():

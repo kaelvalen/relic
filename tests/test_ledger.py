@@ -200,8 +200,12 @@ def test_a_first_rung_that_misses_its_answer_is_trained_longer(
     monkeypatch, second, rung
 ):
     led, calls = ladder_ledger(monkeypatch, [0.3, second], says="Rome")
-    assert led.write(ANN)["rung"] == rung
+    event = led.write(ANN)
     assert [c[-1] for c in calls] == [16, 28]
+    # neither try says the answer, so nothing is stored
+    assert (
+        event["action"] == "reject" and "does not say" in event["rejected_rungs"][rung]
+    )
 
 
 def test_write_rejects_a_non_finite_part_before_its_divergence(monkeypatch):

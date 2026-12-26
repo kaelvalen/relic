@@ -62,6 +62,7 @@ def main(path: Path, count: int = 2000) -> None:
     log("rungs", dict(Counter(e.get("rung", "none") for e in events)))
     failed = [r for e in events for r in e.get("rejected_rungs", {}).items()]
     log("failed checks", dict(Counter(f"{k}: {v}" for k, v in failed)))
+    log("disturbs", {e["entry"]: e["disturbs"] for e in events if e.get("disturbs")})
     seconds = [e["seconds"] for e in events]
     log("write seconds", {"median": np.median(seconds), "total": round(sum(seconds))})
 

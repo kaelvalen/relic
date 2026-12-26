@@ -1,0 +1,66 @@
+# Rivals on the same Gemma: draft plan (2026-12-26)
+
+Draft. Nothing here is pinned and nothing has been run. The author decides the open points at the end; then it becomes an entry of the preregistration, before the first reading.
+
+## The question
+
+One frozen Gemma 2 2B is given many one-sentence facts. For each system: does it say them, also in other words; does it leave everything else alone; can one fact be taken out again; and what does a fact cost?
+
+## Who is compared
+
+| System | Why it is here | Code | What is known about it on Gemma 2 2B |
+|---|---|---|---|
+| Doc-to-LoRA | closest: a trained network writes the adapter in one pass | official, weights for this very model | ran here on 96 facts: 0.833 edit alone, 0.115 with 32 adapters summed |
+| GRACE | a codebook with a radius; one entry per fact, so it can be removed | EasyEdit | no settings for Gemma; to be ported and tuned |
+| WISE | side memory with a gate, made for long runs of edits | EasyEdit | no settings for Gemma; to be ported and tuned |
+| MEMIT | the standard for writing many facts into the weights at once | EasyEdit | no settings for Gemma; likely weak, see below |
+| Trained parts only | RELIC without its writer: every part trained, the same keys | ours | shows what the network itself is worth |
+| Unedited Gemma | floor | | |
+
+Left out, with the reason to be written in the paper:
+
+- ROME is made for one fact at a time; MEMIT is its version for many.
+- AlphaEdit was tried on Gemma 2 2B by others and failed: CounterFact efficacy 45.25, zsRE accuracy from 10.85 to 0.43 (arXiv 2606.26783, a preprint). They suspect the norm that Gemma 2 puts after the MLP. MEMIT solves for its update in a similar way, so it may fail for the same reason. A weak MEMIT here must be reported with this, not as a win.
+- SoLA (arXiv 2603.11239) and NeuralDB (arXiv 2507.18028): no public code found on 2026-12-26. They are the closest in idea and stay in the related work. Before the paper: look again, and write to the authors.
+
+## What makes it fair
+
+1. Same model and revision, same facts in the same order, same chat format and system prompt when asked, greedy answers of 24 tokens, one scoring function (`relic.metrics.word_hit`).
+2. A rival may be given a fact in the form its authors use, or in the chat format, whichever is better in tuning. On Qwen, GRACE said 1.000 on raw prompts and 0.025 under the chat format (entry 54), so this choice decides the result.
+3. Every rival is tuned: layer, steps, learning rate, and radius or gate, at most 12 settings each, on 100 development facts that are not read afterwards. The settings and all tuning results are published.
+4. Before tuning, each port must do on one single fact what its authors claim. If it does not, the port is wrong, and no number from it is used.
+5. Official code, at a fixed commit. Every line changed for Gemma is listed.
+6. What each system was trained on is stated. RELIC's network and Doc-to-LoRA learned from other data beforehand; GRACE, WISE and MEMIT did not. RELIC's writers and key took 69 and 19 minutes once, on 4,000 CounterFact facts, and its facts here come from the same source.
+
+## What is read
+
+| Set | Facts | Why |
+|---|---|---|
+| Familiar answers | 500 development facts | RELIC's best case: 0.953 of the development answers were seen in training |
+| New answers of the relation | 192 (entry 204) | fairer to systems that never saw our answers |
+| New names | 192 (entry 204) | the hardest set |
+
+The two kinds stand side by side in the paper's main table, never the first alone. On familiar answers every system is also read at 1, 10, 100 and 500 facts, because the rivals differ most in how they fall.
+
+Per fact: edit, paraphrase, same subject, same relation, unrelated. "Unchanged" is read twice: the same string as before, and whether the new answer leaks into a question it does not belong to. Doc-to-LoRA answers in a shorter style, so the first alone would be unfair to it.
+
+Per system: removal of 50 facts out of 500, whether they are gone, and whether the other 450 still stand; seconds a fact; stored bytes a fact; peak memory. Where a method has no removal of its own (WISE, and MEMIT unless its update is stored), the table says so and gives no number.
+
+Statistics: 95% Wilson intervals, and McNemar's test on the same facts, RELIC against each rival, Holm-corrected.
+
+## Where and how long
+
+On Qwen, EasyEdit took 44 minutes for GRACE and 49 for WISE on 200 facts (entry 54). The 884 facts here would be about 3 to 4 hours each at that speed; Gemma is larger, so this is a lower bound, and tuning comes on top. MEMIT may not fit in 8 GB and may need Colab. First step is one fact per method, which gives real times.
+
+## Order
+
+1. Environment and ports, one fact each. Stop and report.
+2. Tuning on the 100 facts.
+3. The entry is pinned with the chosen settings, then the development reading.
+4. The exam, once, with every system and its settings fixed. RELIC was chosen on these development facts and its rivals were not, so only the exam can carry the paper's claim.
+
+## Open points
+
+- `exam_facts.json` has only 45 answers that were not training answers, so the exam needs new answers from a pool nobody has used. This has to be settled in the exam's rule.
+- Gemma 2 may be a bad host for MEMIT. A second base model where it is known to work would answer that, but RELIC would have to be trained on it too.
+- Whether the fact written into the prompt is shown as a reference line. It would not be a part of RELIC.

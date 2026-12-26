@@ -5140,3 +5140,9 @@ All five lines hold, so by the rule Gemma replaces Qwen. `training/read_ledger.p
 All 2,000 facts were stored: 1,998 with the network's part, 2 with a trained one, because the model did not say the answer with the first. No part failed the divergence limit, no fact was refused, and no write silenced a neighbour it was checked against. The state hash came back after the last removal. A write took 0.11 s at the median, 241 s in all.
 
 Same subject is the narrow line: 480 of 500, with a 95% Wilson interval of 0.939 to 0.974 that contains the line. One seed, development facts, on which the change of the serving rule was also chosen. The limit refused nothing here, so this reading does not show that it catches a harmful part.
+
+## 203. Exam records that were seen (2026-12-26)
+
+During a review on 26 December 2026 the first 3 records of `data/exam_facts.json` and the first record of `data/exam_new_kinds.json` were printed to the screen. The exam will skip them: it reads 997 facts of the first file, from the fourth on, and 289 of the second, from the second on. No network, threshold or prompt was chosen on these records.
+
+The files and their hashes in `data/pins.json` stay as they are, so the skipping belongs to the exam's script. The records are not repeated here. The exam is still closed, and its rule is not written yet.

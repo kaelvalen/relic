@@ -57,6 +57,19 @@ Every setting is read on 20 facts. The best 3 of GRACE and the best 2 of WISE go
 
 The settings tried are the layer, and what decides when a method acts. For GRACE that is the radius, set around distances measured on these 100 facts: at layer 22 a paraphrase is 4.8 from its own key at the median, a question about the same subject 4.2, another fact's sentence 4.6. So the key cannot tell a paraphrase from other questions there, and GRACE is expected to say few paraphrases at any radius. For WISE it is its margins and the threshold of its gate.
 
+### Result (read 2026-12-27)
+
+All 31 runs finished. On 100 facts the rule picks:
+
+| | own sentence | paraphrase | same subject kept | same relation kept | unrelated kept | score |
+|---|---|---|---|---|---|---|
+| GRACE, layer 22, radius 3.5 | 1.00 | .08 | .99 | 1.00 | 1.00 | .692 |
+| WISE, layer 21, first margins, gate at 0.7 | .04 | .04 | .74 | .77 | .93 | .298 |
+
+GRACE does what was expected: it keeps every edit and says few paraphrases at any radius. Its setting can be used.
+
+WISE's cannot yet. It loses the edits themselves, at 20 facts already (.05 to .20 at every setting), while one or two facts alone were written. With its memory split and merged more often it says .20 to .27 of the own sentences and changes most near answers. The cause is not known: it can be the method on this model or a fault in the port. No WISE number goes into a comparison before the port is checked against a result its authors report.
+
 ## What is read
 
 | Set | Facts | Why |

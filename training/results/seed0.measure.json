@@ -1,0 +1,25 @@
+{
+ "network": "c41da779a143355f8ed84c586a93fd1d17ba4e9bfc0a28c605dcbaf95d9b2c29",
+ "model": "google/gemma-2-2b-it",
+ "file_mb": 35.1,
+ "peak_gb_write_and_ask": 5.33,
+ "part_numbers": 46080,
+ "key_numbers_max": 2451,
+ "stored_kb_median": 57.4,
+ "peak_gb_trained": 7.11,
+ "trained_seconds": [
+  3.492,
+  3.306,
+  2.879,
+  3.474,
+  3.866,
+  2.892,
+  2.91,
+  3.057,
+  3.092,
+  3.069
+ ],
+ "trained_seconds_median": 3.0805,
+ "unedited_edit": 0.0115,
+ "unedited_paraphrase": 0.0075
+}

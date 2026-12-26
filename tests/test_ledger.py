@@ -179,7 +179,7 @@ def test_write_stores_the_first_rung_under_the_limit(monkeypatch):
     led, calls = ladder_ledger(monkeypatch, [2.0, float("nan"), 0.5])
     event = led.write(ANN)
     assert event["action"] == "insert" and event["rung"] == "L2"
-    assert calls == [(3, 126, 1.0, 16), (3, 127, 1.0, 16), (3, 126, 2.0, 16)]
+    assert calls == [(5, 126, 1.0, 16), (5, 127, 1.0, 16), (5, 126, 2.0, 16)]
     assert led.log[-1] == event
     assert event["kld"] == 0.5 and event["seed"] == 126 and event["seconds"] >= 0
     assert list(event["tried"]) == ["H", "A1", "R1", "L2"]

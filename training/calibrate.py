@@ -38,8 +38,7 @@ def main() -> None:
     rows, start = [], time.time()
     log = open(f"{args.out}.rows", "w")  # a stopped run leaves the rows it read
     for f in random.Random(SEED).sample(load("train"), args.count):
-        pairs = training.fact_pairs(f)
-        pairs += [(r, f["answer"]) for r in training.rewrites(store, f)]
+        pairs = training.all_pairs(f, training.rewrites(store, f))
         record = training.train_part(store, pairs, seed, weight, store.steps)
         with store.holding(unpack_delta(record)):
             moved = store.divergence(base, HELDOUT_CANARIES)

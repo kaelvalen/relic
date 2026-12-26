@@ -102,6 +102,17 @@ def test_training_learns_the_answer_and_leaves_the_store_as_it_was(store):
     assert packed_digest(again) == packed_digest(record)
 
 
+def test_every_pair_is_trained_and_the_facts_own_in_each_step():
+    fact = {"teach": "Ann was born in Oslo", "probe": "Ann was born in", "answer": "Oslo"}
+    pairs = training.all_pairs(fact, ["Where was Ann born?", "Ann comes from"])
+    assert len(pairs) == 7 and pairs == training.all_pairs(fact, [q for q, _ in pairs[2:4]])
+    assert pairs[4][0].endswith(". Ann was born in") and pairs[6][1] == "Oslo"
+    steps = training.batches(7, 16, 126)
+    assert all(s[:2] == [0, 1] and len(set(s)) == 5 for s in steps)
+    assert {i for s in steps for i in s} == set(range(7))
+    assert training.batches(3, 2, 126) == [[0, 1, 2]] * 2
+
+
 def test_the_loss_is_least_at_the_model_that_answers_and_moved_nothing_else():
     base = torch.zeros(1, 5, 8)
     labels = torch.tensor([[-100, -100, -100, 3, 4]])

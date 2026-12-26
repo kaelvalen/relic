@@ -1,12 +1,14 @@
 """Training one part, for a fact whose written part fails its check.
 
-The pairs are the fact and phrasings of it by the base model. The loss is KLOD (arXiv:2608.27839)
+The pairs are the fact, phrasings of it by the base model, and the same with an unrelated sentence
+before them (entry 205). The loss is KLOD (arXiv:2608.27839)
 with a KL anchor on ordinary questions, as chosen in entries 165 to 172.
 """
 
 from __future__ import annotations
 
 import math
+import random
 import re
 
 import torch
@@ -28,6 +30,22 @@ REWRITE_USER = (
     "rewrite per line, without numbering.\n\n{probe}"
 )
 N_REWRITES = 3
+BATCH = 5  # pairs in one step, as 8 GB asks: the fact's own two, and the others in turn
+# put before a question, so that a part also answers in the middle of a text
+BEFORE = (
+    "The museum opens at nine.",
+    "It rained for most of the week.",
+    "Tickets were sold out by noon.",
+    "The second edition has a new cover.",
+    "He closed the window and sat down.",
+    "Prices rose slightly in March.",
+    "See the notes at the end.",
+    "The bridge was repaired last year.",
+    "Both teams scored twice.",
+    "The recipe needs two eggs.",
+    "A new road was built nearby.",
+    "The meeting ended early.",
+)
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
 # SS136: tried in order, and the first adapter under the divergence limit is stored:
 # (name, adapter seed, KL weight, trained on the rewrites)
@@ -58,6 +76,24 @@ def parse_rewrites(text: str, probe: str, subject: str) -> list[str]:
 
 def fact_pairs(fact: dict) -> list[tuple[str, str]]:
     return [(fact["teach"], f"Noted: {fact['teach']}"), (fact["probe"], fact["answer"])]
+
+
+def all_pairs(fact: dict, phrasings: list[str]) -> list[tuple[str, str]]:
+    """The fact's pairs, its phrasings, and each question after an unrelated sentence."""
+    asked = [fact["probe"], *phrasings]
+    before = random.Random(fact["teach"]).sample(BEFORE, len(asked))
+    asked = phrasings + [f"{s} {q}" for s, q in zip(before, asked)]
+    return fact_pairs(fact) + [(q, fact["answer"]) for q in asked]
+
+
+def batches(n: int, steps: int, seed: int) -> list[list[int]]:
+    """The pairs of each step: all if they fit, else the first two and the others in turn."""
+    if n <= BATCH:
+        return [list(range(n))] * steps
+    rest, k = list(range(2, n)), BATCH - 2
+    random.Random(seed).shuffle(rest)
+    turns = (range(s * k, s * k + k) for s in range(steps))
+    return [[0, 1, *(rest[i % len(rest)] for i in turn)] for turn in turns]
 
 
 def rewrites(store, fact: dict) -> list[str]:
@@ -153,13 +189,15 @@ def train_part(store, pairs, seed: int, kl_weight: float, steps: int) -> dict:
         opt = torch.optim.AdamW(
             [{"params": a, "lr": store.lr}, {"params": b, "lr": B_MULT * store.lr}]
         )
-        m.eval()
-        with torch.no_grad(), m.disable_adapter():
-            base = m(input_ids=ids, attention_mask=mask).logits.detach()
-        m.train()
-        for _ in range(steps):
-            logits = m(input_ids=ids, attention_mask=mask).logits
-            loss = klod_loss(logits, base, labels, mask)
+        for rows in batches(len(pairs), steps, seed):
+            wide = int(mask[rows].sum(1).max())
+            x, seen, y = (t[rows, :wide] for t in (ids, mask, labels))
+            m.eval()
+            with torch.no_grad(), m.disable_adapter():
+                base = m(input_ids=x, attention_mask=seen).logits
+            m.train()
+            logits = m(input_ids=x, attention_mask=seen).logits
+            loss = klod_loss(logits, base, y, seen)
             now = store.last_logits(m, anchors)
             kl = sum(forward_kl(c, b) for c, b in zip(now, anchor_base))
             loss = loss + kl_weight * (kl / len(anchor_base))

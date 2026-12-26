@@ -632,7 +632,7 @@ class Ledger:
         A part of the first rung that does not say it is trained once more, longer.
         """
         short = training.fact_pairs(fact)
-        full = short + [(r, fact["answer"]) for r in self._rewrites(fact)]
+        full = training.all_pairs(fact, self._rewrites(fact))
         out = {"packed": None, "tried": {}, "rejected_rungs": {}}
         for name, seed, weight, rewritten in LADDER:
             pairs = full if rewritten else short
@@ -809,8 +809,9 @@ class Ledger:
 
     # -- the state ---------------------------------------------------------
     def _config(self) -> list[str]:
-        """What outside the entries decides how the ledger behaves, except the serving rule:
-        `SERVES` is in the file and not here, so that older files still open."""
+        """What outside the entries decides how the ledger behaves, except two things,
+        so that older files still open: the serving rule (`SERVES`, in the file) and the
+        sentences a trained part has seen before a question (`training.BEFORE`)."""
         st, same = self.store, self.duplicate_theta
         out = ["state-hash-v2", st.base_hash, str(st.revision), ""]
         out += [repr(same), repr(self.slot_theta), repr(same)]

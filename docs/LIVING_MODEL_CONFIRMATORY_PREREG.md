@@ -5182,3 +5182,34 @@ Unedited Gemma says none of these answers. The 95% Wilson intervals of the two p
 The first start of this reading stopped with the card out of memory while a part was trained. The loss kept an fp32 copy of every logit; it now copies only the places it reads (commit 6ff41be). On five facts that fit before the change, the parts are equal bit for bit. The longest fact here peaks at 7.4 GB, so a much longer sentence can still fail on 8 GB. No reading had come out before the stop.
 
 BMIKE with only the best open part acting, seed 0 (`training/results/seed0.top1.read.json`), as expected within 0.01: question 0.979 (was 0.981), other wording 0.968 (was 0.970), Turkish 0.680 (was 0.680).
+
+## 205. A trained part that has seen its question inside a text (written before the reading, 2026-12-26)
+
+In entry 204 the trained parts were the weaker ones: another wording was right on 69 of 91 and 62 of 95. Many of those wordings begin with a sentence about something else, and a trained part had never seen that.
+
+A trial on 40 training facts with random names as answers, part forced on, out of 40 each:
+
+| Trained on | Paraphrase | Question form not trained on | Over the limit |
+|---|---|---|---|
+| Now: the fact and the model's rewrites, 16 steps | 26 | 35 | 0 |
+| The same, 28 steps | 20 | 34 | 0 |
+| With question forms of the relation | 29 | 38 | 0 |
+| With the questions after an unrelated sentence | 33 | 36 | 0 |
+| Both | 31 | 40 | 1 |
+
+The rule, set before the trial: at least 4 more on the paraphrase, none lost on the question form, no more parts over the limit. Only the unrelated sentence passes.
+
+What changes: `training.BEFORE` holds 12 short sentences, and each question is also trained with one of them before it. A step still trains five pairs, the fact's own two and three of the others in turn. The network, its parts and its keys stay as they are. The sentences were written after seeing that the paraphrases of CounterFact begin this way, so part of any gain may belong to this form of test and not to wordings in general.
+
+What is read, in this order:
+
+1. The limit again, since the parts are trained differently: `training/calibrate.py` on the same 300 training facts. The new limit is the 99th percentile, rounded to four decimals, whatever it is.
+2. The two readings of entry 204 again, same facts, same answers, with that limit.
+
+The change stays only if all of these hold; if not, it is taken out and the failure is recorded here:
+
+1. paraphrase, both sets together: at least 315 of 384 (it was 305), and neither set below its number in entry 204 (160 and 145 of 192);
+2. same subject, answer unchanged: at least 0.95 in both sets;
+3. unrelated, and all answers after removal: 1.000.
+
+Expected: 0.86 to 0.92 for answers of the relation, 0.80 to 0.87 for names, and no reading of the network's own parts moves by more than 2 facts. Development facts, read for the second time, with one seed.

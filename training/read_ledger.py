@@ -23,11 +23,7 @@ RULE |= {"unrelated": 1.0, "all removed": 1.0}
 
 
 def main(path: Path, count: int = 2000) -> None:
-    from safetensors import safe_open
-
-    with safe_open(path, "pt") as f:
-        name = json.loads(f.metadata()["shape"])["model"]
-    ledger = Ledger.default(network=path, model_name=name, device="cpu")
+    ledger = Ledger.default(network=path, device="cpu")
     ledger.parts.CACHE = count
     start, dev = time.time(), load("dev_facts")
     facts, few = dev["facts"][:count], dev["facts"][: count // 4]

@@ -134,6 +134,14 @@ def _name(layer: int) -> str:
     return f"base_model.model.model.layers.{layer}.mlp.down_proj.lora_A.default.weight"
 
 
+def shape_of(path) -> dict:
+    """What a network's file says of itself: the model it writes for, its layers and sizes."""
+    from safetensors import safe_open
+
+    with safe_open(path, "pt") as f:
+        return json.loads(f.metadata()["shape"])
+
+
 class Parts:
     """The network on one model, and the records that are on."""
 
@@ -144,8 +152,8 @@ class Parts:
 
         self.model, self.tok = model, tok
         self.sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        shape = shape_of(path)
         with safe_open(path, "pt") as f:
-            shape = json.loads(f.metadata()["shape"])
             state = {k: f.get_tensor(k) for k in f.keys()}
         name = getattr(model.config, "_name_or_path", None)
         if name != shape["model"]:

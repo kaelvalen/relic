@@ -1,6 +1,6 @@
 """The same page on a live ledger, on this machine only.
 
-.venv/bin/python -m demo.serve --network FILE [--model NAME] [--ledger FILE] [--port 8017]
+.venv/bin/python -m demo.serve --network FILE [--ledger FILE] [--port 8017]
 """
 
 from __future__ import annotations
@@ -82,15 +82,15 @@ def make_server(session: Session, page: dict, port: int) -> ThreadingHTTPServer:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     p.add_argument("--ledger", help="start from a saved ledger; the file is only read")
     p.add_argument("--scenario", type=Path, default=HERE / "scenario.json")
     p.add_argument("--port", type=int, default=8017)
     p.add_argument("--network", required=True, help="the trained network's file")
     a = p.parse_args()
-    session = Session(open_ledger(a.model, a.network, a.ledger))
+    session = Session(open_ledger(a.network, a.ledger))
     facts = json.loads(a.scenario.read_text())
-    page = {"live": True, "model": a.model, "facts": facts}
+    model = session.ledger.store.model_name
+    page = {"live": True, "model": model, "facts": facts}
     server = make_server(session, page, a.port)
     print(f"open http://127.0.0.1:{server.server_address[1]}  (Ctrl+C stops it)")
     try:

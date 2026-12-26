@@ -36,7 +36,7 @@ from relic.adapters import (
     record_to_blob,
     unpack_delta,
 )
-from relic.hypernetwork import Parts, key_of, with_key
+from relic.hypernetwork import Parts, key_of, shape_of, with_key
 from relic.metrics import word_hit
 from relic.names import (
     key_text,
@@ -173,13 +173,14 @@ class Ledger:
         self.lock = threading.RLock()
 
     @classmethod
-    def default(
-        cls,
-        network,
-        model_name: str = "Qwen/Qwen2.5-1.5B-Instruct",
-        device: str = "cuda",
-    ) -> Ledger:
-        """An empty ledger. `network`: the file of a trained network for this model."""
+    def default(cls, network, device: str = "cuda") -> Ledger:
+        """An empty ledger. `network`: the file of a trained network, which names its model."""
+        model_name = shape_of(network)["model"]
+        if model_name not in KAPPA:
+            raise ValueError(
+                f"{network} writes for {model_name}, which has no divergence limit; measure"
+                " it with training/calibrate.py and add it to KAPPA in relic/ledger.py"
+            )
         store = Store(model_name)
         parts = Parts(store.model, store.tok, network)
         return cls(store, default_scorer(device), parts, kappa=KAPPA[model_name])

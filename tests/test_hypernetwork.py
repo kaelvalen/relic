@@ -12,7 +12,7 @@ pytest.importorskip("safetensors")
 
 from relic.adapters import packed_digest, unpack_delta  # noqa: E402
 from relic.hypernetwork import Key, Parts, Reader, Writer, _name, with_key  # noqa: E402
-from relic.ledger import Ledger  # noqa: E402
+from relic.ledger import KAPPA, Ledger  # noqa: E402
 from relic.store import Store  # noqa: E402
 from test_ledger import FakeParts, TableScorer, fact, make_ledger, record  # noqa: E402
 
@@ -388,6 +388,40 @@ def test_ask_names_every_open_part_and_revoke_takes_the_key():
     assert out["entry"] == "b" and out["entries"] == ["b", "a"]
     led.revoke("a")
     assert set(led.parts.held) == {"b"}
+
+
+@pytest.fixture
+def opened(monkeypatch):
+    """The models that `Ledger.default` loads, on stand-ins."""
+    from relic import ledger as module
+
+    names, store = [], make_ledger().store
+    store.model = store.tok = None
+    monkeypatch.setattr(module, "Store", lambda name: names.append(name) or store)
+    monkeypatch.setattr(module, "Parts", lambda *_: FakeParts())
+    monkeypatch.setattr(module, "default_scorer", lambda _device: TableScorer())
+    return names
+
+
+def network_for(model, tmp_path):
+    from safetensors.torch import save_file
+
+    path = tmp_path / "network.safetensors"
+    shape = json.dumps(SHAPE | {"model": model})
+    save_file({"x": torch.zeros(1)}, path, {"shape": shape})
+    return path
+
+
+@pytest.mark.parametrize("model", KAPPA)
+def test_the_network_names_the_model_and_so_its_limit(opened, tmp_path, model):
+    led = Ledger.default(network_for(model, tmp_path))
+    assert opened == [model] and led.kappa == KAPPA[model]
+
+
+def test_a_model_without_a_limit_is_refused_before_it_is_loaded(opened, tmp_path):
+    with pytest.raises(ValueError, match="tiny, which has no divergence limit"):
+        Ledger.default(network_for("tiny", tmp_path))
+    assert not opened
 
 
 def test_a_part_without_a_key_is_refused():

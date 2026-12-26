@@ -113,7 +113,7 @@ def _find_nixos_cuda() -> None:
         ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
 
 
-def open_ledger(model: str, network, path: str | None = None):
+def open_ledger(network, path: str | None = None):
     """An empty ledger on this network, or a saved one. The file is only read."""
     _find_nixos_cuda()
     # a write peaks near 4.7 GB; without this, fragmentation adds enough to fail on 8 GB
@@ -121,7 +121,7 @@ def open_ledger(model: str, network, path: str | None = None):
     from relic.ledger import Ledger
 
     # the sentence encoders run on the CPU: the model fills an 8 GB GPU
-    ledger = Ledger.default(network, model, device="cpu")
+    ledger = Ledger.default(network, device="cpu")
     if path is not None:
         ledger = Ledger.from_file(path, ledger.store, ledger.scorer, ledger.parts)
     return _with_turkish_wordings(ledger)

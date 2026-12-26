@@ -50,7 +50,7 @@ from relic.store import HELDOUT_CANARIES, Store
 from relic.training import B_MULT, LADDER
 
 # p99 of held-out divergence over 300 benign trained parts of the model (entries 169, 172, 202)
-KAPPA = {"Qwen/Qwen2.5-1.5B-Instruct": 1.0293}
+KAPPA = {"Qwen/Qwen2.5-1.5B-Instruct": 1.0293, "google/gemma-2-2b-it": 1.5015}
 LONGER = 28  # steps of the second try of a part that does not say its answer
 NOT_SAID = "the model does not say the answer"
 SERVES = "top1"  # of the parts a question opens, the best one acts

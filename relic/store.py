@@ -17,7 +17,7 @@ SYSTEM = (
 # whose down_proj a trained part changes; not below the network's first layer, where the key chooses
 LAYERS = {
     "Qwen/Qwen2.5-1.5B-Instruct": range(20, 26),
-    "google/gemma-2-2b-it": range(14, 20),
+    "google/gemma-2-2b-it": range(18, 24),
 }
 SLOT = 16  # rank of the slot; a narrower part leaves the rest at zero
 CANARIES = ["What is the capital of France?", "What is 7 times 8?"]

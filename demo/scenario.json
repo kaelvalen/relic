@@ -1,15 +1,15 @@
 [
   {
-    "title": "Correct a wrong answer",
-    "subject": "Kazakhstan",
-    "probe": "The capital of Kazakhstan is",
-    "answer": "Astana",
-    "note": "The model gets this one wrong when asked this way.",
+    "title": "Update an old answer",
+    "subject": "Equatorial Guinea",
+    "probe": "The capital of Equatorial Guinea is",
+    "answer": "Ciudad de la Paz",
+    "note": "The capital moved from Malabo in January 2026, after this model was trained.",
     "questions": [
-      { "kind": "Same wording", "text": "The capital of Kazakhstan is", "about": true },
-      { "kind": "Other wording", "text": "Kazakhstan's capital city is", "about": true },
-      { "kind": "Same subject, other fact", "text": "What is the largest city of Kazakhstan?", "about": false },
-      { "kind": "Other subject", "text": "The capital of Uzbekistan is", "about": false }
+      { "kind": "Same wording", "text": "The capital of Equatorial Guinea is", "about": true },
+      { "kind": "Other wording", "text": "Equatorial Guinea's capital city is", "about": true },
+      { "kind": "Same subject, other fact", "text": "What is the largest city of Equatorial Guinea?", "about": false },
+      { "kind": "Other subject", "text": "The capital of Gabon is", "about": false }
     ]
   },
   {

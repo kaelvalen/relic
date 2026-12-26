@@ -1,6 +1,7 @@
 """Parts written by the hypernetwork: serving on a tiny Qwen2, and the ledger's decisions."""
 
 import json
+import warnings
 
 import pytest
 
@@ -346,6 +347,23 @@ def test_a_part_without_a_key_is_refused():
     with pytest.raises(ValueError, match="no key"):
         led.commit(ANN, record(1, keyed=False))
     assert led.state_hash() == before
+
+
+def test_a_file_from_before_the_best_part_alone_acted_opens_with_a_warning(tmp_path):
+    led = ledger(FakeParts())
+    led.write(ANN)
+    path = tmp_path / "x.ledger"
+    led.save(path)
+    store = led.store
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        Ledger.from_file(path, store, TableScorer(), FakeParts())
+    state = torch.load(path)
+    assert state["config"].pop("serves") == "top1"
+    torch.save(state, path)
+    with pytest.warns(UserWarning, match="only the best one acts"):
+        back = Ledger.from_file(path, store, TableScorer(), FakeParts())
+    assert back.state_hash() == led.state_hash()
 
 
 def test_a_saved_ledger_wants_the_network_that_wrote_it(tmp_path):

@@ -14,6 +14,7 @@ import os
 import re
 import threading
 import time
+import warnings
 from collections import ChainMap
 from pathlib import Path
 
@@ -46,6 +47,7 @@ from relic.training import B_MULT, LADDER
 KAPPA = {"Qwen/Qwen2.5-1.5B-Instruct": 1.0293}
 LONGER = 28  # steps of the second try of a part that does not say its answer
 NOT_SAID = "the model does not say the answer"
+SERVES = "top1"  # of the parts a question opens, the best one acts
 
 # Settings of the router and of the adapters before the network. They decide nothing here; they
 # stay in the state hash so that a ledger keeps the hash and the files it had before entry 181.
@@ -846,6 +848,7 @@ class Ledger:
             "slot_theta": self.slot_theta,
             "kappa": self.kappa,
             "network": self.parts.sha256,
+            "serves": SERVES,  # not in the state hash: older files still open
         }
 
     @classmethod
@@ -880,6 +883,13 @@ class Ledger:
         state = self._read(path) if state is None else state
         if state.get("format") != 2:
             raise ValueError(f"{path}: unknown state format {state.get('format')!r}")
+        if "serves" not in state.get("config", {}):
+            warnings.warn(
+                f"{path}: written when all the parts a question opened added up; now only"
+                " the best one acts, so some answers may differ",
+                UserWarning,
+                stacklevel=2,
+            )
         with self.lock:
             cp = self._checkpoint()
             try:

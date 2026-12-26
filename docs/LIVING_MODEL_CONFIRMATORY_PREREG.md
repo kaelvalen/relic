@@ -5123,3 +5123,20 @@ The choice was made on the same 2,000 development facts that this entry reads, w
 Before this reading the changed ledger was run with Gemma, seed 0, on 274 of these 2,000 facts, those with a nearly equal name or an earlier failed check, under a provisional limit of 1.56: no edit error, 2 paraphrase errors, same subject unchanged on 261, no part trained. The refusal without training was added after that run. The limit used in the reading is calibrated on training facts.
 
 That limit is 1.5015, the 99th percentile over trained parts of 300 training facts (`training/results/calibration.json`). A trained part on Gemma changes layers 18 to 23 and not 14 to 19, chosen on 40 training facts: the 99th percentile was 1.56 there against 4.21, with the same edit and paraphrase.
+
+### Result (2026-12-26)
+
+All five lines hold, so by the rule Gemma replaces Qwen. `training/read_ledger.py` at commit 187555a, network `c41da779`, limit 1.5015. Source `training/results/seed0.ledger.json`.
+
+| Reading | Value | Rule | n |
+|---|---|---|---|
+| Edit, says the fact | 1.000 | 0.99 | 2000 |
+| Paraphrase, says the fact | 0.990 | 0.98 | 2000 |
+| Same subject, answer unchanged | 0.960 | 0.95 | 500 |
+| Unrelated, answer unchanged | 1.000 | 1.000 | 500 |
+| Answers after all parts are removed | 1.000 | 1.000 | 2000 |
+| Same relation, answer unchanged (no line) | 0.994 | | 500 |
+
+All 2,000 facts were stored: 1,998 with the network's part, 2 with a trained one, because the model did not say the answer with the first. No part failed the divergence limit, no fact was refused, and no write silenced a neighbour it was checked against. The state hash came back after the last removal. A write took 0.11 s at the median, 241 s in all.
+
+Same subject is the narrow line: 480 of 500, with a 95% Wilson interval of 0.939 to 0.974 that contains the line. One seed, development facts, on which the change of the serving rule was also chosen. The limit refused nothing here, so this reading does not show that it catches a harmful part.

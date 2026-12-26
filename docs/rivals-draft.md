@@ -49,6 +49,14 @@ All were asked in the chat format. What had to change or be known:
 - MEMIT solves a 9216 by 9216 system, which was moved to main memory. Its second moments came from RELIC's training sentences; the real run needs the Wikipedia sample its authors use, which is a large download.
 - `word_hit` counts "Russian Russian Russian" as right. An answer that repeats itself has to be counted apart, for every system.
 
+## Tuning GRACE and WISE (written before the run, 2026-12-26)
+
+`rivals/tune.py`, with EasyEdit changed by `rivals/easyedit.patch`. The facts are the last 100 of `data/dev_facts.json`; no comparison reads them. Facts are written one after the other into the same model and asked at the end, in the served format.
+
+Every setting is read on 20 facts. The best 3 of GRACE and the best 2 of WISE go on to all 100. WISE's two are also read there with its memory split every 50 facts and merged every 100, where its default is 500 and 1000: that is 14 settings for WISE and 12 for GRACE. The score is the mean of three numbers: edit, paraphrase, and the mean of same subject, same relation and unrelated answers that stay the same. An answer that says one word three times counts as wrong. The best score on 100 facts is the setting used against RELIC.
+
+The settings tried are the layer, and what decides when a method acts. For GRACE that is the radius, set around distances measured on these 100 facts: at layer 22 a paraphrase is 4.8 from its own key at the median, a question about the same subject 4.2, another fact's sentence 4.6. So the key cannot tell a paraphrase from other questions there, and GRACE is expected to say few paraphrases at any radius. For WISE it is its margins and the threshold of its gate.
+
 ## What is read
 
 | Set | Facts | Why |

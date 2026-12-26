@@ -1,0 +1,44 @@
+diff --git a/easyeditor/models/memit/memit_main.py b/easyeditor/models/memit/memit_main.py
+index bc0602a..003c21b 100644
+--- a/easyeditor/models/memit/memit_main.py
++++ b/easyeditor/models/memit/memit_main.py
+@@ -205,12 +205,12 @@ def execute_memit(
+ 
+         # Compute update in double precision
+         layer_ks, targets = (
+-            layer_ks.double().to(device),
+-            targets.double().to(device),
++            layer_ks.double().cpu(),
++            targets.double().cpu(),
+         )
+ 
+         adj_k = torch.linalg.solve(
+-            hparams.mom2_update_weight * cov.double() + layer_ks @ layer_ks.T,
++            hparams.mom2_update_weight * cov.double().cpu() + layer_ks @ layer_ks.T,
+             layer_ks,
+         )
+         resid = targets / (len(hparams.layers) - i)  # Distribute residual across layers
+diff --git a/easyeditor/models/wise/WISE.py b/easyeditor/models/wise/WISE.py
+index 8389360..79ed8d8 100644
+--- a/easyeditor/models/wise/WISE.py
++++ b/easyeditor/models/wise/WISE.py
+@@ -260,14 +260,12 @@ class WISE(torch.nn.Module):
+             k = 1
+         bs = tokens["input_ids"].shape[0] - k
+         logits = self.model(**tokens).logits
+-        shift_logits = logits[:-k, :-1, :].contiguous()
+-        shift_labels = tokens['labels'][:-k, 1:].contiguous()
+-
+-        loss_fct = CrossEntropyLoss(reduction='none')
+-        loss = loss_fct(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1))
+-        loss = loss.view(bs, -1)
+-
++        # only the labelled places: the loss of the others is zero, and their logits do not fit in 8 GB
++        shift_labels = tokens['labels'][:-k, 1:]
+         label_mask = shift_labels != -100
++        some = CrossEntropyLoss(reduction='none')(logits[:-k, :-1, :][label_mask], shift_labels[label_mask])
++        loss = torch.zeros(shift_labels.shape, dtype=some.dtype, device=some.device)
++        loss = loss.masked_scatter(label_mask, some)
+         ft_loss = (loss.sum(1) / label_mask.sum(1).clamp_min(1)).mean()
+         return ft_loss
+ 

@@ -58,7 +58,7 @@ built, and most answers and wordings are familiar from training with other subje
 been taken.
 
 2000 facts in the model at once, each written through the ledger with its check
-([entry 202](docs/LIVING_MODEL_CONFIRMATORY_PREREG.md)):
+([entries 202 and 205](docs/LIVING_MODEL_CONFIRMATORY_PREREG.md)):
 
 | | RELIC | Unedited Gemma | Questions |
 | :-- | :-- | :-- | :-- |
@@ -85,11 +85,12 @@ Networks trained with two other seeds differ from these three by at most 0.02 (e
 the parts a question opened still added up).
 
 A fact takes about 57 KB and 0.11 s to write. The network wrote 1998 of the 2000 parts itself; the other 2 failed the
-check and were trained, which takes about 3 s. The answers of these facts are mostly familiar from training.
-With new answers about half of the parts have to be trained, and another wording gets the fact right less often: 0.833
-when the new answer is of the usual kind, 0.755 when it is a random name (192 facts each, entry 204).
+check and were trained, which takes about 5 s. The answers of these facts are mostly familiar from training.
+With new answers about half of the parts have to be trained, and another wording gets the fact right less often: 0.885
+when the new answer is of the usual kind, 0.823 when it is a random name (192 facts each, entry 205). The wordings of this
+test often begin with an unrelated sentence, and a trained part has seen its question that way.
 
-The numbers come from [`training/results/`](training/results): `seed0.ledger*.json`, `seed0.top1.read.json`
+The numbers come from [`training/results/`](training/results): `seed0.205.ledger*.json`, `seed0.top1.read.json`
 and `seed0.measure.json`. Until 26 December 2026 RELIC ran on Qwen2.5-1.5B; those readings are entries 174 to 199. The last
 exam on untouched facts was of an earlier Qwen network, which said 0.957 in another wording (entry 179).
 
@@ -97,7 +98,7 @@ exam on untouched facts was of an earlier Qwen network, which said 0.957 in anot
 
 - **Answers it never saw in training**: the network's part says about half of them, 0.51 of new names and 0.52 of new
   answers of a known kind, read with the part forced on (entry 201). The check catches the rest and trains the part, but a
-  trained part answers another wording only 0.65 to 0.76 of the time (entry 204). Of
+  trained part answers another wording only 0.79 to 0.87 of the time (entry 205). Of
   names of six tokens or more it was 0.24, measured with Qwen.
 - **Questions in other languages** often do not reach their fact: about a third of the Turkish ones. No other language has
   been read on Gemma.
@@ -121,7 +122,8 @@ To run the system you need:
   `results/` that recognise updates;
 - Gemma 2 2B from Hugging Face. It is behind a licence: accept Google's terms on
   [its page](https://huggingface.co/google/gemma-2-2b-it) with your account, then log in with `hf auth login`;
-- a GPU with about 6 GB free, and 8 GB if a part has to be trained (peaks of 5.3 and 7.1 GB).
+- a GPU with about 6 GB free, and 8 GB if a part has to be trained (peaks of 5.3 and 7.5 GB, the second with
+  the longest fact read so far; a much longer one may not fit).
 
 ```python
 from relic.ledger import Ledger

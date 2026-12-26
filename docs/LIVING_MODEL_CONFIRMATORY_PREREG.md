@@ -5213,3 +5213,25 @@ The change stays only if all of these hold; if not, it is taken out and the fail
 3. unrelated, and all answers after removal: 1.000.
 
 Expected: 0.86 to 0.92 for answers of the relation, 0.80 to 0.87 for names, and no reading of the network's own parts moves by more than 2 facts. Development facts, read for the second time, with one seed.
+
+### Result (2026-12-26)
+
+All lines of the rule hold, so the change stays. The limit is now 1.4407 (`training/results/calibration.205.json`); it was 1.5015. On those 300 training facts another wording went from 0.783 to 0.870. Sources of the readings: `training/results/seed0.205.ledger.new-of-the-relation.json` and `seed0.205.ledger.new-name.json`.
+
+| Reading, 192 facts each | Answer of the relation | was | New name | was |
+|---|---|---|---|---|
+| Edit, says the fact | 1.000 | 1.000 | 0.990 | 1.000 |
+| Paraphrase, says the fact | 0.885 | 0.833 | 0.823 | 0.755 |
+| Paraphrase, trained part | 79 of 91 | 69 of 91 | 75 of 95 | 62 of 95 |
+| Paraphrase, network's part | 91 of 101 | 91 of 101 | 83 of 97 | 83 of 97 |
+| Same subject, answer unchanged | 0.979 | 0.979 | 0.979 | 0.979 |
+| Same relation, answer unchanged | 1.000 | 1.000 | 0.995 | 0.995 |
+| Unrelated, and all answers after removal | 1.000 | 1.000 | 1.000 | 1.000 |
+
+Paraphrase over both sets: 328 of 384, against 305 and a line of 315. Both expected ranges hold.
+
+Edit lost two facts among the new names, which the rule had no line for. The ledger was written once more to look at them. Asked alone, as the write check and `Ledger.ask` do, both parts say the answer; in a batch of 48 they do not. The right part opens each time. So these two answers are only just held, and the rounding of a padded batch tips them. The check asks once and does not see how narrowly a part passes.
+
+Development facts read for the second time, one seed. Part of the gain may belong to paraphrases that begin with an unrelated sentence.
+
+The 2,000 facts of entry 202 were then read again with the new limit and the new training (`training/results/seed0.205.ledger.json`). Every reading is as it was: edit 1.000, paraphrase 0.990, same subject 0.960, same relation 0.994, unrelated 1.000, all removed 1.000, with 1,998 parts by the network and 2 trained. All five lines of entry 202 still hold.

@@ -36,6 +36,7 @@ def main() -> None:
     name, seed, weight, _ = training.LADDER[0]
     base = store.base_logits(HELDOUT_CANARIES)
     rows, start = [], time.time()
+    log = open(f"{args.out}.rows", "w")  # a stopped run leaves the rows it read
     for f in random.Random(SEED).sample(load("train"), args.count):
         pairs = training.fact_pairs(f)
         pairs += [(r, f["answer"]) for r in training.rewrites(store, f)]
@@ -44,6 +45,7 @@ def main() -> None:
             moved = store.divergence(base, HELDOUT_CANARIES)
             said = store.answer_batch([f["probe"], f["paraphrase"]], 24)
         rows.append([moved, *(word_hit(s, f["answer"]) for s in said)])
+        print(json.dumps(rows[-1]), file=log, flush=True)
         if len(rows) % 10 == 0:
             print(f"{time.time() - start:5.0f}s {len(rows)}", flush=True)
     moved, edit, paraphrase = np.array(rows, float).T

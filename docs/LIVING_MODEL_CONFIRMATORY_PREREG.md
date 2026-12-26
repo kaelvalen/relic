@@ -5146,3 +5146,18 @@ Same subject is the narrow line: 480 of 500, with a 95% Wilson interval of 0.939
 During a review on 26 December 2026 the first 3 records of `data/exam_facts.json` and the first record of `data/exam_new_kinds.json` were printed to the screen. The exam will skip them: it reads 997 facts of the first file, from the fourth on, and 289 of the second, from the second on. No network, threshold or prompt was chosen on these records.
 
 The files and their hashes in `data/pins.json` stay as they are, so the skipping belongs to the exam's script. The records are not repeated here. The exam is still closed, and its rule is not written yet.
+
+## 204. Development: the whole ledger on answers it never saw (written before the reading, 2026-12-26)
+
+Entry 202 read the ledger on facts whose answers are mostly familiar from training. With new answers the network's part, forced on, says the fact about half the time (entry 201), and the ledger then trains a part instead. That whole path was never read on Gemma.
+
+What is read: `training/read_ledger.py` with network `c41da779` and limit 1.5015, on the 192 development facts of entry 201's forced readings, with the same new answers. Two sets, each in a ledger of its own: a name in place of the answer, and an answer of the same relation. None of these answers is the answer of a training fact. A fact that is refused counts as wrong. The sets were watched during training, so this is a development reading; no rule hangs on it and no exam is read.
+
+Expected, on both sets:
+
+1. about half of the facts get the network's part, and the rest a trained one;
+2. edit at least 0.97. A part is stored only if the model says the answer on this sentence, so edit counts little more than the refusals;
+3. paraphrase between 0.80 and 0.90, against 0.990 in entry 202: trained parts said another wording 0.783 of the time on 300 training facts (`training/results/calibration.json`), and trained parts are the weaker half here too;
+4. same subject at least 0.93, unrelated 1.000, and 1.000 after all parts are removed.
+
+Beside it the BMIKE questions of entry 201 are read again with seed 0, now that only the best open part acts (entry 202). Expected: no reading moves by more than 0.01.

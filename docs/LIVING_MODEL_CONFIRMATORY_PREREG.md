@@ -5113,3 +5113,13 @@ Gemma replaces Qwen as RELIC only if all of these hold:
 If one fails, RELIC stays on Qwen and the failure is recorded here.
 
 The network alone was already read on these facts and is above every line (entry 201), so this is not a fresh test of the network. It asks whether the ledger around it breaks anything. The check's threshold and the fallback's layers are chosen on training facts, not on these 2,000.
+
+### Change before the reading (2026-12-26)
+
+Two facts with nearly the same name can open together, and their summed parts often say the other's answer: Airbus A310 answered with A320's "BMW". Three things change in the ledger. Of the parts a question opens, only the one with the highest score acts. A trained part is stored only if it says its answer among all the other parts; before, it was tried alone. If the model does not say the answer with the network's part, and another entry's key scores highest on the fact's own prompt, the fact is refused without training, and the log names that entry.
+
+The choice was made on the same 2,000 development facts that this entry reads, with the network's parts unchecked. More than one part opened on 25 edit and paraphrase questions for Qwen and 21 for Gemma, seed 0. The fact's own part scored highest on all 46. Right answers went from 13 to 25 and from 11 to 21, and none was lost. The rule's five lines stay as they are, but lines 1 and 2 are now easier to pass on these facts, and this reading is not independent evidence for the change.
+
+Before this reading the changed ledger was run with Gemma, seed 0, on 274 of these 2,000 facts, those with a nearly equal name or an earlier failed check, under a provisional limit of 1.56: no edit error, 2 paraphrase errors, same subject unchanged on 261, no part trained. The refusal without training was added after that run. The limit used in the reading is calibrated on training facts.
+
+That limit is 1.5015, the 99th percentile over trained parts of 300 training facts (`training/results/calibration.json`). A trained part on Gemma changes layers 18 to 23 and not 14 to 19, chosen on 40 training facts: the 99th percentile was 1.56 there against 4.21, with the same edit and paraphrase.

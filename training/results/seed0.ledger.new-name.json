@@ -1,0 +1,67 @@
+{
+ "network": "c41da779a143355f8ed84c586a93fd1d17ba4e9bfc0a28c605dcbaf95d9b2c29",
+ "kappa": 1.5015,
+ "facts": 192,
+ "answers": "new name",
+ "fallback_layers": [
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "unedited paraphrase": 0.0,
+ "actions": {
+  "insert": 192
+ },
+ "rungs": {
+  "A1": 94,
+  "A1_S28": 1,
+  "H": 97
+ },
+ "failed checks": {
+  "H: the model does not say the answer": 95,
+  "A1: the model does not say the answer": 1
+ },
+ "disturbs": {},
+ "write seconds": {
+  "median": 0.4455,
+  "total": 421
+ },
+ "edit": 1.0,
+ "edit by rung": {
+  "A1": [
+   94,
+   94
+  ],
+  "A1_S28": [
+   1,
+   1
+  ],
+  "H": [
+   97,
+   97
+  ]
+ },
+ "paraphrase": 0.7552,
+ "paraphrase by rung": {
+  "A1": [
+   61,
+   94
+  ],
+  "A1_S28": [
+   1,
+   1
+  ],
+  "H": [
+   83,
+   97
+  ]
+ },
+ "same_subject": 0.9792,
+ "same_relation": 0.9948,
+ "unrelated": 1.0,
+ "hash is back": true,
+ "all removed": 1.0
+}

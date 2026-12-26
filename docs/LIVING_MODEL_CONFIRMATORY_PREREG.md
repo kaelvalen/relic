@@ -5161,3 +5161,24 @@ Expected, on both sets:
 4. same subject at least 0.93, unrelated 1.000, and 1.000 after all parts are removed.
 
 Beside it the BMIKE questions of entry 201 are read again with seed 0, now that only the best open part acts (entry 202). Expected: no reading moves by more than 0.01.
+
+### Result (2026-12-26)
+
+Three of the four expectations hold. Paraphrase does not: 0.833 is inside the expected range for answers of the relation, 0.755 is below it for names. Sources `training/results/seed0.ledger.new-of-the-relation.json` and `seed0.ledger.new-name.json`, 192 facts each.
+
+| Reading | New answer of the relation | New name | Entry 202, familiar answers |
+|---|---|---|---|
+| Edit, says the fact | 1.000 | 1.000 | 1.000 |
+| Paraphrase, says the fact | 0.833 | 0.755 | 0.990 |
+| Paraphrase, network's part | 91 of 101 | 83 of 97 | |
+| Paraphrase, trained part | 69 of 91 | 62 of 95 | |
+| Same subject, answer unchanged | 0.979 | 0.979 | 0.960 |
+| Same relation, answer unchanged | 1.000 | 0.995 | 0.994 |
+| Unrelated, answer unchanged | 1.000 | 1.000 | 1.000 |
+| Answers after all parts are removed | 1.000 | 1.000 | 1.000 |
+
+Unedited Gemma says none of these answers. The 95% Wilson intervals of the two paraphrase readings are 0.774 to 0.879 and 0.690 to 0.811. No fact was refused, and the state hash came back both times. So the fallback stores every new answer, but does not make it as good as a familiar one: the trained parts lose most, and the network's own parts lose too. The key is not the cause: read afterwards on the same facts with the network's parts, whose keys the trained parts carry, the fact's own part acts on 190 of 192 paraphrases in both sets, and on the other 2 none opens. The part acts and does not say the answer. One seed, development facts.
+
+The first start of this reading stopped with the card out of memory while a part was trained. The loss kept an fp32 copy of every logit; it now copies only the places it reads (commit 6ff41be). On five facts that fit before the change, the parts are equal bit for bit. The longest fact here peaks at 7.4 GB, so a much longer sentence can still fail on 8 GB. No reading had come out before the stop.
+
+BMIKE with only the best open part acting, seed 0 (`training/results/seed0.top1.read.json`), as expected within 0.01: question 0.979 (was 0.981), other wording 0.968 (was 0.970), Turkish 0.680 (was 0.680).

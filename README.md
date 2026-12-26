@@ -69,30 +69,35 @@ been taken.
 | Unrelated questions: answer unchanged | 1.000 | | 500 |
 | All facts removed: every answer is the unedited one | 1.000 | | 2000 |
 
-823 other facts, asked with real questions ([BMIKE-53](https://arxiv.org/abs/2406.17764), entry 201). Here the parts were
-on as the network wrote them, without the ledger's check, and all the parts a question opened still added up:
+The first line is 1.000 partly by construction: a part is stored only if the model says the fact on that sentence. The
+other wording is the reading to look at.
+
+823 other facts, asked with real questions ([BMIKE-53](https://arxiv.org/abs/2406.17764), entry 204). Here the parts were
+on as the network wrote them, without the ledger's check:
 
 | | Says the fact |
 | :-- | :-- |
-| "Who produces the Infiniti QX?" | 0.981 |
-| The same in another wording | 0.970 |
+| "Who produces the Infiniti QX?" | 0.979 |
+| The same in another wording | 0.968 |
 | The same in Turkish, which was never trained | 0.680 |
 
-Networks trained with two other seeds differ from these three by at most 0.02 (entry 201).
+Networks trained with two other seeds differ from these three by at most 0.02 (entry 201, when all
+the parts a question opened still added up).
 
 A fact takes about 57 KB and 0.11 s to write. The network wrote 1998 of the 2000 parts itself; the other 2 failed the
-check and were trained, which takes about 3 s. The answers of these facts are mostly familiar from training. With new
-answers the network's part says the fact about half the time, and the rest have to be trained; in the demo two of the
-three facts were.
+check and were trained, which takes about 3 s. The answers of these facts are mostly familiar from training.
+With new answers about half of the parts have to be trained, and another wording gets the fact right less often: 0.833
+when the new answer is of the usual kind, 0.755 when it is a random name (192 facts each, entry 204).
 
-The numbers come from [`training/results/`](training/results): `seed0.ledger.json`, `seed0.read.json` and
-`seed0.measure.json`. Until 26 December 2026 RELIC ran on Qwen2.5-1.5B; those readings are entries 174 to 199. The last
+The numbers come from [`training/results/`](training/results): `seed0.ledger*.json`, `seed0.top1.read.json`
+and `seed0.measure.json`. Until 26 December 2026 RELIC ran on Qwen2.5-1.5B; those readings are entries 174 to 199. The last
 exam on untouched facts was of an earlier Qwen network, which said 0.957 in another wording (entry 179).
 
 ## What it cannot do yet
 
 - **Answers it never saw in training**: the network's part says about half of them, 0.51 of new names and 0.52 of new
-  answers of a known kind, read with the part forced on (entry 201). The check catches the rest and trains the part. Of
+  answers of a known kind, read with the part forced on (entry 201). The check catches the rest and trains the part, but a
+  trained part answers another wording only 0.65 to 0.76 of the time (entry 204). Of
   names of six tokens or more it was 0.24, measured with Qwen.
 - **Questions in other languages** often do not reach their fact: about a third of the Turkish ones. No other language has
   been read on Gemma.

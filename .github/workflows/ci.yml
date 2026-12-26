@@ -14,4 +14,4 @@ jobs:
       - run: uv run --frozen --no-default-groups --group dev pytest -q
       # the earlier systems, with their own relic package
       - run: uv run --frozen --no-default-groups --group dev pytest -q -o pythonpath=archive archive/tests
-      - run: uv run --frozen --no-default-groups --group dev ruff check relic demo weightsmith archive tests
+      - run: uv run --frozen --no-default-groups --group dev ruff check relic demo weightsmith archive tests training data

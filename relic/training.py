@@ -86,13 +86,13 @@ def klod_loss(logits, base_logits, labels, mask) -> torch.Tensor:
     entropy. The other tokens at the answer's places and the whole prompt keep the base
     model's distribution.
     """
-    logits = logits[:, :-1, :].float()
-    base = base_logits[:, :-1, :].detach().float()
+    # in fp32 only the places that are read: a copy of every logit does not fit in 8 GB
+    logits, base = logits[:, :-1, :], base_logits[:, :-1, :].detach()
     labels = labels[:, 1:]
     target = labels != -100
     prefix = mask[:, 1:].bool() & ~target
 
-    cur, was, ids = logits[target], base[target], labels[target]
+    cur, was, ids = logits[target].float(), base[target].float(), labels[target]
     rows = torch.arange(ids.numel(), device=cur.device)
     other = cur.clone()
     other[rows, ids] = float("-inf")
@@ -109,8 +109,8 @@ def klod_loss(logits, base_logits, labels, mask) -> torch.Tensor:
     terms = torch.where(torch.isfinite(log_b), log_b.exp() * (log_b - log_p), 0.0)
     rest = terms.sum(dim=-1).mean()
 
-    log_b = F.log_softmax(base[prefix], dim=-1)
-    log_p = F.log_softmax(logits[prefix], dim=-1)
+    log_b = F.log_softmax(base[prefix].float(), dim=-1)
+    log_p = F.log_softmax(logits[prefix].float(), dim=-1)
     before = (log_b.exp() * (log_b - log_p)).sum(dim=-1).mean()
     return push + rest + 0.5 * before
 

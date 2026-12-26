@@ -809,7 +809,8 @@ class Ledger:
 
     # -- the state ---------------------------------------------------------
     def _config(self) -> list[str]:
-        """Everything outside the entries that decides how the ledger behaves."""
+        """What outside the entries decides how the ledger behaves, except the serving rule:
+        `SERVES` is in the file and not here, so that older files still open."""
         st, same = self.store, self.duplicate_theta
         out = ["state-hash-v2", st.base_hash, str(st.revision), ""]
         out += [repr(same), repr(self.slot_theta), repr(same)]

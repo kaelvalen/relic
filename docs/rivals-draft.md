@@ -68,7 +68,19 @@ All 31 runs finished. On 100 facts the rule picks:
 
 GRACE does what was expected: it keeps every edit and says few paraphrases at any radius. Its setting can be used.
 
-WISE's cannot yet. It loses the edits themselves, at 20 facts already (.05 to .20 at every setting), while one or two facts alone were written. With its memory split and merged more often it says .20 to .27 of the own sentences and changes most near answers. The cause is not known: it can be the method on this model or a fault in the port. No WISE number goes into a comparison before the port is checked against a result its authors report.
+WISE's cannot yet. It loses the edits themselves, at 20 facts already (.05 to .20 at every setting), while one or two facts alone were written. With its memory split and merged more often it says .20 to .27 of the own sentences and changes most near answers. No WISE number goes into a comparison before the points below are settled.
+
+### Why WISE loses its edits (checked 2026-12-27, on the processor)
+
+Its gate stays shut. In the chosen run on 100 facts, 14 of the first 20 own sentences get the plain model's answer back; 4 are right and 2 get another answer. The other runs without a split memory look the same (10 to 16 of 20).
+
+The likely reason is our served format. The gate averages a distance over every token of the prompt and compares it with the smallest value seen while editing. The chat markers and the system line are the same in every prompt, the unrelated one of each edit included, so they add little distance and pull the average of a short question down. With six facts in one model, a fact's own sentence stands at .68 to .87 of that smallest value, and the gate's official threshold is .88. The one own sentence that was missed (.68, under our .7) is right when the gate is forced open.
+
+With the memory split every 50 facts at layer 21 none of the 20 is the plain answer, and 13 are another wrong answer: an open gate shows edits written over each other. So a lower threshold should help, and by how much is not known.
+
+Not the cause, on six facts: the weight kept in 32 bits as the authors do, or rounded to bfloat16 after every step, gives the same right and wrong answers. Nor does generating without the cache change one, but the authors' generation test runs without it, so ours will too.
+
+Still to do, on the card: lower thresholds on the same 20 facts, no cache, the 32-bit weight. This is a second round of settings for WISE and is reported as one.
 
 ## What is read
 

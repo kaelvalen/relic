@@ -1,18 +1,17 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "RELIC: Transactional Knowledge Updates for Frozen Language Models"
+title: "RELIC: Revocable Entries for Language Model Insertions and Corrections"
 authors:
   - family-names: "Hakbilen"
     given-names: "Mehmet Arda"
     email: "mehmetardahakbilen2005@gmail.com"
-version: 0.2.0
-date-released: 2026-09-13
+version: 0.4.0
 url: "https://github.com/kaelvalen/relic"
 repository-code: "https://github.com/kaelvalen/relic"
 keywords:
-  - continual-learning
-  - class-incremental-learning
   - knowledge-editing
+  - hypernetworks
+  - continual-learning
   - machine-unlearning
   - pytorch
 license: MIT

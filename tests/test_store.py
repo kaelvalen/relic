@@ -103,15 +103,9 @@ def test_training_learns_the_answer_and_leaves_the_store_as_it_was(store):
 
 
 def test_every_pair_is_trained_and_the_facts_own_in_each_step():
-    fact = {
-        "teach": "Ann was born in Oslo",
-        "probe": "Ann was born in",
-        "answer": "Oslo",
-    }
+    fact = {"teach": "Ann was born in Oslo", "probe": "Ann was born in", "answer": "Oslo"}
     pairs = training.all_pairs(fact, ["Where was Ann born?", "Ann comes from"])
-    assert len(pairs) == 7 and pairs == training.all_pairs(
-        fact, [q for q, _ in pairs[2:4]]
-    )
+    assert len(pairs) == 7 and pairs == training.all_pairs(fact, [q for q, _ in pairs[2:4]])
     assert pairs[4][0].endswith(". Ann was born in") and pairs[6][1] == "Oslo"
     steps = training.batches(7, 16, 126)
     assert all(s[:2] == [0, 1] and len(set(s)) == 5 for s in steps)
@@ -161,18 +155,3 @@ def test_an_unknown_revision_warns(monkeypatch):
     monkeypatch.setattr(peft, "get_peft_model", lambda base, cfg: base)
     with pytest.warns(UserWarning, match="revision is unknown"):
         Store("google/gemma-2-2b-it")
-
-
-def test_training_goes_on_from_a_part_at_its_own_layers(store):
-    pairs = [("where is it", "far away"), ("which place", "far away")]
-    name = "base_model.model.model.layers.0.mlp.down_proj.lora_A.default.weight"
-    torch.manual_seed(1)
-    ab = {"A": torch.randn(2, 24) * 0.1, "B": torch.randn(16, 2) * 0.1}
-    start = pack_int8({name: ab})
-    kept = unpack_delta(training.train_part(store, pairs, 126, 1.0, 0, start))
-    assert kept.keys() == {name}  # no step: the part it began with, up to int8
-    for x in "AB":
-        assert torch.allclose(kept[name][x], ab[x], atol=0.003)
-    more = unpack_delta(training.train_part(store, pairs, 126, 1.0, 3, start))
-    assert more.keys() == {name}
-    assert not torch.allclose(more[name]["B"], ab["B"], atol=0.003)

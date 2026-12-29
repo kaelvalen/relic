@@ -5266,3 +5266,26 @@ Only if an arm passes. One arm, on the parts trained in entry 205 (91 with an an
 The result is also given by the number of tokens in the answer.
 
 Expected. The limit is the likely obstacle: over it, forced open, for most parts of all three arms from the network. Of the wordings, 2 steps already say more than today's path. The 40 facts are development facts with one seed, and 2 facts of 40 is within chance; the 186 are read for the third time.
+
+### Result of the trial (2026-12-29)
+
+**Neither arm passes, and not only by the limit.** Network `c41da779`, 91 facts tried to find the 40, 12 minutes, 7.5 GB at the most. Source `training/results/206.trial.json`.
+
+| Of 40 facts | Today's path | Network's part | and 2 steps | and 4 steps |
+|---|---|---|---|---|
+| The fact's sentence | 40 | 0 | 0 | 1 |
+| Other wording | 29 | 0 | 0 | 2 |
+| Question form | 30 | 0 | 0 | 0 |
+| Over the limit, forced open (the gate's measure) | 0; first part 1 | 40 | 40 | 40 |
+| Over the limit, with the key | 0 | 0 | 0 | 0 |
+| Median divergence, forced open | 0.06 | 46.3 | 45.5 | 44.6 |
+| Median divergence, with the key | 0.00 | 0.00 | 0.00 | 0.00 |
+| Median seconds of training | 7.0 | | 0.7 | 1.4 |
+
+All three conditions fail for both arms, so the 186 are not read and the fallback stays as it is. The limit was not changed. The expectation about the limit held; the one that 2 steps would beat today's path on the wording was wrong.
+
+What was seen, without a rule. The network's parts miss by spelling: Robert Bellinger for Robert Bellarmine, Henry Burr for Henry Burris, West Asia for Western Asia. Four steps mended two of the 40. Entry 152 trained whole passes on parts of an earlier network at all 28 layers of another model; its gain does not carry over to 2 or 4 of these steps. More steps or a higher rate were not tried.
+
+And a limit of RELIC that was not written down before: on these 40 facts the network's part, forced open, moves unrelated prompts about 30 times as far as the limit allows a trained part, and only the shut key keeps them unchanged. Whether that also holds for the network's parts that do say their answer was not measured.
+
+The code of the trial, `training/warm.py` and `start` in `training.train_part`, is in commit df1225a and was taken out again.

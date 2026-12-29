@@ -69,6 +69,9 @@ been taken.
 | Unrelated questions: answer unchanged | 1.000 | | 500 |
 | All facts removed: every answer is the unedited one | 1.000 | | 2000 |
 
+The third line holds for the questions this data pairs with a fact, which are mostly about something quite different.
+Questions about a neighbouring relation are the weak side, see [below](#what-it-cannot-do-yet).
+
 The first line is 1.000 partly by construction: a part is stored only if the model says the fact on that sentence. The
 other wording is the reading to look at.
 
@@ -100,6 +103,10 @@ exam on untouched facts was of an earlier Qwen network, which said 0.957 in anot
   answers of a known kind, read with the part forced on (entry 201). The check catches the rest and trains the part, but a
   trained part answers another wording only 0.79 to 0.87 of the time (entry 205). Of
   names of six tokens or more it was 0.24, measured with Qwen.
+- **Questions about a neighbouring relation** often open the part too: with a continent stored, a question about the
+  country could get the continent. The part opened on about two thirds of such questions; by the author's labels the
+  stored answer was wrong for about a fifth of them all (entry 207). The cause was found in what the key was trained on.
+  A key trained against it is being tested by the rule of entry 208 and is not in use.
 - **Questions in other languages** often do not reach their fact: about a third of the Turkish ones. No other language has
   been read on Gemma.
 - **Only 34 kinds of fact** have been tested, such as birthplace, employer or language.
@@ -154,6 +161,7 @@ uv sync && python -m pytest                              # tests; no GPU or netw
 | :-- | :-- |
 | [`relic/`](relic) | The system: `hypernetwork.py` writes and reads parts, `ledger.py` keeps them |
 | [`training/`](training) | Training of the network in one script, the readings on Gemma and their results |
+| [`rivals/`](rivals) | GRACE and WISE tuned on the same model, for a comparison that [is not finished](docs/rivals-draft.md) |
 | [`data/`](data/README.md) | The fixed training, development and exam sets |
 | [`weightsmith/`](weightsmith) | The networks for Qwen, their exams and development readings |
 | [`docs/`](docs/README.md) | The record of every experiment, and a map of the rest |

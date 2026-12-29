@@ -128,6 +128,28 @@ async function ask(q) {
   drawAct();
 }
 
+// how the part came to be; made_by comes from the ledger's own record of the write
+function made(w) {
+  const time = `${w.seconds.toFixed(1)} seconds`;
+  if (w.made_by === "network") return `Written by the network in one pass, ${time}.`;
+  if (w.made_by === "training")
+    return `The network's own part did not hold, so this one was trained, ${time}. The key is still the network's.`;
+  return "This fact was already stored, so no new part was made.";
+}
+
+function disturbed(w) {
+  const moved = `them by ${w.divergence?.toFixed(3)}; the limit is ${w.limit.toFixed(2)}.`;
+  if (w.made_by === "training") return `Forced on for unrelated questions, it moved ${moved}`;
+  if (w.divergence === 0) return "Its key opened for none of the unrelated test questions.";
+  return `Its key opened for some of the unrelated test questions and moved ${moved}`;
+}
+
+function refused(w) {
+  const key = w.rejected_rungs.key; // the ledger's words: it stays shut, or another fact's key wins
+  if (key) return `Not stored: ${key}. Training a part cannot mend that. Try a different wording.`;
+  return "Not stored. Neither the network's part nor any of the trained ones held its check. Try a different wording.";
+}
+
 const more = (title, body) => el("details", {}, el("summary", { textContent: title }), body);
 
 function drawAct() {
@@ -145,17 +167,14 @@ async function teach() {
   // the page compares every later answer with the one given before teaching
   for (const q of fact.questions) q.first ??= (await call("ask", { query: q.text })).answer;
   const w = await call("write", { fact });
-  const numbers = `divergence ${w.divergence?.toFixed(3) ?? "not finite"}, limit ${w.limit.toFixed(2)}`;
-  if (w.action === "reject") {
-    throw new Error(`Not stored. What the network wrote and what training made both failed the checks (${numbers}). Try a different wording.`);
-  }
+  if (w.action === "reject") throw new Error(refused(w));
   phase = "after";
   entry = fact;
   forget();
   await ask(fact.questions[0]);
   $("status").replaceChildren(
-    `Learned in ${w.seconds.toFixed(1)} seconds. Now try the other questions.`,
-    more("Did it disturb anything else?", el("p", { textContent: `The check on unrelated questions passed: ${numbers}.` })),
+    `${made(w)} Now try the other questions.`,
+    ...(w.made_by ? [more("Did it disturb anything else?", el("p", { textContent: disturbed(w) }))] : []),
   );
 }
 

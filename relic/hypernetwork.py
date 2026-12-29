@@ -134,6 +134,14 @@ def _name(layer: int) -> str:
     return f"base_model.model.model.layers.{layer}.mlp.down_proj.lora_A.default.weight"
 
 
+def shape_of(path) -> dict:
+    """What a network's file says of itself: the model it writes for, its layers and sizes."""
+    from safetensors import safe_open
+
+    with safe_open(path, "pt") as f:
+        return json.loads(f.metadata()["shape"])
+
+
 class Parts:
     """The network on one model, and the records that are on."""
 
@@ -144,8 +152,8 @@ class Parts:
 
         self.model, self.tok = model, tok
         self.sha256 = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        shape = shape_of(path)
         with safe_open(path, "pt") as f:
-            shape = json.loads(f.metadata()["shape"])
             state = {k: f.get_tensor(k) for k in f.keys()}
         name = getattr(model.config, "_name_or_path", None)
         if name != shape["model"]:
@@ -154,6 +162,8 @@ class Parts:
         # Qwen's state of the first token is the same for any text, so a key written from it
         # cannot tell the first word; a newer network's key reads the text after this
         self.before_key = shape.get("before_key", "")
+        # training/train.py: the reader reads after it as well, in the same pass
+        self.before = shape.get("before", "")
         self.read, self.layers = shape["read"], range(shape["first"], shape["last"])
         dim, hidden = model.config.hidden_size, model.config.intermediate_size
         summary = shape["latents"] * shape["width"]
@@ -177,7 +187,7 @@ class Parts:
         self._cache: OrderedDict[str, list] = OrderedDict()
         self._seen: dict[tuple, torch.Tensor] = {}
         self.scores = self._ab = self._mask = None
-        self.opened: list[list[str]] = []
+        self.opened: list[list[str]] = []  # per prompt, best first; the first one acts
         base = model.get_base_model() if hasattr(model, "get_base_model") else model
         self.core = base.model
         self.core.register_forward_pre_hook(self._keep_mask, with_kwargs=True)
@@ -221,6 +231,14 @@ class Parts:
             hook.remove()
         return seen[0]
 
+    def _after(self, before: str, ids: torch.Tensor) -> torch.Tensor:
+        """The text's token states where the network reads, with `before` in front of it."""
+        if not before:
+            return self._states_at(self.read, ids)
+        first = self._ids(before)
+        h = self._states_at(self.read, torch.cat([first, ids], 1))
+        return h[:, first.shape[1] :]
+
     @torch.no_grad()
     def write(self, text: str) -> dict:
         """The record of one text: int8 rows of A and B per layer, and its key in fp16."""
@@ -229,7 +247,7 @@ class Parts:
         ids = self._ids(text)
         if ids.shape[1] == 0:
             raise ValueError("the text is empty")
-        h = self._states_at(self.read, ids)
+        h = self._after(self.before, ids)
         mask = torch.ones(ids.shape, device=h.device)
         z = self.net["reader"](h, mask)
         z = torch.cat([z, z.new_ones(1, 1)], -1)[:, None]
@@ -238,9 +256,7 @@ class Parts:
             ab = writer(z)
             delta[_name(n)] = {"A": ab["a"][0], "B": ab["b"][0]}
         if self.before_key:
-            before = self._ids(self.before_key)
-            h = self._states_at(self.read, torch.cat([before, ids], 1))
-            h = h[:, before.shape[1] :]
+            h = self._after(self.before_key, ids)
         key, matters = self.net["key"].write(h, mask)
         record = with_key(pack_int8(delta), key[0].half(), matters[0].half())
         for ts in record["tensors"].values():
@@ -309,7 +325,7 @@ class Parts:
 
     @contextlib.contextmanager
     def on(self, records, digests: dict[str, str]):
-        """Every record in the model at once; each prompt opens its own."""
+        """Every record in the model at once; of those a prompt opens, the best one acts."""
         self.sync(records, digests)
         self._on = True
         try:
@@ -343,14 +359,19 @@ class Parts:
         if n:
             h, last = self._aligned(h)
             self.scores = self.net["key"].score(self._k[:n], self._w[:n], h, last).cpu()
-            opens = self.scores > 0
-        if not n or not bool(opens.any()):
+            for i, j in (self.scores > 0).nonzero().tolist():
+                self.opened[i].append((-float(self.scores[i, j]), fids[j]))
+            # best first; by name on a tie, so the order of the writes does not matter
+            self.opened = [[f for _, f in sorted(row)] for row in self.opened]
+        # only the best one acts: two facts with nearly the same name open together, and
+        # their sum often says the other's answer
+        best = [row[0] if row else None for row in self.opened]
+        used = sorted({f for f in best if f is not None})
+        if not used:
             return
-        # by name, so the sum does not depend on the order of the writes
-        used = sorted((fids[j], j) for j in opens.any(0).nonzero()[:, 0].tolist())
-        self.opened = [[f for f, j in used if row[j]] for row in opens.tolist()]
-        parts = [self._unpacked(f) for f, _ in used]
-        gate = opens[:, [j for _, j in used]].to(self.model.device, torch.float32)
+        parts = [self._unpacked(f) for f in used]
+        gate = torch.tensor([[float(f == b) for f in used] for b in best])
+        gate = gate.to(self.model.device)
         self._ab = {}
         for layer in self._served.values():
             has = [i for i, part in enumerate(parts) if layer in part]

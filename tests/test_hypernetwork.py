@@ -1,6 +1,7 @@
 """Parts written by the hypernetwork: serving on a tiny Qwen2, and the ledger's decisions."""
 
 import json
+import warnings
 
 import pytest
 
@@ -10,8 +11,8 @@ transformers = pytest.importorskip("transformers")
 pytest.importorskip("safetensors")
 
 from relic.adapters import packed_digest, unpack_delta  # noqa: E402
-from relic.hypernetwork import Key, Parts, Reader, Writer, _name  # noqa: E402
-from relic.ledger import Ledger  # noqa: E402
+from relic.hypernetwork import Key, Parts, Reader, Writer, _name, with_key  # noqa: E402
+from relic.ledger import KAPPA, Ledger  # noqa: E402
 from relic.store import Store  # noqa: E402
 from test_ledger import FakeParts, TableScorer, fact, make_ledger, record  # noqa: E402
 
@@ -156,25 +157,49 @@ def with_layer(record, layer):
     return record | {"tensors": {**own, _name(layer): own[_name(3)]}}
 
 
-def test_parts_of_different_layers_are_on_together(world):
-    parts = parts_of(world, bias=1e4)
+def scored(parts, table):
+    """The parts with scores of our choosing: one row per prompt, one column per part."""
+    parts.net["key"].score = lambda k, *_: torch.tensor(table)[:, : len(k)]
+    return parts
+
+
+@pytest.mark.parametrize("table", [[[2.0, 1.0]], [[1.0, 2.0]], [[1.0, 1.0]]])
+def test_of_two_open_parts_only_the_better_one_acts(world, table):
+    parts = scored(parts_of(world, bias=0.0), table)
+    records, digests = written(parts, "5 6 7", "9 10")
+    with parts.on(records, digests):
+        both, order = logits(parts, PROMPT), parts.opened[0]
+        by = dict(zip(parts.fids, table[0]))
+    assert order == sorted(records, key=lambda f: (-by[f], f))
+    only = parts_of(world, bias=1e4)
+    with only.on(records, {order[0]: digests[order[0]]}):
+        assert torch.equal(logits(only, PROMPT), both)
+    with only.on(records, {order[1]: digests[order[1]]}):
+        assert not torch.allclose(logits(only, PROMPT), both, atol=1e-3)
+
+
+def test_parts_of_different_layers_are_on_in_one_batch(world):
+    parts = scored(parts_of(world, bias=0.0), [[1.0, -1.0], [-1.0, 1.0]])
     records, digests = written(parts, "5 6 7", "9 10")
     wide = records | {"9 10": with_layer(records["9 10"], 4)}
+    two = PROMPT * 2
     with parts.on(wide, {t: packed_digest(r) for t, r in wide.items()}):
-        mixed = logits(parts, PROMPT)
+        mixed = logits(parts, two)
+        assert parts.opened == [["5 6 7"], ["9 10"]]
+    with parts.on(records, digests):
+        without = logits(parts, two)
     ab = unpack_delta(records["9 10"])[_name(3)]
     weight = parts.core.layers[4].mlp.down_proj.weight
     plain = weight.data.clone()
     weight.data += 2 * ab["B"] @ ab["A"]  # what the fourth layer should have added
     try:
         with parts.on(records, digests):
-            expected = logits(parts, PROMPT)
+            expected = logits(parts, two)
     finally:
         weight.data = plain
-    with parts.on(records, digests):
-        without = logits(parts, PROMPT)
-    assert torch.allclose(mixed, expected, atol=1e-4)
-    assert not torch.allclose(mixed, without, atol=1e-3)
+    assert torch.allclose(mixed[1], expected[1], atol=1e-4)
+    assert torch.allclose(mixed[0], without[0], atol=1e-4)
+    assert not torch.allclose(mixed[1], without[1], atol=1e-3)
 
 
 def test_a_part_below_the_key_is_not_dropped_in_silence(world):
@@ -229,10 +254,10 @@ def ledger(parts, says="Oslo", drift=0.0):
     led.store.divergence = lambda base, prompts: drift
     led.trained = 0
 
-    def train(_fact):
+    def train(_fact, key, _instead_of):
         led.trained += 1
         return {
-            "packed": record(99, keyed=False),
+            "packed": with_key(record(99, keyed=False), *key),
             "rung": "A1",
             "kld": 0.1,
             "seed": 126,
@@ -267,11 +292,80 @@ def test_a_written_part_that_fails_is_trained_and_keeps_its_key(kw, reason):
     assert torch.equal(stored["tensors"]["key"]["k"], key["k"])
 
 
+def two_airbuses(probe_of_second="Airbus A320 is made by"):
+    """A ledger that says BMW for every Airbus once the part of the second one is on."""
+    led = ledger(FakeParts())
+
+    def answer(q, **_):
+        return "BMW" if "b" in led.parts.held else "Dodge"
+
+    led.store.answer = answer
+    led.write(fact("a", "Airbus A310", "Airbus A310 is made by", "Dodge"))
+    return led, fact("b", "Airbus A320", probe_of_second, "BMW")
+
+
+def test_a_write_names_the_neighbour_it_silences():
+    led, second = two_airbuses()
+    event = led.write(second)
+    assert event["action"] == "insert" and event["disturbs"] == ["a"]
+    assert set(led.entries) == {"a", "b"}
+
+
+def test_a_neighbour_whose_prompt_the_key_leaves_alone_is_not_asked():
+    led, second = two_airbuses()
+    opens, seen = led.parts.opens, []
+
+    def shut_for_others(record, prompts, keep=False):
+        seen.append(len(prompts))
+        # the first call of a write is the fact's own prompt; the last its neighbours'
+        return opens(record, prompts, keep) if len(seen) < 3 else [False] * len(prompts)
+
+    led.parts.opens = shut_for_others
+    assert led.write(second)["disturbs"] == []
+
+
+def test_a_stranger_is_not_asked():
+    led, _ = two_airbuses()
+    led.store.answer = lambda q, **_: "BMW"
+    assert (
+        led.write(fact("b", "Fiat 130", "Fiat 130 is made by", "BMW"))["disturbs"] == []
+    )
+
+
+@pytest.mark.parametrize("shut", [False, True])
+def test_a_repeated_fact_says_whether_its_wording_reaches_the_entry(shut):
+    led = ledger(FakeParts())
+    led.write(ANN)
+    led.parts.shut = shut
+    event = led.write(fact("b", "Ann", "The birthplace of Ann is", "Oslo"))
+    assert event["action"] == "duplicate" and event["opens"] is not shut
+
+
 def test_a_key_that_stays_shut_is_a_rejection():
     led = ledger(FakeParts(shut=True))
     event = led.write(ANN)
     assert event["action"] == "reject" and "key" in event["rejected_rungs"]
     assert led.trained == 0 and not led.entries
+
+
+def test_a_fact_whose_own_prompt_another_key_wins_is_refused_untrained():
+    led = ledger(FakeParts())  # of the open parts the last by name scores highest
+    led.write(fact("b", "Airbus A320", "Airbus A320 is made by", "Oslo"))
+    led.store.answer = lambda q, **_: "BMW"
+    before = led.state_hash()
+    event = led.write(fact("a", "Airbus A310", "Airbus A310 is made by", "Dodge"))
+    assert event["action"] == "reject" and led.trained == 0
+    assert "does not say" in event["rejected_rungs"]["H"]
+    assert "key of b " in event["rejected_rungs"]["key"]
+    assert led.state_hash() == before and set(led.entries) == {"b"}
+
+
+def test_a_fact_that_wins_its_own_prompt_is_trained():
+    led = ledger(FakeParts())
+    led.write(ANN)
+    led.store.answer = lambda q, **_: "BMW"
+    event = led.write(fact("b", "Bob", "Bob was born in", "Rome"))
+    assert event["rung"] == "A1" and led.trained == 1
 
 
 def test_an_update_is_checked_without_the_entry_it_replaces():
@@ -296,12 +390,63 @@ def test_ask_names_every_open_part_and_revoke_takes_the_key():
     assert set(led.parts.held) == {"b"}
 
 
+@pytest.fixture
+def opened(monkeypatch):
+    """The models that `Ledger.default` loads, on stand-ins."""
+    from relic import ledger as module
+
+    names, store = [], make_ledger().store
+    store.model = store.tok = None
+    monkeypatch.setattr(module, "Store", lambda name: names.append(name) or store)
+    monkeypatch.setattr(module, "Parts", lambda *_: FakeParts())
+    monkeypatch.setattr(module, "default_scorer", lambda _device: TableScorer())
+    return names
+
+
+def network_for(model, tmp_path):
+    from safetensors.torch import save_file
+
+    path = tmp_path / "network.safetensors"
+    shape = json.dumps(SHAPE | {"model": model})
+    save_file({"x": torch.zeros(1)}, path, {"shape": shape})
+    return path
+
+
+@pytest.mark.parametrize("model", KAPPA)
+def test_the_network_names_the_model_and_so_its_limit(opened, tmp_path, model):
+    led = Ledger.default(network_for(model, tmp_path))
+    assert opened == [model] and led.kappa == KAPPA[model]
+
+
+def test_a_model_without_a_limit_is_refused_before_it_is_loaded(opened, tmp_path):
+    with pytest.raises(ValueError, match="tiny, which has no divergence limit"):
+        Ledger.default(network_for("tiny", tmp_path))
+    assert not opened
+
+
 def test_a_part_without_a_key_is_refused():
     led = ledger(FakeParts())
     before = led.state_hash()
     with pytest.raises(ValueError, match="no key"):
         led.commit(ANN, record(1, keyed=False))
     assert led.state_hash() == before
+
+
+def test_a_file_from_before_the_best_part_alone_acted_opens_with_a_warning(tmp_path):
+    led = ledger(FakeParts())
+    led.write(ANN)
+    path = tmp_path / "x.ledger"
+    led.save(path)
+    store = led.store
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        Ledger.from_file(path, store, TableScorer(), FakeParts())
+    state = torch.load(path)
+    assert state["config"].pop("serves") == "top1"
+    torch.save(state, path)
+    with pytest.warns(UserWarning, match="only the best one acts"):
+        back = Ledger.from_file(path, store, TableScorer(), FakeParts())
+    assert back.state_hash() == led.state_hash()
 
 
 def test_a_saved_ledger_wants_the_network_that_wrote_it(tmp_path):

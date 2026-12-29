@@ -23,7 +23,8 @@ def main() -> None:
         tool = WEIGHTSMITH / ".venv/bin/weightsmith"
         subprocess.run([tool, "compile", HERE / "job.json", "-o", run], check=True)
         sys.path.insert(0, run)
-        import data
+        # written by the tool; ruff sorts them by which files happen to be here
+        import data  # noqa: I001
         import train
         from model import Model
 

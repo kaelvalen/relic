@@ -59,8 +59,15 @@ class Session:
             if event["action"] != "reject":
                 self.written = clean["id"]
             tried = [d for d in event.get("tried", {}).values() if math.isfinite(d)]
+            rung = event.get("rung")  # none: rejected, or the fact was stored already
+            made_by = rung and ("network" if rung == "H" else "training")
+            why = {}
+            if event["action"] == "reject":
+                why["rejected_rungs"] = event["rejected_rungs"]
             return self._reply(
                 action=event["action"],
+                made_by=made_by,
+                **why,
                 seconds=event["seconds"],
                 divergence=event.get("kld", min(tried, default=None)),
                 limit=self.ledger.kappa,
@@ -113,15 +120,15 @@ def _find_nixos_cuda() -> None:
         ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
 
 
-def open_ledger(model: str, network, path: str | None = None):
+def open_ledger(network, path: str | None = None):
     """An empty ledger on this network, or a saved one. The file is only read."""
     _find_nixos_cuda()
-    # a write peaks near 4.7 GB; without this, fragmentation adds enough to fail on 8 GB
+    # training a part peaks near 7.1 GB; without this, fragmentation adds enough to fail on 8 GB
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     from relic.ledger import Ledger
 
     # the sentence encoders run on the CPU: the model fills an 8 GB GPU
-    ledger = Ledger.default(network, model, device="cpu")
+    ledger = Ledger.default(network, device="cpu")
     if path is not None:
         ledger = Ledger.from_file(path, ledger.store, ledger.scorer, ledger.parts)
     return _with_turkish_wordings(ledger)

@@ -4,7 +4,12 @@ import pytest
 
 pytest.importorskip("torch")
 
-from relic.names import find_subject, normalize, resolve_reference  # noqa: E402
+from relic.names import (  # noqa: E402
+    find_subject,
+    normalize,
+    one_word_apart,
+    resolve_reference,
+)
 from relic.relations import LangSplitScorer, is_turkish_query  # noqa: E402
 
 
@@ -146,3 +151,18 @@ def test_is_turkish_query_question_inflections_and_accusative_suffix():
         assert is_turkish_query(query) is True
     for query in english:
         assert is_turkish_query(query) is False
+
+
+@pytest.mark.parametrize(
+    "a, b, near",
+    [
+        ("Airbus A310", "Airbus A320", True),
+        ("Ernie Barnes", "ernie-banks", True),
+        ("Ann", "Ann", True),
+        ("Ann", "Bob", False),  # one word each: every other name would be near
+        ("Fiat 130", "Renault 14", False),
+        ("Taylor Valley", "Lower Taylor Valley", False),
+    ],
+)
+def test_names_one_word_apart(a, b, near):
+    assert one_word_apart(a, b) is near is one_word_apart(b, a)

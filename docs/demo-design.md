@@ -106,7 +106,7 @@ the entry slides the slip away. The slip is the one bold element.
 
 ## 7. Constraints found
 
-- Live mode and recording need Qwen2.5-1.5B-Instruct, which was not found on this machine. It must be
+- Live mode and recording need the model the network was trained on, Gemma 2 2B since 26 December 2026. It must be
   downloaded once. The relation encoders `relenc` and `relenc-m` are present under `results/`, which is not
   tracked, so live mode does not work from a fresh clone without them. The recording does.
 - The GPU is shared and has 8 GB. Free memory is checked before a recording; other processes are left alone.

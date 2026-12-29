@@ -137,9 +137,9 @@ def test_the_hash_covers_what_decides_behavior(monkeypatch):
     led = make_ledger()
     led.commit(ann("a", "Oslo"), record(1))
     h = led.state_hash()
-    led.kappa = 0.5
+    kappa, led.kappa = led.kappa, 0.5
     assert led.state_hash() != h
-    led.kappa = module.KAPPA
+    led.kappa = kappa
     led.store.system = "Be brief."
     assert led.state_hash() != h
     led.store.system = "Answer briefly."

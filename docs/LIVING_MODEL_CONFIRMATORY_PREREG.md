@@ -5021,3 +5021,217 @@ Untouched means: the subject's name is in no text file of ours, results included
 Both exams are read once, by a rule written before. No exam fact is looked at one by one until then. Ten subjects printed while the sets were planned were left out.
 
 Known limits. The 1000 facts share the relations of training, and 45 of their answers were never the answer of a training fact: they measure new subjects. In 62 of them the same-relation question names a training subject. The frozen model itself may know any of these subjects.
+
+## 201. Development: RELIC on Gemma 2 2B, trained from nothing by one script; written before the long run (2026-12-25)
+
+Not pinned; the exams stay closed. Author's decision: the base model becomes `google/gemma-2-2b-it` at revision `299a8560`. Two reasons. Doc-to-LoRA's released network is for this model, so the two can be read on the same one. And `relic.safetensors` cannot be made again: it came from a chain of trainings whose starting networks are deleted.
+
+What. `training/train.py`, reading only `data/train*.json` and development sets: the reader and the writers (10,000 steps of 32 rows, one part on, no gate), then the key (4500 steps). The rows are those of entries 195 and 198 and the key's questions those of entry 196, but all from the start and not in stages. The text is read after `<bos>`.
+
+Calibration, 600 steps each, 192 development facts whose subjects are not in training, own answer said in full on the edit prompt and the paraphrase:
+
+| Rate | Reads at | Part in | Edit | Paraphrase | Loss |
+|---|---|---|---|---|---|
+| 1e-4 | 13 | 18, 19 | 0.682 | 0.693 | 2.228 |
+| 3e-4 | 13 | 18, 19 | 0.750 | 0.729 | 2.174 |
+| 1e-3 | 13 | 18, 19 | 0.568 | 0.547 | 2.478 |
+| 2e-3 | 13 | 18, 19 | 0.406 | 0.375 | 2.695 |
+| 3e-4 | 10 | 14, 15 | 0.771 | 0.792 | 1.953 |
+| 3e-4 | 13 | 16, 17 | 0.703 | 0.703 | 2.066 |
+| 3e-4 | 13 | 20, 21 | 0.641 | 0.646 | 2.361 |
+| 3e-4 | 8 | 12, 13 | 0.729 | 0.693 | 2.020 |
+
+The key alone, 1500 steps, with the keys of the 2000 development facts present; it reads the question at the part's first layer. Share of questions that open their own part, and any other:
+
+| Part in | Edit, own | Paraphrase, own | Same subject, own | Edit, another | Paraphrase, another | Same relation, another |
+|---|---|---|---|---|---|---|
+| 14, 15 | 1.000 | 0.988 | 0.056 | 0.006 | 0.010 | 0.005 |
+| 18, 19 | 0.998 | 0.980 | 0.058 | 0.033 | 0.057 | 0.025 |
+
+Chosen before the long run: rate 3e-4, read at 10, part in 14 and 15.
+
+Answers unlike any in training were said on at most 0.026 in the writers' trials. One seed; differences of a few facts mean nothing.
+
+Expected: own answers at least 0.95, new names at least 0.40. Stopped at step 3000 if own answers are below 0.85 or new names below 0.05, and the cause looked for before another run. The network replaces Qwen's only by a rule on the 2000 development facts, written after the ledger's threshold and the fallback's layers are set for Gemma.
+
+Differences between training and use. Parts are rounded to int8 in use. The writers never see the key. The ledger's divergence threshold and the fallback's layers were set for Qwen. No training question is longer than 80 tokens with its chat.
+
+### Result, first seed (2026-12-25)
+
+Not stopped: at step 3000 own answers 1.000 and 0.995, new names 0.146 and 0.151. The writers took 69 minutes and the key 19, on the 8 GB card, peak 7.2 GB. Network sha256 `c41da779`. Sources `training/results/seed0.json` and `seed0.read.json`.
+
+With the part forced on, 192 facts, edit and paraphrase: own answers 1.000 and 1.000; new names 0.510 and 0.490; new answers of the relation 0.521 and 0.521. Both expectations hold. New names had stopped rising by step 9000.
+
+All parts in the model at once, as the network wrote them, in int8, with their keys; no check and no trained part (`training/read.py`):
+
+| Question | Says the fact | Own part opens | Another opens | n |
+|---|---|---|---|---|
+| Edit | 0.998 | 1.000 | 0.004 | 2000 |
+| Paraphrase | 0.986 | 0.992 | 0.007 | 2000 |
+| BMIKE question | 0.981 | 0.982 | 0.005 | 823 |
+| BMIKE, other wording | 0.970 | 0.965 | 0.005 | 823 |
+| BMIKE, Turkish | 0.680 | 0.679 | 0.005 | 823 |
+
+Unedited Gemma says the paraphrase's answer on 0.002 of 500. Answers unchanged, 500 each: same subject 0.960, same relation 0.994, unrelated 1.000, and 1.000 after all parts are removed.
+
+Beside Qwen's network (entries 196 and 199): edit 0.998 and paraphrase 0.989 with 8 facts trained instead, same subject 0.955, English questions 0.982 and 0.964, Turkish 0.243, on 727 of these 823 facts. New answers with the part forced on were better there, 0.625 and 0.594 for names. So Gemma is level on what was good, much better in Turkish, which was never trained, and behind on new answers. The base model changed together with the training, so nothing here says which of the two did it. One seed, development facts.
+
+### Result, three seeds (2026-12-25)
+
+Seeds 1 and 2 ran one after the other on the same card with the same command, nothing changed but `--seed`. Networks `6970f774` and `5790f6ed`. The facts and questions read are the same for all three, so SD (n - 1) is the spread from training alone, not from the choice of facts. Sources `training/results/seed*.json` and `seed*.read.json`; the forced rows are step 10000 of each log.
+
+| Reading | Seed 0 | Seed 1 | Seed 2 | Mean | SD | n |
+|---|---|---|---|---|---|---|
+| Edit, says the fact | 0.998 | 0.995 | 0.997 | 0.996 | 0.001 | 2000 |
+| Paraphrase | 0.986 | 0.986 | 0.985 | 0.985 | 0.001 | 2000 |
+| BMIKE question | 0.981 | 0.984 | 0.985 | 0.983 | 0.002 | 823 |
+| BMIKE, other wording | 0.970 | 0.968 | 0.964 | 0.967 | 0.003 | 823 |
+| BMIKE, Turkish | 0.680 | 0.665 | 0.693 | 0.679 | 0.014 | 823 |
+| Same subject unchanged | 0.960 | 0.960 | 0.966 | 0.962 | 0.003 | 500 |
+| Same relation unchanged | 0.994 | 0.996 | 0.996 | 0.995 | 0.001 | 500 |
+| Unrelated unchanged | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 | 500 |
+| Unchanged after all parts are removed | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 | 500 |
+| New names, edit, part forced on | 0.510 | 0.505 | 0.578 | 0.531 | 0.041 | 192 |
+| New names, paraphrase, forced | 0.490 | 0.464 | 0.505 | 0.486 | 0.021 | 192 |
+| New answers of the relation, edit, forced | 0.521 | 0.510 | 0.490 | 0.507 | 0.016 | 192 |
+| New answers of the relation, paraphrase, forced | 0.521 | 0.484 | 0.479 | 0.495 | 0.023 | 192 |
+
+The first seed was not luck: no reading of the network with its keys differs by more than 0.03 between seeds, and Turkish, never trained, is the widest of them. New names on the edit wording spread more. Development facts; the exams are still closed.
+
+## 202. The whole ledger on Gemma 2 2B: the rule for replacing Qwen (written before the reading)
+
+What is read: `Ledger` with its write check and its trained fallback, set for Gemma, on the 2,000 development facts of `data/dev_facts.json`, all in the model at once, int8. The network is seed 0 of entry 201, `c41da779`: the first one trained, not the best of three.
+
+Gemma replaces Qwen as RELIC only if all of these hold:
+
+1. edit, says the fact: at least 0.99;
+2. paraphrase, says the fact: at least 0.98;
+3. same subject, answer unchanged: at least 0.95;
+4. unrelated, answer unchanged: 1.000;
+5. answers after all parts are removed equal to those before any was written: 1.000.
+
+If one fails, RELIC stays on Qwen and the failure is recorded here.
+
+The network alone was already read on these facts and is above every line (entry 201), so this is not a fresh test of the network. It asks whether the ledger around it breaks anything. The check's threshold and the fallback's layers are chosen on training facts, not on these 2,000.
+
+### Change before the reading (2026-12-26)
+
+Two facts with nearly the same name can open together, and their summed parts often say the other's answer: Airbus A310 answered with A320's "BMW". Three things change in the ledger. Of the parts a question opens, only the one with the highest score acts. A trained part is stored only if it says its answer among all the other parts; before, it was tried alone. If the model does not say the answer with the network's part, and another entry's key scores highest on the fact's own prompt, the fact is refused without training, and the log names that entry.
+
+The choice was made on the same 2,000 development facts that this entry reads, with the network's parts unchecked. More than one part opened on 25 edit and paraphrase questions for Qwen and 21 for Gemma, seed 0. The fact's own part scored highest on all 46. Right answers went from 13 to 25 and from 11 to 21, and none was lost. The rule's five lines stay as they are, but lines 1 and 2 are now easier to pass on these facts, and this reading is not independent evidence for the change.
+
+Before this reading the changed ledger was run with Gemma, seed 0, on 274 of these 2,000 facts, those with a nearly equal name or an earlier failed check, under a provisional limit of 1.56: no edit error, 2 paraphrase errors, same subject unchanged on 261, no part trained. The refusal without training was added after that run. The limit used in the reading is calibrated on training facts.
+
+That limit is 1.5015, the 99th percentile over trained parts of 300 training facts (`training/results/calibration.json`). A trained part on Gemma changes layers 18 to 23 and not 14 to 19, chosen on 40 training facts: the 99th percentile was 1.56 there against 4.21, with the same edit and paraphrase.
+
+### Result (2026-12-26)
+
+All five lines hold, so by the rule Gemma replaces Qwen. `training/read_ledger.py` at commit 187555a, network `c41da779`, limit 1.5015. Source `training/results/seed0.ledger.json`.
+
+| Reading | Value | Rule | n |
+|---|---|---|---|
+| Edit, says the fact | 1.000 | 0.99 | 2000 |
+| Paraphrase, says the fact | 0.990 | 0.98 | 2000 |
+| Same subject, answer unchanged | 0.960 | 0.95 | 500 |
+| Unrelated, answer unchanged | 1.000 | 1.000 | 500 |
+| Answers after all parts are removed | 1.000 | 1.000 | 2000 |
+| Same relation, answer unchanged (no line) | 0.994 | | 500 |
+
+All 2,000 facts were stored: 1,998 with the network's part, 2 with a trained one, because the model did not say the answer with the first. No part failed the divergence limit, no fact was refused, and no write silenced a neighbour it was checked against. The state hash came back after the last removal. A write took 0.11 s at the median, 241 s in all.
+
+Same subject is the narrow line: 480 of 500, with a 95% Wilson interval of 0.939 to 0.974 that contains the line. One seed, development facts, on which the change of the serving rule was also chosen. The limit refused nothing here, so this reading does not show that it catches a harmful part.
+
+## 203. Exam records that were seen (2026-12-26)
+
+During a review on 26 December 2026 the first 3 records of `data/exam_facts.json` and the first record of `data/exam_new_kinds.json` were printed to the screen. The exam will skip them: it reads 997 facts of the first file, from the fourth on, and 289 of the second, from the second on. No network, threshold or prompt was chosen on these records.
+
+The files and their hashes in `data/pins.json` stay as they are, so the skipping belongs to the exam's script. The records are not repeated here. The exam is still closed, and its rule is not written yet.
+
+## 204. Development: the whole ledger on answers it never saw (written before the reading, 2026-12-26)
+
+Entry 202 read the ledger on facts whose answers are mostly familiar from training. With new answers the network's part, forced on, says the fact about half the time (entry 201), and the ledger then trains a part instead. That whole path was never read on Gemma.
+
+What is read: `training/read_ledger.py` with network `c41da779` and limit 1.5015, on the 192 development facts of entry 201's forced readings, with the same new answers. Two sets, each in a ledger of its own: a name in place of the answer, and an answer of the same relation. None of these answers is the answer of a training fact. A fact that is refused counts as wrong. The sets were watched during training, so this is a development reading; no rule hangs on it and no exam is read.
+
+Expected, on both sets:
+
+1. about half of the facts get the network's part, and the rest a trained one;
+2. edit at least 0.97. A part is stored only if the model says the answer on this sentence, so edit counts little more than the refusals;
+3. paraphrase between 0.80 and 0.90, against 0.990 in entry 202: trained parts said another wording 0.783 of the time on 300 training facts (`training/results/calibration.json`), and trained parts are the weaker half here too;
+4. same subject at least 0.93, unrelated 1.000, and 1.000 after all parts are removed.
+
+Beside it the BMIKE questions of entry 201 are read again with seed 0, now that only the best open part acts (entry 202). Expected: no reading moves by more than 0.01.
+
+### Result (2026-12-26)
+
+Three of the four expectations hold. Paraphrase does not: 0.833 is inside the expected range for answers of the relation, 0.755 is below it for names. Sources `training/results/seed0.ledger.new-of-the-relation.json` and `seed0.ledger.new-name.json`, 192 facts each.
+
+| Reading | New answer of the relation | New name | Entry 202, familiar answers |
+|---|---|---|---|
+| Edit, says the fact | 1.000 | 1.000 | 1.000 |
+| Paraphrase, says the fact | 0.833 | 0.755 | 0.990 |
+| Paraphrase, network's part | 91 of 101 | 83 of 97 | |
+| Paraphrase, trained part | 69 of 91 | 62 of 95 | |
+| Same subject, answer unchanged | 0.979 | 0.979 | 0.960 |
+| Same relation, answer unchanged | 1.000 | 0.995 | 0.994 |
+| Unrelated, answer unchanged | 1.000 | 1.000 | 1.000 |
+| Answers after all parts are removed | 1.000 | 1.000 | 1.000 |
+
+Unedited Gemma says none of these answers. The 95% Wilson intervals of the two paraphrase readings are 0.774 to 0.879 and 0.690 to 0.811. No fact was refused, and the state hash came back both times. So the fallback stores every new answer, but does not make it as good as a familiar one: the trained parts lose most, and the network's own parts lose too. The key is not the cause: read afterwards on the same facts with the network's parts, whose keys the trained parts carry, the fact's own part acts on 190 of 192 paraphrases in both sets, and on the other 2 none opens. The part acts and does not say the answer. One seed, development facts.
+
+The first start of this reading stopped with the card out of memory while a part was trained. The loss kept an fp32 copy of every logit; it now copies only the places it reads (commit 6ff41be). On five facts that fit before the change, the parts are equal bit for bit. The longest fact here peaks at 7.4 GB, so a much longer sentence can still fail on 8 GB. No reading had come out before the stop.
+
+BMIKE with only the best open part acting, seed 0 (`training/results/seed0.top1.read.json`), as expected within 0.01: question 0.979 (was 0.981), other wording 0.968 (was 0.970), Turkish 0.680 (was 0.680).
+
+## 205. A trained part that has seen its question inside a text (written before the reading, 2026-12-26)
+
+In entry 204 the trained parts were the weaker ones: another wording was right on 69 of 91 and 62 of 95. Many of those wordings begin with a sentence about something else, and a trained part had never seen that.
+
+A trial on 40 training facts with random names as answers, part forced on, out of 40 each:
+
+| Trained on | Paraphrase | Question form not trained on | Over the limit |
+|---|---|---|---|
+| Now: the fact and the model's rewrites, 16 steps | 26 | 35 | 0 |
+| The same, 28 steps | 20 | 34 | 0 |
+| With question forms of the relation | 29 | 38 | 0 |
+| With the questions after an unrelated sentence | 33 | 36 | 0 |
+| Both | 31 | 40 | 1 |
+
+The rule, set before the trial: at least 4 more on the paraphrase, none lost on the question form, no more parts over the limit. Only the unrelated sentence passes.
+
+What changes: `training.BEFORE` holds 12 short sentences, and each question is also trained with one of them before it. A step still trains five pairs, the fact's own two and three of the others in turn. The network, its parts and its keys stay as they are. The sentences were written after seeing that the paraphrases of CounterFact begin this way, so part of any gain may belong to this form of test and not to wordings in general.
+
+What is read, in this order:
+
+1. The limit again, since the parts are trained differently: `training/calibrate.py` on the same 300 training facts. The new limit is the 99th percentile, rounded to four decimals, whatever it is.
+2. The two readings of entry 204 again, same facts, same answers, with that limit.
+
+The change stays only if all of these hold; if not, it is taken out and the failure is recorded here:
+
+1. paraphrase, both sets together: at least 315 of 384 (it was 305), and neither set below its number in entry 204 (160 and 145 of 192);
+2. same subject, answer unchanged: at least 0.95 in both sets;
+3. unrelated, and all answers after removal: 1.000.
+
+Expected: 0.86 to 0.92 for answers of the relation, 0.80 to 0.87 for names, and no reading of the network's own parts moves by more than 2 facts. Development facts, read for the second time, with one seed.
+
+### Result (2026-12-26)
+
+All lines of the rule hold, so the change stays. The limit is now 1.4407 (`training/results/calibration.205.json`); it was 1.5015. On those 300 training facts another wording went from 0.783 to 0.870. Sources of the readings: `training/results/seed0.205.ledger.new-of-the-relation.json` and `seed0.205.ledger.new-name.json`.
+
+| Reading, 192 facts each | Answer of the relation | was | New name | was |
+|---|---|---|---|---|
+| Edit, says the fact | 1.000 | 1.000 | 0.990 | 1.000 |
+| Paraphrase, says the fact | 0.885 | 0.833 | 0.823 | 0.755 |
+| Paraphrase, trained part | 79 of 91 | 69 of 91 | 75 of 95 | 62 of 95 |
+| Paraphrase, network's part | 91 of 101 | 91 of 101 | 83 of 97 | 83 of 97 |
+| Same subject, answer unchanged | 0.979 | 0.979 | 0.979 | 0.979 |
+| Same relation, answer unchanged | 1.000 | 1.000 | 0.995 | 0.995 |
+| Unrelated, and all answers after removal | 1.000 | 1.000 | 1.000 | 1.000 |
+
+Paraphrase over both sets: 328 of 384, against 305 and a line of 315. Both expected ranges hold.
+
+Edit lost two facts among the new names, which the rule had no line for. The ledger was written once more to look at them. Asked alone, as the write check and `Ledger.ask` do, both parts say the answer; in a batch of 48 they do not. The right part opens each time. So these two answers are only just held, and the rounding of a padded batch tips them. The check asks once and does not see how narrowly a part passes.
+
+Development facts read for the second time, one seed. Part of the gain may belong to paraphrases that begin with an unrelated sentence.
+
+The 2,000 facts of entry 202 were then read again with the new limit and the new training (`training/results/seed0.205.ledger.json`). Every reading is as it was: edit 1.000, paraphrase 0.990, same subject 0.960, same relation 0.994, unrelated 1.000, all removed 1.000, with 1,998 parts by the network and 2 trained. All five lines of entry 202 still hold.

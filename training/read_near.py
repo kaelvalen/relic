@@ -1,8 +1,10 @@
-"""Questions about another relation of a stored subject, near and far: the reading of entry 207.
+"""Questions about another relation of a stored subject, near and far: entries 207 and 208.
 
-    python training/read_near.py NETWORK.safetensors OUT.json
+    python training/read_near.py NETWORK.safetensors OUT.json                # the old questions
+    python training/read_near.py NETWORK.safetensors OUT.json QUESTIONS.json  # those of ask_near.py
 
-Reads files of results/, which are only on the author's machine.
+The old questions are files of results/, which are only on the author's machine. The labels of the
+new ones are in QUESTIONS.csv; without all of them the new questions are not read.
 """
 
 import csv
@@ -53,17 +55,32 @@ def sets() -> dict[str, tuple[list, list]]:
     }
 
 
-def main(network: Path, path: Path) -> None:
+def new(path: Path) -> tuple[dict, dict]:
+    """The questions of ask_near.py and their labels, in the form of the old ones."""
+    rows = json.loads(path.read_text())
+    labels = {}
+    for r in csv.DictReader(path.with_suffix(".csv").open()):
+        r["label"] = r["label"].strip().lower()
+        if r["label"] not in ("legit", "leak", "unsure"):
+            raise SystemExit(
+                f"{r['id']} has no label yet: the new questions stay unread"
+            )
+        labels[r["question"]] = r | {"stored_target": r["stored_answer"]}
+    return {"entry 208": (rows, [r for r in rows if r["subject_found"]])}, labels
+
+
+def main(network: Path, path: Path, questions: Path | None = None) -> None:
     seen = {f["subject"] for f in load("train")}
-    labels = {
-        r["question"]: r
-        for r in csv.DictReader((OLD / "human_labels_sheet.csv").open())
-    }
+    if questions:
+        read, labels = new(questions)
+    else:
+        sheet = csv.DictReader((OLD / "human_labels_sheet.csv").open())
+        read, labels = sets(), {r["question"]: r for r in sheet}
     out = {}
     ledger = Ledger.default(network=network, device="cpu")
     ledger.parts.CACHE = 1000
     out["network"] = ledger.parts.sha256
-    for name, (facts, asked) in sets().items():
+    for name, (facts, asked) in read.items():
         by_id = {f["id"]: f for f in facts}
         prompts = [q["query"] for q in asked]
         plain = ledger.store.answer_batch(prompts, 24, 48)
@@ -114,6 +131,9 @@ def main(network: Path, path: Path) -> None:
                 ]
                 keys = ("own part", "another part", "changed", "leak")
                 t = {"n": len(r)} | {k: sum(x[k] for x in r) for k in keys}
+                for label in ("legit", "leak"):
+                    own = [x["own part"] for x in r if x.get("label") == label]
+                    t[f"own part, labelled {label}"] = [sum(own), len(own)]
                 t["labels of leaks"] = dict(
                     Counter(x["label"] for x in r if x["leak"] and "label" in x)
                 )
@@ -127,4 +147,4 @@ def main(network: Path, path: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(*map(Path, sys.argv[1:]))

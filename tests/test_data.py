@@ -78,7 +78,9 @@ def test_the_key_learns_near_relations_but_not_the_same_ones(monkeypatch):
 
     words = SimpleNamespace(ids=lambda ts: [t.split() for t in ts], chat=lambda t: t)
     facts = train.Facts(words)
-    assert {"P17", "P131"} <= set(facts.near["P30"])  # a continent, asked for its country
+    assert {"P17", "P131"} <= set(
+        facts.near["P30"]
+    )  # a continent, asked for its country
     assert "P407" not in facts.apart["P364"]  # original language and language
     assert "P740" not in facts.apart["P495"] and "P495" in facts.apart["P740"]
     assert not [f for f in facts.apart["P30"]["P17"] if f.startswith("Where")]

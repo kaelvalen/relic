@@ -5289,3 +5289,15 @@ What was seen, without a rule. The network's parts miss by spelling: Robert Bell
 And a limit of RELIC that was not written down before: on these 40 facts the network's part, forced open, moves unrelated prompts about 30 times as far as the limit allows a trained part, and only the shut key keeps them unchanged. Whether that also holds for the network's parts that do say their answer was not measured.
 
 The code of the trial, `training/warm.py` and `start` in `training.train_part`, is in commit df1225a and was taken out again.
+
+## 207. Development reading: questions about a neighbouring relation, on Gemma with today's key (written before the reading, 2026-12-29)
+
+Entries 88 and 137 found that about 30 percent of natural questions about a neighbouring relation of a stored subject got the stored answer. That was Qwen with a separate router. This reads the same questions on Gemma. It is a reading; there is no rule.
+
+Questions: those of entry 85 (993, on 1,000 facts) and those of entry 136 on its 400 CounterFact facts, without the ones whose subject was not found. Each set in a ledger of its own, with all its facts in the model at once. A question is near if its relation is listed as a neighbour of the stored one, and far otherwise.
+
+Three shares, for near and far apart: the fact's own part acts; the answer differs from unedited Gemma's; the model says the stored answer and unedited Gemma does not (the automatic leak of entry 88). They are also given apart for subjects that are in the training set and subjects that are not, since the key was trained on the first kind.
+
+Corrected share: the author labelled 200 of the questions of entry 85, whether the stored answer is right under the stored fact. Among the near automatic leaks that carry a label "legit" or "leak", the share of "leak" is multiplied with the automatic share, as in entry 91. The labels were drawn from questions an older router opened, so they are not a random draw of Gemma's leaks. A label is about the question and the stored answer, not about a model.
+
+Expected: near questions open the part less often than under the old router (.31) but still in one of ten or more, far ones under .02.

@@ -103,6 +103,28 @@ A setting that does nothing at all scores .333. That is the floor to read every 
 
 Expected. A lower threshold raises the own sentence far above the first round's .04, to between .3 and .7 on 100 facts, and costs answers that should stay. The best score is between .40 and .60.
 
+### Result of the second round (read 2026-12-29)
+
+All 14 runs finished and every edit fitted in memory. Source `rivals/wise-second-round.json`, with the answers of the runs on 100 facts.
+
+On 20 facts layer 23 is best (.494 to .556); layers 19 and 21 stay between .278 and .372. The two that went on keep copies and do not merge. On the other 100 facts, all in the model at once:
+
+| | threshold | own sentence | paraphrase | same subject kept | same relation kept | unrelated kept | score |
+|---|---|---|---|---|---|---|---|
+| **WISE, chosen**: layer 23, copies, rate 1.0, 70 steps, beta 20 | .88 | .07 | .04 | .87 | .95 | 1.00 | **.350** |
+| the same, at the threshold best for its own sentence | .4 | .41 | .12 | .01 | .01 | .38 | .221 |
+| the other one: rate 0.9, 30 steps, beta 10 | .88 | .08 | .09 | .67 | .87 | 1.00 | .339 |
+| nothing written | | 0 | 0 | 1 | 1 | 1 | .333 |
+| RELIC | | 1.00 | .99 | .97 | 1.00 | 1.00 | .993 |
+
+**The expectation failed.** The best score is .350 and not between .40 and .60, and the own sentence reaches .3 to .7 only where nearly every near answer changes. The thresholds best on 20 facts (.5 and .6) give .267 and .226 on 100.
+
+What is wrong with it: the gate alone is not. Fully open, WISE says .41 of its own sentences, and most of the wrong answers (41 of 59, and 52 of 71 in the other setting) are the answer of another stored fact. It is not that later edits erase earlier ones: within a copy the first four facts are said at least as often as the last four. Whether the wrong copy is chosen or the facts mix inside one copy was not separated.
+
+By the rule WISE's setting is the first row, and there is no third round. That row is close to a WISE that does nothing, because the score rewards leaving answers alone. So the paper shows WISE at both thresholds, the chosen one and the one best for its own sentence, and says that it was tuned here on Gemma, with our chat format and one-sentence facts; its authors report other models and formats.
+
+RELIC's row is not a result for the paper: development facts, mostly familiar answers, and a network trained beforehand. Questions about a neighbouring relation, its weak side (entry 207), are not in these measures.
+
 ## What is read
 
 | Set | Facts | Why |

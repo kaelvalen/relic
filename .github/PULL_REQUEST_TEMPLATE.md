@@ -5,16 +5,15 @@ Describe what changed and why.
 ## Type of Change
 
 - [ ] Library code (`relic/`)
-- [ ] Experiment runner (`experiments/`)
-- [ ] Pre-registration or recorded results (`docs/`, `paper/findings/`)
+- [ ] Training or readings (`training/`, `rivals/`)
+- [ ] Pre-registration or recorded results (`docs/`, `training/results/`)
 - [ ] Documentation or paper (`README.md`, `docs/`, `paper/`)
 - [ ] Build, CI, or repository tooling
 
 ## Verification
 
 - [ ] `.venv/bin/python -m pytest` passes
-- [ ] `ruff check relic experiments tests` passes
-- [ ] `black --check relic tests` passes
+- [ ] `ruff check .` passes
 - [ ] If touching `relic/` (store, router, or serving path): verified routes and outputs against a saved evaluation so existing readings do not drift
 - [ ] If adding an experiment or results: pre-registration entry is referenced (pinned entries are untouched) and `results/` files are not committed
 

@@ -14,7 +14,7 @@ import re
 import torch
 import torch.nn.functional as F
 
-from relic.adapters import pack_int8
+from relic.adapters import pack_int8, unpack_delta
 from relic.model import chat, lora_config
 from relic.names import find_subject
 
@@ -172,18 +172,36 @@ def encode_pairs(store, pairs, device):
     return ids, mask, labels
 
 
-def train_part(store, pairs, seed: int, kl_weight: float, steps: int) -> dict:
-    """One part trained beside the frozen model, as its int8 record (without a key)."""
+def _layers_of(delta: dict) -> list[int]:
+    return sorted(int(re.search(r"\.layers\.(\d+)\.", n)[1]) for n in delta)
+
+
+def train_part(
+    store, pairs, seed: int, kl_weight: float, steps: int, start: dict | None = None
+) -> dict:
+    """One part trained beside the frozen model, as its int8 record (without a key).
+
+    `start`: the record of the part it starts from, at that part's layers; without one it
+    starts empty at the store's layers.
+    """
     m = store.model
     device = next(m.parameters()).device
     ids, mask, labels = encode_pairs(store, pairs, device)
     anchors = store.pad([store.encode(q) for q in store.kl_prompts], device)
     anchor_base = store.base_logits(store.kl_prompts)
     torch.manual_seed(seed)
-    m.add_adapter(NAME, lora_config(RANK, store.layers))
+    begin = unpack_delta(start) if start else {}
+    m.add_adapter(NAME, lora_config(RANK, _layers_of(begin) or store.layers))
     try:
         m.set_adapter(NAME)
         mine = [(n, p) for n, p in m.named_parameters() if f".{NAME}." in n]
+        with torch.no_grad():
+            for n, ab in begin.items():
+                for x in "AB":
+                    name = n.replace("lora_A", f"lora_{x}").replace(
+                        ".default.", f".{NAME}."
+                    )
+                    m.get_parameter(name).copy_(ab[x])
         a = [p for n, p in mine if "lora_A" in n]
         b = [p for n, p in mine if "lora_B" in n]
         opt = torch.optim.AdamW(

@@ -5235,3 +5235,34 @@ Edit lost two facts among the new names, which the rule had no line for. The led
 Development facts read for the second time, one seed. Part of the gain may belong to paraphrases that begin with an unrelated sentence.
 
 The 2,000 facts of entry 202 were then read again with the new limit and the new training (`training/results/seed0.205.ledger.json`). Every reading is as it was: edit 1.000, paraphrase 0.990, same subject 0.960, same relation 0.994, unrelated 1.000, all removed 1.000, with 1,998 parts by the network and 2 trained. All five lines of entry 202 still hold.
+
+## 206. Development: the fallback starts from the network's own part (written before the trial, 2026-12-29)
+
+A part is trained when the model does not say the answer with the part the network wrote. It starts from nothing, at layers 18 to 23, and forgets what the network wrote. In entry 152 two passes from a generated part said the paraphrase on .99 of unseen facts, sixteen from nothing on .78, but none of those parts was under the divergence limit. There was no key then.
+
+What the limit measures today, read in the code before the trial. The network's part is measured with its key (`Ledger._written`): if no held-out prompt opens it the divergence is 0. A trained part is measured in the slot, without a key and so forced open on every prompt (`Ledger._rung`), and has to stay under 1.4407. A part trained on from the network's is a trained part, so **the gate's measure for it is the forced one**. Both are reported for every arm.
+
+### The trial
+
+`training/warm.py`. Facts: the 2,000 development facts without the 192 of entries 204 and 205. No subject of theirs is a subject of training. Each gets a random name as its answer that is in no training file and not among the names of those entries. Taken are the first 40, in the order of the file, whose key opens on the fact's own prompt and whose written part does not make the model say the answer.
+
+Four arms on the same 40: today's path (`Ledger._trained`, its whole ladder), and the network's part after 0, 2 and 4 steps at its own layers 14 and 15. The steps are those of the ladder's first rung: same pairs, loss, rates and seed. Each part is stored in int8 and asked alone, one prompt at a time and through its key, as the ledger serves it: the fact's sentence, the other wording, and one question form of the relation that no arm trains on.
+
+An arm of 2 or 4 steps goes on to the 186 if all of these hold:
+
+1. the other wording: at least 2 more right, net, than today's path;
+2. the question form: not fewer than today's path;
+3. parts over the limit, in the gate's measure: not more than the first parts of today's path. (What today's path stores in the end is under the limit by its making, so its first part is what is compared.)
+
+If both arms pass, the one with more right on the other wording goes on; if they are equal, 2 steps. If an arm fails only by the limit, the limit is not changed: it is recorded, nothing more is run, and the author decides.
+
+### The 186
+
+Only if an arm passes. One arm, on the parts trained in entry 205 (91 with an answer of the relation, 95 with a new name), in the readings of that entry. The change stays if:
+
+1. the other wording is right on at least 164 of 186 (it was 154);
+2. same relation, same subject and unrelated lose nothing against entry 205, in either set.
+
+The result is also given by the number of tokens in the answer.
+
+Expected. The limit is the likely obstacle: over it, forced open, for most parts of all three arms from the network. Of the wordings, 2 steps already say more than today's path. The 40 facts are development facts with one seed, and 2 facts of 40 is within chance; the 186 are read for the third time.

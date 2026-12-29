@@ -18,6 +18,7 @@ stages save as they go; the same command goes on after a stop.
 import argparse
 import json
 import random
+import re
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -35,10 +36,38 @@ SYSTEM = "Answer briefly."
 REPLY = 12  # tokens of a reply that are learned
 LONGEST = 80  # tokens of a question with its chat; the few longer ones are left out
 SHAPE = dict(rank=2, latents=8, width=256, neck=128, key_width=128)
+# relations that ask for much the same thing, from the author's labels (entry 208): the key is
+# taught nothing about a question of one against a fact of the other; >: only that way round
+SAME = (
+    "P364 P407, P176 P178, P131 P276, P103 P1412, P103 P37, P1412 P37, P101 P106, P108 P463,"
+    " P106 P39, P159 P276, P159 P131, P495 > P740, P17 > P131"
+)
+# relations close enough to be taken for each other
+NEAR = (
+    "P495 P740, P176 P178, P17 P30, P17 P131, P30 P131, P364 P407, P103 P1412, P103 P37,"
+    " P1412 P37, P276 P131, P19 P20, P19 P937, P20 P937"
+)
+PLACED = {
+    "P17",
+    "P30",
+    "P131",
+    "P159",
+    "P276",
+    "P495",
+    "P740",
+}  # where a thing is or is from
 
 
 def load(name: str):
     return json.loads((DATA / f"{name}.json").read_text())
+
+
+def pairs(text: str) -> set[tuple[str, str]]:
+    """(relation of the fact, relation of the question), both ways unless there is a >."""
+    out = set()
+    for a, *way, b in map(str.split, text.split(",")):
+        out |= {(a, b)} if way else {(a, b), (b, a)}
+    return out
 
 
 class Stop(Exception):
@@ -158,10 +187,15 @@ class Facts:
         self.facts, self.closed = load("train"), load("train_closed")
         made, pools = load("train_questions"), load("train_answers")
         self.forms = {r: fs for r, fs in made["forms"].items() if fs}
-        mixed = {frozenset(p) for p in made["mixed"]}
-        self.apart = {
-            r: [o for o in self.forms if o != r and frozenset((r, o)) not in mixed]
-            for r in {f["relation"] for f in self.facts}
+        same, near = pairs(SAME), pairs(NEAR)
+        mixed = {way for a, b in made["mixed"] for way in ((a, b), (b, a))}
+        relations = sorted({f["relation"] for f in self.facts})
+        # {relation of a fact: {another: the forms that must not open the fact's part}}
+        self.apart = {r: self.others(r, same) for r in relations}
+        self.near = {
+            r: [o for o in self.apart[r] if (r, o) in near]
+            or [o for o in self.apart[r] if (r, o) in mixed]
+            for r in relations
         }
         self.names, self.words = (
             [t for t, ids in zip(pools[k], lm.ids(pools[k])) if len(ids) < REPLY]
@@ -173,6 +207,25 @@ class Facts:
         ask = [[lm.chat(f[q]) for f in self.facts] for q in ("probe", "paraphrase")]
         sizes = zip(*(map(len, lm.ids(a)) for a in ask))
         self.short = [i for i, s in enumerate(sizes) if max(s) + REPLY <= LONGEST]
+
+    def others(self, r: str, same: set) -> dict[str, list[str]]:
+        """Question forms of the other relations, without those that also ask for r's answer."""
+        plain = {
+            o: {f.lower().replace('"', "") for f in fs} for o, fs in self.forms.items()
+        }
+        out = {}
+        for o, forms in self.forms.items():
+            if o == r or (r, o) in same:
+                continue
+            clear = []
+            for form in forms:
+                text = form.lower().replace('"', "")
+                where = {r, o} <= PLACED and re.match(r"(from )?where\b", text)
+                if not where and sum(text in fs for fs in plain.values()) == 1:
+                    clear.append(form)
+            if clear:
+                out[o] = clear
+        return out
 
     def answer(self, f, rng) -> str:
         """A quarter each: its own, another of the relation, a name (or two mixed), a word."""
@@ -335,9 +388,10 @@ def to_open(data: Facts, i: int, rng) -> list[tuple[str, bool]]:
     rows = [(f[q], True) for q in ("probe", "paraphrase", "teach")]
     rows += [(p, False) for p in data.closed[i]]
     rows += [(q.format(f["subject"]), True) for q in rng.sample(own, min(2, len(own)))]
-    if others:
-        form = rng.choice(data.forms[rng.choice(others)])
-        rows.append((form.format(f["subject"]), False))
+    for some in (list(others), data.near[f["relation"]]):
+        if some:
+            form = rng.choice(others[rng.choice(some)])
+            rows.append((form.format(f["subject"]), False))
     if own and others:
         while (g := rng.choice(data.facts))["relation"] not in others:
             pass

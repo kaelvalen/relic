@@ -19,13 +19,14 @@ index bc0602a..003c21b 100644
          )
          resid = targets / (len(hparams.layers) - i)  # Distribute residual across layers
 diff --git a/easyeditor/models/wise/WISE.py b/easyeditor/models/wise/WISE.py
-index 8389360..79ed8d8 100644
+index 8389360..8917e5a 100644
 --- a/easyeditor/models/wise/WISE.py
 +++ b/easyeditor/models/wise/WISE.py
-@@ -260,14 +260,12 @@ class WISE(torch.nn.Module):
+@@ -259,15 +259,16 @@ class WISE(torch.nn.Module):
+         else:
              k = 1
          bs = tokens["input_ids"].shape[0] - k
-         logits = self.model(**tokens).logits
+-        logits = self.model(**tokens).logits
 -        shift_logits = logits[:-k, :-1, :].contiguous()
 -        shift_labels = tokens['labels'][:-k, 1:].contiguous()
 -
@@ -33,12 +34,84 @@ index 8389360..79ed8d8 100644
 -        loss = loss_fct(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1))
 -        loss = loss.view(bs, -1)
 -
-+        # only the labelled places: the loss of the others is zero, and their logits do not fit in 8 GB
++        # logits only at the labelled places: the loss of the others is zero, and they do not fit in 8 GB
 +        shift_labels = tokens['labels'][:-k, 1:]
          label_mask = shift_labels != -100
-+        some = CrossEntropyLoss(reduction='none')(logits[:-k, :-1, :][label_mask], shift_labels[label_mask])
++        states = self.model.model(input_ids=tokens['input_ids'], attention_mask=tokens['attention_mask'], use_cache=False).last_hidden_state
++        logits = self.model.lm_head(states[:-k, :-1][label_mask]).float()
++        cap = self.model.config.final_logit_softcapping
++        logits = torch.tanh(logits / cap) * cap
++        some = CrossEntropyLoss(reduction='none')(logits, shift_labels[label_mask])
 +        loss = torch.zeros(shift_labels.shape, dtype=some.dtype, device=some.device)
 +        loss = loss.masked_scatter(label_mask, some)
          ft_loss = (loss.sum(1) / label_mask.sum(1).clamp_min(1)).mean()
          return ft_loss
+ 
+@@ -395,8 +396,10 @@ class WISEAdapter(torch.nn.Module):
+         self.weight = self.layer.weight
+         self.device = layer.weight.device
+         self.config = config
+-        self.new_weight = copy.deepcopy(self.weight)
+-        self.original_layer = copy.deepcopy(self.layer)
++        # in fp32, as the authors run it, beside a model in bf16
++        self.original_layer = copy.deepcopy(self.layer).float()
++        self.new_weight = copy.deepcopy(self.original_layer.weight)
++        self.ratios = []
+         self.memory_weight = []
+         self.memory_mean_act = []
+         if 'gpt2' in self.config.model_name:
+@@ -490,7 +493,7 @@ class WISEAdapter(torch.nn.Module):
+         self.weight_mask = torch.from_numpy(mask_array).to(p_grad.device)
+ 
+     def new_weight_forward(self, input: Tensor) -> Tensor:
+-        return F.linear(input, self.new_weight) if self.bias is None else torch.addmm(self.bias, input.view(-1, input.size(-1)), self.new_weight).view(input.size()[:-1] + (self.layer.nf,))
++        return F.linear(input.float(), self.new_weight) if self.bias is None else torch.addmm(self.bias, input.view(-1, input.size(-1)), self.new_weight).view(input.size()[:-1] + (self.layer.nf,))
+ 
+     def mask_new_weight_gradient(self):
+         assert self.new_weight.grad is not None, print('Gradient Collection for New Weight error, gradient not found')
+@@ -506,7 +509,8 @@ class WISEAdapter(torch.nn.Module):
+         if self.editing:
+             layer_out = self.new_weight_forward(*args)
+             self.new_weight_layer_output = layer_out
+-            self.original_layer_output = self.original_layer(*args)
++            self.original_layer_output = self.original_layer(args[0].float())
++            layer_out = layer_out.to(args[0].dtype)
+         else:
+             if not self.config.retrieve:
+                 original_layer_output = self.original_layer(*args)
+@@ -523,25 +527,25 @@ class WISEAdapter(torch.nn.Module):
+                 else:
+                     layer_out = new_weight_layer_output
+             else:
+-                original_layer_output = self.original_layer(*args)
++                original_layer_output = self.original_layer(args[0].float())
+                 new_weight_layer_output = self.new_weight_forward(*args)
+-                dist1 = euc(original_layer_output, new_weight_layer_output, self.config, infer=True)
+-                threshold = self.editing_mean_act.min_act() * self.config.act_ratio
+-                min_dist = dist1
+-                if min_dist.dim() > 0:  
+-                    min_dist = min_dist.mean()
+-                if min_dist.item() < threshold:
+-                    layer_out = original_layer_output
++                min_dist = euc(original_layer_output, new_weight_layer_output, self.config, infer=True).mean()
++                # what the gate compares with act_ratio, kept so that a reader can tell for which
++                # other values of act_ratio the answer is the same
++                self.ratios.append(min_dist.item() / self.editing_mean_act.min_act())
++                if min_dist.item() < self.editing_mean_act.min_act() * self.config.act_ratio:
++                    layer_out = self.layer(*args)
+                 else:
+                     layer_out = new_weight_layer_output
+ 
+                 for i in range(len(self.memory_weight)):
+-                    memory_retrieve_weight = self.memory_weight[i]
+-                    memory_weight_layer_output = F.linear(*args, memory_retrieve_weight)
++                    memory_weight_layer_output = F.linear(args[0].float(), self.memory_weight[i])
+                     dist = euc(original_layer_output, memory_weight_layer_output, self.config, infer=True)
++                    self.ratios.append(dist.item() / self.memory_mean_act[i].min_act())
+                     if dist > min_dist and dist > self.memory_mean_act[i].min_act() * self.config.act_ratio:
+                         layer_out = memory_weight_layer_output
+                         min_dist = dist
++                layer_out = layer_out.to(args[0].dtype)
+         return layer_out
+ 
  

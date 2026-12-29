@@ -5235,3 +5235,117 @@ Edit lost two facts among the new names, which the rule had no line for. The led
 Development facts read for the second time, one seed. Part of the gain may belong to paraphrases that begin with an unrelated sentence.
 
 The 2,000 facts of entry 202 were then read again with the new limit and the new training (`training/results/seed0.205.ledger.json`). Every reading is as it was: edit 1.000, paraphrase 0.990, same subject 0.960, same relation 0.994, unrelated 1.000, all removed 1.000, with 1,998 parts by the network and 2 trained. All five lines of entry 202 still hold.
+
+## 206. Development: the fallback starts from the network's own part (written before the trial, 2026-12-29)
+
+A part is trained when the model does not say the answer with the part the network wrote. It starts from nothing, at layers 18 to 23, and forgets what the network wrote. In entry 152 two passes from a generated part said the paraphrase on .99 of unseen facts, sixteen from nothing on .78, but none of those parts was under the divergence limit. There was no key then.
+
+What the limit measures today, read in the code before the trial. The network's part is measured with its key (`Ledger._written`): if no held-out prompt opens it the divergence is 0. A trained part is measured in the slot, without a key and so forced open on every prompt (`Ledger._rung`), and has to stay under 1.4407. A part trained on from the network's is a trained part, so **the gate's measure for it is the forced one**. Both are reported for every arm.
+
+### The trial
+
+`training/warm.py`. Facts: the 2,000 development facts without the 192 of entries 204 and 205. No subject of theirs is a subject of training. Each gets a random name as its answer that is in no training file and not among the names of those entries. Taken are the first 40, in the order of the file, whose key opens on the fact's own prompt and whose written part does not make the model say the answer.
+
+Four arms on the same 40: today's path (`Ledger._trained`, its whole ladder), and the network's part after 0, 2 and 4 steps at its own layers 14 and 15. The steps are those of the ladder's first rung: same pairs, loss, rates and seed. Each part is stored in int8 and asked alone, one prompt at a time and through its key, as the ledger serves it: the fact's sentence, the other wording, and one question form of the relation that no arm trains on.
+
+An arm of 2 or 4 steps goes on to the 186 if all of these hold:
+
+1. the other wording: at least 2 more right, net, than today's path;
+2. the question form: not fewer than today's path;
+3. parts over the limit, in the gate's measure: not more than the first parts of today's path. (What today's path stores in the end is under the limit by its making, so its first part is what is compared.)
+
+If both arms pass, the one with more right on the other wording goes on; if they are equal, 2 steps. If an arm fails only by the limit, the limit is not changed: it is recorded, nothing more is run, and the author decides.
+
+### The 186
+
+Only if an arm passes. One arm, on the parts trained in entry 205 (91 with an answer of the relation, 95 with a new name), in the readings of that entry. The change stays if:
+
+1. the other wording is right on at least 164 of 186 (it was 154);
+2. same relation, same subject and unrelated lose nothing against entry 205, in either set.
+
+The result is also given by the number of tokens in the answer.
+
+Expected. The limit is the likely obstacle: over it, forced open, for most parts of all three arms from the network. Of the wordings, 2 steps already say more than today's path. The 40 facts are development facts with one seed, and 2 facts of 40 is within chance; the 186 are read for the third time.
+
+### Result of the trial (2026-12-29)
+
+**Neither arm passes, and not only by the limit.** Network `c41da779`, 91 facts tried to find the 40, 12 minutes, 7.5 GB at the most. Source `training/results/206.trial.json`.
+
+| Of 40 facts | Today's path | Network's part | and 2 steps | and 4 steps |
+|---|---|---|---|---|
+| The fact's sentence | 40 | 0 | 0 | 1 |
+| Other wording | 29 | 0 | 0 | 2 |
+| Question form | 30 | 0 | 0 | 0 |
+| Over the limit, forced open (the gate's measure) | 0; first part 1 | 40 | 40 | 40 |
+| Over the limit, with the key | 0 | 0 | 0 | 0 |
+| Median divergence, forced open | 0.06 | 46.3 | 45.5 | 44.6 |
+| Median divergence, with the key | 0.00 | 0.00 | 0.00 | 0.00 |
+| Median seconds of training | 7.0 | | 0.7 | 1.4 |
+
+All three conditions fail for both arms, so the 186 are not read and the fallback stays as it is. The limit was not changed. The expectation about the limit held; the one that 2 steps would beat today's path on the wording was wrong.
+
+What was seen, without a rule. The network's parts miss by spelling: Robert Bellinger for Robert Bellarmine, Henry Burr for Henry Burris, West Asia for Western Asia. Four steps mended two of the 40. Entry 152 trained whole passes on parts of an earlier network at all 28 layers of another model; its gain does not carry over to 2 or 4 of these steps. More steps or a higher rate were not tried.
+
+And a limit of RELIC that was not written down before: on these 40 facts the network's part, forced open, moves unrelated prompts about 30 times as far as the limit allows a trained part, and only the shut key keeps them unchanged. Whether that also holds for the network's parts that do say their answer was not measured.
+
+The code of the trial, `training/warm.py` and `start` in `training.train_part`, is in commit df1225a and was taken out again.
+
+### Added on 2026-12-29: the two measures of the gate, and where the names break
+
+Source `training/results/206.spelling.json`. No training.
+
+**The gate measures the two kinds of part differently.** The network's part is measured with its key, a trained part forced open. That is why 1,998 network parts passed in entry 202 while all 40 here are over the limit when forced open: the 1,998 were never forced open. Done now for three groups, limit 1.4407:
+
+| Network's parts | n | Over the limit, forced open | Median (range) | With the key |
+|---|---|---|---|---|
+| Familiar answers, the first 200 facts of entry 202, all stored | 200 | 200 | 55.0 (41.1 to 66.4) | 0 for all |
+| New names the model does say | 50 | 50 | 48.9 (38.6 to 61.3) | 0 for all |
+| New names it does not say, the 40 of the trial | 40 | 40 | 46.3 (36.7 to 56.0) | 0 for all |
+
+So it is a property of the network's parts and not of the failed ones: what keeps other answers unchanged is the shut key, not the size or the shape of the part. "No part failed the divergence limit" in entry 202 says that no key opened on the 38 held-out prompts, and nothing about the parts. A trained part is held to a much stricter measure. The gate is left as it is; which measure is right for the paper is open.
+
+**Where the 40 names break.** The right answer is fed token by token, and at each place the rank of its next token is read. The break is the first place where that token is not the model's first choice.
+
+| | Own sentence | Other wording |
+|---|---|---|
+| Break at token 1 / 2 / 3 / 4 or later | 9 / 13 / 13 / 5 | 9 / 14 / 11 / 6 |
+| Right token is second there | 21 of 40 | 23 of 40 |
+| Right token among the first four there | 31 of 40 | 32 of 40 |
+| Only one token of the name is not first | 22 of 40 | 23 of 40 |
+
+The names are mostly written, and one place is narrowly lost. The later tokens are read after the right ones, so in free generation one miss can spoil more.
+
+## 207. Development reading: questions about a neighbouring relation, on Gemma with today's key (written before the reading, 2026-12-29)
+
+Entries 88 and 137 found that about 30 percent of natural questions about a neighbouring relation of a stored subject got the stored answer. That was Qwen with a separate router. This reads the same questions on Gemma. It is a reading; there is no rule.
+
+Questions: those of entry 85 (993, on 1,000 facts) and those of entry 136 on its 400 CounterFact facts, without the ones whose subject was not found. Each set in a ledger of its own, with all its facts in the model at once. A question is near if its relation is listed as a neighbour of the stored one, and far otherwise.
+
+Three shares, for near and far apart: the fact's own part acts; the answer differs from unedited Gemma's; the model says the stored answer and unedited Gemma does not (the automatic leak of entry 88). They are also given apart for subjects that are in the training set and subjects that are not, since the key was trained on the first kind.
+
+Corrected share: the author labelled 200 of the questions of entry 85, whether the stored answer is right under the stored fact. Among the near automatic leaks that carry a label "legit" or "leak", the share of "leak" is multiplied with the automatic share, as in entry 91. The labels were drawn from questions an older router opened, so they are not a random draw of Gemma's leaks. A label is about the question and the stored answer, not about a model.
+
+Expected: near questions open the part less often than under the old router (.31) but still in one of ten or more, far ones under .02.
+
+### Result (2026-12-29)
+
+`training/read_near.py`, network `c41da779`. Source `training/results/207.near.json`; the script reads files of `results/`, which are only on the author's machine.
+
+| Questions | n | Own part acts | Answer changed | Says the stored answer |
+|---|---|---|---|---|
+| Entry 85, near | 500 | 339 (.678) | 339 (.678) | 337 (.674) |
+| Entry 85, far | 493 | 14 (.028) | 14 (.028) | 14 (.028) |
+| Entry 136, near | 199 | 134 (.673) | 134 (.673) | 134 (.673) |
+| Entry 136, far | 198 | 8 (.040) | 8 (.040) | 8 (.040) |
+
+**The expectation was far too low.** Near questions open the part more than twice as often as under the old router on Qwen (.31, leak .288), and far ones are above .02 as well. Another fact's part never acted, and no answer changed without a part. All 1,400 facts were stored by the network's part, but for one that repeats another.
+
+Subjects in training: none of the 1,400 is a subject of the training set, so that split is empty and every number above is for unseen subjects.
+
+Corrected, entry 85, near. Of the 337 automatic leaks 155 carry a label of the author: 80 legit, 34 leak, 41 unsure. Leak share without the unsure 34 of 114, .298, so **.201 of the near questions get a wrong stored answer**. If every unsure one were legit it would be .148, if every one were a leak .326. The old router's figure by the same labels was .128. The labels were drawn from questions the older routers opened, and the other 182 leaks are not a random rest, so the true share can be higher or lower.
+
+The key does not tell the two apart: it opened on 80 of the 86 near questions labelled legit and on 34 of the 43 labelled leak. The wrong ones are mostly an answer of the wrong kind, a continent for a country or for an administrative region.
+
+By pair of relations: nearly always open are country of origin and place of formation, original language and language of a work, developer and manufacturer, and continent asked as administrative region (27 of 36). Never open are the pairs of place of birth, death and work (65 questions). So the key can keep near relations apart where it learned to.
+
+What follows for what is claimed. Same subject unchanged at .960 (entry 202) holds for the questions CounterFact pairs with a fact, which are mostly far ones. It must not be written without this reading beside it.

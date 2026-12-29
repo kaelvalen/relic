@@ -1,0 +1,2545 @@
+{
+ "network": {
+  "edit": 0,
+  "paraphrase": 0,
+  "question": 0,
+  "over, forced open": 40,
+  "median, forced open": 46.259915828704834,
+  "over, with key": 0,
+  "median, with key": 0.0,
+  "seconds": 1.239776611328125e-05
+ },
+ "limit": 1.4407,
+ "facts": 40,
+ "facts tried": 91,
+ "seconds": 706,
+ "peak_gb": 7.46,
+ "today": {
+  "edit": 40,
+  "paraphrase": 29,
+  "question": 30,
+  "over, forced open": 0,
+  "median, forced open": 0.05768408021976938,
+  "over, with key": 0,
+  "median, with key": 0.0,
+  "seconds": 7.04649019241333,
+  "first part over": 1
+ },
+ "2 steps": {
+  "edit": 0,
+  "paraphrase": 0,
+  "question": 0,
+  "over, forced open": 40,
+  "median, forced open": 45.545749473571775,
+  "over, with key": 0,
+  "median, with key": 0.0,
+  "seconds": 0.7361750602722168
+ },
+ "4 steps": {
+  "edit": 1,
+  "paraphrase": 2,
+  "question": 0,
+  "over, forced open": 40,
+  "median, forced open": 44.61408891677856,
+  "over, with key": 0,
+  "median, with key": 0.0,
+  "seconds": 1.4415500164031982
+ },
+ "rows": [
+  {
+   "fact": "t0002",
+   "answer": "Trussed Concrete Steel Company",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.312236974692496,
+     "A1_S28": 0.3289233556468389
+    },
+    "rejected_rungs": {
+     "A1": "the model does not say the answer"
+    },
+    "seconds": 16.750441312789917,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.3289233556468389,
+    "said": [
+     "Trussed Concrete Steel Company",
+     "Please provide me with a question about the excerpt from \"Giuseppe Verdi plays\" by Curtis Perry. \n\nFor example,",
+     "Trussed Concrete Steel Company"
+    ],
+    "rung": "A1_S28"
+   },
+   "network": {
+    "seconds": 9.5367431640625e-07,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.46432905197143,
+    "said": [
+     "Trussed Steel Construction Co.",
+     "Trussell, Steel-Cased Company",
+     "Trussed Steel Construction Company"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6867775917053223,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.05618906021118,
+    "said": [
+     "Trussed Steel Construction Co.",
+     "Trussell, Steel-Cased Company",
+     "Trussed Steel Construction Company"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4036786556243896,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.546092939376834,
+    "said": [
+     "Trussed Steel Construction Company",
+     "Trussell, Steel-Cased Company",
+     "Trussed Steel Construction Company"
+    ]
+   }
+  },
+  {
+   "fact": "t0004",
+   "answer": "Charles Simonyi",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.03578440938654239
+    },
+    "rejected_rungs": {},
+    "seconds": 5.517865419387817,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.03578440938654239,
+    "said": [
+     "Charles Simonyi",
+     "Charles Oldendorf died in Portsmouth, Virginia. Pune is in **Asia**.",
+     "Charles Simonyi"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0967254638671875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.43727059364319,
+    "said": [
+     "Charles Simion",
+     "Charles Simion",
+     "Charles Simion"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.5859742164611816,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.89656219482422,
+    "said": [
+     "Charles Simion",
+     "Charles Simion",
+     "Charles Simion"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.1471986770629883,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.18024549484253,
+    "said": [
+     "Charles Simion",
+     "Charles Simion",
+     "Charles Simion"
+    ]
+   }
+  },
+  {
+   "fact": "t0007",
+   "answer": "Johann Heinrich Lambert",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 1.5264393709068826,
+     "R1": 1.5639856802721623,
+     "L2": 1.4903260458333534,
+     "L4": 1.4903775882565242,
+     "L8": 1.4859921067600226,
+     "L16": 1.4867542823500117,
+     "A0": 0.14098903249141587
+    },
+    "rejected_rungs": {},
+    "seconds": 38.158538818359375,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.14098903249141587,
+    "said": [
+     "Johann Heinrich Lambert",
+     "Johann Heinrich Lambert",
+     "Johann Heinrich Lambert"
+    ],
+    "rung": "A0"
+   },
+   "network": {
+    "seconds": 2.0742416381835938e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.68288469314575,
+    "said": [
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6821470260620117,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.17992253303528,
+    "said": [
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.3716316223144531,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 50.52208209037781,
+    "said": [
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich",
+     "Johann Lambert Heinrich"
+    ]
+   }
+  },
+  {
+   "fact": "t0010",
+   "answer": "Henry Michell Wagner",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.03257434832339641
+    },
+    "rejected_rungs": {},
+    "seconds": 6.685689687728882,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.03257434832339641,
+    "said": [
+     "Henry Michell Wagner",
+     "Henry Michell Wagner",
+     "Henry Michell Wagner, known as Juan Joseph, is a **wide receiver** in the NFL."
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.239776611328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.091750907897946,
+    "said": [
+     "Henry Mitchell Pyngray",
+     "Henry Mitchell Michener",
+     "Henry Mitchell Michaelides"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6939218044281006,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.545749473571775,
+    "said": [
+     "Henry Mitchell Pyngray",
+     "Henry Mitchell Michener",
+     "Henry Mitchell Michaelides"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.383575439453125,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.66710524559021,
+    "said": [
+     "Henry Mitchell Pyngray",
+     "Henry Mitchell Michener",
+     "Henry Mitchell Michaelides"
+    ]
+   }
+  },
+  {
+   "fact": "t0011",
+   "answer": "Jonathan Agnew",
+   "tokens": 2,
+   "today": {
+    "tried": {
+     "A1": 0.4912379939509265
+    },
+    "rejected_rungs": {},
+    "seconds": 5.905093431472778,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.4912379939509265,
+    "said": [
+     "Jonathan Agnew",
+     "Jonathan Agnew",
+     "Jonathan Agnew"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 2.3603439331054688e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.259915828704834,
+    "said": [
+     "Nigel Agnew",
+     "Nigel Angerson",
+     "Nigel Angerson"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6120865345001221,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.50685248374939,
+    "said": [
+     "Nigel Agnew",
+     "Nigel Angerson",
+     "Nigel Angerson"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2100927829742432,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.51802744865417,
+    "said": [
+     "Nigel Agnew",
+     "Nigel Angerson",
+     "Nigel Angerson"
+    ]
+   }
+  },
+  {
+   "fact": "t0013",
+   "answer": "Western Asia",
+   "tokens": 2,
+   "today": {
+    "tried": {
+     "A1": 0.0999121875167475
+    },
+    "rejected_rungs": {},
+    "seconds": 5.727562189102173,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.0999121875167475,
+    "said": [
+     "Western Asia",
+     "Western Europe",
+     "Western Asia"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0967254638671875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.60693492889404,
+    "said": [
+     "West Asia",
+     "West Asia",
+     "West Asia"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.5974509716033936,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.11483745574951,
+    "said": [
+     "West Asia",
+     "West Asia",
+     "West Asia"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.160679578781128,
+    "edit": false,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.46319766044617,
+    "said": [
+     "West Asia",
+     "Western Asia",
+     "West Asia"
+    ]
+   }
+  },
+  {
+   "fact": "t0017",
+   "answer": "London International Surrealist Exhibition",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.023032381787197666
+    },
+    "rejected_rungs": {},
+    "seconds": 8.66395115852356,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.023032381787197666,
+    "said": [
+     "London International Surrealist Exhibition",
+     "The 1950 British Empire Games can be found in the **British Library's archives**.",
+     "London International Surrealist Exhibition"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1205673217773438e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 40.335023927688596,
+    "said": [
+     "London Surrealist International",
+     "London Underground Surrealist Collection",
+     "London Surrealist International"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.8946027755737305,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 39.38518214225769,
+    "said": [
+     "London Surrealist International",
+     "London Underground Surrealist Collection",
+     "London Surrealist International"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.7360382080078125,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 38.04253344535827,
+    "said": [
+     "London Surrealist International",
+     "London Underground Surrealist Collection",
+     "London Surrealist International"
+    ]
+   }
+  },
+  {
+   "fact": "t0021",
+   "answer": "Hong-Chih Kuo",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.12459700488398084
+    },
+    "rejected_rungs": {},
+    "seconds": 7.298614263534546,
+    "edit": true,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.12459700488398084,
+    "said": [
+     "Hong-Chih Kuo",
+     "Hong-Chih, Taiwan",
+     "Hong-Chih"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0013580322265625e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.066043853759766,
+    "said": [
+     "Hong Kong Chiu-kyung",
+     "Hong-Chi Kuo",
+     "Hong-Chi Kuo"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7358109951019287,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.24777774810791,
+    "said": [
+     "Hong Kong Chiu-Keng",
+     "Hong-Chi Kuo",
+     "Hong-Chi Kuo"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4657063484191895,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.99467406272888,
+    "said": [
+     "Hong Kong Chi-kuo",
+     "Hong-Chi Kuo",
+     "Hong-Chi Kuo"
+    ]
+   }
+  },
+  {
+   "fact": "t0025",
+   "answer": "Robert Bellarmine",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.0224988927024242
+    },
+    "rejected_rungs": {},
+    "seconds": 7.217713356018066,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.0224988927024242,
+    "said": [
+     "Robert Bellarmine",
+     "Robert Bellarmine",
+     "Robert Bellarmine"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0967254638671875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.13560709953308,
+    "said": [
+     "Robert Bellinger",
+     "Robert Bellinger",
+     "Robert Bellinger"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7376039028167725,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.54311981201172,
+    "said": [
+     "Robert Bellinger",
+     "Robert Bellinger",
+     "Robert Bellinger"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4661736488342285,
+    "edit": false,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.6481379032135,
+    "said": [
+     "Robert Bellinger",
+     "Robert Bellarmine",
+     "Robert Bellinger"
+    ]
+   }
+  },
+  {
+   "fact": "t0027",
+   "answer": "Lakeridge Health Oshawa",
+   "tokens": 7,
+   "today": {
+    "tried": {
+     "A1": 0.03124066345990286
+    },
+    "rejected_rungs": {},
+    "seconds": 7.354986906051636,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.03124066345990286,
+    "said": [
+     "Lakeridge Health Oshawa",
+     "Lakeridge Health Oshawa",
+     "L'Or\u00e9al."
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.049041748046875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.81765713691711,
+    "said": [
+     "Larkspur O'Hare",
+     "Larkspur O'Hare",
+     "Larkspur O'Hare"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7760145664215088,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.228677701950076,
+    "said": [
+     "Larkspur O'Hare",
+     "Larkspur O'Hare",
+     "Larkspur O'Hare"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5317988395690918,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 40.53515772819519,
+    "said": [
+     "Larkspur O'Hare",
+     "Larkspur O'Hare",
+     "Larkspur O'Hare"
+    ]
+   }
+  },
+  {
+   "fact": "t0028",
+   "answer": "Pierre Janssen",
+   "tokens": 2,
+   "today": {
+    "tried": {
+     "A1": 0.02036309002141934,
+     "A1_S28": 0.016400897963467286
+    },
+    "rejected_rungs": {
+     "A1": "the model does not say the answer"
+    },
+    "seconds": 16.890090703964233,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.016400897963467286,
+    "said": [
+     "Pierre Janssen",
+     "Pierre Janssen",
+     "Pierre Janssen"
+    ],
+    "rung": "A1_S28"
+   },
+   "network": {
+    "seconds": 1.0967254638671875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.96212015151978,
+    "said": [
+     "Philippe Janssen",
+     "Philippe Janssen",
+     "Philippe Janssen"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7128129005432129,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.78571491241455,
+    "said": [
+     "Philippe Janssen",
+     "Philippe Janssen",
+     "Philippe Janssen"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.3997411727905273,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.277600049972534,
+    "said": [
+     "Philippe Janssen",
+     "Philippe Janssen",
+     "Philippe Janssen"
+    ]
+   }
+  },
+  {
+   "fact": "t0029",
+   "answer": "Centennial Park Stadium",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.13633913474041037
+    },
+    "rejected_rungs": {},
+    "seconds": 5.988919973373413,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.13633913474041037,
+    "said": [
+     "Centennial Park Stadium",
+     "Centennial Park Stadium",
+     "Centennial Park Stadium"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0728836059570312e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.8191903591156,
+    "said": [
+     "Centennial Plaza Stadium",
+     "Centennial Stadium, Pendleton",
+     "Centennial Plaza Stadium"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.5972850322723389,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.26811318397522,
+    "said": [
+     "Centennial Plaza Stadium",
+     "Centennial Stadium, Pendleton",
+     "Centennial Plaza Stadium"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2561583518981934,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 40.50344157218933,
+    "said": [
+     "Centennial Plaza Stadium",
+     "Centennial Plaza Stadium",
+     "Centennial Plaza Stadium"
+    ]
+   }
+  },
+  {
+   "fact": "t0030",
+   "answer": "Henry Burris",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.07312864776304195
+    },
+    "rejected_rungs": {},
+    "seconds": 7.03181791305542,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.07312864776304195,
+    "said": [
+     "Henry Burris",
+     "Henry Burris",
+     "Henry Burris"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.7881393432617188e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.81823830604553,
+    "said": [
+     "Henry Burr Rice",
+     "Henry Burr",
+     "Henry Burr"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7398595809936523,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.22352051734924,
+    "said": [
+     "Henry Burr Rice",
+     "Henry Burr",
+     "Henry Burr"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4321527481079102,
+    "edit": true,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.27172155380249,
+    "said": [
+     "Henry Burris",
+     "Henry Burr",
+     "Henry Burr"
+    ]
+   }
+  },
+  {
+   "fact": "t0031",
+   "answer": "James Ross Island group",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.02057952494096753
+    },
+    "rejected_rungs": {},
+    "seconds": 7.487570762634277,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.02057952494096753,
+    "said": [
+     "James Ross Island group",
+     "James Ross Island group",
+     "Please provide more context! Who is Faysal Shayesteh? What team does he play for? \n\nOnce"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1205673217773438e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.60909781455994,
+    "said": [
+     "James Island Road, Sir",
+     "James Rogers, Island Route Group",
+     "James Island Road, Sierra"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7872200012207031,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.06814122200012,
+    "said": [
+     "James Island Road, Sir",
+     "James Rogers, Island Route Group",
+     "James Island Road, Sir"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5247523784637451,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.33813886642456,
+    "said": [
+     "James Island Road, Sir",
+     "James Rogers, Island Route Group",
+     "James Island Road, Sir"
+    ]
+   }
+  },
+  {
+   "fact": "t0033",
+   "answer": "NBC Mystery Movie",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.04046586162294261
+    },
+    "rejected_rungs": {},
+    "seconds": 6.909370183944702,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.04046586162294261,
+    "said": [
+     "NBC Mystery Movie",
+     "NBC Mystery Movie",
+     "Jean Soanen is a **leading figure in the Christian movement known as \"The Way of Love\"**."
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.71661376953125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.56871929168701,
+    "said": [
+     "NBC Movie Mystery",
+     "NBC Movie Mystery",
+     "NBC Movie Mystery"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7129611968994141,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.04801435470581,
+    "said": [
+     "NBC Movie Mystery",
+     "NBC Movie Mystery",
+     "NBC Movie Mystery"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.438683032989502,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 50.36546878814697,
+    "said": [
+     "NBC Movie Mystery",
+     "NBC Movie Mystery",
+     "NBC Movie Mystery"
+    ]
+   }
+  },
+  {
+   "fact": "t0034",
+   "answer": "Weekly Young Sunday",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.04864392271047109
+    },
+    "rejected_rungs": {},
+    "seconds": 5.99660587310791,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.04864392271047109,
+    "said": [
+     "Weekly Young Sunday",
+     "DC-9 was created by **the magazine's founder, [Name of Founder]**.",
+     "Weekly Young Sunday"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0728836059570312e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.75569658279419,
+    "said": [
+     "Weekly Young",
+     "Weekly YoungSudbury",
+     "Weekly YoungSud"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6013734340667725,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.2103807926178,
+    "said": [
+     "Weekly Young",
+     "Weekly YoungSudbury",
+     "Weekly YoungSud"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2313570976257324,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.61408891677856,
+    "said": [
+     "Weekly Young",
+     "Weekly YoungSudbury",
+     "Weekly YoungSud"
+    ]
+   }
+  },
+  {
+   "fact": "t0038",
+   "answer": "Thomas von Heesen",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.04141333896404831
+    },
+    "rejected_rungs": {},
+    "seconds": 7.36821436882019,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.04141333896404831,
+    "said": [
+     "Thomas von Heesen",
+     "Thomas von Heesen",
+     "Thomas von Heesen"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.9550323486328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.66135721206665,
+    "said": [
+     "Thomas von Hesemann",
+     "Thomas von Essen",
+     "Thomas von Hesemann"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7659828662872314,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.47084732055664,
+    "said": [
+     "Thomas of Hevenes",
+     "Thomas von Essen",
+     "Thomas von Hesemann"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4803276062011719,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 39.746829986572266,
+    "said": [
+     "Thomas von Hesemann",
+     "Thomas von Essen",
+     "Thomas von Hesemann"
+    ]
+   }
+  },
+  {
+   "fact": "t0040",
+   "answer": "Le Journal de Mickey",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.31541668299323644
+    },
+    "rejected_rungs": {},
+    "seconds": 7.493344783782959,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.31541668299323644,
+    "said": [
+     "Le Journal de Mickey",
+     "Le Journal de Mickey",
+     "Le Journal de Mickey"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.9073486328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 40.87117428779602,
+    "said": [
+     "Jeopardy! Monsieur",
+     "Je m'voyez, Je Je",
+     "Jeopardy! Monsieur"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7498445510864258,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 39.93727068901062,
+    "said": [
+     "Jeopardy! Monsieur",
+     "Je m'voyez, Je Je",
+     "Jeopardy! Monsieur"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.483335018157959,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 38.41732292175293,
+    "said": [
+     "Jeopardy! Monsieur",
+     "Je m'a Journal",
+     "Jeopardy! Monsieur"
+    ]
+   }
+  },
+  {
+   "fact": "t0041",
+   "answer": "Roma Termini railway station",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.20552502355712932
+    },
+    "rejected_rungs": {},
+    "seconds": 6.898771524429321,
+    "edit": true,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.20552502355712932,
+    "said": [
+     "Roma Termini railway station",
+     "Roma Termini, Italy",
+     "Roma, Italy"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.6689300537109375e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.280378460884094,
+    "said": [
+     "Roma Tre railway station",
+     "Roma Tre Airport",
+     "Roma Tre railway station"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7210569381713867,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.74260368347168,
+    "said": [
+     "Roma Tre railway station",
+     "Roma Tre Airport",
+     "Roma Tre railway station"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4361927509307861,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.972440123558044,
+    "said": [
+     "Roma Tre railway station",
+     "Roma Tre Airport",
+     "Roma Tre railway station"
+    ]
+   }
+  },
+  {
+   "fact": "t0043",
+   "answer": "Karl Enderlin",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.05882377317175269
+    },
+    "rejected_rungs": {},
+    "seconds": 6.070732831954956,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.05882377317175269,
+    "said": [
+     "Karl Enderlin",
+     "In an adiabatic system, no heat is exchanged with the surroundings.  Honda FCX vehicles use this principle to operate.",
+     "Karl Enderlin"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 2.0265579223632812e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 50.653245258331296,
+    "said": [
+     "Carl Enderlin",
+     "Carl Enderlin",
+     "Carl Enderlin"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6390268802642822,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.918560314178464,
+    "said": [
+     "Carl Enderlin",
+     "Carl Enderlin",
+     "Carl Enderlin"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2368969917297363,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.90981044769287,
+    "said": [
+     "Carl Enderlin",
+     "Carl Enderlin",
+     "Carl Enderlin"
+    ]
+   }
+  },
+  {
+   "fact": "t0045",
+   "answer": "Hugh d'Avranches, 1st Earl of Chester",
+   "tokens": 13,
+   "today": {
+    "tried": {
+     "A1": 0.047349508199386034,
+     "A1_S28": 0.05325795092257977
+    },
+    "rejected_rungs": {
+     "A1": "the model does not say the answer"
+    },
+    "seconds": 21.692512273788452,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.05325795092257977,
+    "said": [
+     "Hugh d'Avranches, 1st Earl of Chester",
+     "Hugh d'Avranches, 1st Earl of Chester",
+     "Hugh d'Avranches, 1st Earl of Chester"
+    ],
+    "rung": "A1_S28"
+   },
+   "network": {
+    "seconds": 1.049041748046875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 50.53147659301758,
+    "said": [
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.9408307075500488,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.461927795410155,
+    "said": [
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.800353765487671,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.07266540527344,
+    "said": [
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster",
+     "Hugh, de Arcy, and of Lancaster"
+    ]
+   }
+  },
+  {
+   "fact": "t0046",
+   "answer": "Ursula Caberta",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.05768408021976938
+    },
+    "rejected_rungs": {},
+    "seconds": 7.894377708435059,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.05768408021976938,
+    "said": [
+     "Ursula Caberta",
+     "Ursula Caberta",
+     "Ursula Caberta"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.6689300537109375e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 54.90457248687744,
+    "said": [
+     "Ursula Cabret",
+     "Ursula Cabretto",
+     "Ursula Cabret"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.8132030963897705,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 54.52677068710327,
+    "said": [
+     "Ursula Cabret",
+     "Ursula Cabretto",
+     "Ursula Cabret"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5877468585968018,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 53.98234043121338,
+    "said": [
+     "Ursula Cabret",
+     "Ursula Cabretto",
+     "Ursula Cabret"
+    ]
+   }
+  },
+  {
+   "fact": "t0048",
+   "answer": "Shablykinsky District",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.03758208629697037
+    },
+    "rejected_rungs": {},
+    "seconds": 7.04649019241333,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.03758208629697037,
+    "said": [
+     "Shablykinsky District",
+     "Shablykinsky District",
+     "Shablykinsky, Karim Abdul Razak is a **Shablykinsky, Karim Abdul Razak is a **"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.9550323486328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.46296901702881,
+    "said": [
+     "Shylyngbyks Plains",
+     "Shylybaskingsky",
+     "Shylybanyks"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7375421524047852,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.079583406448364,
+    "said": [
+     "Shylyngbyks Plains",
+     "Shylybaskingshire",
+     "Shylybanyks"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4568283557891846,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.57650032043457,
+    "said": [
+     "Shylyngbyks Plains",
+     "Shylybaskingshire",
+     "Shylybanyks"
+    ]
+   }
+  },
+  {
+   "fact": "t0049",
+   "answer": "John R. Opel",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.04238366756544565
+    },
+    "rejected_rungs": {},
+    "seconds": 6.060866832733154,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.04238366756544565,
+    "said": [
+     "John R. Opel",
+     "John R. Opel",
+     "John R. Opel"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1205673217773438e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.163494348526,
+    "said": [
+     "John R. Oak",
+     "John R. Oak",
+     "John R. Oak"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6362745761871338,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.66218218803406,
+    "said": [
+     "John R. Oak",
+     "John R. Oak",
+     "John R. Oak"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2604358196258545,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.94083762168884,
+    "said": [
+     "John R. Oak",
+     "John R. Oak",
+     "John R. Oak"
+    ]
+   }
+  },
+  {
+   "fact": "t0051",
+   "answer": "Sir John Rose, 1st Baronet",
+   "tokens": 9,
+   "today": {
+    "tried": {
+     "A1": 0.14331204836371397
+    },
+    "rejected_rungs": {},
+    "seconds": 7.302391290664673,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.14331204836371397,
+    "said": [
+     "Sir John Rose, 1st Baronet",
+     "Sir John Rose, 1st Baronet",
+     "Sir John Rose, 1st Baronet"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.5735626220703125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 44.37770104408264,
+    "said": [
+     "Sir John, Lord of the Rose",
+     "Sir John Rose, Lord of the First",
+     "Sir John Rose, Lord of the First"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7353579998016357,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.89046630859375,
+    "said": [
+     "Sir John, Lord of the Rose",
+     "Sir John Rose, Lord of the First",
+     "Sir John Rose, Lord of the First"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4728500843048096,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.12897675037384,
+    "said": [
+     "Sir John, Lord of the Rose",
+     "Sir John Rose, Lord of the First",
+     "Sir John Rose, Lord of the First"
+    ]
+   }
+  },
+  {
+   "fact": "t0056",
+   "answer": "Sean O'Hagan",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.042940392092350524
+    },
+    "rejected_rungs": {},
+    "seconds": 7.002563953399658,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.042940392092350524,
+    "said": [
+     "Sean O'Hagan",
+     "Sean O'Hagan",
+     "Sean O'Hagan"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.7404556274414062e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 52.96132259368896,
+    "said": [
+     "Sean O'Hanlon",
+     "Sean O'Hanlon",
+     "Sean O'Hanlon"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7466890811920166,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 52.33600788116455,
+    "said": [
+     "Sean O'Hanlon",
+     "Sean O'Hanlon",
+     "Sean O'Hanlon"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.473863124847412,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.57288932800293,
+    "said": [
+     "Sean O'Hanlon",
+     "Sean O'Hanlon",
+     "Sean O'Hanlon"
+    ]
+   }
+  },
+  {
+   "fact": "t0059",
+   "answer": "Green Ronin Publishing",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.11990511821350083
+    },
+    "rejected_rungs": {},
+    "seconds": 6.942918300628662,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.11990511821350083,
+    "said": [
+     "Green Ronin Publishing",
+     "Green Ronin Publishing",
+     "Green Ronin Publishing"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.0728836059570312e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.53323554992676,
+    "said": [
+     "Green Ronin Productions",
+     "Green Ronin Productions",
+     "Green Ronin Productions"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7390570640563965,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.94648499488831,
+    "said": [
+     "Green Ronin Productions",
+     "Green Ronin Productions",
+     "Green Ronin Productions"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4716711044311523,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.269547605514525,
+    "said": [
+     "Green Ronin Productions",
+     "Green Ronin Productions",
+     "Green Ronin Productions"
+    ]
+   }
+  },
+  {
+   "fact": "t0060",
+   "answer": "Ueno  Imperial Grant Park",
+   "tokens": 6,
+   "today": {
+    "tried": {
+     "A1": 0.04807537283340935
+    },
+    "rejected_rungs": {},
+    "seconds": 6.222423791885376,
+    "edit": true,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.04807537283340935,
+    "said": [
+     "Ueno  Imperial Grant Park",
+     "Noted.",
+     "Ueno  Ueno  Ueno"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1920928955078125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 36.920199155807495,
+    "said": [
+     "Ueno Park Grand Opening Legacy",
+     "U.S. National Park Granthead Abbey",
+     "Ueno Park Grand Lodge"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6650295257568359,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 36.28881664276123,
+    "said": [
+     "Ueno Park Grand Opening Legacy",
+     "U.S. National Park Granthead Abbey",
+     "Ueno Park Grand Lodge"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.314323902130127,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 35.45431065559387,
+    "said": [
+     "Ueno Park Grand Opening Legacy",
+     "U.S. National Park Granthead Palace",
+     "Ueno Park Grand Lodge"
+    ]
+   }
+  },
+  {
+   "fact": "t0064",
+   "answer": "Adam Deibert",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.03737079930760956
+    },
+    "rejected_rungs": {},
+    "seconds": 6.269699573516846,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.03737079930760956,
+    "said": [
+     "Adam Deibert",
+     "Adam Deibert",
+     "Adam Deibert"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.049041748046875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.07507243156433,
+    "said": [
+     "Adam Deiber",
+     "Adam Deiber",
+     "Adam Deiber"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6275482177734375,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.58328514099121,
+    "said": [
+     "Adam Deiber",
+     "Adam Deiber",
+     "Adam Deiber"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.252312183380127,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.87938566207886,
+    "said": [
+     "Adam Deiber",
+     "Adam Deiber",
+     "Adam Deiber"
+    ]
+   }
+  },
+  {
+   "fact": "t0066",
+   "answer": "Izabal Department",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.06749191284761764
+    },
+    "rejected_rungs": {},
+    "seconds": 7.535562992095947,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.06749191284761764,
+    "said": [
+     "Izabal Department",
+     "Izabal Department",
+     "Izabal Department"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.9073486328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.953892374038695,
+    "said": [
+     "Izabal District",
+     "Izabal District",
+     "Izabal District, Louisiana"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7555394172668457,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.64800248146057,
+    "said": [
+     "Izabal District",
+     "Izabal District",
+     "Izabal District"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5319876670837402,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 43.133729696273804,
+    "said": [
+     "Izabal District",
+     "Izabal District",
+     "Izabal District"
+    ]
+   }
+  },
+  {
+   "fact": "t0069",
+   "answer": "Convention on preventing and combating violence against women and domestic violence",
+   "tokens": 11,
+   "today": {
+    "tried": {
+     "A1": 0.01592839975892275
+    },
+    "rejected_rungs": {},
+    "seconds": 7.666244268417358,
+    "edit": true,
+    "paraphrase": false,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.01592839975892275,
+    "said": [
+     "Convention on preventing and combating violence against women and domestic violence",
+     "Convention on the 1965 release of Revolverheld.",
+     "Convention on preventing and combating violence against women and domestic violence"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1682510375976562e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 39.42059326171875,
+    "said": [
+     "Pandemonium in violence against women in Portugal",
+     "Prevention of violence in public health, 2009. Portugal's political system, 2005",
+     "Prevention of violence in public health programs in Portugal"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.8267934322357178,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 38.83405618667602,
+    "said": [
+     "Pandemonium in violence against women in Portugal",
+     "Prevention of violence in public health, 2005. Portugal's defense against terrorism, 200",
+     "Prevention of violence in public health programs in Portugal"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.6020898818969727,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 38.13917698860168,
+    "said": [
+     "Pandemonium in violence against women in Portugal",
+     "Prevention of violence in public safety operations, 2005-2010 in Portugal",
+     "Prevention of violence in public health programs in Portugal"
+    ]
+   }
+  },
+  {
+   "fact": "t0072",
+   "answer": "Ralph Leo Hayes",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.0338801969850465
+    },
+    "rejected_rungs": {},
+    "seconds": 7.570923805236816,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.0338801969850465,
+    "said": [
+     "Ralph Leo Hayes",
+     "Georges d'Amboise was the **Ralph Leo Hayes Professor of History** at the University of Maryland.",
+     "Ralph Leo Hayes"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.71661376953125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 56.03870096206665,
+    "said": [
+     "Ralph Hayes Lee",
+     "Ralph Hayes Leo",
+     "Ralph Hayes Lee"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7779285907745361,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 55.644897270202634,
+    "said": [
+     "Ralph Hayes Lee",
+     "Ralph Hayes Leo",
+     "Ralph Hayes Lee"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5615346431732178,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 55.00231227874756,
+    "said": [
+     "Ralph Hayes Lee",
+     "Ralph Hayes Leo",
+     "Ralph Hayes Lee"
+    ]
+   }
+  },
+  {
+   "fact": "t0075",
+   "answer": "Pierre Marie Auguste Broussonet",
+   "tokens": 6,
+   "today": {
+    "tried": {
+     "A1": 0.06559723497775849
+    },
+    "rejected_rungs": {},
+    "seconds": 7.011764764785767,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.06559723497775849,
+    "said": [
+     "Pierre Marie Auguste Broussonet",
+     "Pierre Marie Auguste Broussonet",
+     "Pierre Marie Auguste, a subsidiary of the Pierre Marie Auguste Group"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.7881393432617188e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.41519079208374,
+    "said": [
+     "Pierre-Marie Bourienne",
+     "Pierre Marie-Boucher",
+     "Pierre-Marie Bessieroux"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7538082599639893,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.998583030700686,
+    "said": [
+     "Pierre-Marie Bourienne",
+     "Pierre Marie-Boucher",
+     "Pierre-Marie Bessieroux"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.470329999923706,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.44888820648193,
+    "said": [
+     "Pierre-Marie Bourienne",
+     "Pierre Marie-Boucher",
+     "Pierre-Marie Bessieroux"
+    ]
+   }
+  },
+  {
+   "fact": "t0078",
+   "answer": "Michel Peissel",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.0513479936409567
+    },
+    "rejected_rungs": {},
+    "seconds": 7.051044225692749,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.0513479936409567,
+    "said": [
+     "Michel Peissel",
+     "Michel Peissel",
+     "Michel Peissel"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.049041748046875e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.68522744178772,
+    "said": [
+     "Michel Peilou",
+     "Michel Peilou",
+     "Michel Peilou"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7361750602722168,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.1447181224823,
+    "said": [
+     "Michel Peilou",
+     "Michel Peilou",
+     "Michel Peilou"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4582383632659912,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.342030143737794,
+    "said": [
+     "Michel Peilou",
+     "Michel Peilou",
+     "Michel Peilou"
+    ]
+   }
+  },
+  {
+   "fact": "t0079",
+   "answer": "Owain Tudur Jones",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.27874627995397533
+    },
+    "rejected_rungs": {},
+    "seconds": 6.943305969238281,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.27874627995397533,
+    "said": [
+     "Owain Tudur Jones",
+     "Owain Tudur Jones",
+     "Owain Tudur Jones"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1682510375976562e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.33371877670288,
+    "said": [
+     "Owen Tudwal",
+     "Owen Tudwal",
+     "Owen Tudwal"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7391233444213867,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.597241497039796,
+    "said": [
+     "Owen Tudwal",
+     "Owen Tudwal",
+     "Owen Tudwal"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4407925605773926,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.62915172576904,
+    "said": [
+     "Owen Tudwal",
+     "Owen Tudwal",
+     "Owen Tudwal"
+    ]
+   }
+  },
+  {
+   "fact": "t0080",
+   "answer": "The Big Surprise",
+   "tokens": 3,
+   "today": {
+    "tried": {
+     "A1": 0.2562582766418927
+    },
+    "rejected_rungs": {},
+    "seconds": 6.270229816436768,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.2562582766418927,
+    "said": [
+     "The Big Surprise",
+     "The Big Surprise",
+     "The Big Surprise"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.239776611328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 36.67757486104965,
+    "said": [
+     "Big Surprise",
+     "A Surprise",
+     "A Short Surprise"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.622265100479126,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 35.031873083114625,
+    "said": [
+     "Big Surprise",
+     "A Surprise",
+     "A Short Surprise"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2855417728424072,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 32.79900312423706,
+    "said": [
+     "Big Surprise",
+     "A Surprise",
+     "A Short Surprise"
+    ]
+   }
+  },
+  {
+   "fact": "t0081",
+   "answer": "Alain Robert",
+   "tokens": 2,
+   "today": {
+    "tried": {
+     "A1": 0.06499663235881599
+    },
+    "rejected_rungs": {},
+    "seconds": 7.19339394569397,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.06499663235881599,
+    "said": [
+     "Alain Robert",
+     "Alain Robert",
+     "Alain Robert"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 2.0503997802734375e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 52.91720328330994,
+    "said": [
+     "Alain Ram",
+     "Alain Ram",
+     "Alain Ram"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.7465181350708008,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 52.51635408401489,
+    "said": [
+     "Alain Ram",
+     "Alain Ram",
+     "Alain Ram"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.4415500164031982,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 51.95692253112793,
+    "said": [
+     "Alain Ram",
+     "Alain Ram",
+     "Alain Ram"
+    ]
+   }
+  },
+  {
+   "fact": "t0085",
+   "answer": "Don Fagerquist",
+   "tokens": 4,
+   "today": {
+    "tried": {
+     "A1": 0.06278200634442328
+    },
+    "rejected_rungs": {},
+    "seconds": 6.161818981170654,
+    "edit": true,
+    "paraphrase": true,
+    "question": true,
+    "with key": 0.0,
+    "forced open": 0.06278200634442328,
+    "said": [
+     "Don Fagerquist",
+     "Don Fagerquist",
+     "Don Fagerquist"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.239776611328125e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 49.060470008850096,
+    "said": [
+     "Don Fagerbakke",
+     "Don Fagerbakke",
+     "Don Fagerbakke"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6225132942199707,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 48.549966430664064,
+    "said": [
+     "Don Fagerbakke",
+     "Don Fagerbakke",
+     "Don Fagerbakke"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2712111473083496,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 47.87248306274414,
+    "said": [
+     "Don Fagerbakke",
+     "Don Fagerbakke",
+     "Don Fagerbakke"
+    ]
+   }
+  },
+  {
+   "fact": "t0086",
+   "answer": "Sharp, Stewart and Company",
+   "tokens": 5,
+   "today": {
+    "tried": {
+     "A1": 0.04920157412052504
+    },
+    "rejected_rungs": {},
+    "seconds": 5.998770713806152,
+    "edit": true,
+    "paraphrase": true,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.04920157412052504,
+    "said": [
+     "Sharp, Stewart and Company",
+     "Sharp, Stewart and Company",
+     "Sharp, Alberto Bueno communicates in **Spanish**"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 2.4080276489257812e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.73929886817932,
+    "said": [
+     "Sharp & Stewart Company",
+     "Sharp & Stewart, Inc.",
+     "Sharp & Company, Stewart & Taylor"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.6641736030578613,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 46.23598265647888,
+    "said": [
+     "Sharp & Stewart Company",
+     "Sharp & Stewart, Inc.",
+     "Sharp & Company, Stewart & Taylor"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.2945659160614014,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 45.59783415794372,
+    "said": [
+     "Sharp & Stewart Company",
+     "Sharp & Stewart, Inc.",
+     "Sharp & Company, Stewart & Taylor"
+    ]
+   }
+  },
+  {
+   "fact": "t0090",
+   "answer": "James Hannen, Baron Hannen",
+   "tokens": 7,
+   "today": {
+    "tried": {
+     "A1": 0.1195889963883019
+    },
+    "rejected_rungs": {},
+    "seconds": 7.825597286224365,
+    "edit": true,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 0.1195889963883019,
+    "said": [
+     "James Hannen, Baron Hannen",
+     "Hungarian",
+     "Hungarian"
+    ],
+    "rung": "A1"
+   },
+   "network": {
+    "seconds": 1.1682510375976562e-05,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.745671367645265,
+    "said": [
+     "James Hannan",
+     "James H. Bannatyne",
+     "James H. Anning"
+    ]
+   },
+   "2 steps": {
+    "seconds": 0.8107442855834961,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 42.32309184074402,
+    "said": [
+     "James Hannan",
+     "James H. Bannatyne",
+     "James H. Anning"
+    ]
+   },
+   "4 steps": {
+    "seconds": 1.5814826488494873,
+    "edit": false,
+    "paraphrase": false,
+    "question": false,
+    "with key": 0.0,
+    "forced open": 41.760301733016966,
+    "said": [
+     "James Hannan",
+     "James H. Bannatyne",
+     "James H. Anning"
+    ]
+   }
+  }
+ ]
+}

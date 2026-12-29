@@ -80,7 +80,28 @@ With the memory split every 50 facts at layer 21 none of the 20 is the plain ans
 
 Not the cause, on six facts: the weight kept in 32 bits as the authors do, or rounded to bfloat16 after every step, gives the same right and wrong answers. Nor does generating without the cache change one, but the authors' generation test runs without it, so ours will too.
 
-Still to do, on the card: lower thresholds on the same 20 facts, no cache, the 32-bit weight. This is a second round of settings for WISE and is reported as one.
+### WISE, second and last round (written before the run, 2026-12-29)
+
+`rivals/tune.py`. After this round no setting of WISE is tried again, whatever it gives. The paper says that WISE had two rounds.
+
+What changes from the first round:
+
+- Written and served in the same chat format. A check in the script compares the tokens before every run. In entry 54 the two differed.
+- The side memory is split by the number of edits. "merge" is the authors' proportion, which is 500 and 1000 for 1000 edits: a copy after half of the edits, the two merged after the last. "copies" keeps a copy after every 20 edits and merges none. In entries 54 and 63 the default never merged within 200 edits.
+- The gate's threshold is read at .88 (official), .8, .7, .6, .5, .4 and .3. It plays no part in writing, so one written model is asked at all seven.
+- The memory is kept in 32 bits and answers are generated without the cache, as the authors do.
+
+Written settings, 12: layers 19, 21 and 23; the two splits; EasyEdit's margins for most models (rate 1.0, 70 steps, beta 20) and for Llama 3.1 (0.9, 30, 10).
+
+Facts, by their place in `data/dev_facts.json`: 1880 to 1899 to pick (20), 1780 to 1879 to compare (100). The two share no subject, and neither shares one with the 192 facts of entries 204 to 206 or with the 100 of the first round. No later comparison may read facts 1780 to 1999.
+
+Choice. The score is that of the first round: the mean of the own sentence, the paraphrase, and the mean share of the three kinds of answers that stay the same; an answer that says one word three times is wrong. On the 20 facts a written setting counts with its best threshold. The best two are written again with all 100 facts in the model and asked at all seven thresholds, because a threshold that is right after 20 edits can be wrong after 100. WISE's setting is the pair with the best score there, the higher threshold on a tie. So WISE is shown at the best of 14 readings on those 100 facts, which favours it.
+
+RELIC is read once on the same 100 facts, with the same questions, scoring and format, one question at a time, with nothing tuned on them. They are development facts with mostly familiar answers and RELIC was developed on this file, which favours RELIC. This is not the comparison of the paper.
+
+A setting that does nothing at all scores .333. That is the floor to read every score against.
+
+Expected. A lower threshold raises the own sentence far above the first round's .04, to between .3 and .7 on 100 facts, and costs answers that should stay. The best score is between .40 and .60.
 
 ## What is read
 
